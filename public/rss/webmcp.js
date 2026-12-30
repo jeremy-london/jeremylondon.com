@@ -5,6 +5,7 @@
   const pageTargets = {
     home: '/',
     blog: '/blog',
+    lab: '/lab',
     about: '/about',
     contact: '/contact',
     rss: '/rss/',

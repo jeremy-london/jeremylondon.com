@@ -1,52 +1,18 @@
 ---
-import Container from '@components/container.astro'
-import ThemeController from '@components/theme-control.astro'
-import { Icon } from 'astro-icon/components'
+const links = [
+  { label: 'GitHub', href: 'https://github.com/jeremy-london' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jeremyclondon/' },
+  { label: 'RSS', href: '/rss/' },
+  { label: 'Contact', href: '/contact' },
+]
 ---
 
-<Container class="mt-4 border-t border-gray-100 dark:border-gray-800">
-  <footer class="flex flex-col items-center">
-    <div
-      class="flex w-full flex-row items-center justify-center divide-x divide-gray-300 text-center text-sm dark:divide-gray-600 mb-2 pt-4">
-      <span class="px-2"
-        >All rights reserved. Copyright © {new Date().getFullYear()}</span
-      >
-      <a
-        class="motion-lift px-2 font-medium text-gray-800 dark:text-gray-400 hover:text-blue-500 dark:hover:text-orange-500 pb-0.5"
-        href="https://github.com/jeremy-london">
-        Jeremy London
-      </a>
-    </div>
-
-    <div
-      class="flex flex-col sm:flex-row sm:divide-x sm:divide-gray-300 dark:sm:divide-gray-600 w-full text-sm items-center justify-center text-center mt-2">
-      <div
-        class="flex min-h-11 w-full items-center justify-center py-2 sm:w-auto sm:px-4">
-        <ThemeController variant="dropdown" />
-      </div>
-
-      <a
-        class="motion-lift group flex min-h-11 w-full items-center justify-center py-2 text-sm font-medium text-gray-600 hover:text-red-500 sm:w-auto sm:px-4 dark:text-gray-400 dark:hover:text-red-500"
-        href="https://youtu.be/Bz2-49q6DOI?t=2&mode=theatre"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-umami-event="made-with-love">
-        Built in Denver
-        <span class="inline group-hover:hidden">♥️</span>
-        <span class="hidden group-hover:inline">❤️</span>
-      </a>
-
-      <a
-        class="motion-lift flex min-h-11 w-full flex-row items-center justify-center gap-1 py-2 text-sm font-medium text-gray-600 hover:text-blue-500 sm:w-auto sm:px-4 dark:text-gray-400 hover:dark:text-orange-500"
-        href="/rss/"
-        data-umami-event="subscribe-to-rss-footer">
-        Subscribe to RSS
-        <Icon
-          title="Subscribe to RSS"
-          class="w-4 h-4"
-          name="heroicons-outline:rss"
-        />
-      </a>
-    </div>
-  </footer>
-</Container>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div><strong>Jeremy London</strong><p>Denver, Colorado</p></div>
+    <nav aria-label="Footer navigation">
+      {links.map(({ label, href }) => <a href={href}>{label}</a>)}
+    </nav>
+    <small>© {new Date().getFullYear()} Jeremy London</small>
+  </div>
+</footer>

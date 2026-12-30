@@ -1,0 +1,29 @@
+---
+import Layout from '@layouts/Layout.astro'
+import DecisionSurface from '@components/decision-surface.astro'
+---
+
+<Layout title="Model lab | Jeremy London" desc="An interactive notebook for exploring machine learning concepts.">
+  <div class="lab-page">
+    <header class="lab-intro">
+      <p class="section-note">Interactive notebook</p>
+      <h1>Model lab</h1>
+      <p>Small experiments that make a model’s behavior visible. Start with a two-input response surface and see how its output changes as you move across it.</p>
+    </header>
+    <div class="lab-layout">
+      <DecisionSurface />
+      <section class="lab-explanation" aria-labelledby="response-heading">
+        <h2 id="response-heading">Reading the surface</h2>
+        <p>Each point has two inputs, x₁ and x₂. Its height is the sum of two Gaussian responses centered at different points on the plane.</p>
+        <p>Move either slider to sample a new point. The yellow marker shows its projected position and the score reports the response at that point.</p>
+        <pre><code>{`f(x, y) =
+  0.86 × exp(−((x − 0.68)² / 0.045
+               + (y − 0.55)² / 0.065))
++ 0.48 × exp(−((x − 0.22)² / 0.035
+               + (y − 0.28)² / 0.045))`}</code></pre>
+        <p>This is a fixed mathematical example, not a trained model. The two peaks illustrate how a radial basis function responds most strongly near its center.</p>
+      </section>
+    </div>
+    <a class="ink-link" href="/blog?category=deep-learning-basics">Read the machine learning notes <span aria-hidden="true">→</span></a>
+  </div>
+</Layout>

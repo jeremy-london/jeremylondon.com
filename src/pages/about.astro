@@ -1,5 +1,6 @@
 ---
-import Container from '@components/container.astro'
+import { Image } from 'astro:assets'
+import jeremyImg from '@assets/jeremy.webp'
 import Layout from '@layouts/Layout.astro'
 
 const chapters = [
@@ -76,178 +77,48 @@ const profileTopics = [
 ]
 ---
 
-<Layout
-  title="About Jeremy London: AI systems, security, and reliability"
-  desc="About Jeremy London, an engineering leader and builder working across AI platforms, distributed systems, security, and reliability.">
-  <Container>
-    <div class="max-w-full w-full">
-      <section class="grid gap-12">
-        <div class="w-full">
-          <p class="type-meta flex flex-wrap items-center gap-y-1 text-gray-500 dark:text-gray-400">
-            {profileTopics.map((item, index) => (
-              <>
-                {index > 0 && (
-                  <span
-                    aria-hidden="true"
-                    class="px-1 text-gray-300 dark:text-gray-600">
-                    /
-                  </span>
-                )}
-                <a
-                  href={item.href}
-                  class="rounded-sm text-inherit no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-orange-500 dark:focus-visible:ring-offset-gray-950">
-                  {item.label}
-                </a>
-              </>
-            ))}
-          </p>
-          <h1
-            class="mt-4 text-4xl font-bold tracking-tight text-brand-primary sm:text-5xl dark:text-white">
-            About
-          </h1>
-          <p class="mt-5 text-xl font-medium leading-snug text-gray-800 dark:text-gray-100">
-            Engineering leadership, hands-on systems work, and a few projects
-            that got out of hand.
-          </p>
-          <p class="mt-5 max-w-none text-lg leading-8 text-gray-600 dark:text-gray-300">
-            I'm an engineering leader and builder based in Denver, Colorado. My
-            career has moved through military communications, aerospace,
-            startups, AI platforms, and security.
-          </p>
-          <p class="mt-4 max-w-none text-lg leading-8 text-gray-600 dark:text-gray-300">
-            Most of my work sits at the point where a difficult technical idea
-            has to become a real product. That usually means building the team,
-            defining the architecture, creating a way to measure quality, and
-            figuring out how to operate the system once customers depend on it.
-          </p>
-        </div>
-      </section>
-
-      <section class="mt-16 border-t border-gray-200 pt-12 dark:border-gray-800">
-        <div class="grid gap-8 lg:grid-cols-[16rem_1fr]">
-          <div>
-            <h2
-              class="text-2xl font-semibold text-brand-primary dark:text-white">
-              Working style
-            </h2>
-            <p class="mt-3 max-w-full leading-7 text-gray-600 dark:text-gray-300">
-              The same habits show up in leadership, platform work, and the
-              writing here.
-            </p>
-          </div>
-          <div class="grid gap-6 md:grid-cols-3">
-            {workingStyle.map((item, index) => (
-              <article
-                class="motion-rise motion-lift motion-glow group relative flex h-full flex-col overflow-hidden border border-gray-200 bg-white/90 p-5 shadow-[0_1px_0_rgba(15,23,42,0.02),0_16px_40px_rgba(15,23,42,0.04)] transition dark:border-gray-800 dark:bg-gray-950/85 dark:shadow-[0_1px_0_rgba(255,255,255,0.02),0_16px_40px_rgba(2,6,23,0.24)]"
-                style={`--i: ${index}`}>
-                <div class="absolute inset-x-0 top-0 h-px bg-gray-200/80 dark:bg-gray-800/80"></div>
-                <div class="flex items-start justify-between gap-4">
-                  <span class="type-meta text-gray-600 dark:text-gray-400">
-                    0{index + 1}
-                  </span>
-                  <span class="type-meta text-gray-500 dark:text-gray-400">
-                    {item.note}
-                  </span>
-                </div>
-                <h3 class="mt-4 text-xl font-semibold leading-tight text-gray-950 dark:text-white">
-                  {item.title}
-                </h3>
-                <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                  {item.body}
-                </p>
-                <p class="mt-5 type-meta text-gray-500 dark:text-gray-400">
-                  Definition: {item.note}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="experience" class="mt-20">
-        <h2
-          class="text-2xl font-semibold text-brand-primary dark:text-white">
-          Experience
-        </h2>
-        <div class="mt-8 divide-y divide-gray-200 dark:divide-gray-800">
-          {
-            chapters.map((chapter, index) => (
-              <article class="motion-rise motion-lift grid gap-4 py-6 md:grid-cols-[15rem_1fr]" style={`--i: ${index}`}>
-                <div>
-                  <h3 class="font-semibold text-gray-950 dark:text-white">
-                    {chapter.company}
-                  </h3>
-                  <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    {chapter.role}
-                  </p>
-                </div>
-                <p class="max-w-full w-full leading-7 text-gray-600 dark:text-gray-300">
-                  {chapter.body}
-                </p>
-              </article>
-            ))
-          }
-        </div>
-      </section>
-
-      <section class="mt-14">
-        <div class="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
-          <div class="max-w-xl">
-            <h2
-              class="text-2xl font-semibold text-brand-primary dark:text-white">
-              Professional work and personal exploration
-            </h2>
-            <p class="mt-3 max-w-full leading-7 text-gray-600 dark:text-gray-300">
-              The two sides stay separate, but the pattern is the same: make the
-              system legible, keep the operator close, and leave room for the
-              thing to become useful.
-            </p>
-          </div>
-          <div class="divide-y divide-gray-200 dark:divide-gray-800">
-            <div class="motion-lift grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
-              <p class="type-label text-gray-600 dark:text-gray-400">
-                professional focus
-              </p>
-              <p class="text-sm leading-6 text-gray-600 dark:text-gray-300">
-                AI platforms, API gateways, model routing, threat analytics,
-                governance, access control, reliability, and engineering
-                systems that teams can operate.
-              </p>
-            </div>
-            <div class="motion-lift grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
-              <p class="type-label text-gray-600 dark:text-gray-400">
-                personal exploration
-              </p>
-              <p class="text-sm leading-6 text-gray-600 dark:text-gray-300">
-                Agents, MCP tools, local model inference, browser AI, WebGPU,
-                small software products, Kubernetes, home automation, and
-                whatever the homelab needs next.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="mt-20 border-t border-gray-200 pt-12 dark:border-gray-800">
-        <h2
-          class="text-2xl font-semibold text-brand-primary dark:text-white">
-          Technical stack
-        </h2>
-        <dl class="mt-6 divide-y divide-gray-200 dark:divide-gray-800">
-          {
-            stack.map(([title, body], index) => (
-              <div class="motion-rise motion-lift grid gap-2 py-5 md:grid-cols-[12rem_1fr]" style={`--i: ${index}`}>
-                <dt class="font-semibold text-gray-950 dark:text-white">
-                  {title}
-                </dt>
-                <dd class="max-w-full w-full leading-7 text-gray-600 dark:text-gray-300">
-                  {body}
-                </dd>
-              </div>
-            ))
-          }
-        </dl>
-      </section>
-    </div>
-  </Container>
+<Layout title="About Jeremy London" desc="Engineering leadership, AI systems, security and reliability.">
+  <div class="about-notebook">
+    <header class="about-notebook__intro">
+      <div>
+        <p class="section-note">Denver, Colorado</p>
+        <h1>About Jeremy</h1>
+        <p class="about-notebook__lead">I’m an engineering leader and builder working across AI platforms, distributed systems, security and reliability.</p>
+        <p>My career has moved through military communications, aerospace, startups, AI platforms and security. Most of my work connects technical architecture with the teams and operating practices needed to ship it.</p>
+        <a class="ink-link" href="/contact">Get in touch <span aria-hidden="true">→</span></a>
+      </div>
+      <figure class="about-portrait">
+        <Image src={jeremyImg} alt="Jeremy London" width={360} height={360} />
+        <figcaption>Jeremy London / Denver</figcaption>
+      </figure>
+    </header>
+    <section class="notebook-section" id="experience">
+      <div class="notebook-section__heading"><div><p class="section-note">Career</p><h2>Experience</h2></div></div>
+      <div class="about-chapters">
+        {chapters.map((chapter) => (
+          <article>
+            <div><h3>{chapter.company}</h3><p class="about-chapters__role">{chapter.role}</p></div>
+            <p>{chapter.body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section class="notebook-section">
+      <div class="notebook-section__heading"><div><p class="section-note">Working style</p><h2>How I approach systems</h2></div></div>
+      <div class="practice-index">
+        {workingStyle.map((item) => (
+          <div class="practice-index__item"><h3>{item.title}</h3><p>{item.body}</p></div>
+        ))}
+      </div>
+    </section>
+    <section class="notebook-section">
+      <div class="notebook-section__heading"><div><p class="section-note">Tools</p><h2>Technical stack</h2></div></div>
+      <dl class="about-chapters">
+        {stack.map(([title, body]) => <div><dt>{title}</dt><dd>{body}</dd></div>)}
+      </dl>
+    </section>
+    <nav class="about-topics" aria-label="Related topics">
+      {profileTopics.map((topic) => <a class="ink-link" href={topic.href}>{topic.label} →</a>)}
+    </nav>
+  </div>
 </Layout>
