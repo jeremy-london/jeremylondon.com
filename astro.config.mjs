@@ -8,7 +8,6 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import icon from "astro-icon";
-import robotsTxt from "astro-robots-txt";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { remarkReadingTime } from "./remark-reading-time.mjs";
@@ -56,7 +55,6 @@ export default defineConfig({
       },
     }),
     dateOnlySitemapLastmod(),
-    robotsTxt(),
     partytown(),
   ],
 

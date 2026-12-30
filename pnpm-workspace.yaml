@@ -29,3 +29,8 @@ minimumReleaseAgeExclude:
   - '@biomejs/cli-win32-x64@2.6.7'
   - astro@7.4.11
   - sanitize-html@2.18.2
+overrides:
+  # Patch transitive advisories until upstream packages accept the fixed releases.
+  css-what@>=2.0.0 <8.1.0: ^8.1.0
+  domutils@>=1.0.0 <=4.0.2: ^4.1.0
+  postcss-selector-parser@<6.1.6: ^6.1.6
