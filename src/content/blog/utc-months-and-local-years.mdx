@@ -1,0 +1,23 @@
+---
+title: "UTC months and local years"
+excerpt: "A date can land in different archive years depending on which JavaScript method reads it."
+publishDate: "2026-12-21T16:00:00Z"
+category: "web-engineering"
+draft: false
+author: "jeremy-london"
+tags: ["javascript", "dates", "astro"]
+---
+
+~~~js
+const date = new Date('2026-01-01T00:30:00Z')
+
+date.toISOString().slice(0, 7) // '2026-01'
+date.getFullYear()             // depends on the local time zone
+date.getUTCFullYear()          // 2026
+~~~
+
+At UTC minus eight hours, that instant falls on December 31, 2025. `getFullYear()` reads the local calendar year, while `toISOString()` formats the instant in UTC.
+
+The site's [WebMCP index](https://github.com/jeremy-london/jeremylondon.com/blob/main/src/utils/webmcp-core.ts) derives `month` from the ISO string and `year` from `getFullYear()`. Around New Year, those fields can disagree on a machine west of UTC.
+
+For a UTC-based archive, use `getUTCFullYear()` or derive both fields from the ISO string. For a reader-local archive, derive both from the same explicit time zone. A fixture just after midnight on January 1 makes the difference much easier to spot than an ordinary date in June.

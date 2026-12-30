@@ -1,0 +1,26 @@
+---
+title: "Reading time has two values"
+excerpt: "The blog keeps a display estimate and a numeric estimate with a three-minute floor."
+publishDate: "2026-12-02T15:00:00Z"
+category: "web-engineering"
+draft: false
+author: "jeremy-london"
+tags: ["astro", "reading time", "typescript"]
+---
+
+The reading-time helper on this site returns two fields from the same input.
+
+~~~js
+const readingTime = getReadingTime(content)
+
+return {
+  minutesRead: readingTime.text,
+  readingTimeMinutes: Math.max(3, Math.ceil(readingTime.minutes)),
+}
+~~~
+
+`minutesRead` is the library's display string. `readingTimeMinutes` is an integer with a minimum of three. The [remark plugin](https://github.com/jeremy-london/jeremylondon.com/blob/main/remark-reading-time.mjs) places both in Astro's frontmatter during the Markdown build.
+
+The floor is easy to miss when using the numeric value elsewhere. Two short posts can both have a value of three even if their text estimates differ. Sorting by that number alone therefore cannot reliably order the shortest posts by length.
+
+The [WebMCP index](https://github.com/jeremy-london/jeremylondon.com/blob/main/src/utils/webmcp-core.ts) also computes the numeric value from cleaned MDX content. If the archive needs a precise shortest-first sort, it should keep an unrounded estimate or word count for sorting and reserve the floor for display.

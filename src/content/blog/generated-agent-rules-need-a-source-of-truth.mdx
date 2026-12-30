@@ -1,0 +1,28 @@
+---
+title: "The agent file I don't edit"
+excerpt: "A generated instruction file can look authoritative while the next generation quietly replaces it."
+publishDate: "2026-11-19T16:00:00Z"
+category: "developer-tools"
+draft: false
+author: "jeremy-london"
+tags: ["agents", "rulesync", "developer tools"]
+---
+
+The instructions in this repository have an unusual property. Some of the files an agent reads are generated from other files in the same repository.
+
+The source lives in [`.rulesync/`](https://github.com/jeremy-london/jeremylondon.com/tree/main/.rulesync). The generated directories include `.claude/`, `.codex/`, and `.agents/`. The generator configuration is in `rulesync.jsonc`.
+
+That distinction changes where a fix belongs. Editing a generated skill can make the current session behave correctly while leaving the next generation free to overwrite the change.
+
+For an instruction change, the path is short.
+
+~~~sh
+# Edit the relevant file under .rulesync/ first.
+pnpm rulesync
+git diff --stat
+git diff
+~~~
+
+The diff is worth reading across targets. A shared rule can appear in more than one generated file, and a change intended for one agent may affect another. If the behavior really is specific to one tool, keep that scope explicit in the source.
+
+The generator configuration also has deletion enabled. Check the diff for removed files as well as additions before committing. The durable fix is the source change that survives another run of `pnpm rulesync`.

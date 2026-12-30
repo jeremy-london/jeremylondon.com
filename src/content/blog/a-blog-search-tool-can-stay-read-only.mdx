@@ -1,0 +1,27 @@
+---
+title: "A blog search tool can stay read-only"
+excerpt: "The RSS preview exposes search and navigation as separate browser tools with different effects."
+publishDate: "2026-12-11T16:00:00Z"
+category: "agent-workflows"
+draft: false
+author: "jeremy-london"
+tags: ["webmcp", "agents", "rss", "tool calling"]
+---
+
+The [RSS preview's browser script](https://github.com/jeremy-london/jeremylondon.com/blob/main/public/rss/webmcp.js) registers two different operations for a common task. `search_blog_posts` returns matching metadata. `open_blog_archive` navigates the current tab to an archive URL with filters applied.
+
+The distinction is visible in the tool definitions. Search has `readOnlyHint: true` and `untrustedContentHint: true`. Opening the archive has `readOnlyHint: false` because its implementation calls `window.location.assign(url)`.
+
+## What search actually sees
+
+The search function reads the title, description, category, and date from the posts rendered on the RSS preview page. It splits the query into terms and requires every term to match. A term containing `*` is treated as a wildcard pattern; other terms use substring matching.
+
+The tool accepts a category list and year list, sorts by date, and limits the returned posts. The schema caps the limit at 20. The response includes both the total number of matches and the number returned, so a caller can tell when the list was truncated.
+
+There is no full-text search of article bodies in this path. A query that matches a phrase inside an article can still return nothing if that phrase is absent from the visible metadata.
+
+## Navigation has a different contract
+
+The archive tool accepts additional filters, including tag and month, and builds a URL using `URLSearchParams`. Calling it changes the page. A caller that only needs to compare titles can use search and leave the reader where they are.
+
+The script also checks for a secure context and a `registerTool` implementation before registering anything. The ordinary RSS page remains usable when those browser capabilities are unavailable.
