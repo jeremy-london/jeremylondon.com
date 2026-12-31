@@ -1,4 +1,5 @@
 ---
+import Resident from './resident.astro'
 const stops = [
   { key:'paper', title:'Writing', url:'/blog', wall:'#bd5136', roof:'#47334b' },
   { key:'lens', title:'Photography', url:'/photography', wall:'#31758a', roof:'#145062' },
@@ -8,6 +9,7 @@ const stops = [
 ]
 ---
 <div class="village">
+  <Resident />
   <div class="square" aria-hidden="true"></div>
   {stops.map(({ key,title,url,wall,roof })=>
     <a class={'shop '+key} href={url} data-umami-event="village-open" data-umami-event-stop={key} aria-label={title} style={`--wall:${wall};--roof:${roof}`}>
@@ -69,6 +71,11 @@ const stops = [
             : <g><path d="M37 24H51V38H37Z"/><path class="glass" d="M39 26H43V30H39ZM45 26H49V30H45ZM39 32H43V36H39ZM45 32H49V36H45Z"/></g>}
           </g>
         }
+        <g class="fresh" fill="#fffdf7">
+          <path d={key==='lens'?'M10 22V18H29V13H56V18H78V22H54V17H31V22Z':key==='lab'?'M19 27V20H26V15H33V11H55V14H61V19H65V22H58V18H52V15H36V18H29V23H24V27Z':key==='cellar'?'M16 26V21H34V26ZM52 26V21H72V26Z':'M5 40L44 2L83 40H76L44 9L12 40Z'}/>
+          <path class="drift" d="M13 47V43H20V41H36V43H47V40H64V42H74V47H69V50H66V47H28V49H24V47Z"/>
+          <path class="deep" d="M12 79V74H20V72H29V74H34V79ZM52 79V73H62V70H68V73H77V79Z"/>
+        </g>
         <path d="M36 56H52V78H36ZM19 57H32V71H19ZM56 57H69V71H56Z"/>
         <path class="glass" d="M21 59H25V63H21ZM26 59H30V63H26ZM21 64H25V69H21ZM26 64H30V69H26ZM58 59H62V69H58ZM63 59H67V69H63ZM39 59H49V68H39Z"/>
         <path fill="#e9bb72" d="M46 70H49V72H46ZM34 77H54V79H34Z"/>
@@ -162,6 +169,11 @@ const stops = [
   :global([data-season=summer]) .village{--cap:#519876;--ground:#829f56}
   :global([data-season=fall]) .village{--cap:#e67e31;--ground:#c28b4c}
   :global([data-season=spring]) .village{--cap:#ace3af;--ground:#b0d97d}
+  .fresh,.drift,.deep{display:none}
+  :global(.poster[data-powder]) .fresh,
+  :global(.poster:is([data-powder="2"],[data-powder="3"])) .drift,
+  :global(.poster[data-powder="3"]) .deep{display:block;animation:settle .48s steps(5) both}
+  @keyframes settle{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
   .glass{fill:#8fbbcf}
   :global([data-theme=dark]) .glass{fill:#ffdb71;filter:drop-shadow(0 0 3px #ff7518)}
   :global([data-theme=dark]) .bulb{filter:drop-shadow(0 0 2px #fff)}

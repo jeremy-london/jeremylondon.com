@@ -8,6 +8,11 @@ import { mountains } from '@utils/snow'
  </header>
  <div class="sheet">
   <p class="stamp" role="status"></p>
+  <div class="souvenir" hidden>
+   <button type="button" data-umami-event="powder-stamp"></button>
+   <a href="/passport#powder">View passport</a>
+   <span role="status"></span>
+  </div>
   <table aria-label="Mountain conditions and estimated snowfall">
    <thead><tr><th scope="col">Mountain</th><th scope="col">Now</th><th scope="col">Wind</th><th scope="col">24h snow</th></tr></thead>
    <tbody>
@@ -56,6 +61,10 @@ td:last-child{color:var(--notebook-blue-ink);font-weight:800}
 .place{display:flex;align-items:center;gap:clamp(4px,1vw,10px)}
 .place svg{flex:none;width:clamp(26px,8vw,36px);height:auto;border-radius:6px}
 small{display:block;color:var(--notebook-muted);font-weight:500}
+.souvenir:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin:.65rem 0;font-size:.86rem}
+.souvenir button{font-size:.86rem;padding:.6rem 1rem;font-weight:700}
+.souvenir button:disabled{background:var(--sky);color:inherit;cursor:default}
+.souvenir a{display:flex;align-items:center;min-height:44px}
 .retry{padding:0 1em;font-size:.95rem;margin:.8rem 0}
 a{color:var(--notebook-blue-ink);text-underline-offset:.2em}
 .resorts{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:700}
@@ -73,6 +82,7 @@ table[aria-busy=true] tbody{opacity:.4}
 @keyframes fall{to{transform:translateY(10px)}}
 </style>
 <script>
+ import {memory,memories,powder,saveDay} from '@utils/village'
  import {mountains,readBoard,sky} from '@utils/snow'
  const board=document.querySelector<HTMLDialogElement>('#snow-board')!
  const open=document.querySelector<HTMLButtonElement>('[aria-controls=snow-board]')!
@@ -87,21 +97,50 @@ table[aria-busy=true] tbody{opacity:.4}
  let expiry=0
  let timer=0
  let loading=false
+ const souvenir=board.querySelector<HTMLElement>('.souvenir')!
+ const stamp=souvenir.querySelector('button')!
+ const note=souvenir.querySelector('span')!
+ function offer(data:NonNullable<typeof last>){
+  const day=memory(data)
+  souvenir.hidden=!day
+  if(!day)return
+  const label=(id?:number)=>{
+   const saved=id!==undefined
+   const name=mountains[id??day.id][0]
+   stamp.disabled=saved
+   stamp.textContent=saved?'Stamped - '+name:'Stamp '+name+' in my passport'
+   note.textContent=saved?'Powder day saved!':'3+ inches in 24 hours. One stamp per Colorado day.'
+  }
+  const recorded=()=>memories().find(m=>m.date===day.date)?.id
+  try{label(recorded())}catch{label()}
+  stamp.onclick=()=>{
+   if(!memory(data)){souvenir.hidden=true;refresh(true);return}
+   try{saveDay(day);label(recorded())}catch{note.textContent='Couldn’t save the stamp. Check browser storage.'}
+  }
+ }
+ function thaw(){
+  poster.style.removeProperty('--cloud')
+  poster.removeAttribute('data-snow')
+  poster.removeAttribute('data-powder')
+  window.dispatchEvent(new Event('powder-change'))
+ }
  function weather(data:NonNullable<typeof last>){
   const park=data.rows.find(r=>r.id===0)
   const remaining=data.time*1000+7200000-Date.now()
-  if(!park||remaining<=0)return
   clearTimeout(expiry)
+  if(!park||remaining<=0)return thaw()
+  const depth=powder(park.snow)
+  if(depth)poster.dataset.powder=String(depth)
+  else poster.removeAttribute('data-powder')
+  window.dispatchEvent(new Event('powder-change'))
   poster.style.setProperty('--cloud',String(1-park.cloud*.006))
   poster.toggleAttribute('data-snow',sky(park.code)==='Snow')
-  expiry=window.setTimeout(()=>{
-   poster.style.removeProperty('--cloud')
-   poster.removeAttribute('data-snow')
-  },remaining)
+  expiry=window.setTimeout(()=>{thaw();souvenir.hidden=true},remaining)
  }
  function show(data:NonNullable<typeof last>,offline=false){
   const stale=Date.now()/1000-data.time>7200
   weather(data)
+  offer(data)
   table.hidden=false
   table.setAttribute('aria-busy','false')
   retry.hidden=!offline&&!stale
@@ -146,6 +185,7 @@ table[aria-busy=true] tbody{opacity:.4}
   }catch{
    if(cached)show(cached,true)
    else{
+    souvenir.hidden=true
     table.hidden=true
     retry.hidden=false
     status.textContent='No recent readings. Try again or check the resort reports below.'
@@ -155,15 +195,28 @@ table[aria-busy=true] tbody{opacity:.4}
    retry.disabled=false
   }
  }
+ const town=poster.querySelector('.village')!
+ let checked=0
+ function visit(){
+  if(!town.hasAttribute('data-open')||document.hidden||Date.now()-checked<600000)return
+  checked=Date.now()
+  refresh()
+ }
+ new MutationObserver(visit).observe(town,{attributes:true,attributeFilter:['data-open']})
+ visit()
+ window.addEventListener('storage',e=>{
+  if(last&&e.key==='jl:powder-days')offer(last)
+ })
  retry.onclick=()=>refresh(true)
  open.onclick=()=>{
   open.focus({preventScroll:true})
   board.showModal()
-  refresh()
+  if(!table.hidden||Date.now()-checked>60000)refresh()
   timer=window.setInterval(()=>{if(!document.hidden)refresh()},3600000)
  }
  board.onclose=()=>clearInterval(timer)
  document.addEventListener('visibilitychange',()=>{
   if(board.open&&!document.hidden)refresh()
+  else visit()
  })
 </script>

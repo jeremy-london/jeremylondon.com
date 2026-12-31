@@ -17,6 +17,17 @@ import {marks} from '@data/stamps'
     </a>)}
     <div id="seasons"><b>Field guide</b><p>Use the sun or moon in the menu to visit another season. Tap your selection again to follow Colorado time.</p><a href="/#village">Back to the village</a></div>
   </div>
+  <section id="powder">
+   <h2>Powder days</h2>
+   <p>When a mountain gets 3 inches in the <a href="/#village">village snow report</a>, grab a stamp for the snowiest spot. One per Colorado day. These are bonus stamps, so you can finish the passport in July.</p>
+   <ul aria-label="Collected powder days"></ul>
+   <template id="print-day">
+    <li>
+     <svg viewBox="0 0 60 32" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M0 31 21 4 32 18 43 7 60 31ZM11 21 21 8 30 21 22 17 19 21 16 18ZM34 21 43 11 51 23 44 19 40 22 39 19Z"/><path d="M5 3h3v3H5zm27-2h3v3h-3zm21 8h3v3h-3z"/></svg>
+     <b></b><span></span><time></time>
+    </li>
+   </template>
+  </section>
   <section id="grove">
    <h2>One more run?</h2>
    <p role="status" id="hint">One of these trees has ears. Find the fox to open a shortcut.</p>
@@ -36,6 +47,28 @@ import {marks} from '@data/stamps'
  </article>
 </Layout>
 <script>
+ import {memories} from '@utils/village'
+ import {mountains} from '@utils/snow'
+ const sheet=document.querySelector('#powder ul')!
+ const print=document.querySelector<HTMLTemplateElement>('#print-day')!
+ function printDays(){
+  try{
+   const days=memories()
+   sheet.replaceChildren()
+   for(const day of days){
+    const stamp=print.content.cloneNode(true) as DocumentFragment
+    stamp.querySelector('b')!.textContent=mountains[day.id][0]
+    stamp.querySelector('span')!.textContent=day.snow.toFixed(1)+' in / 24h'
+    const date=stamp.querySelector('time')!
+    date.dateTime=day.date
+    date.textContent=day.date
+    sheet.append(stamp)
+   }
+  }catch{sheet.textContent='Enable browser storage to keep powder days.'}
+ }
+ printDays()
+ window.addEventListener('pageshow',printDays)
+ window.addEventListener('storage',e=>{if(e.key==='jl:powder-days')printDays()})
  const hint=document.querySelector('#hint')!
  for(const tree of document.querySelectorAll<HTMLButtonElement>('[data-tree]')){
   tree.onclick=()=>{
@@ -69,7 +102,15 @@ small{display:block;color:#784024;margin-top:.5em}
 #seasons{display:block}
 #seasons a{color:#903400;text-decoration:underline}
 #seasons p{margin:.4em 0}
-#grove{padding-top:2rem}
+#grove,#powder{padding-top:2rem}
+#powder p{max-width:62ch;line-height:1.5}
+#powder a{text-decoration:underline;color:var(--notebook-blue-ink)}
+#powder ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:1rem;margin-top:1rem;list-style:none;padding:0}
+#powder li{justify-self:center;text-align:center;width:100%;max-width:14rem;background:#fff1d3;color:#235677;border:3px double;border-radius:50%;padding:1rem .8rem;rotate:-4deg;font:600 .85rem/1.5 var(--font-mono)}
+#powder li:nth-child(even){color:#923718;rotate:4deg}
+#powder svg{width:4rem;margin:auto;display:block}
+#powder b{font:700 1rem Inter,sans-serif}
+#powder time{display:block}
 .forest{display:grid;grid-template-columns:repeat(6,1fr);--pine:#12645b;--tips:#faf9ef;background:linear-gradient(#75bdbf,#ffd698 48%,#dbedda 48%);margin-top:1rem}
 :global([data-season=fall]) .forest{--pine:#a43618;--tips:#ffb733}
 :global([data-season=summer]) .forest{--tips:#70af4e}
