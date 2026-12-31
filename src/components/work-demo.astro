@@ -1,0 +1,206 @@
+---
+import {latestPosts} from '@utils/content'
+interface Props {kind:'train'|'agent'|'audio'}
+const {kind}=Astro.props
+const titles=kind==='agent'?JSON.stringify(latestPosts.map(({id,data})=>({id,title:data.title}))):undefined
+---
+<work-demo data-kind={kind} data-titles={titles}>
+ {kind==='train' && <>
+  <small>Speed test</small>
+  <span>32 updates on 64 dots. First run downloads the engine. Timing skips setup.</span>
+  <div class="actions">
+   <button value="wasm" data-umami-event="work-cpu">Run CPU</button>
+   <button value="webgpu" data-umami-event="work-gpu">Try GPU</button>
+  </div>
+  {['wasm','webgpu'].map(choice=>
+    <div data-run={choice} hidden>
+     <b></b>
+     <svg viewBox="0 0 240 50" aria-hidden="true">
+      <path d="M0 5H240 M0 25H240 M0 45H240" stroke="var(--notebook-rule)" />
+      <polyline fill="none" stroke="currentColor" stroke-width="3" />
+     </svg>
+     <span></span>
+    </div>
+  )}
+ </>}
+ {kind==='agent' && <>
+  <small>Tool sandbox</small>
+  <span>Try two calls against {latestPosts.length} public titles. Only search has permission.</span>
+  <form>
+   <label>Words in the title<input type="search" maxlength="100" value="context" required /></label>
+   <div class="actions">
+    <button value="search" data-umami-event="work-search">Search</button>
+    <button formnovalidate value="drafts" data-umami-event="work-draft">Try drafts</button>
+   </div>
+  </form>
+ </>}
+ {kind==='audio' && <>
+  <small>Sound check</small>
+  <span>One short A at 440 Hz. Start with the volume low.</span>
+  <div class="actions"><button data-umami-event="work-sound">Play test note</button>
+   <div class="meter" aria-hidden="true">{[2,4,3,5,1,4,2].map((n,i)=><i style={`height:${n*5}px;animation-delay:-${i*.07}s`}></i>)}</div>
+  </div>
+ </>}
+ <output></output>
+ {kind==='agent' && <div class="matches"></div>}
+</work-demo>
+<script>
+  import { benchmark, readTitles } from '@utils/work-demo'
+  import { instrument } from '@utils/playback'
+  import { voice } from '@utils/live-pattern'
+  class WorkDemo extends HTMLElement {
+    stop?: () => void
+    connectedCallback() {
+      const status = this.querySelector('output')!
+      const buttons = Array.from(this.querySelectorAll('button'))
+      const busy = (state: boolean) => {
+        for (const b of buttons) b.disabled = state
+      }
+      if (this.dataset.kind === 'agent') {
+        const posts = JSON.parse(this.dataset.titles!)
+        const matches = this.querySelector('.matches')!
+        this.querySelector('form')!.onsubmit = (event) => {
+          event.preventDefault()
+          const action =
+            (event.submitter as HTMLButtonElement | null)?.value ?? 'search'
+          const results = readTitles(
+            posts,
+            action,
+            this.querySelector('input')!.value,
+          )
+          matches.replaceChildren()
+          if (!results) {
+            status.textContent = 'Denied. This tool has no access to drafts.'
+            return
+          }
+          status.textContent = results.length
+            ? 'Allowed. Showing up to three matches.'
+            : 'No matches. Try “context” or “model”.'
+          for (const post of results) {
+            const a = document.createElement('a')
+            a.href = '/blog/' + post.id + '/'
+            a.textContent = post.title
+            matches.append(a)
+          }
+        }
+      } else if (this.dataset.kind === 'train') {
+        const controller = new AbortController()
+        this.stop = () => controller.abort()
+        const labels = { wasm: 'CPU', webgpu: 'GPU', js: 'JavaScript' }
+        for (const button of buttons)
+          button.onclick = async () => {
+            busy(true)
+            const choice = button.value === 'wasm' ? 'wasm' : 'webgpu'
+            const row = this.querySelector<HTMLElement>(`[data-run="${choice}"]`)!
+            row.hidden = true
+            status.classList.remove('spoken')
+            status.textContent =
+              'Loading the ' + labels[choice] + ' engine and training…'
+            try {
+              const { createTrainer } = await import('@utils/onnx-training')
+              const { provider, ms, train, test, loss } = await benchmark(
+                createTrainer(choice),
+                controller.signal,
+              )
+              if (controller.signal.aborted) return
+              const engine = labels[provider]
+              const fallback = choice !== provider
+              row.querySelector('b')!.textContent =
+                (fallback ? labels[choice] + ' fallback to ' : '') +
+                engine +
+                ' - ' +
+                ms.toFixed(2) +
+                ' ms'
+              row
+                .querySelector('polyline')!
+                .setAttribute(
+                  'points',
+                  loss
+                    .map((n, i) => `${i * 30},${45 - (40 * n) / loss[0]}`)
+                    .join(' '),
+                )
+              row.querySelector('span')!.textContent =
+                `Loss ${loss[0].toFixed(2)} to ${loss[loss.length - 1].toFixed(2)}. Trained on 64 dots (${Math.round(train * 100)}% correct). Tested on 128 new dots (${Math.round(test * 100)}% correct).`
+              row.hidden = false
+              status.textContent =
+                row.querySelector('b')!.textContent +
+                ' ' +
+                row.querySelector('span')!.textContent
+              status.classList.add('spoken')
+            } catch {
+              status.textContent =
+                'Couldn’t load the training demo. Check your connection and try again.'
+            } finally {
+              busy(false)
+            }
+          }
+      } else {
+        let timer = 0
+        const finish = (message: string) => {
+          clearTimeout(timer)
+          player.stop()
+          busy(false)
+          this.removeAttribute('data-playing')
+          status.textContent = message
+        }
+        const player = instrument(() =>
+          finish('Playback interrupted. Tap to retry.'),
+        )
+        this.stop = () => finish('')
+        buttons[0].onclick = async () => {
+          busy(true)
+          status.textContent = 'Starting audio…'
+          try {
+            const ctx = await player.start()
+            if (!ctx) return
+            const bus = ctx.createGain()
+            bus.connect(ctx.destination)
+            const start = ctx.currentTime
+            voice(ctx, bus, 0, 69, start + 0.03)
+            this.setAttribute('data-playing', '')
+            status.textContent = 'Audio running. Playing one note.'
+            timer = window.setTimeout(() => {
+              const elapsed = Math.round((ctx.currentTime - start) * 1000)
+              finish(
+                elapsed > 0
+                  ? `Audio clock advanced ${elapsed} ms. Didn’t hear it? Check volume and Bluetooth output.`
+                  : 'Audio clock stalled. Tap to retry.',
+              )
+            }, 700)
+          } catch {
+            finish(
+              'Audio didn’t start. Check browser permissions and tap to retry.',
+            )
+          }
+        }
+      }
+    }
+    disconnectedCallback() {
+      this.stop?.()
+    }
+  }
+  customElements.define('work-demo', WorkDemo)
+</script>
+<style>
+ work-demo{display:block;margin-block:1.5rem;line-height:1.45;font-size:1rem;overflow-wrap:anywhere}
+ work-demo small{display:flex;align-items:center;gap:.6rem;margin-bottom:.55rem}
+ small::before{content:"";width:1.2rem;height:.8rem;background:repeating-linear-gradient(110deg,#ff742f 0 4px,transparent 4px 7px)}
+ .actions,.meter{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+ .actions{margin-top:.8rem}
+ button,input{min-height:44px;font:inherit;border:1px solid currentColor;padding:.45rem .8rem;color:inherit;background:transparent}
+ button{border-radius:2rem;font-weight:650;cursor:pointer}
+ button:first-child{background:#ff793a;color:#181314;border-color:transparent}
+ button:hover:enabled{background:var(--notebook-ink);color:var(--notebook-paper)}
+ button:disabled{opacity:.65;cursor:progress}
+ label{display:block;margin-top:.85rem;font-weight:600}
+ input{display:block;width:100%;min-width:0;border-radius:.5rem;margin-top:.25rem;font-weight:400}
+ output:not(:empty),[data-run]:not([hidden]){display:block;margin-top:.8rem}
+ .spoken{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .matches :global(a){display:block;font-size:.96rem}
+ b{font:600 .9rem var(--font-mono)}
+ svg{width:100%;color:var(--notebook-blue-ink);display:block;margin:.3rem 0}
+ .meter{gap:3px}
+ i{width:4px;display:block;background:currentColor;transform:scaleY(.3)}
+ [data-playing] i{animation:wave .26s infinite alternate;background:#ff793a}
+ @keyframes wave{to{transform:scaleY(1)}}
+</style>
