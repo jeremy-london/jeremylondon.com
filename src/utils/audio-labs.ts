@@ -1,3 +1,5 @@
+import { resumeAudio } from './playback'
+
 // Interpolate FFT power between neighboring triangles spaced on the Mel scale.
 export function mel(bins: Float32Array, rate: number) {
   const bands = Array<number>(40).fill(0)
@@ -181,7 +183,7 @@ export function microphone() {
     const id = generation
     const audio = new AudioContext()
     context = audio
-    await audio.resume()
+    await resumeAudio(audio)
     if (id !== generation) return
     const input = await navigator.mediaDevices.getUserMedia({
       audio: {
@@ -200,6 +202,12 @@ export function microphone() {
     input.getAudioTracks()[0].addEventListener('ended', () => {
       if (id === generation) onEnd()
     })
+    // The OS may change audio routes while permission is pending.
+    await resumeAudio(audio)
+    if (id !== generation) return
+    audio.onstatechange = () => {
+      if (id === generation && audio.state !== 'running') onEnd()
+    }
     const analyser = audio.createAnalyser()
     analyser.fftSize = size
     analyser.smoothingTimeConstant = 0

@@ -75,6 +75,7 @@ const { heading: Heading = 'h3' } = Astro.props
  }
 </style>
 <script>
+ import {instrument} from '@utils/playback'
  import {emptyPattern,formatPattern,noteName,parsePattern,tracks,voice,stepSeconds} from '@utils/live-pattern'
  for(const desk of document.querySelectorAll<HTMLElement>('.loops')){
   const find=(name:string)=>desk.querySelector<HTMLButtonElement>('[data-'+name+']')!
@@ -87,6 +88,10 @@ const { heading: Heading = 'h3' } = Astro.props
   let grid=emptyPattern(),bank=0,key=40,current=-1,dirty=false
   const muted=tracks.map(()=>false)
   let audio:AudioContext|undefined, master:GainNode|undefined, timer=0
+  const player=instrument(()=>{
+    stop()
+    status.textContent='Sound interrupted. Tap Play loop to continue.'
+  })
   const timers=new Set<number>()
   function marker(index:number){
     current=index
@@ -119,25 +124,26 @@ const { heading: Heading = 'h3' } = Astro.props
     window.clearInterval(timer)
     timers.forEach(id=>{clearTimeout(id)})
     timers.clear()
-    void audio?.close()
+    player.stop()
     audio=master=undefined
     marker(-1)
     toggle.textContent='Play loop'
     status.textContent='Stopped. Your pattern is still here.'
   }
   toggle.onclick=async()=>{
-    if(audio){stop();return}
+    if(player.active){stop();return}
     if(!grid.some((row,t)=>!muted[t]&&row.some(v=>v!==null))){status.textContent='Add a sound on an unmuted track first.';return}
     try{
-      const ctx=audio=new AudioContext()
       toggle.textContent='Stop loop'
-      await ctx.resume()
-      if(audio!==ctx)return
+      status.textContent='Starting audio…'
+      const ctx=await player.start()
+      if(!ctx)return
+      audio=ctx
       const bus=master=ctx.createGain()
       bus.gain.value=range('volume').valueAsNumber/100
       bus.connect(ctx.destination)
       let next=ctx.currentTime+.045,index=0
-      function schedule(){
+      const schedule=()=>{
         if(next<ctx.currentTime)next=ctx.currentTime+.01
         while(next<ctx.currentTime+.09){
           const position=index
@@ -202,7 +208,7 @@ const { heading: Heading = 'h3' } = Astro.props
   desk.closest('dialog')?.addEventListener('close',stop)
   desk.closest('dialog')?.addEventListener('stop-loop',stop)
   window.addEventListener('pagehide',stop)
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&audio)stop()})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&player.active)stop()})
   render()
  }
 </script>

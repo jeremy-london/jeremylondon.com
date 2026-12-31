@@ -1,5 +1,6 @@
 import { arrange, grooves, quantize, scale } from './jam'
 import { voice } from './live-pattern'
+import { instrument } from './playback'
 
 export function setupJam(gig: HTMLDialogElement) {
   const find = <T extends HTMLElement = HTMLButtonElement>(
@@ -33,6 +34,10 @@ export function setupJam(gig: HTMLDialogElement) {
     frame = 0,
     timer = 0
   let snare: AudioBuffer | undefined
+  const player = instrument(() => {
+    stop()
+    status.textContent = 'Sound interrupted. Tap a note to restart.'
+  })
   const duration = () => 15 / groove.bpm
   function flash(i: number) {
     const options = { duration: 330, easing: 'ease-out' }
@@ -133,14 +138,20 @@ export function setupJam(gig: HTMLDialogElement) {
     gig.removeAttribute('data-loud')
     disarm()
     band.textContent = 'Start band'
-    if (ctx) void ctx.close()
+    player.stop()
     ctx = bus = snare = undefined
     status.textContent = 'Ready when you are.'
   }
-  function begin() {
+  async function begin() {
     try {
+      const audio = await player.start()
+      if (!audio) return false
+      if (!gig.open || document.hidden) {
+        stop()
+        return false
+      }
       if (!ctx) {
-        const audio = (ctx = new AudioContext())
+        ctx = audio
         bus = audio.createGain()
         bus.gain.value = volume.valueAsNumber / 100
         bus.connect(audio.createDynamicsCompressor()).connect(audio.destination)
@@ -156,12 +167,6 @@ export function setupJam(gig: HTMLDialogElement) {
             (0.17 * (Math.random() * 2 - 1) + 0.07 * Math.sin(t * 1150)) *
             Math.exp(-t * 28)
         }
-        void audio.resume().catch(() => {
-          if (audio === ctx) {
-            stop()
-            status.textContent = 'Sound blocked. Tap to retry.'
-          }
-        })
       }
       if (!running && !desk.open) {
         running = true
@@ -182,8 +187,8 @@ export function setupJam(gig: HTMLDialogElement) {
       return false
     }
   }
-  function play(i: number) {
-    if (!gig.open || document.hidden || !begin() || !ctx) return
+  async function play(i: number) {
+    if (!gig.open || document.hidden || !(await begin()) || !ctx) return
     flash(i)
     lead(i, ctx.currentTime)
     window.dispatchEvent(
@@ -208,16 +213,16 @@ export function setupJam(gig: HTMLDialogElement) {
   band.onclick = () => {
     leaveDesk()
     if (running) stop()
-    else begin()
+    else void begin()
   }
-  record.onclick = () => {
+  record.onclick = async () => {
     leaveDesk()
     if (recording) {
       disarm()
       status.textContent = 'Solo over your loop. Tap Loop my notes to add more.'
       return
     }
-    if (!begin()) return
+    if (!(await begin())) return
     recording = true
     record.setAttribute('aria-pressed', 'true')
     record.textContent = 'Finish loop'
@@ -240,7 +245,7 @@ export function setupJam(gig: HTMLDialogElement) {
       styles.forEach(
         (el) => void el.setAttribute('aria-pressed', String(el === button)),
       )
-      begin()
+      void begin()
     }
   })
   volume.oninput = () => {
@@ -300,6 +305,7 @@ export function setupJam(gig: HTMLDialogElement) {
   gig.onclose = () => {
     stop()
     desk.open = false
+    gig.dispatchEvent(new Event('stop-loop'))
   }
   new MutationObserver(() => {
     if (!night() && gig.open) gig.close()

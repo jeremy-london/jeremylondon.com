@@ -65,6 +65,7 @@ it('releases a microphone granted after cancelling a pending request', async () 
   vi.stubGlobal(
     'AudioContext',
     class {
+      state = 'running'
       resume = async () => {}
       close = close
     },

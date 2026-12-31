@@ -94,6 +94,7 @@ import {soundBands} from '@utils/sound-learning'
 
 </style>
 <script>
+  import {resumeAudio} from '@utils/playback'
   import {progress as labProgress} from '@utils/analytics'
   import {duplicateClass,validationSummary} from '@utils/sample-clusters'
   import { pulse,extract,train,classify } from '@utils/sound-learning'
@@ -226,12 +227,17 @@ import {soundBands} from '@utils/sound-learning'
           busy=true
           update()
           status.textContent='Allow microphone access in your browser. Stay quiet for one second.'
-          await context.resume()
+          await resumeAudio(context)
           if(session!==generation)return
           const source=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,autoGainControl:false,echoCancellation:false}})
           if(session!==generation){source.getTracks().forEach(t=>t.stop());return}
           stream=source
           stream.getAudioTracks()[0].onended=()=>{if(session===generation)off('Microphone disconnected. Reconnect and enable it again.')}
+          await resumeAudio(context)
+          if(session!==generation)return
+          context.onstatechange=()=>{
+            if(session===generation&&context?.state!=='running')off('Microphone interrupted. Tap Enable microphone to try again.')
+          }
           const analyser=context.createAnalyser()
           analyser.fftSize=4096
           analyser.smoothingTimeConstant=0

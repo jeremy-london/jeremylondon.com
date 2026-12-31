@@ -110,6 +110,7 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
   }
 </style>
 <script>
+  import {instrument} from '@utils/playback'
   const root=document.querySelector<HTMLElement>('.strings')!
   const wires=Array.from(root.querySelectorAll<HTMLElement>('.wire')).reverse()
   const cells=Array.from(root.querySelectorAll<HTMLButtonElement>('.cell'))
@@ -121,7 +122,10 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
   const open=[40,45,50,55,59,64]
   const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']
   let string=0
-  let audio:AudioContext|undefined
+  const player=instrument(()=>{
+    mute()
+    status.textContent='Sound interrupted. Tap a fret to play again.'
+  })
   let source:AudioBufferSourceNode|undefined
   let generation=0
   function pitch(){
@@ -162,32 +166,32 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
     const wave=vibration(hz,48000,1152)
     root.querySelector('[data-wave]')!.setAttribute('d',Array.from(wave,(v,i)=>(i?'L':'M')+(i*480/1152).toFixed(1)+' '+(56-v*200).toFixed(1)).join(''))
   }
-  function mute(){
+  function mute(release=true){
     generation++
     source?.stop()
     source=undefined
+    if(release)player.stop()
     stop.disabled=true
   }
   async function pluck(){
-    mute()
+    mute(false)
     const id=generation
     const {name,hz}=pitch()
     try{
-      audio??=new AudioContext()
-      await audio.resume()
-      if(generation!==id)return
+      const audio=await player.start()
+      if(!audio||generation!==id)return
       const node=audio.createBufferSource()
       const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate)
       buffer.getChannelData(0).set(vibration(hz,audio.sampleRate,buffer.length))
       node.buffer=buffer
       node.connect(audio.destination)
-      node.onended=()=>{node.disconnect();if(source===node){source=undefined;stop.disabled=true}}
+      node.onended=()=>{node.disconnect();if(source===node){source=undefined;stop.disabled=true;player.stop()}}
       source=node
       node.start()
       stop.disabled=false
       status.textContent=name+' - '+hz.toFixed(2)+' Hz. Ready to place on the lead or bass track.'
       wires[string].querySelector('span')?.animate([0,4,-3,2,-1,0].map(y=>({transform:'translateY('+y+'px)'})),{duration:320})
-    }catch{status.textContent='Audio unavailable. You can still explore pitch with the fret slider and waveform.'}
+    }catch{if(id===generation){mute();status.textContent='Sound blocked. Check media volume and tap a fret to retry.'}}
   }
   cells.forEach((cell,index)=>{
     cell.onclick=()=>{
@@ -224,6 +228,6 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
   play.onclick=()=>void pluck()
   stop.onclick=()=>{mute();status.textContent='Muted.'}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)mute()})
-  window.addEventListener('pagehide',()=>{mute();void audio?.close();audio=undefined})
+  window.addEventListener('pagehide',()=>mute())
   redraw()
 </script>
