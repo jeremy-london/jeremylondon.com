@@ -152,11 +152,15 @@
   .point-actions button:disabled{opacity:.5;cursor:default}
   [data-page]{font:500 .85rem var(--font-mono)}
   [data-editor] [hidden]{display:none}
+  .training-lab{--plot-accent:#5895cd}
+  :global(html[data-season=spring]) .training-lab{--plot-accent:#eb7298}
+  :global(html[data-season=summer]) .training-lab{--plot-accent:#18a88c}
+  :global(html[data-season=fall]) .training-lab{--plot-accent:#ed6e27}
   .training-lab h2{font:700 clamp(1.45rem,3vw,2.3rem)/1.12 var(--font-sans);letter-spacing:-.045em;margin:3rem 0 1.25rem}
   .training-lab h2:first-child{margin-top:0}
   progress{width:100%;height:.6rem;accent-color:#ff6019;margin:.5rem 0 1rem}
   .trace{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:1.4rem}
-  .trace canvas{background:radial-gradient(circle at 50% 50%,#2a3139,#131316);width:100%;height:400px;border-radius:.65rem;cursor:crosshair}
+  .trace canvas{background:#131316 radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--plot-accent) 18%,#17171c),#131316);width:100%;height:400px;border-radius:.65rem;cursor:crosshair}
   .trace label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:.85rem}
   [data-retrain]{margin-top:.9rem}
   .trace input{flex-basis:100%;min-width:0;accent-color:#e54b00;padding:0}
@@ -249,7 +253,27 @@
     let yaw = -.65
     let pitch = .57
     let drag: { x: number; y: number; id: number } | null = null
-    const colors = ['#dc5308', '#0396a7']
+    // Prepare the ramp once per palette, outside the per-cell drawing loops.
+    function readPalette() {
+      const dark=document.documentElement.dataset.theme==='dark'
+      const style=getComputedStyle(root)
+      const token=(name:string)=>style.getPropertyValue(name).trim()
+      const orange=dark?[255,139,66]:[249,114,41]
+      const teal=dark?[54,219,206]:[17,175,191]
+      const ramp=Array.from({length:256},(_,i)=>{
+        const rgb=orange.map((v,j)=>Math.round(v+(teal[j]-v)*i/255))
+        return 'rgb('+rgb.join(',')+')'
+      })
+      return {
+        ramp,
+        dots:dark?['#ff9953','#57eadb']:['#bd4400','#007783'],
+        ink:token('--notebook-ink'),
+        axis:token('--notebook-muted'),
+        paper:token('--notebook-paper'),
+        wash:dark ? .21 : .29
+      }
+    }
+    let palette=readPalette()
     const maxEpoch = 600
     const milestone = (action:'start'|'complete'|'error') => {
       window.dispatchEvent(new CustomEvent('lab-progress',{detail:{action,engine:trainer?.provider ?? engine.value}}))
@@ -296,10 +320,7 @@
       const side = Math.min(w - 50, h - 42)
       return { x: (w - side) / 2, y: (h - side) / 2, side }
     }
-    const mix = (p: number) => {
-      const a = [249, 114, 41], b = [21, 179, 213]
-      return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * p)).join(',')})`
-    }
+    const mix = (p: number) => palette.ramp[Math.round(p*255)]
     const drawSamples = () => {
       const { w, h } = size(samplesCanvas, sampleCtx)
       if (w < 60 || h < 60) return
@@ -308,11 +329,11 @@
       for (let i = 0; i < 30; i++) for (let j = 0; j < 30; j++) {
         const p = predict(model, -1 + (i + .5) / 15, 1 - (j + .5) / 15)
         sampleCtx.fillStyle = mix(p)
-        sampleCtx.globalAlpha = .32
+        sampleCtx.globalAlpha = palette.wash
         sampleCtx.fillRect(box.x + i * cell, box.y + j * cell, cell + .5, cell + .5)
       }
       sampleCtx.globalAlpha = 1
-      sampleCtx.strokeStyle = '#495581'
+      sampleCtx.strokeStyle = palette.axis
       sampleCtx.lineWidth = 1
       sampleCtx.strokeRect(box.x, box.y, box.side, box.side)
       const radius = Math.max(2, Math.min(4.5, box.side / Math.sqrt(samples.length) * .24))
@@ -322,7 +343,7 @@
         sampleCtx.beginPath()
         if (s.label) sampleCtx.arc(x, y, radius, 0, Math.PI * 2)
         else sampleCtx.rect(x-radius, y-radius, radius*2, radius*2)
-        sampleCtx.fillStyle = colors[s.label]
+        sampleCtx.fillStyle = palette.dots[s.label]
         sampleCtx.fill()
         sampleCtx.strokeStyle = '#061230'
         sampleCtx.stroke()
@@ -331,7 +352,7 @@
         const s=samples[selected]
         sampleCtx.beginPath()
         sampleCtx.arc(box.x+(s.x+1)*box.side/2,box.y+(1-s.y)*box.side/2,radius+4,0,2*Math.PI)
-        sampleCtx.strokeStyle='#171315'
+        sampleCtx.strokeStyle=palette.ink
         sampleCtx.lineWidth=3
         sampleCtx.stroke()
       }
@@ -348,8 +369,8 @@
         sampleCtx.lineWidth = 2
         sampleCtx.stroke()
       }
-      sampleCtx.fillStyle = '#1a3050'
-      sampleCtx.font = '12px Inter, sans-serif'
+      sampleCtx.fillStyle = palette.ink
+      sampleCtx.font = '600 13px Inter, sans-serif'
       sampleCtx.fillText('x', box.x + box.side + 7, box.y + box.side)
       sampleCtx.fillText('y', box.x - 12, box.y + 9)
     }
@@ -401,12 +422,22 @@
         modelCtx.beginPath()
         modelCtx.moveTo(origin.x, origin.y)
         modelCtx.lineTo(end.x, end.y)
-        modelCtx.strokeStyle = '#495581'
-        modelCtx.lineWidth = 1
+        // A contrasting halo keeps the labels readable over the tilted mesh.
+        modelCtx.strokeStyle = palette.paper
+        modelCtx.lineWidth = 3
         modelCtx.stroke()
-        modelCtx.fillStyle = '#1a3050'
-        modelCtx.font = 'italic 14px Inter, sans-serif'
-        modelCtx.fillText(text, end.x + 4, end.y - 4)
+        modelCtx.strokeStyle = palette.axis
+        modelCtx.lineWidth = 1.25
+        modelCtx.stroke()
+        const tx=Math.max(5,Math.min(w-16,end.x+4))
+        const ty=Math.max(16,Math.min(h-8,end.y-4))
+        modelCtx.font = 'italic 600 14px Inter, sans-serif'
+        modelCtx.lineJoin = 'round'
+        modelCtx.strokeStyle = palette.paper
+        modelCtx.lineWidth = 4
+        modelCtx.strokeText(text,tx,ty)
+        modelCtx.fillStyle = palette.ink
+        modelCtx.fillText(text,tx,ty)
       }
     }
     const drawNetwork = () => {
@@ -671,6 +702,12 @@
         drawSamples()
       })
     }
+    const appearance=new MutationObserver(()=>{
+      palette=readPalette()
+      drawSamples()
+      drawModel()
+    })
+    appearance.observe(document.documentElement,{attributeFilter:['data-theme','data-season']})
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(()=>render())
     if(!observer)window.addEventListener('resize',()=>render())
     const visibility = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries=>{

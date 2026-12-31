@@ -58,28 +58,10 @@ const workingStyle = [
   },
 ]
 
-const profileTopics = [
-  {
-    label: 'Denver, Colorado',
-    href: '/blog?q=Denver',
-  },
-  {
-    label: 'AI platforms',
-    href: '/blog?category=advance-deep-learning',
-  },
-  {
-    label: 'security',
-    href: '/blog?category=security-trust',
-  },
-  {
-    label: 'distributed systems',
-    href: '/blog?category=ai-operations',
-  },
-]
 ---
 
 <Layout title="About Jeremy London" desc="Engineering leadership, AI systems, security and reliability.">
-  <AlpineTitle title="About me" />
+  <AlpineTitle scene="photo" title="About me" />
   <div class="about-notebook">
     <header class="about-notebook__intro">
       <div>
@@ -120,8 +102,5 @@ const profileTopics = [
         {stack.map(([title, body]) => <div><dt>{title}</dt><dd>{body}</dd></div>)}
       </dl>
     </section>
-    <nav class="about-topics" aria-label="Related topics">
-      {profileTopics.map((topic) => <a class="ink-link" href={topic.href}>{topic.label}</a>)}
-    </nav>
   </div>
 </Layout>

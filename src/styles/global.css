@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./seasonal-content.css";
 
 @plugin "@tailwindcss/typography";
 

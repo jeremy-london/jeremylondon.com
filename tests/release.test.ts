@@ -21,3 +21,16 @@ it('preserves guitar tab columns inside the vertically resizable editor', () => 
     /textarea\[wrap="off"\]\s*\{[^}]*white-space: pre;/,
   )
 })
+
+it('shows balanced project destinations without a directory tooltip', () => {
+  const bar = read('components/lab-navigation.astro')
+  expect(bar).not.toContain('Browse and search all')
+  expect(bar).not.toMatch(/\.previous em\s*\{display:none/)
+  expect(bar).not.toMatch(/\.next em\s*\{display:none/)
+})
+it('keeps the narrow menu chevron independent of text baselines', () => {
+  expect(read('components/navbar.astro')).not.toContain('⌄')
+  expect(read('styles/field-notes.css')).toMatch(
+    /\.site-menu nav a \{[^}]*border-radius/,
+  )
+})

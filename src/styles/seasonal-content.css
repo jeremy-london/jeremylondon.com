@@ -1,0 +1,116 @@
+/* Article furniture and interactive notebooks use the current season's ink. */
+.reader-shell .reader-content {
+  --tw-prose-counters: var(--reader-muted);
+  --tw-prose-bullets: var(--reader-accent);
+  --tw-prose-hr: var(--reader-line);
+  --tw-prose-quotes: var(--reader-ink);
+  --tw-prose-quote-borders: var(--reader-accent);
+  --tw-prose-captions: var(--reader-muted);
+  --tw-prose-th-borders: var(--notebook-rule);
+  --tw-prose-td-borders: var(--reader-line);
+}
+.reader-shell .reader-header::before {
+  background: radial-gradient(ellipse at 25% 45%,color-mix(in srgb,var(--sky) 55%,transparent),transparent 68%);
+}
+.reader-shell .reader-tags a,
+.reader-shell :is(.text-gray-500,.text-gray-600) {
+  color: var(--reader-muted);
+  border-color: var(--notebook-rule);
+}
+.reader-shell :is(.text-gray-800,.text-gray-950) {color:var(--reader-ink)}
+.reader-shell .reader-related a {border-color:var(--reader-line)}
+.reader-shell .reader-post-navigation a:not(.reader-post-link),
+.reader-shell :is(.reader-post-link,.reader-related a):is(:hover,:focus-visible) span,
+.reader-shell .reader-tags a:is(:hover,:focus-visible) {
+  color:var(--reader-accent);
+  text-decoration-color:currentColor;
+  border-color:currentColor;
+}
+.reader-demo {
+  color:var(--notebook-ink);
+  background:linear-gradient(140deg,var(--sky),var(--panel) 70%);
+  border:1px solid var(--notebook-rule);
+  overflow-x:auto;
+}
+.reader-demo .text-black {color:inherit}
+.reader-demo .opacity-40 {opacity:1;color:var(--notebook-muted)}
+.reader-demo input {
+  background:var(--panel);
+  color:var(--notebook-ink);
+  border-color:var(--notebook-muted);
+}
+.reader-demo input:disabled {
+  opacity:1;
+  background:var(--sky);
+  border-color:var(--notebook-rule);
+}
+
+/* Use paper for lesson text. Preserve fixed contrast inside instrument displays. */
+.site-main.project :is(.glide,.rush,.winter,.finder,.cellar,.vs,signal-studio) {
+  --dim:var(--notebook-muted);
+  --accent:var(--notebook-blue-ink);
+  --hot:var(--notebook-blue-ink);
+  --sun:var(--notebook-blue-ink);
+  --fire:var(--notebook-blue-ink);
+  --paper:var(--notebook-ink);
+  color:var(--notebook-ink);
+  background:transparent;
+  border-color:var(--notebook-rule);
+}
+.site-main.project :is(.glide p,.rush p,.rush dt,.rush .legend,.finder form p,.cellar .fine,.cellar li p,.cellar [data-effect],.vs p,signal-studio p) {
+  color:var(--notebook-muted);
+}
+.site-main.project :is(.glide .bench,.glide .edit,.glide details,.rush section,.rush td,.rush th,.winter .steps,.winter .commentary,.winter td,.winter th,.cellar li) {
+  border-color:var(--notebook-rule);
+}
+.site-main.project .cellar textarea,
+.site-main.project .glide button,
+.site-main.project .vs :is(button,[data-classes] input),
+.site-main.project signal-studio :is(button,input) {
+  color:var(--notebook-ink);
+  background:var(--panel);
+  border-color:var(--notebook-muted);
+}
+.site-main.project .glide button:is(:hover,[aria-pressed=true]) {
+  background:var(--sky);
+  border-color:var(--fire);
+}
+body.site-body .site-main.project .rush button:is([aria-pressed=true],[data-final]:enabled,:hover:not(:disabled)),
+.site-main.project .finder :is(input:checked+span,button[type=submit]),
+.site-main.project .winter button,
+.site-main.project .cellar button[type=submit],
+.site-main.project .vs button.primary,
+.site-main.project signal-studio button:is(.primary,.live,:hover:enabled) {
+  background:var(--orange);
+  border-color:var(--orange);
+  color:var(--print);
+}
+.site-main.project .rush .plot {
+  --hot: #ff823f;
+  color:var(--cream);
+  background-color:var(--print);
+}
+.site-main.project .glide .plot {
+  --fire:#ff9955;
+  padding:clamp(.6rem,2vw,1.4rem);
+  background:var(--print);
+  border-radius:1rem;
+}
+.site-main.project .glide .plot p {color:var(--cream)}
+.site-main.project .winter .station :is(a,button,select,summary):focus-visible {outline-color:var(--notebook-ink)}
+.site-main.project .winter strong {color:var(--notebook-ink)}
+.site-main.project .winter .chart {
+  background-image:linear-gradient(var(--notebook-rule) 1px,transparent 1px);
+  border-color:var(--notebook-rule);
+}
+.site-main.project .winter :is([data-history],[data-actual]) {stroke:var(--notebook-ink)}
+.site-main.project .winter [data-trend] {stroke:var(--sun)}
+.site-main.project .winter [data-repeat] {stroke:light-dark(#145275,#b9dcff)}
+.site-main.project .winter :is(.repeat,td:first-of-type) {color:light-dark(#145275,#b9dcff)}
+.site-main.project .winter .poster svg>path:last-of-type {stroke:var(--notebook-ink)}
+.site-main.project .finder figure,
+.site-main.project .vs.streaming .workspace>div:first-child {background:var(--notebook-paper)}
+.site-main.project .cellar canvas {background-color:var(--print)}
+.site-main.project :is(.vs,signal-studio) {background:var(--panel);border:1px solid var(--notebook-rule)}
+.site-main.project :is(.vs aside,.vs .result,signal-studio .scope,signal-studio .track) {background:var(--sky)}
+.site-main.project :is(.vs [data-balance],.vs [data-check],signal-studio small,signal-studio .track label,signal-studio summary,signal-studio [data-status],signal-studio [data-result]) {color:var(--notebook-blue-ink)}

@@ -324,7 +324,7 @@ const BackPropagation = () => {
   return (
     <div
       id="backpropInteractiveInputs" // unique to avoid collisions
-      className="grid-rows-auto mb-4 grid grid-cols-4 place-items-center gap-2 rounded-md bg-[#e9e9e9] p-4 text-[#d0d0d0] sm:gap-4 md:grid-cols-[2fr_1fr_1fr_1fr_0.8fr] dark:bg-[#292929] dark:text-[#f5f2f0]"
+      className="grid-rows-auto mb-4 grid grid-cols-4 place-items-center gap-2 rounded-md reader-demo p-4 sm:gap-4 md:grid-cols-[2fr_1fr_1fr_1fr_0.8fr]"
     >
       {/* Input Layer */}
       <div className="col-span-4 text-center sm:col-span-2">

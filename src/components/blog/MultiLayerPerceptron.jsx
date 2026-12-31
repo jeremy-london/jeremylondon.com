@@ -264,7 +264,7 @@ const MultiLayerPerceptron = () => {
   return (
     <div
       id="interactiveInputs"
-      className="mb-4 grid grid-cols-1 grid-rows-16 place-items-center gap-2 rounded-md bg-[#e9e9e9] p-1 text-[#d0d0d0] sm:grid-cols-[2fr_auto] sm:grid-rows-8 sm:gap-8 sm:p-6 dark:bg-[#292929] dark:text-[#f5f2f0]"
+      className="mb-4 grid grid-cols-1 grid-rows-16 place-items-center gap-2 rounded-md reader-demo p-1 sm:grid-cols-[2fr_auto] sm:grid-rows-8 sm:gap-8 sm:p-6"
     >
       <div className="sm:bg-transparent"></div>
 

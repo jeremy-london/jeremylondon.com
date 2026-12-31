@@ -164,7 +164,7 @@ const SingleNeuron = () => {
       id="singleNeuronInteractiveInputs"
       className={
         (uiReady ? '' : 'hidden ') +
-        'mb-4 grid grid-cols-[2fr_3fr] grid-rows-[2fr_1fr] gap-2 rounded-md bg-[#e9e9e9] pt-4 pr-2 pb-4 pl-2 text-[#d0d0d0] sm:gap-4 sm:pr-0 sm:pl-12 lg:pl-28 dark:bg-[#292929] dark:text-[#f5f2f0]'
+        'mb-4 grid grid-cols-[2fr_3fr] grid-rows-[2fr_1fr] gap-2 rounded-md reader-demo pt-4 pr-2 pb-4 pl-2 sm:gap-4 sm:pr-0 sm:pl-12 lg:pl-28'
       }
     >
       <div className="bg-transparent"></div>

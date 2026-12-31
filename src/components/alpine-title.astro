@@ -1,7 +1,7 @@
 ---
 import Cabin from './cabin.astro'
-interface Props { title: string }
-const {title}=Astro.props
+interface Props { title: string; scene?: "photo" | "mail" }
+const {title,scene}=Astro.props
 ---
 <header class="trailhead">
   <div class="trail-copy">
@@ -9,5 +9,63 @@ const {title}=Astro.props
   </div>
   <div class="trail-range" aria-hidden="true"></div>
   <div class="trail-sun" aria-hidden="true"></div>
-  <div class="trail-wire" aria-hidden="true"><i><Cabin index={title.length%3}/></i></div>
+  {scene ? <div class="souvenir" aria-hidden="true">
+    {scene==='photo' ? (
+      <svg class="snapshot" viewBox="0 0 184 122" fill="#18151d">
+        <g class="print">
+          <path fill="#fff6dd" d="M89 4h75v85H89z"/>
+          <path fill="#6eb9cd" d="M94 9h65v62H94z"/>
+          <circle cx="138" cy="27" r="11" fill="#ffb03a"/>
+          <path d="m94 59 19-33 13 21 12-9 21 19v14H94z" fill="#243757"/>
+          <path d="m100 48 13-22 13 21-11-8-3 4-3-5z" fill="#fff9df"/>
+          <path d="M94 59q26-10 65 3v9H94Z" fill="#ff6927"/>
+          <path stroke="#423538" stroke-width="2" d="m139 81 5-6-1 6 10-6-4 5h7"/>
+        </g>
+        <g class="camera" shape-rendering="crispEdges">
+          <path fill="none" stroke="#1b1619" stroke-width="4" d="M25 62C-6 67 4 102 38 99"/>
+          <path d="M18 45h9v-6h15v6h12v-3h27v3h27v5h4v50h-4v4H24v-4h-6Z"/>
+          <path fill="#434250" d="M22 50h85v8H22zm0 12h22v33H22z"/>
+          <path fill="#272631" d="M22 64h18v29H22z"/>
+          <path fill="#ff6923" d="M25 50h15v6H25zm-8 16h7v8h-7z"/>
+          <path fill="#fff4db" d="M87 51h14v5H87zM27 44h15v2H27z"/>
+          <circle cx="70" cy="76" r="24" fill="#131117" stroke="#646371" stroke-width="3"/>
+          <circle cx="70" cy="76" r="18" fill="#303540" stroke="#080912" stroke-width="3"/>
+          <circle cx="70" cy="76" r="13" fill="#111625"/>
+          <path fill="#8cdfd5" d="M61 69h7v6h-7zm8 6h3v3h-3z"/>
+          <path fill="#fe8551" d="M76 81h3v3h-3z"/>
+        </g>
+        <path class="glint" fill="#fff8df" d="m27 13 3 16 12 3-12 3-3 15-3-15-12-3 12-3Z"/>
+      </svg>
+    ) : (
+      <svg class="airmail" viewBox="0 0 280 145" fill="none">
+        <path class="postmark" d="M-10 122Q86 124 126 68C163 15 82 24 96 76Q114 134 236 42" stroke="#fff6df" stroke-dasharray="6 7" stroke-linecap="round" stroke-width="2.5"/>
+        <g class="plane" stroke="#231d28" stroke-width="3" stroke-linejoin="round">
+          <path d="m160 38 99-23-32 69-26-25-17 18-2-24Z" fill="#fff7df"/>
+          <path d="m182 53 77-38-62 42-13 20Z" fill="#ff7224"/>
+          <path d="m197 57 30 27-26-25-17 18Z" fill="#ac4226"/>
+        </g>
+        <path class="heart" fill="#ff641b" stroke="#241724" stroke-width="2" d="M53 33h10v5h6v-5h10v5h5v12h-5v5h-5v5h-5v5h-6v-5h-5v-5h-5v-5h-5V38h5z"/>
+      </svg>
+    )}
+  </div> : <div class="trail-wire" aria-hidden="true"><i><Cabin index={title.length%3}/></i></div>}
 </header>
+
+<style>
+.souvenir{position:absolute;width:min(34%,55vh,32rem);right:7%;bottom:6%;height:86%;display:grid;place-items:center;pointer-events:none}
+.souvenir svg{width:100%;max-height:100%;overflow:visible;filter:drop-shadow(0 6px 0 #20182644)}
+.souvenir .snapshot{width:76%}
+.souvenir g,.glint,.heart{transform-box:fill-box;transform-origin:center}
+.camera{animation:focus 6s ease-in-out infinite}
+.print{animation:develop 6s ease-in-out infinite}
+.glint{animation:spark 6s ease-in-out infinite}
+.plane{animation:glide 5s ease-in-out infinite}
+.heart{animation:send 5s ease-in-out infinite}
+.postmark{animation:route 5s linear infinite}
+@keyframes focus{0%,100%{transform:translateY(4px) rotate(-9deg)}32%,43%{transform:translateY(-4px) rotate(-2deg)}38%{transform:translateY(0) rotate(-4deg)}}
+@keyframes develop{0%,29%,100%{transform:translate(-57px,23px) rotate(-12deg) scale(.54);opacity:0}40%{opacity:1}52%{transform:translate(5px,-4px) rotate(15deg)}64%,87%{transform:translateY(3px) rotate(9deg);opacity:1}}
+@keyframes spark{0%,30%,44%,100%{transform:scale(0)}36%{transform:scale(1.4) rotate(40deg)}}
+@keyframes glide{0%,100%{transform:translate(-8px,6px) rotate(4deg)}50%{transform:translate(9px,-5px) rotate(-6deg)}}
+@keyframes route{to{stroke-dashoffset:-104}}
+@keyframes send{0%,100%{transform:scale(.86) rotate(-12deg)}45%,61%{transform:translateY(-7px) rotate(6deg)}53%{transform:translateY(-7px) scale(1.16) rotate(6deg)}}
+@media(max-width:680px){.souvenir{width:min(70%,18rem);right:5%;height:53%;bottom:3%}}
+</style>
