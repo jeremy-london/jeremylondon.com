@@ -1,5 +1,6 @@
 allowBuilds:
   esbuild: true
+  protobufjs: false
 minimumReleaseAgeExclude:
   - '@rumdl/cli-darwin-arm64@0.2.31'
   - '@rumdl/cli-darwin-x64@0.2.31'

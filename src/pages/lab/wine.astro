@@ -1,0 +1,163 @@
+---
+import Layout from '@layouts/Layout.astro'
+const flight = [
+  ['Pinot Noir', 'Wild strawberry, tart red cherry, damp earth and a light silky finish.'],
+  ['Syrah', 'Dark blackberry, cracked black pepper, smoky bacon and violet.'],
+  ['Chardonnay', 'Ripe yellow apple, toasted oak, creamy butter and vanilla.'],
+  ['Riesling', 'White peach, green apple, lime zest and honey with bright acidity.'],
+  ['Sauvignon Blanc', 'Fresh cut grass, gooseberry, grapefruit and crisp green herbs.'],
+  ['Cabernet Sauvignon', 'Blackcurrant, cedar, tobacco leaf and firm drying tannins.'],
+]
+const samples = ['Red berries and forest floor', 'Butter, toast and baked apples', 'Lime, peach and flowers']
+---
+<Layout title="Après · Wine notes | Jeremy London" desc="Describe a glass and see how Blink matches six fictional tasting notes using cosine similarity.">
+  <article class="cellar">
+    <a href="/lab">← Model lab</a>
+    <div class="flight">
+      <aside aria-label="Bottle label">
+        <div class="print">
+          <div class="stamp"><span>JL / No. 07</span><span>Denver, CO</span></div>
+          <h1>Après</h1>
+          <svg viewBox="0 0 320 206" aria-hidden="true">
+            <defs><clipPath id="bowl"><path d="M87 15H233C272 130 210 147 160 147S48 130 87 15Z"/></clipPath></defs>
+            <g clip-path="url(#bowl)">
+              <circle fill="#ff591d" cx="184" cy="74" r="41"/>
+              <path fill="#201b19" d="M40 121L118 47L130 59L149 35L209 99L240 64L282 162H42Z"/>
+              <path fill="#fff0cf" d="M118 47L82 100L108 79L103 95L129 59ZM149 35L120 93L147 63L164 89L161 65L196 89Z"/>
+              {Array.from({length:14},(_,i)=><path fill="none" stroke="#ff5f20" stroke-width="2" d="M42 104Q130 66 161 96T284 77" transform={'translate(0 '+i*4+')'}/>)}
+            </g>
+            <path fill="none" stroke="#211915" stroke-width="4" d="M87 15H233C272 130 210 147 160 147S48 130 87 15ZM160 147V188M114 191Q160 183 206 191"/>
+          </svg>
+          <p data-bottle>Blind tasting</p>
+          <div class="stamp"><span>Blend / 256</span><span>Six notes</span></div>
+        </div>
+      </aside>
+      <div class="counter">
+        <small>Static embeddings / Blink 8M</small>
+        <h2>What’s in the glass?</h2>
+        <p>Compare six sample tasting notes. Describe a glass in your own words and see which note lands closest.</p>
+        <form>
+          <label for="tasting">Your tasting note</label>
+          <textarea id="tasting" maxlength="240" rows="3">{samples[0]}</textarea>
+          <div class="chips">{samples.map((sample,i)=><button type="button" data-example={sample}>{['Earthy','Toasty','Floral'][i]}</button>)}</div>
+          <button type="submit" disabled>Match my note ↗</button>
+        </form>
+        <p class="fine">About 8 MB on first use. The same local English model powers <a href="/lab/text">Lift dispatch</a>. Your note stays in this tab.</p>
+        <p role="status"></p>
+        <p data-effect></p>
+      </div>
+    </div>
+    <section>
+      <h2>The flight</h2>
+      <p>Cosine similarity ranges from −1 to 1. A higher score means the two descriptions point in a more similar direction. It can be low even for the closest match.</p>
+      <ol>
+        {flight.map(([grape,note])=><li><div><strong>{grape}</strong><p>{note}</p></div><output>—</output></li>)}
+      </ol>
+    </section>
+    <details>
+      <summary>Try fooling the model</summary>
+      <p>Compare “pepper, no fruit” with “fruit, no pepper.” Blink averages the same word vectors in either order, so it loses that distinction. Each description becomes a normalized vector of 256 numbers. Their dot product gives the score above.</p>
+      <p>We’re matching language against six fictional examples. This can’t identify a grape, authenticate a bottle or predict how much you’ll like it. Watch how a single adjective changes the ranking.</p>
+    </details>
+    <noscript>Enable JavaScript to match a note locally.</noscript>
+  </article>
+</Layout>
+<style>
+  .cellar{max-width:76rem;margin:auto;background:#131012;color:#fff0d5;padding:clamp(1.25rem,5vw,5rem);--accent:#ff813e;line-height:1.55}
+  .cellar a,.cellar small,.cellar summary,.cellar output,.cellar [role=status]{color:var(--accent);font-weight:600}
+  .cellar a{text-decoration:underline;text-underline-offset:.22rem}
+  .flight{display:grid;grid-template-columns:.85fr 1fr;gap:clamp(2rem,6vw,7rem);align-items:center;margin:3.5rem 0 5rem}
+  aside{background:#fff0cf;color:#211915;transform:rotate(-3deg);padding:12px;box-shadow:5px 7px 0 #ff591d}
+  .print{border:3px double currentColor;text-align:center;padding:6%;background:repeating-linear-gradient(0deg,#6c441907 0 1px,transparent 1px 4px)}
+  .stamp,.cellar small,.cellar label,.cellar output{font:600 .76rem/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+  .stamp{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+  .cellar h1{font:400 clamp(4.3rem,8.5vw,8rem)/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.045em;color:inherit;margin:.23em auto}
+  aside p{font:italic 600 clamp(1.45rem,2.45vw,2.5rem)/1.05 Georgia,serif;letter-spacing:-.04em;margin:.45em 0 1em}
+  .cellar h2{font:400 clamp(2.5rem,4.5vw,5rem)/1.05 Anton,sans-serif;letter-spacing:-.024em;text-transform:uppercase;margin:1rem 0;color:inherit}
+  .cellar form,.cellar ol{margin:1.6rem 0}
+  textarea{display:block;width:100%;margin:.5rem 0 .9rem;background:#241f1e;color:inherit;border:1px solid #8c7762;padding:.9rem;border-radius:.75rem;resize:vertical;font:400 1rem/1.5 Inter,sans-serif}
+  .chips{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+  .cellar button{cursor:pointer;border-radius:2rem;min-height:44px;padding:.55rem 1rem;font-weight:600;border:1px solid #947c69}
+  .cellar button:hover{border-color:var(--accent)}
+  .cellar button[type=submit]{color:#18100d;background:var(--accent);border:none}
+  .cellar button:disabled{opacity:.55;cursor:wait}
+  .fine,[data-effect],.cellar li p{color:#d1c3b5;font-size:.94rem}
+  .cellar :is(a,button,textarea,summary):focus-visible{outline:3px solid #ffd091;outline-offset:4px}
+  .cellar [role=status],.cellar details p{margin-top:1rem}
+  .cellar section>p,.cellar details{max-width:68ch}
+  .cellar li{display:flex;justify-content:space-between;gap:1rem;align-items:center;border-top:1px solid #625143;padding:1.25rem 0}
+  .cellar strong{font:italic 600 1.5rem Georgia,serif}
+  .cellar output{font-size:1rem}
+  .cellar summary{cursor:pointer;min-height:44px}
+  @media(max-width:750px){.flight{grid-template-columns:1fr;margin:2rem 0 3rem}.flight aside{width:min(82%,290px);justify-self:center}.stamp{font-size:.62rem}.print svg{width:72%;margin:auto}.cellar h1{font-size:clamp(3.6rem,16vw,5rem)}.chips button{padding:.5rem .75rem;font-size:.9rem}}
+</style>
+<script>
+  import {encoder} from '@utils/blink'
+  const scope=document.querySelector<HTMLElement>('.cellar')!
+  const field=scope.querySelector('textarea')!
+  const button=scope.querySelector<HTMLButtonElement>('button[type=submit]')!
+  const status=scope.querySelector<HTMLElement>('[role=status]')!
+  const bottle=scope.querySelector<HTMLElement>('[data-bottle]')!
+  const effect=scope.querySelector<HTMLElement>('[data-effect]')!
+  const list=scope.querySelector('ol')!
+  const rows=Array.from(list.querySelectorAll('li'))
+  let embed:ReturnType<typeof encoder>|undefined
+  const cosine=(a:Float32Array,b:Float32Array)=>a.reduce((s,x,i)=>s+x*b[i],0)
+  function clear(){
+    bottle.textContent='Blind tasting'
+    status.textContent=effect.textContent=''
+    rows.forEach(row=>{row.querySelector('output')!.textContent='—';list.append(row)})
+  }
+  field.oninput=clear
+  const samples=scope.querySelectorAll<HTMLButtonElement>('[data-example]')
+  samples.forEach(sample=>sample.onclick=()=>{
+    field.value=sample.dataset.example!
+    clear()
+    field.focus()
+  })
+  button.disabled=false
+  scope.querySelector('form')!.onsubmit=async event=>{
+    event.preventDefault()
+    clear()
+    const text=field.value.trim()
+    if(!/[a-z]/i.test(text)){status.textContent='Try a few English words, like dark berries.';return}
+    button.disabled=field.disabled=true
+    samples.forEach(sample=>sample.disabled=true)
+    try{
+      if(!embed){
+        status.textContent='Loading Blink…'
+        const [vocab,weights]=await Promise.all(['vocab.txt','model.safetensors'].map(path=>fetch('/ml/blink/'+path)))
+        if(!vocab.ok||!weights.ok)throw Error()
+        embed=encoder(await vocab.text(),new Uint8Array(await weights.arrayBuffer()))
+      }
+      const encode=embed
+      const vector=encode(text)
+      const ranked=rows.map(row=>{
+        const reference=encode(row.querySelector('p')!.textContent!)
+        return {row,reference,score:cosine(vector,reference)}
+      }).sort((a,b)=>b.score-a.score)
+      for(const item of ranked){
+        item.row.querySelector('output')!.textContent=item.score.toFixed(3)
+        list.append(item.row)
+      }
+      const winner=ranked[0]
+      const name=winner.row.querySelector('strong')!.textContent!
+      bottle.textContent=name
+      status.textContent='Closest note — '+name+' · '+winner.score.toFixed(3)
+      const words=text.split(/\s+/)
+      let drop=0, key=''
+      if(words.length>1)words.forEach((word,i)=>{
+        const rest=words.filter((_,j)=>i!==j).join(' ')
+        if(!/[a-z]/i.test(rest))return
+        const delta=winner.score-cosine(encode(rest),winner.reference)
+        if(delta>drop){drop=delta;key=word}
+      })
+      if(key)effect.textContent='Removing “'+key+'” lowers this match by '+drop.toFixed(3)+'. Try describing it another way.'
+    }catch{
+      status.textContent=embed?'Try shorter English words.':'Blink didn’t load. Check your connection and try again.'
+    }finally{
+      field.disabled=button.disabled=false
+      samples.forEach(sample=>sample.disabled=false)
+    }
+  }
+</script>

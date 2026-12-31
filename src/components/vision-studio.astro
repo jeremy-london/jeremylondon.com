@@ -44,13 +44,20 @@ const lessons = [
     </div>
     <div>
       <h3>02 / Collect examples</h3>
-      <p>Choose a label to save the current photo, or hold a pose for a timed burst of three camera frames. Aim for two different views per label or more.</p>
+      <p>Use Files beside a label to add several photos at once. For live capture, tap the label and move slightly after the countdown. Aim for 10 varied views per label. Save a few fresh views for testing.</p>
+      <label class="burst">Frames per camera burst
+        <select data-burst><option>3</option><option selected>8</option><option>16</option><option>24</option></select>
+      </label>
+      <input type="file" multiple accept="image/jpeg,image/png,image/webp" data-batch hidden />
       <div data-classes></div>
+      <p data-balance></p>
+      <button data-cancel hidden>Stop collecting</button>
       <p role="status" data-status>Start your camera or choose a photo.</p>
       <div class="buttons">
         <button class="primary" data-train disabled>Train model</button>
         <button data-reset disabled>Clear all</button>
       </div>
+      <p data-check></p>
       <h3>03 / Try a new example</h3>
       <p data-test>{lessons[0].tryIt}</p>
       <div class="result">
@@ -62,8 +69,8 @@ const lessons = [
   </div>
   <details>
     <summary>What does the model learn?</summary>
-    <p>Each example becomes a 32 × 32 grid. Color lessons keep red, green and blue. Motion lessons compare light and dark patterns. Training averages the grids for each label. Testing picks the closest average. The bar shows how much closer it is than the runner-up, not the probability of a correct answer.</p>
-    <p>For a fair test, set aside a few examples before training. Count correct guesses on those and try changing one thing, like the background. If the score drops, add more varied examples to every label and retrain.</p>
+    <p>Each example becomes a 32 × 32 grid. Color lessons keep red, green and blue. Motion lessons compare light and dark patterns. Training groups similar views within each label using k-means. Each label gets up to four centers, so front and side views can have separate patterns. Testing finds the closest center. The bar shows how much closer it is than the runner-up, not the probability of a correct answer.</p>
+    <p>A burst can contain similar frames, so the held-out check may be optimistic. For a fair test, set aside a few examples before training. Count correct guesses on those and try changing one thing, like the background. If the score drops, add more varied examples to every label and retrain.</p>
   </details>
   <noscript>Enable JavaScript to train a local classifier.</noscript>
 </section>
@@ -93,6 +100,13 @@ const lessons = [
   .vs :global([data-classes] input){width:7rem;flex:1;cursor:text}
   .vs :global([data-classes] button:first-of-type){flex:1}
   .vs :global([data-classes] canvas){width:38px;height:38px;background:#2e2525;border-radius:.5rem}
+  .burst{display:flex;align-items:center;gap:.7rem;font-size:.9rem;margin-bottom:1rem}
+  .vs :global([data-classes]>div){display:grid;grid-template-columns:38px minmax(0,1fr) auto auto}
+  .vs :global([data-classes] input){width:100%;grid-column:1/-1}
+  .vs :global([data-classes] button){overflow-wrap:anywhere}
+  .vs [data-balance],.vs [data-check]{color:#ffbc91;font-size:.88rem}
+  .vs :is([data-balance],[data-check]):empty{display:none}
+  @media(max-width:500px){.vs :global([data-classes]>div){grid-template-columns:30px minmax(0,1fr) auto auto;gap:.3rem}}
   .vs [data-status]{min-height:3em;font-size:.875rem}
   .result{background:#242024;padding:1rem;border-radius:.8rem;font-weight:600;overflow-wrap:anywhere}
   meter{width:100%;height:12px;accent-color:var(--fire)}
@@ -111,6 +125,7 @@ const lessons = [
 </style>
 
 <script>
+  import { duplicateClass, validationSummary } from '@utils/sample-clusters'
   import { trainImages, predictImage, visionFeatures, DirectionFilter } from '@utils/vision-studio'
   const element=document.querySelector<HTMLElement>('[data-lessons]')
   if(element){
@@ -122,6 +137,12 @@ const lessons = [
     const video=find<HTMLVideoElement>('video')
     const photo=find<HTMLCanvasElement>('[data-photo]')
     const file=find<HTMLInputElement>('input[type=file]')
+    const batch=find<HTMLInputElement>('[data-batch]')
+    const burstSize=find<HTMLSelectElement>('[data-burst]')
+    const cancel=find<HTMLButtonElement>('[data-cancel]')
+    const check=find('[data-check]')
+    let batchIndex=0
+    const limit=100
     const cam=find<HTMLButtonElement>('[data-camera]')
     const browse=find<HTMLButtonElement>('[data-browse]')
     const train=find<HTMLButtonElement>('[data-train]')
@@ -142,7 +163,7 @@ const lessons = [
     let lesson=lessons[0]
     let samples:number[][][]=[]
     let names:string[]=[]
-    let model:number[][]|null=null
+    let model:number[][][]|null=null
     let stream:MediaStream|null=null
     let generation=0, burst=0, timer=0
     let busy=false, starting=false
@@ -150,6 +171,14 @@ const lessons = [
     const playable=()=>['finger','paper'].includes(lesson.id)
     const live=()=>!!stream && video.readyState>=2 && !video.hidden
     function update(){
+      cancel.hidden=!busy
+      cam.disabled=busy&&!stream
+      burstSize.disabled=busy
+      const counts=samples.map(group=>group.length)
+      const least=counts.indexOf(Math.min(...counts))
+      const largest=Math.max(...counts)
+      const tip=largest>2*counts[least]?' Balance the set with more '+names[least]+' examples.':''
+      find('[data-balance]').textContent=largest?counts.reduce((a,b)=>a+b,0)+' saved · Up to 100 per label.'+tip:''
       train.disabled=busy||samples.some(group=>group.length<2)||!!model
       reset.disabled=busy||!samples.some(group=>group.length)
       browse.disabled=busy||starting
@@ -158,10 +187,12 @@ const lessons = [
       if(!model)answer.textContent=''
       cam.textContent=starting?'Cancel':stream?'Stop camera':'Start camera'
       Array.from(rows.children).forEach((row,i)=>{
-        const [capture,undo]=row.querySelectorAll('button')
+        const [capture,files,undo]=row.querySelectorAll('button')
+        files.disabled=busy||starting||samples[i].length>=limit
+        files.setAttribute('aria-label','Import photos for '+names[i])
         capture.textContent=(lesson.id==='custom'?'Add':names[i])+' · '+samples[i].length
         capture.setAttribute('aria-label','Add to '+names[i]+', '+samples[i].length+' collected')
-        capture.disabled=busy||(!live()&&photo.hidden)||samples[i].length>=60
+        capture.disabled=busy||(!live()&&photo.hidden)||samples[i].length>=limit
         undo.disabled=busy||!samples[i].length
         undo.setAttribute('aria-label','Undo last '+names[i]+' example')
         const image=row.querySelector('canvas')!
@@ -197,7 +228,9 @@ const lessons = [
       status.textContent='Start your camera or choose a photo.'
       update()
     }
+    cancel.onclick=()=>{stop();invalidate();status.textContent='Collection stopped. Earlier examples kept.'}
     function invalidate(){
+      check.textContent=''
       model=null
       filter=new DirectionFilter()
       meter.value=0
@@ -223,28 +256,40 @@ const lessons = [
         if(move)window.dispatchEvent(new CustomEvent('orbit-direction',{detail:move}))
       }
     }
+    function save(i:number){
+      const vector=features()
+      if(duplicateClass(samples,vector)>=0)return false
+      samples[i].push(vector)
+      return true
+    }
     function collect(i:number){
       if(!live()){
         if(photo.hidden)return
-        samples[i].push(features())
+        const added=save(i)
         stop()
-        invalidate()
+        if(added)invalidate()
+        else status.textContent='Duplicate skipped. Choose a different photo or change the angle.'
         return
       }
       busy=true
       invalidate()
-      let remaining=Math.min(3,60-samples[i].length)
+      let remaining=Math.min(Number(burstSize.value),limit-samples[i].length)
+      let skipped=0
       const grab=()=>{
         if(!live()){stop();return}
-        samples[i].push(features())
+        if(!save(i))skipped++
         remaining--
-        countdown.textContent=remaining?'•':''
-        if(remaining)burst=window.setTimeout(grab,320)
+        countdown.textContent=remaining?String(remaining):''
+        if(remaining)burst=window.setTimeout(grab,240)
         else busy=false
-        invalidate()
+        update()
+        if(!remaining){
+          invalidate()
+          if(skipped)status.textContent=skipped+' repeated frames skipped. Vary the angle or distance.'
+        }
       }
       countdown.textContent='2'
-      status.textContent='Hold '+names[i]+' until the dot disappears.'
+      status.textContent='Hold '+names[i]+' and vary the angle until the countdown ends.'
       burst=window.setTimeout(()=>{countdown.textContent='1';burst=window.setTimeout(grab,1000)},1000)
     }
     function loadLesson(id:string){
@@ -276,10 +321,13 @@ const lessons = [
         thumb.setAttribute('aria-hidden','true')
         const capture=document.createElement('button')
         capture.onclick=()=>collect(i)
+        const files=document.createElement('button')
+        files.textContent='Files'
+        files.onclick=()=>{batchIndex=i;batch.click()}
         const undo=document.createElement('button')
         undo.textContent='Undo'
         undo.onclick=()=>{samples[i].pop();invalidate()}
-        row.append(thumb,capture,undo)
+        row.append(thumb,capture,files,undo)
         rows.append(row)
       })
       invalidate()
@@ -332,7 +380,7 @@ const lessons = [
         return features()
       }))
       invalidate()
-      status.textContent='Nine examples loaded. Select Train model to average the three drawings for each label.'
+      status.textContent='Nine examples loaded. Select Train model to learn from each set of drawings.'
     }
     challenge.onclick=()=>{
       if(!model)return
@@ -350,6 +398,7 @@ const lessons = [
         status.textContent='Give each class a different name.'
         return
       }
+      check.textContent=validationSummary(samples,names)
       model=trainImages(samples)
       status.textContent='Trained on '+samples.flat().length+' examples. Show a new view or choose another photo.'
       prediction.textContent='Waiting for a test image'
@@ -389,31 +438,69 @@ const lessons = [
         status.textContent='Camera unavailable. Check permission and retry, or choose a local photo.'
       }
     }
+    async function openPhoto(selected:File,token:number){
+      if(selected.size>12*1024*1024)return false
+      const bitmap=await createImageBitmap(selected)
+      try{
+        if(token!==generation)return false
+        const {width:w,height:h}=bitmap,size=Math.min(w,h)
+        const brush=photo.getContext('2d')!
+        brush.clearRect(0,0,480,480)
+        brush.drawImage(bitmap,(w-size)/2,(h-size)/2,size,size,0,0,480,480)
+      }finally{bitmap.close()}
+      photo.hidden=false
+      find('[data-empty]').hidden=true
+      return true
+    }
+    batch.onchange=async()=>{
+      const files=Array.from(batch.files??[])
+      batch.value=''
+      if(!files.length)return
+      const i=batchIndex
+      stop()
+      const token=generation
+      busy=true
+      update()
+      let saved=0,duplicates=0,failed=0
+      for(const selected of files){
+        if(samples[i].length>=limit)break
+        status.textContent='Opening '+(saved+duplicates+failed+1)+' of '+files.length+' for '+names[i]+'…'
+        try{
+          const ready=await openPhoto(selected,token)
+          if(token!==generation)return
+          if(!ready)failed++
+          else if(save(i)){saved++;invalidate()}
+          else duplicates++
+        }catch{
+          if(token!==generation)return
+          failed++
+        }
+      }
+      stop()
+      const excess=files.length-saved-duplicates-failed
+      status.textContent='Added '+saved+' to '+names[i]+'. '+(duplicates?duplicates+' duplicates skipped. ':'')+(failed?failed+' unreadable or over 12 MB. Try smaller JPEGs. ':'')+(excess?excess+' over the class limit.':'')
+    }
     browse.onclick=()=>file.click()
     file.onchange=async()=>{
       const selected=file.files?.[0]
       file.value=''
       if(!selected)return
       stop()
-      if(selected.size>12*1024*1024){status.textContent='Choose a photo under 12 MB.';return}
       const token=generation
+      busy=true
+      update()
       status.textContent='Opening photo…'
       try{
-        const bitmap=await createImageBitmap(selected)
-        try{
-          if(token!==generation)return
-          const {width:w,height:h}=bitmap,size=Math.min(w,h)
-          photo.getContext('2d')!.drawImage(bitmap,(w-size)/2,(h-size)/2,size,size,0,0,480,480)
-        }finally{bitmap.close()}
-        photo.hidden=false
-        find('[data-empty]').hidden=true
+        const ready=await openPhoto(selected,token)
+        if(token!==generation)return
+        if(!ready){status.textContent='Choose a photo under 12 MB.';return}
         status.textContent=model?'Prediction below. Choose a label only to add this to training.':'Choose the matching label to save this example.'
-        update()
         test()
       }catch{if(token===generation)status.textContent='Couldn’t open that photo. Try a JPEG or PNG.'}
+      finally{if(token===generation){busy=false;update()}}
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&(stream||starting))stop()})
-    window.addEventListener('pagehide',()=>{stop();samples=names.map(()=>[]);invalidate()})
+    window.addEventListener('pagehide',()=>{stop();demo=false;samples=names.map(()=>[]);invalidate()})
     loadLesson(new URLSearchParams(location.search).get('lesson')??'banana')
   }
 </script>

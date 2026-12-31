@@ -1,0 +1,190 @@
+---
+import Layout from '@layouts/Layout.astro'
+const examples = [
+  ['Rentals', 'Can I rent boots here?', 'I need a helmet', 'Do you carry kids skis?', 'My bindings need adjusting', 'Where do I return this snowboard?', 'Do you have my boot size?'],
+  ['Tickets', 'How much is a lift pass?', 'Can I get a refund on my ticket?', 'What does a season pass cost?', 'Buy a day ticket online', 'My pass stopped scanning', 'Is there a student ticket discount?'],
+]
+---
+<Layout title="Lift dispatch · Text classification | Jeremy London" desc="Train a local classifier with static Blink embeddings. Route ski resort questions and test fresh examples.">
+  <article class="dispatch">
+    <header>
+      <a href="/lab">← Model lab</a>
+      <div class="signal" aria-hidden="true">
+        {Array.from({length:64},(_,i)=><i style={'--h:'+(12+Math.abs(Math.cos(i*.18)*Math.sin(i*2.4))*87)+'%'}></i>)}
+      </div>
+      <small>Text classification / Blink 8M</small>
+      <h1>Lift dispatch<span>.</span></h1>
+      <p>A guest texts “My boots are too tight.” Who should answer? Teach a classifier to route messages to the right desk.</p>
+    </header>
+    <section>
+      <h2>01 / Build your inbox</h2>
+      <p>Try the starter set or rename both desks and paste your own messages. Use one example per line, 3–100 per desk. The last line of each batch stays out of training so you can check the result.</p>
+      <div class="groups">
+        {examples.map(([name,...messages],i)=><div>
+          <label>Desk {i+1}<input data-name maxlength="30" value={name}/></label>
+          <label>Examples <span data-count></span><textarea rows="8" maxlength="24100">{messages.join('\n')}</textarea></label>
+        </div>)}
+      </div>
+      <div class="actions"><button data-fit disabled>Train locally ↗</button><button data-restore disabled>Restore starter set</button></div>
+      <p class="note">First run downloads about 8 MB from this site. Your text stays in this tab. Leaving clears the model you train.</p>
+      <p role="status" data-status>Start with the example messages above.</p>
+      <noscript>Enable JavaScript to run the classifier.</noscript>
+    </section>
+    <section>
+      <h2>02 / Check the two unseen messages</h2>
+      <div data-tests><p>Train to see the expected desk and the prediction for each message.</p></div>
+      <p class="note">Two checks can catch a glaring mistake. For a stronger test, collect fresh messages that you haven't used when tuning the examples.</p>
+    </section>
+    <section>
+      <h2>03 / Send a new message</h2>
+      <label>Guest message<input data-message maxlength="240" value="My boots are too tight." /></label>
+      <div class="actions"><button data-guess disabled>Route message →</button></div>
+      <p role="status" data-result>Train the model first.</p>
+      <div class="actions" data-correct hidden>
+        <p>Add this example to</p>
+        <button data-add></button><button data-add></button>
+      </div>
+      <p>Try a tricky one like “I want a refund on my rental.” Which desk wins? Add the message to the correct batch, retrain and try a different wording.</p>
+    </section>
+    <details>
+      <summary>How does Blink understand the words?</summary>
+      <p>Each word or word fragment points to a row of 256 numbers in a fixed table. We average those rows and normalize the result to get one vector per message. The orange bars at the top show groups of four dimensions from your latest prediction.</p>
+      <p>A logistic classifier learns which direction in that space points toward each desk. Each training pass gives the two desks equal weight, even if one has more examples. The score is a model estimate. It can be confidently wrong.</p>
+      <p>Static embeddings are fast because the lookup stays the same in every sentence. Swapping two words can leave the average unchanged. Try “tickets before boots” and “boots before tickets.”</p>
+      <a href="https://huggingface.co/minishlab/blink-8M-int8">Blink-8M-int8 model card ↗</a>
+    </details>
+  </article>
+</Layout>
+<style>
+  .dispatch {max-width:72rem;margin:auto;padding:clamp(2rem,6vw,6rem) 5vw 6rem;line-height:1.55;--accent:var(--notebook-blue-ink)}
+  header {position:relative}
+  header a,summary,details a {color:var(--accent);font-weight:600;cursor:pointer}
+  small,h2,label {display:block;font:600 .85rem/1.45 var(--font-mono)}
+  small,h2 {color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-bottom:1rem}
+  small {margin-top:3.4rem}
+  .dispatch h1 {font:600 clamp(3.1rem,8vw,7.5rem)/1 Inter,sans-serif;letter-spacing:-.075em;margin:0}
+  h1 span,[data-count] {color:var(--accent)}
+  .dispatch p {max-width:68ch;margin:.8rem 0 1.25rem;overflow-wrap:anywhere}
+  header p {font-size:clamp(1.1rem,2vw,1.45rem);letter-spacing:-.025em;width:65%}
+  .signal {display:flex;align-items:center;gap:1.5px;position:absolute;right:0;top:3rem;width:31%;height:12rem;transform:skew(-8deg)}
+  .signal i {background:var(--accent);height:var(--h);flex:1;transition:height .35s}
+  section,details {border-top:1px solid var(--notebook-rule);margin-top:2.5rem;padding-top:1.6rem}
+  .groups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+  input,textarea {display:block;width:100%;min-width:0;background:var(--panel);border:1px solid var(--notebook-rule);color:inherit;border-radius:.65rem;font:400 1rem/1.5 Inter,sans-serif;padding:.7rem;margin:.35rem 0 1rem}
+  textarea {resize:vertical}
+  .actions:not([hidden]) {display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+  button {cursor:pointer;min-height:46px;border:1px solid var(--notebook-rule);padding:.65rem 1rem;border-radius:2rem;font-weight:600;overflow-wrap:anywhere}
+  button:hover {border-color:var(--accent)}
+  [data-fit],[data-guess] {background:var(--notebook-blue);color:var(--notebook-paper)}
+  button:disabled {opacity:.55;cursor:default}
+  [role=status] {color:var(--accent);font-weight:600}
+  .note {font-size:.9rem;color:var(--notebook-muted)}
+  .dispatch textarea:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+  @media(max-width:760px){.groups{grid-template-columns:1fr}.signal{position:static;width:95%;height:4rem;margin:1.5rem 0}small{margin-top:1.5rem}header p{width:100%}}
+</style>
+<script>
+  import {encoder,trainHead,score,splitExamples} from '@utils/blink'
+  const root=document.querySelector<HTMLElement>('.dispatch')!
+  const get=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!
+  const all=<T extends HTMLElement=HTMLElement>(selector:string)=>Array.from(root.querySelectorAll<T>(selector))
+  const batches=all<HTMLTextAreaElement>('textarea')
+  const labels=all<HTMLInputElement>('[data-name]')
+  const counts=all('[data-count]')
+  const add=all<HTMLButtonElement>('[data-add]')
+  const fields=[...batches,...labels]
+  const starter=fields.map(f=>f.value)
+  const fit=get<HTMLButtonElement>('[data-fit]')
+  const restore=get<HTMLButtonElement>('[data-restore]')
+  const guess=get<HTMLButtonElement>('[data-guess]')
+  const message=get<HTMLInputElement>('[data-message]')
+  const status=get('[data-status]'), result=get('[data-result]'), tests=get('[data-tests]'), correct=get('[data-correct]')
+  const bars=all('.signal i')
+  const names=()=>labels.map(l=>l.value.trim())
+  let generation=0
+  let embed:ReturnType<typeof encoder>|undefined
+  let model:ReturnType<typeof trainHead>|undefined
+  const error=(e:unknown)=>e instanceof Error?e.message:'Check your examples and try again.'
+  function reset(){
+    model=undefined
+    fit.disabled=restore.disabled=false
+    guess.disabled=true
+    correct.hidden=true
+    batches.forEach((batch,i)=>counts[i].textContent='· '+batch.value.split('\n').filter(s=>s.trim()).length+' lines')
+    result.textContent='Train the model first.'
+    status.textContent='Ready to train.'
+    tests.textContent='Train to see the predictions for the two unseen messages.'
+  }
+  fields.forEach(field=>field.oninput=reset)
+  restore.onclick=()=>{fields.forEach((field,i)=>field.value=starter[i]);reset()}
+  fit.onclick=async()=>{
+    const session=++generation
+    const desks=names()
+    if(desks.some(name=>!name)||desks[0].toLowerCase()===desks[1].toLowerCase()){
+      status.textContent='Use two distinct desk names.'
+      return
+    }
+    try{
+      const groups=splitExamples(batches.map(b=>b.value))
+      fields.forEach(f=>f.disabled=true)
+      fit.disabled=restore.disabled=true
+      if(!embed){
+        status.textContent='Loading the English embedding table…'
+        try{
+          const [vocab,file]=await Promise.all(['vocab.txt','model.safetensors'].map(path=>fetch('/ml/blink/'+path)))
+          if(!vocab.ok||!file.ok)throw Error()
+          embed=encoder(await vocab.text(),new Uint8Array(await file.arrayBuffer()))
+        }catch{
+          throw Error('Couldn’t load Blink. Check your connection and press Train locally to retry.')
+        }
+      }
+      if(session!==generation)return
+      const encode=embed
+      const data=groups.map(g=>g.map(encode))
+      model=trainHead(data.map(g=>g.slice(0,-1)))
+      tests.replaceChildren()
+      let hits=0
+      data.forEach((group,i)=>{
+        const predicted=Number(score(model!,group[group.length-1])>=.5)
+        hits+=Number(predicted===i)
+        const line=document.createElement('p')
+        line.textContent='“'+groups[i].at(-1)+'” • Expected '+desks[i]+' → '+desks[predicted]+(predicted===i?' ✓':' ✗')
+        tests.append(line)
+      })
+      status.textContent='Trained on '+(groups[0].length+groups[1].length-2)+' messages. '+hits+' of 2 checks passed.'
+      guess.disabled=false
+      result.textContent='Try a message below.'
+    }catch(e){if(session===generation)status.textContent=error(e)}
+    finally{if(session===generation){fields.forEach(f=>f.disabled=false);fit.disabled=restore.disabled=false}}
+  }
+  message.oninput=()=>{correct.hidden=true;result.textContent=model?'Ready to route.':'Train the model first.'}
+  guess.onclick=()=>{
+    if(!model||!embed)return
+    try{
+      const vec=embed(message.value)
+      const prob=score(model,vec)
+      const winner=Number(prob>=.5)
+      bars.forEach((bar,i)=>bar.style.setProperty('--h',Math.min(100,5+Math.abs(vec[i*4]+vec[i*4+1]+vec[i*4+2]+vec[i*4+3])*400)+'%'))
+      result.textContent=names()[winner]+' · '+(100*Math.max(prob,1-prob)).toFixed(1)+'% model score'
+      correct.hidden=false
+      add.forEach((button,i)=>button.textContent=names()[i])
+    }catch(e){result.textContent=error(e)}
+  }
+  add.forEach((button,i)=>button.onclick=()=>{
+    const rows=batches.map(batch=>batch.value.trim().split('\n'))
+    rows[i].splice(-1,0,message.value.trim())
+    try{
+      splitExamples(rows.map(group=>group.join('\n')))
+      batches[i].value=rows[i].join('\n')
+      reset()
+      fit.focus()
+      status.textContent='Example added. Train again to use it.'
+    }catch(e){result.textContent=error(e)}
+  })
+  window.addEventListener('pagehide',()=>{
+    generation++
+    fields.forEach((f,i)=>{f.disabled=false;f.value=starter[i]})
+    message.value=message.defaultValue
+    reset()
+  })
+  reset()
+</script>

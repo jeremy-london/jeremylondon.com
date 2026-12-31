@@ -2,9 +2,20 @@
   <div class="training-lab__toolbar">
     <label>Training set
       <select data-dataset>
-        <option value="xor">Crossed quadrants</option>
         <option value="line">Diagonal split</option>
+        <option value="shutter">Ricoh · freeze motion</option>
+        <option value="xor">Crossed quadrants</option>
         <option value="rings">Inner and outer rings</option>
+      </select>
+    </label>
+    <label>Starting examples
+      <select data-size><option>64</option><option selected>256</option><option>512</option><option>1024</option></select>
+    </label>
+    <label>Training engine
+      <select data-engine>
+        <option value="wasm">ONNX · CPU (WASM)</option>
+        <option value="webgpu">ONNX · WebGPU</option>
+        <option value="js">JavaScript · CPU</option>
       </select>
     </label>
     <div class="training-lab__actions">
@@ -12,6 +23,22 @@
       <button type="button" class="ink-link" data-reset disabled>Reset</button>
     </div>
   </div>
+  <p class="engine-info" role="status" data-engine-status>Train locally with ONNX. The first run downloads 14 MB for CPU or 27 MB for WebGPU. Choose JavaScript to skip the download. Switching engines keeps your weights.</p>
+  <fieldset hidden data-camera-test>
+    <legend>Freeze a snowboarder</legend>
+    <p class="engine-info">Imagine a rider crossing my Ricoh’s frame. Train on simulated shots, then try a faster rider or a slower shutter. Teal circles mark shots with at most one pixel of movement. Orange squares mark blur. This toy model assumes steady motion and a fixed camera.</p>
+    <div class="camera-inputs">
+      <label>Rider speed (x)
+        <input type="range" data-speed min="-3" max="3" step=".25" value="1"/>
+        <span data-speed-value></span>
+      </label>
+      <label>Shutter (y)
+        <input type="range" data-shutter min="-3" max="3" step=".25" value="0"/>
+        <span data-shutter-value></span>
+      </label>
+    </div>
+    <p data-shot></p>
+  </fieldset>
   <div class="training-lab__views">
     <div class="training-view">
       <div class="training-view__heading"><span>01 / Samples</span><span>2D</span></div>
@@ -32,8 +59,14 @@
     <div><span>Epoch</span><strong data-epoch>0</strong></div>
     <div><span>Training accuracy</span><strong data-accuracy>—</strong></div>
     <div><span>Loss</span><strong data-loss>—</strong></div>
-    <div><span>Samples</span><strong data-count>64</strong></div>
+    <div><span>Samples</span><strong data-count>256</strong></div>
   </div>
+  <p class="engine-info">Validation accuracy <strong data-validation>—</strong> on 256 separate points from the original pattern. <span data-errors></span> Added dots affect training only.</p>
+  <details>
+    <summary>What does the engine do?</summary>
+    <p>The network gets x, y, twice their product and their squared distance from the origin. For the split, shutter and quadrant lessons, the generator reflects each point across both axes to cover all four quadrants. Validation points are drawn independently. The product helps separate quadrants, and the distance helps separate rings. Sixteen hidden neurons combine them. Each epoch runs a forward pass, computes the gradient of binary cross-entropy and updates every weight.</p>
+    <p>ONNX executes that entire update in a local graph. WebGPU can take longer on small batches because transferring the weights has a cost. If your device can’t run the selected engine, training continues locally in JavaScript.</p>
+  </details>
   <div class="training-lab__add">
     <fieldset>
       <legend>Add a labeled sample</legend>
@@ -51,8 +84,21 @@
   <noscript><p>JavaScript is required to train the model.</p></noscript>
 </figure>
 
+<style>
+  .engine-info, details p {color:var(--lab-muted);font-size:.92rem;max-width:70ch;line-height:1.55;margin-block:.8rem 1.5rem}
+  strong {color:var(--lab-ink)}
+  summary {cursor:pointer;color:var(--notebook-blue-ink)}
+  .training-lab__toolbar label {max-width:100%}
+  select {max-width:100%;min-width:0}
+  [data-camera-test] {min-width:0;border-top:2px solid var(--lab-ink);padding-bottom:1.25rem}
+  [data-camera-test] legend {font-weight:700;padding-right:.8rem}
+  .camera-inputs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.8rem;margin-block:.8rem}
+  .camera-inputs input {width:100%;min-width:0;accent-color:#dc5308;padding:0}
+  .camera-inputs span {font:500 .92rem var(--font-mono)}
+</style>
 <script>
-  import { createNetwork, evaluateNetwork, makeSamples, predict, trainStep, type Dataset, type Sample } from '@utils/browser-model'
+  import {loadTrainer} from '@utils/onnx-training'
+  import { createNetwork, evaluateNetwork, makeSamples, pixelTravel, predict, trainingSamples, trainStep, type Dataset, type Sample } from '@utils/browser-model'
 
   document.querySelectorAll<HTMLElement>('[data-training-lab]').forEach((root) => {
     const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!
@@ -74,7 +120,14 @@
       status.textContent = 'Canvas is unavailable in this browser.'
       return
     }
-    let samples: Sample[] = makeSamples('xor')
+    const batch=find<HTMLSelectElement>('[data-size]')
+    const engine=find<HTMLSelectElement>('[data-engine]')
+    const engineStatus=find<HTMLElement>('[data-engine-status]')
+    const initialMessage=engineStatus.textContent
+    let samples: Sample[] = trainingSamples(dataset.value as Dataset,Number(batch.value))
+    let holdout = makeSamples(dataset.value as Dataset,256,991)
+    let trainer: Awaited<ReturnType<typeof loadTrainer>>|undefined
+    let generation=0
     let model = createNetwork()
     let epoch = 0
     let running = false
@@ -83,7 +136,31 @@
     let pitch = .57
     let drag: { x: number; y: number; id: number } | null = null
     const colors = ['#dc5308', '#0396a7']
-    const maxEpoch = 1800
+    const maxEpoch = 600
+
+    const camera = find<HTMLFieldSetElement>('[data-camera-test]')
+    const speed = find<HTMLInputElement>('[data-speed]')
+    const shutter = find<HTMLInputElement>('[data-shutter]')
+    const shot = () => ({x:speed.valueAsNumber / 3, y:shutter.valueAsNumber / 3})
+    const updateShot = () => {
+      if (camera.hidden) return
+      const {x,y} = shot()
+      const distance = pixelTravel(x,y)
+      const probability = predict(model,x,y)
+      const speedText = Math.round(250 * 2 ** (3*x)) + ' pixels/s'
+      const shutterText = '1/' + Math.round(250 * 2 ** (3*y)) + ' s'
+      find<HTMLElement>('[data-speed-value]').textContent = speedText
+      find<HTMLElement>('[data-shutter-value]').textContent = shutterText
+      speed.setAttribute('aria-valuetext', speedText)
+      shutter.setAttribute('aria-valuetext', shutterText)
+      find<HTMLElement>('[data-shot]').textContent = 'Motion: ' + distance.toFixed(2) + ' px (' + (distance <= 1 ? 'frozen' : 'blurred') + '). ' + (epoch ? 'Model: ' + (probability >= .5 ? 'frozen' : 'blurred') + ' · ' + Math.round(probability * 100) + '% probability of a frozen shot.' : 'Train to compare the prediction.')
+    }
+    const configureTask = () => {
+      camera.hidden = dataset.value !== 'shutter'
+      label.options[0].text = camera.hidden ? 'Orange · 0' : 'Blurred · 0'
+      label.options[1].text = camera.hidden ? 'Teal · 1' : 'Frozen · 1'
+      updateShot()
+    }
 
     const size = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
       const rect = canvas.getBoundingClientRect()
@@ -125,10 +202,25 @@
         const x = box.x + (s.x + 1) * box.side / 2
         const y = box.y + (1 - s.y) * box.side / 2
         sampleCtx.beginPath()
-        sampleCtx.arc(x, y, 4.5, 0, Math.PI * 2)
+        const radius = Math.max(2, Math.min(4.5, box.side / Math.sqrt(samples.length) * .24))
+        if (s.label) sampleCtx.arc(x, y, radius, 0, Math.PI * 2)
+        else sampleCtx.rect(x-radius, y-radius, radius*2, radius*2)
         sampleCtx.fillStyle = colors[s.label]
         sampleCtx.fill()
         sampleCtx.strokeStyle = '#061230'
+        sampleCtx.stroke()
+      }
+      if (!camera.hidden) {
+        const probe = shot()
+        const x = box.x + (probe.x + 1) * box.side / 2
+        const y = box.y + (1 - probe.y) * box.side / 2
+        sampleCtx.beginPath()
+        sampleCtx.arc(x,y,9,0,Math.PI*2)
+        sampleCtx.strokeStyle = '#fff'
+        sampleCtx.lineWidth = 5
+        sampleCtx.stroke()
+        sampleCtx.strokeStyle = '#101020'
+        sampleCtx.lineWidth = 2
         sampleCtx.stroke()
       }
       sampleCtx.fillStyle = '#1a3050'
@@ -198,30 +290,65 @@
       find<HTMLElement>('[data-epoch]').textContent = String(epoch)
       find<HTMLElement>('[data-accuracy]').textContent = epoch ? `${Math.round(result.accuracy * 100)}%` : '—'
       find<HTMLElement>('[data-loss]').textContent = epoch ? result.loss.toFixed(3) : '—'
+      const validation = evaluateNetwork(model,holdout)
+      const misses = Math.round((1-validation.accuracy)*holdout.length)
+      find<HTMLElement>('[data-validation]').textContent=epoch?(validation.accuracy*100).toFixed(1)+'%':'—'
+      find<HTMLElement>('[data-errors]').textContent=epoch?'Wrong predictions: '+misses+'.':''
+      updateShot()
       find<HTMLElement>('[data-count]').textContent = String(samples.length)
     }
     const pause = () => {
+      generation++
       running = false
       cancelAnimationFrame(frame)
-      train.textContent = epoch ? 'Resume training' : 'Train model ↗'
+      if(engine.value !== 'js') engineStatus.textContent = trainer ? engine.selectedOptions[0].textContent + ' · Ready on this device.' : initialMessage
+      train.textContent = epoch >= maxEpoch ? 'Train again ↗' : epoch ? 'Resume training' : 'Train model ↗'
     }
-    const tick = () => {
+    const release=()=>{
+      const old=trainer
+      trainer=undefined
+      if(old)void old.release().catch(() => console.warn('Could not release the previous ONNX session.'))
+    }
+    const fallback=()=>{
+      release()
+      engine.value='js'
+      engineStatus.textContent='ONNX unavailable on this device. Continuing with JavaScript using the last good weights.'
+    }
+    const tick = async () => {
       if (!running) return
-      for (let i = 0; i < 5 && epoch < maxEpoch; i++) { trainStep(model, samples); epoch++ }
+      const token=generation
+      const started=performance.now()
+      for (let i = 0; i < 5 && epoch < maxEpoch; i++) {
+        if(trainer){
+          try {
+            const next=await trainer.step(model,samples)
+            if(token!==generation)return
+            model=next
+          }catch{
+            if(token!==generation)return
+            fallback()
+            break
+          }
+        }else trainStep(model,samples)
+        epoch++
+        if(performance.now()-started>7)break
+      }
       metrics()
       render()
       if (epoch >= maxEpoch) {
         pause()
         train.textContent = 'Train again ↗'
-        status.textContent = 'Training complete. Reset to start a new run.'
+        status.textContent = 'Training complete. ' + (camera.hidden ? 'Compare training and validation accuracy.' : 'Try a different shutter speed above.')
       } else frame = requestAnimationFrame(tick)
     }
     const resetAll = () => {
       pause()
-      samples = makeSamples(dataset.value as Dataset)
+      samples = trainingSamples(dataset.value as Dataset,Number(batch.value))
+      holdout = makeSamples(dataset.value as Dataset,256,991)
       model = createNetwork()
       epoch = 0
       train.textContent = 'Train model ↗'
+      configureTask()
       status.textContent = 'Ready to train. Everything runs in this browser.'
       metrics()
       render()
@@ -235,22 +362,47 @@
       samples.push({ x, y, label: Number(label.value) as 0 | 1 })
       xInput.value = x.toFixed(2)
       yInput.value = y.toFixed(2)
-      if (epoch >= maxEpoch) epoch = 0
+      if (epoch >= maxEpoch) {
+        epoch = 0
+        train.textContent = 'Resume training'
+      }
       status.textContent = 'Sample added. Train or resume to include it.'
       metrics()
       render()
     }
     train.disabled = reset.disabled = add.disabled = left.disabled = right.disabled = false
-    train.addEventListener('click', () => {
+    train.addEventListener('click', async () => {
       if (running) { pause(); status.textContent = 'Training paused.'; return }
-      if (epoch >= maxEpoch) { model = createNetwork(); epoch = 0 }
+      if (epoch >= maxEpoch) { model = createNetwork(); epoch = 0; metrics(); render() }
       running = true
       train.textContent = 'Pause training'
+      const token=++generation
+      if(engine.value!=='js' && !trainer){
+        engineStatus.textContent='Loading the ONNX graph and runtime…'
+        try {
+          const loaded=await loadTrainer(engine.value==='webgpu'?'webgpu':'wasm')
+          if(token!==generation){await loaded.release();return}
+          trainer=loaded
+        }catch{
+          if(token!==generation)return
+          fallback()
+        }
+      }
+      if(trainer)engineStatus.textContent='Training with '+engine.selectedOptions[0].textContent+'. All updates stay on this device.'
       status.textContent = 'Training in this browser.'
       frame = requestAnimationFrame(tick)
     })
     reset.addEventListener('click', resetAll)
     dataset.addEventListener('change', resetAll)
+    batch.addEventListener('change',resetAll)
+    engine.addEventListener('change',()=>{
+      pause()
+      release()
+      engineStatus.textContent=initialMessage
+      status.textContent='Engine changed. Start training when ready.'
+    })
+    window.addEventListener('pagehide',()=>{pause();release()})
+    document.addEventListener('visibilitychange',()=>{if(document.hidden && running){pause();status.textContent='Paused while the tab was hidden.'}})
     add.addEventListener('click', () => addSample(xInput.valueAsNumber, yInput.valueAsNumber))
     samplesCanvas.addEventListener('pointerup', (event) => {
       const rect = samplesCanvas.getBoundingClientRect()
@@ -275,6 +427,13 @@
     modelCanvas.addEventListener('pointercancel', endDrag)
     left.addEventListener('click', () => { yaw -= .3; drawModel() })
     right.addEventListener('click', () => { yaw += .3; drawModel() })
+    configureTask()
+    for (const slider of [speed, shutter]) {
+      slider.addEventListener('input', () => {
+        updateShot()
+        drawSamples()
+      })
+    }
     const observer = new ResizeObserver(render)
     observer.observe(samplesCanvas)
     observer.observe(modelCanvas)

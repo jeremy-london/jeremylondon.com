@@ -1,3 +1,6 @@
+---
+import {soundBands} from '@utils/sound-learning'
+---
 <signal-studio>
   <div class="intro">
     <div>
@@ -10,21 +13,33 @@
       </div>
     </div>
     <div class="scope">
-      <div class="meter" aria-hidden="true">{Array.from({length:39},()=> <i></i>)}</div>
+      <div class="meter" aria-hidden="true">{Array.from({length:soundBands*3},()=> <i></i>)}</div>
       <div class="labels"><small>Low</small><small>Frequency</small><small>High</small></div>
       <p data-status role="status">Mic off. Audio stays in this tab. Only sound features are kept until you clear or leave.</p>
     </div>
   </div>
   <hr />
   <small>02 / Gather examples</small>
-  <p>Keep the mic an arm’s length away. Tap Record, make one sound in the next 1.5 seconds, then wait for the count to change. Repeat three times per sound. Try a different distance for the last take.</p>
+  <p>Keep the mic an arm’s length away. Tap Record, make one sound in the next 1.5 seconds, then wait for the count to change. For a series, make one sound each time Go! appears. Wait for the brief rest between takes. Try changing the distance slightly.</p>
   <p>Can’t whistle? Rename a sound before recording. Try a hum, a tap or a rustling bag.</p>
+  <div class="actions">
+    <label>Takes per round <select data-round><option>1</option><option selected>3</option><option>5</option><option>10</option></select></label>
+    <button data-end hidden>End round</button>
+  </div>
+  <details>
+    <summary>Got a guitar? Try three playing techniques.</summary>
+    <p>Mute the other strings. Pluck the open low E, then the open A for the second label. For the last label, lightly rest your fretting hand across the strings and strum. Stop each note before the next take.</p>
+    <p>Try five takes per label, alternating a pick and your thumb. Test with a different picking position. This compares frequency patterns, including harmonics, and doesn’t measure tuning.</p>
+    <button data-guitar disabled>Use guitar labels</button>
+    <p>Clear earlier examples before changing instruments.</p>
+  </details>
   <div class="tracks">
     {['Snap','Clap','Whistle'].map((name,index)=>
       <div class="track">
         <label>Sound {index+1}<input value={name} maxlength="24" /></label>
         <div class="actions">
           <button disabled data-record>Record</button>
+          <button disabled data-undo>Undo</button>
           <button disabled data-clear>Clear</button>
           <span data-count>0 / 3</span>
         </div>
@@ -32,13 +47,14 @@
   </div>
   <hr />
   <small>03 / Train and test</small>
-  <p>Training builds a typical pattern for each sound. Test with a fresh example and compare its pitch, duration and texture to those patterns. A shorter distance means a closer match.</p>
+  <p>Training groups variations of each sound into up to four typical patterns using k-means. Test with a fresh example and compare its pitch, duration and texture to those patterns. A shorter distance means a closer match.</p>
   <div class="actions">
     <button class="primary" data-train disabled>Train classifier</button>
     <button data-test disabled>Test a sound</button>
     <button data-reset disabled>Clear all</button>
   </div>
   <p data-result role="status">Collect at least three examples of each sound to unlock training.</p>
+  <p data-check></p>
   <div class="ranks"></div>
   <details>
     <summary>Why do my claps look like snaps?</summary>
@@ -60,10 +76,14 @@
   .labels {justify-content:space-between}
   .meter {display:flex;gap:1%;align-items:center;height:8rem;border-radius:.8rem;background:radial-gradient(ellipse,#56230d,transparent 75%)}
   i {flex:1;height:4px;background:#ff813d;border-radius:8px}
+  select{font:600 1rem Inter,sans-serif;min-height:44px;border:1px solid #927662;border-radius:12px;padding:.5rem;background:#2e2523;color:inherit}
+  [data-end][hidden]{display:none}
+  .track.active{border-color:#ff813d}
   button {font:600 .95rem Inter,sans-serif;min-height:44px;background:#2e2523;color:inherit;cursor:pointer;border-radius:4rem;border:1px solid #927662;padding:.55rem .95rem}
   button.primary,button:hover:enabled,button.live {background:#ff813d;color:#100e10;border-color:#ff813d}
+  button.live:disabled{opacity:1}
   button:disabled {opacity:.56;cursor:default}
-  signal-studio :is(button,input,summary):focus-visible {outline:3px solid #ffc39f;outline-offset:3px}
+  signal-studio :is(button,input,summary,select):focus-visible {outline:3px solid #ffc39f;outline-offset:3px}
   hr {margin:2rem 0;border-color:#513e38}
   summary {cursor:pointer;color:#ffad78;font-weight:600;padding:.75rem 0}
   [data-count] {font:500 .85rem var(--font-mono,monospace)}
@@ -74,6 +94,7 @@
   @media(prefers-reduced-motion:reduce){.meter{display:none}.labels{display:none}}
 </style>
 <script>
+  import {duplicateClass,validationSummary} from '@utils/sample-clusters'
   import { pulse,extract,train,classify } from '@utils/sound-learning'
   class SignalStudio extends HTMLElement {
     release=()=>{}
@@ -82,13 +103,16 @@
       const btn=(name:string)=>this.querySelector<HTMLButtonElement>('[data-'+name+']')!
       const start=btn('start'),stop=btn('stop'),fit=btn('train'),test=btn('test'),reset=btn('reset')
       const status=get('[data-status]'),result=get('[data-result]'),ranks=get('.ranks')
+      const round=this.querySelector<HTMLSelectElement>('[data-round]')!
+      const end=btn('end'),guitar=btn('guitar'),check=get('[data-check]')
+      let nextTake=0,remaining=0,requested=0,accepted=0
       const tracks=Array.from(this.querySelectorAll<HTMLElement>('.track')).map(el=>({
         label:el.querySelector('input')!,record:el.querySelector<HTMLButtonElement>('[data-record]')!,
-        clear:el.querySelector<HTMLButtonElement>('[data-clear]')!,count:el.querySelector<HTMLElement>('[data-count]')!,
+        el,undo:el.querySelector<HTMLButtonElement>('[data-undo]')!,clear:el.querySelector<HTMLButtonElement>('[data-clear]')!,count:el.querySelector<HTMLElement>('[data-count]')!,
         samples:[] as number[][]
       }))
       const bars=this.querySelectorAll('i')
-      let context:AudioContext|undefined,stream:MediaStream|undefined,model:number[][]=[]
+      let context:AudioContext|undefined,stream:MediaStream|undefined,model:number[][][]=[]
       let generation=0,interval=0,busy=false,floor=-70
       let frames:ReturnType<typeof pulse>[]=[]
       let recording=-1,started=0
@@ -96,31 +120,41 @@
       const valid=()=>names().every(Boolean)&&new Set(names().map(n=>n.toLowerCase())).size===3
       function update(){
         start.disabled=!!context
+        round.disabled=busy
+        guitar.disabled=busy||tracks.some(t=>t.samples.length>0)
+        end.hidden=remaining===0
         stop.disabled=!context
         fit.disabled=busy||!valid()||tracks.some(t=>t.samples.length<3)
         test.disabled=busy||!stream||!model.length
         reset.disabled=busy||tracks.every(t=>!t.samples.length)
-        tracks.forEach(({label,record,clear,count,samples},i)=>{
+        tracks.forEach(({label,record,undo,clear,count,samples,el},i)=>{
+          undo.disabled=busy||!samples.length
+          undo.setAttribute('aria-label','Undo last '+label.value+' take')
+          el.classList.toggle('active',recording===i)
           label.disabled=busy||!!samples.length
-          record.disabled=busy||!stream||!valid()||samples.length>=30
+          record.disabled=busy||!stream||!valid()||samples.length>=60
           clear.disabled=busy||!samples.length
           count.textContent=samples.length<3?samples.length+' / 3':samples.length+' takes'
           record.setAttribute('aria-label','Record '+label.value)
           clear.setAttribute('aria-label','Clear '+label.value)
           record.classList.toggle('live',recording===i)
-          record.textContent=recording===i?'Go!':'Record'
+          record.textContent=recording===i?'Go! '+(requested-remaining+1)+'/'+requested:'Record'
         })
         test.classList.toggle('live',recording===3)
         test.textContent=recording===3?'Listening…':'Test a sound'
       }
       function invalidate(){
         model=[]
+        check.textContent=''
         ranks.textContent=''
-        result.textContent=!valid()?'Give each sound a different name.':tracks.every(t=>t.samples.length>=3)?'Your examples are ready. Train the classifier.':'Collect three or more examples per sound, up to 30 each.'
+        result.textContent=!valid()?'Give each sound a different name.':tracks.every(t=>t.samples.length>=3)?'Your examples are ready. Train the classifier.':'Collect three or more examples per sound, up to 60 each.'
         update()
       }
       function off(message='Mic off. Your examples stay available in this tab.'){
         generation++
+        if(remaining)result.textContent='Round ended. Completed takes kept.'
+        clearTimeout(nextTake)
+        remaining=0
         window.clearInterval(interval)
         stream?.getTracks().forEach(t=>t.stop())
         stream=undefined
@@ -144,7 +178,7 @@
         busy=true
         started=performance.now()
         recording=index
-        report(index===3?'Make a sound now…':'Make this sound now — '+names()[index])
+        report(index===3?'Make a sound now…':'Go! '+names()[index]+' · '+(requested-remaining+1)+' of '+requested)
         update()
       }
       function finish(){
@@ -153,16 +187,30 @@
         frames=[]
         busy=false
         recording=-1
-        if(!features)report('Too quiet. Try closer to the mic, or restart it and keep silent during calibration.')
-        else if(index===3){
+        if(index===3){
+          if(!features){report('Too quiet. Try closer to the mic, or restart it and keep silent during calibration.');update();return}
           const matches=classify(model,features)
           const best=matches[0]
           report((matches[1].distance-best.distance<.09||best.distance>.7?'Uncertain. Closest sound — ':'My guess — ')+names()[best.index])
           ranks.textContent=matches.map(m=>names()[m.index]+' · distance '+m.distance.toFixed(2)).join('\n')
         }else{
-          tracks[index].samples.push(features)
-          invalidate()
-          status.textContent='Captured '+names()[index]+'. Ready for another take.'
+          const validTake=features&&duplicateClass(tracks.map(t=>t.samples),features)===-1
+          if(features&&validTake){
+            tracks[index].samples.push(features)
+            accepted++
+          }
+          remaining--
+          busy=remaining>0
+          if(validTake)invalidate()
+          const feedback=validTake?'Saved. ':features?'Duplicate skipped. ':'Too quiet. Move closer. '
+          if(remaining){
+            report(feedback+'Rest until Go! · '+remaining+' left')
+            nextTake=window.setTimeout(()=>capture(index),1000)
+          }else{
+            const message=feedback+accepted+' of '+requested+' saved for '+names()[index]+'.'
+            status.textContent=message
+            result.textContent=message+' '+(tracks.every(t=>t.samples.length>=3)?'Ready to train.':'Collect at least three per label.')
+          }
         }
         update()
       }
@@ -184,7 +232,7 @@
           stream=source
           stream.getAudioTracks()[0].onended=()=>{if(session===generation)off('Microphone disconnected. Reconnect and enable it again.')}
           const analyser=context.createAnalyser()
-          analyser.fftSize=1024
+          analyser.fftSize=4096
           analyser.smoothingTimeConstant=0
           context.createMediaStreamSource(stream).connect(analyser)
           const bins=new Float32Array(analyser.frequencyBinCount)
@@ -215,12 +263,33 @@
           if(session===generation)off(error instanceof DOMException&&error.name==='NotAllowedError'?'Mic blocked. Allow microphone access in site settings, then retry.':'Couldn’t start audio. Connect a microphone, close other recording apps and retry.')
         }
       }
+      end.onclick=()=>{
+        clearTimeout(nextTake)
+        remaining=0
+        recording=-1
+        busy=false
+        frames=[]
+        report('Round ended. Completed takes kept.')
+        update()
+      }
+      guitar.onclick=()=>{
+        tracks.forEach((track,i)=>{track.label.value=['Open low E','Open A','Muted strum'][i]})
+        round.value='5'
+        invalidate()
+        get('h2').textContent='Two strings and a strum.'
+      }
       tracks.forEach((track,i)=>{
         track.label.oninput=invalidate
-        track.record.onclick=()=>capture(i)
+        track.record.onclick=()=>{
+          requested=remaining=Math.min(Number(round.value),60-track.samples.length)
+          accepted=0
+          capture(i)
+        }
+        track.undo.onclick=()=>{track.samples.pop();invalidate()}
         track.clear.onclick=()=>{track.samples=[];invalidate()}
       })
       fit.onclick=()=>{
+        check.textContent=validationSummary(tracks.map(t=>t.samples),names())
         model=train(tracks.map(t=>t.samples))
         result.textContent='Model trained. Tap Test a sound, then make any of your three sounds within 1.5 seconds.'
         ranks.textContent=''

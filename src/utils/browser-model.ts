@@ -1,5 +1,5 @@
 export type Sample = { x: number; y: number; label: 0 | 1 }
-export type Dataset = 'line' | 'xor' | 'rings'
+export type Dataset = 'line' | 'xor' | 'rings' | 'shutter'
 export type Network = { hidden: number[][]; output: number[] }
 
 function randomGenerator(seed: number) {
@@ -10,9 +10,21 @@ function randomGenerator(seed: number) {
   }
 }
 
-export function makeSamples(kind: Dataset): Sample[] {
-  const random = randomGenerator(8127)
-  return Array.from({ length: 64 }, (_, i) => {
+// Each axis spans six stops. The toy camera assumes constant image-plane speed.
+export function pixelTravel(x: number, y: number) {
+  return 2 ** (3 * (x - y))
+}
+
+export function makeSamples(
+  kind: Dataset,
+  count = 64,
+  seed = 8127,
+  mirror = false,
+): Sample[] {
+  const random = randomGenerator(seed)
+  let u = 0,
+    v = 0
+  return Array.from({ length: count }, (_, i) => {
     let x: number
     let y: number
     let label: 0 | 1
@@ -23,33 +35,58 @@ export function makeSamples(kind: Dataset): Sample[] {
       x = Math.cos(angle) * radius
       y = Math.sin(angle) * radius
     } else {
-      x = random() * 1.8 - 0.9
-      y = random() * 1.8 - 0.9
-      label = kind === 'line' ? (x + y > 0 ? 1 : 0) : x * y > 0 ? 1 : 0
+      // Reflect training coordinates across both axes to cover every quadrant
+      // even with tiny batches. Evaluation draws each point independently.
+      if (!mirror || i % 4 === 0) {
+        u = random() * 2 - 1
+        v = random() * 2 - 1
+      }
+      x = mirror && i % 2 === 1 ? -u : u
+      y = mirror && i % 4 >= 2 ? -v : v
+      if (kind === 'shutter') label = pixelTravel(x, y) <= 1 ? 1 : 0
+      else label = kind === 'line' ? (x + y > 0 ? 1 : 0) : x * y > 0 ? 1 : 0
     }
     return { x, y, label }
   })
 }
 
+export function trainingSamples(kind: Dataset, count: number) {
+  return makeSamples(kind, count, 8127, true)
+}
+
+export const hiddenSize = 16
+export const learningRate = 0.34
+// Include diagonal interaction and squared radius alongside raw coordinates.
+export const features = (x: number, y: number) => [
+  x,
+  y,
+  2 * x * y,
+  x * x + y * y,
+  1,
+]
+
 export function createNetwork(): Network {
   const random = randomGenerator(402)
   const weight = () => (random() * 2 - 1) * 1.2
   return {
-    hidden: Array.from({ length: 6 }, () => [weight(), weight(), weight()]),
-    output: Array.from({ length: 7 }, weight),
+    hidden: Array.from({ length: hiddenSize }, () =>
+      Array.from({ length: 5 }, weight),
+    ),
+    output: Array.from({ length: hiddenSize + 1 }, weight),
   }
 }
 
 function forward(model: Network, x: number, y: number) {
-  const hidden = model.hidden.map(([a, b, bias]) =>
-    Math.tanh(a * x + b * y + bias),
+  const input = features(x, y)
+  const hidden = model.hidden.map(([a, b, c, d, bias]) =>
+    Math.tanh(a * x + b * y + c * input[2] + d * input[3] + bias),
   )
   const logit = hidden.reduce(
     (sum, h, i) => sum + h * model.output[i],
-    model.output[6],
+    model.output[hiddenSize],
   )
   const probability = 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, logit))))
-  return { hidden, probability }
+  return { hidden, probability, input }
 }
 
 export function predict(model: Network, x: number, y: number): number {
@@ -60,21 +97,23 @@ export function predict(model: Network, x: number, y: number): number {
 export function trainStep(
   model: Network,
   samples: Sample[],
-  rate = 0.12,
+  rate = learningRate,
 ): void {
   if (!samples.length) return
-  const hiddenGradient = model.hidden.map(() => [0, 0, 0])
-  const outputGradient = Array<number>(7).fill(0)
+  const hiddenGradient = model.hidden.map(() => [0, 0, 0, 0, 0])
+  const outputGradient = Array<number>(hiddenSize + 1).fill(0)
   for (const sample of samples) {
-    const { hidden, probability } = forward(model, sample.x, sample.y)
+    const { hidden, probability, input } = forward(model, sample.x, sample.y)
     const error = probability - sample.label
-    outputGradient[6] += error
+    outputGradient[hiddenSize] += error
     hidden.forEach((h, i) => {
       outputGradient[i] += error * h
       const delta = error * model.output[i] * (1 - h * h)
       hiddenGradient[i][0] += delta * sample.x
       hiddenGradient[i][1] += delta * sample.y
-      hiddenGradient[i][2] += delta
+      hiddenGradient[i][2] += delta * input[2]
+      hiddenGradient[i][3] += delta * input[3]
+      hiddenGradient[i][4] += delta
     })
   }
   const scale = rate / samples.length

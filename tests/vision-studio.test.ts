@@ -36,3 +36,30 @@ describe('local image lessons', () => {
     expect(filter.update('left', 0.8)).toBe('left')
   })
 })
+
+it('distinguishes two classes even when their means coincide', () => {
+  const model =
+    trainImages([
+      [[-8], [-7], [7], [8]],
+      [[-2], [-1], [1], [2]],
+    ]) ?? []
+  expect(predictImage(model, [7.4]).index).toBe(0)
+  expect(predictImage(model, [-1.8]).index).toBe(1)
+})
+
+import { checkClusters, duplicateClass } from '../src/utils/sample-clusters'
+
+it('detects duplicates across labels and excludes the last views during validation', () => {
+  const groups = [
+    [[0], [1], [2], [3], [97]],
+    [[100], [101], [102], [103], [104]],
+  ]
+  expect(duplicateClass(groups, [103])).toBe(1)
+  expect(duplicateClass(groups, [99])).toBe(-1)
+  expect(checkClusters(groups)).toEqual({
+    correct: 1,
+    total: 2,
+    misses: [1, 0],
+  })
+  expect(checkClusters(groups.map((group) => group.slice(1)))).toBeNull()
+})

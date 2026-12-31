@@ -1,3 +1,4 @@
+import { fitClusters, rankClusters } from './sample-clusters'
 export function visionFeatures(rgba: Uint8ClampedArray, color: boolean) {
   const features: number[] = []
   for (let i = 0; i < rgba.length; i += 4) {
@@ -18,23 +19,11 @@ export function visionFeatures(rgba: Uint8ClampedArray, color: boolean) {
 export function trainImages(classes: number[][][]) {
   if (classes.length < 2 || classes.some((samples) => samples.length < 2))
     return null
-  return classes.map((samples) =>
-    samples[0].map(
-      (_, i) => samples.reduce((sum, v) => sum + v[i], 0) / samples.length,
-    ),
-  )
+  return fitClusters(classes)
 }
 
-export function predictImage(model: number[][], frame: number[]) {
-  const ranked = model
-    .map((center, index) => ({
-      index,
-      distance:
-        center.reduce((sum, v, i) => sum + (v - frame[i]) ** 2, 0) /
-        frame.length,
-    }))
-    .sort((a, b) => a.distance - b.distance)
-  const [best, next] = ranked
+export function predictImage(model: number[][][], frame: number[]) {
+  const [best, next] = rankClusters(model, frame)
   const margin = (next.distance - best.distance) / Math.max(next.distance, 1e-8)
   return { index: best.index, margin }
 }

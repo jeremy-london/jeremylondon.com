@@ -40,3 +40,23 @@ describe('orbital trail', () => {
     expect(advance(game, 'up').over).toBe(true)
   })
 })
+
+it('retains separate sound clusters for soft and loud variations', () => {
+  const model = train([
+    [[0], [0.1], [0.9], [1]],
+    [[0.35], [0.4], [0.6], [0.65]],
+  ])
+  expect(classify(model, [0.95])[0].index).toBe(0)
+  expect(classify(model, [0.4])[0].index).toBe(1)
+})
+
+it('keeps low E and A fundamentals in different bands at mobile sample rates', () => {
+  for (const rate of [44100, 48000]) {
+    const vector = (frequency: number) => {
+      const bins = new Float32Array(2048).fill(-110)
+      bins[Math.round((frequency * 4096) / rate)] = -23
+      return extract([pulse(bins, rate)], -70)
+    }
+    expect(vector(82)).not.toEqual(vector(110))
+  }
+})

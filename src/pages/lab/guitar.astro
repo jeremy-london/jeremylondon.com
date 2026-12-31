@@ -1,0 +1,186 @@
+---
+import Layout from '@layouts/Layout.astro'
+const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
+---
+<Layout title="Six strings · Jeremy London" desc="Pluck a virtual guitar string, move up the neck and see how the waveform changes.">
+  <article class="strings">
+    <a class="lab-back" href="/lab">← All experiments</a>
+    <header>
+      <h1>Six strings<span>.</span></h1>
+      <p>Pluck a string. Move to the 12th fret and pluck it again. What changed about the pitch?</p>
+    </header>
+    <section class="amp" aria-label="Standard tuning guitar">
+      <div class="readout">
+        <div><small>Selected pitch</small><output data-note>E2</output><b data-frequency>82.41 Hz</b></div>
+        <figure>
+          <svg viewBox="0 0 480 112" fill="none" aria-hidden="true">
+            <path d="M0 56h480M120 0v112M240 0v112M360 0v112" stroke="#ffdcc944" stroke-dasharray="3 4"/>
+            <path data-wave stroke="#ff813d" stroke-width="2" />
+          </svg>
+          <figcaption>24 ms of vibration · <span data-cycles></span></figcaption>
+        </figure>
+      </div>
+      <div class="neck">
+        <div class="frets" aria-hidden="true">
+          {Array.from({length:12},(_,i)=><i style={'left:'+200*(1-2**(-(i+1)/12))+'%'}></i>)}
+        </div>
+        {tuning.map((name,i)=><button class="wire" aria-label={'Pluck string '+(6-i)+', tuned to '+name} aria-pressed={i===0} style={'--gauge:'+(3.25-i*.45)+'px'}><strong>{name}</strong><span></span></button>)}
+      </div>
+      <div class="controls">
+        <label>Fret <output data-fret>0 · open</output>
+          <input type="range" min="0" max="12" value="0" step="1" />
+        </label>
+        <button data-octave>12th fret</button>
+        <button data-play>Pluck E2</button>
+        <button data-stop disabled>Mute</button>
+      </div>
+      <p role="status">Choose any string to hear one note. Audio starts only when you pluck.</p>
+      <noscript>Enable JavaScript to play the strings.</noscript>
+    </section>
+    <div class="lesson">
+      <section>
+        <h2>Half the length, twice the pitch.</h2>
+        <p>The orange part of the string can vibrate. At fret 12 it’s half as long. With the same tension and weight per unit length, it vibrates twice as fast. That’s one octave higher.</p>
+        <p>Try the fifth fret on the thick E string, then the open A. They share a fundamental frequency of 110 Hz. Different harmonics can still give them different tones.</p>
+        <details><summary>How the sound works</summary><p>This model starts with a string pulled into a triangle. It adds up the first 24 vibration modes, letting the higher frequencies fade faster. The chart shows the same model’s first 24 milliseconds. Each fret multiplies frequency by the twelfth root of two.</p></details>
+      </section>
+      <section>
+        <h2>Can a model hear it?</h2>
+        <p>Grab a guitar. Open “Got a guitar?” in the sound studio and choose “Use guitar labels.” Record five takes each of open low E, open A and a muted strum.</p>
+        <p>Now play that fifth-fret E string. Does your model pick the string you played or the pitch it heard?</p>
+        <a class="ink-link" href="/lab/sound">Train a sound classifier ↗</a>
+      </section>
+    </div>
+  </article>
+</Layout>
+<style>
+  .strings {width:min(92%,70rem);margin:auto;padding:3rem 0 6rem}
+  header,.lesson,.readout,.controls {display:grid;gap:2rem;align-items:center}
+  header {grid-template-columns:1.4fr 1fr;margin:1.5rem 0 2.4rem}
+  .strings h1 {font:400 clamp(3.6rem,9vw,8rem)/1 Anton,Impact,sans-serif;letter-spacing:-.04em;text-transform:uppercase;margin:0}
+  h1 span {color:var(--notebook-blue)}
+  p {line-height:1.6;max-width:52ch;margin:.8rem 0}
+  header p {font-size:clamp(1.05rem,2vw,1.45rem);line-height:1.4}
+  .amp {background:#171414;color:#fff6e7;border-radius:1.5rem;padding:clamp(1rem,3vw,2.6rem)}
+  .readout {grid-template-columns:1fr 2fr;margin-bottom:1.6rem}
+  .readout output {display:block;font:400 clamp(3rem,7vw,6.4rem)/1 Anton,Impact,sans-serif;color:#ff813d;margin:.4rem 0}
+  small,b,figcaption,.controls output {font:500 .82rem/1.5 var(--font-mono,monospace)}
+  figcaption {text-align:right;color:#e4cebc}
+  .neck {position:relative;isolation:isolate;--nut:3rem;--end:1rem;background:linear-gradient(90deg,#33221d,#4d301f,#241915);border-radius:.65rem;padding:.25rem 0}
+  .frets {position:absolute;top:0;bottom:0;left:var(--nut);right:calc(50% - 1rem);box-shadow:-4px 0 ivory;z-index:-1}
+  .frets i {position:absolute;height:100%;width:2px;background:#c8b89a}
+  .frets i:nth-child(odd):nth-child(n+3):after {content:"";position:absolute;width:8px;aspect-ratio:1;background:#e1cb9b;border-radius:50%;right:4px;top:calc(50% - 4px)}
+  button,summary,input {cursor:pointer}
+  button {font-weight:600;min-height:44px}
+  .wire {display:flex;align-items:center;width:100%;padding-right:var(--end)}
+  .wire strong {width:var(--nut);flex:none}
+  .wire span {flex:1;position:relative;height:var(--gauge);background:#c9bdab;box-shadow:0 3px 3px #0006}
+  .wire[aria-pressed=true] {color:#ff9b5d;background:#16080059}
+  .wire:hover {background:#fff1}
+  .wire[aria-pressed=true] span:after {content:"";position:absolute;background:#ff813d;inset:-1px 0 -1px var(--held,0);box-shadow:0 0 10px #ff813da6}
+  .controls {grid-template-columns:1fr auto auto auto;gap:.8rem;margin-top:1.5rem}
+  .controls button {border:1px solid #957568;border-radius:2rem;padding:.45rem 1rem}
+  .controls button[data-play] {background:#ff813d;color:#160e0a;border-color:transparent}
+  button:disabled {opacity:.5;cursor:default}
+  input {display:block;accent-color:#ff813d;width:100%;height:2rem}
+  .controls output {color:#ffae77;margin-left:.5rem}
+  [role=status] {font-size:.875rem;color:#edcfba;max-width:none;margin-bottom:0}
+  .lesson {align-items:start;grid-template-columns:1fr 1fr;margin-top:3rem}
+  h2 {font:600 clamp(1.8rem,3vw,2.6rem)/1.08 Inter,sans-serif;letter-spacing:-.05em}
+  summary {font-weight:600;color:var(--notebook-blue-ink)}
+  .strings :is(button,input,summary):focus-visible {outline:3px solid #ff963d;outline-offset:3px}
+  @media(max-width:720px){
+    header,.lesson {grid-template-columns:1fr;gap:1rem}
+    .controls {grid-template-columns:repeat(3,1fr);gap:.4rem}
+    .controls label {grid-column:1/-1}
+    .controls button {font-size:.82rem;padding:.4rem}
+    .readout {gap:.6rem}
+    small,b,figcaption {font-size:.7rem}
+  }
+</style>
+<script>
+  const root=document.querySelector<HTMLElement>('.strings')!
+  const wires=Array.from(root.querySelectorAll<HTMLButtonElement>('.wire'))
+  const slider=root.querySelector('input')!
+  const octave=root.querySelector<HTMLButtonElement>('[data-octave]')!
+  const play=root.querySelector<HTMLButtonElement>('[data-play]')!
+  const stop=root.querySelector<HTMLButtonElement>('[data-stop]')!
+  const status=root.querySelector<HTMLElement>('[role=status]')!
+  const open=[40,45,50,55,59,64]
+  const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']
+  let string=0
+  let audio:AudioContext|undefined
+  let source:AudioBufferSourceNode|undefined
+  let generation=0
+  function pitch(){
+    const fret=Number(slider.value)
+    const midi=open[string]+fret
+    return {fret,hz:440*2**((midi-69)/12),name:names[midi%12]+(Math.floor(midi/12)-1)}
+  }
+  // Modal solution of an ideal string released at rest with triangular displacement.
+  function vibration(hz:number,rate:number,length:number){
+    const data=new Float32Array(length)
+    const point=.19+.024*string
+    for(let n=1;n<=24&&n*hz<rate/2;n++){
+      const step=2*Math.PI*n*hz/rate
+      const decay=Math.exp(-(2.25+.13*n*n)/rate)
+      let level=.24*Math.sin(Math.PI*n*point)/(n*n)
+      for(let i=0;i<data.length;i++){
+        data[i]+=level*Math.cos(i*step)
+        level*=decay
+      }
+    }
+    for(let i=0;i<data.length;i++)data[i]*=Math.min(1,i/(rate*.001),(rate*2-i)/(rate*.04))
+    return data
+  }
+  function redraw(){
+    const {fret,hz,name}=pitch()
+    for(const [selector,value] of Object.entries({
+      note:name,frequency:hz.toFixed(2)+' Hz',fret:fret?String(fret):'0 · open',cycles:(hz*.024).toFixed(2)+' cycles',
+    }))root.querySelector('[data-'+selector+']')!.textContent=value
+    slider.setAttribute('aria-valuetext',fret?'Fret '+fret:'Open string')
+    play.textContent='Pluck '+name
+    octave.textContent=fret===12?'Open string':'12th fret'
+    wires.forEach((wire,i)=>wire.setAttribute('aria-pressed',String(i===string)))
+    root.style.setProperty('--held',100*(1-2**(-fret/12))+'%')
+    const wave=vibration(hz,48000,1152)
+    root.querySelector('[data-wave]')!.setAttribute('d',Array.from(wave,(v,i)=>(i?'L':'M')+(i*480/1152).toFixed(1)+' '+(56-v*200).toFixed(1)).join(''))
+  }
+  function mute(){
+    generation++
+    source?.stop()
+    source=undefined
+    stop.disabled=true
+  }
+  async function pluck(){
+    mute()
+    const id=generation
+    const {name,hz}=pitch()
+    try{
+      audio??=new AudioContext()
+      await audio.resume()
+      if(generation!==id)return
+      const node=audio.createBufferSource()
+      const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate)
+      buffer.getChannelData(0).set(vibration(hz,audio.sampleRate,buffer.length))
+      node.buffer=buffer
+      node.connect(audio.destination)
+      node.onended=()=>{node.disconnect();if(source===node){source=undefined;stop.disabled=true}}
+      source=node
+      node.start()
+      stop.disabled=false
+      status.textContent=name+' · '+hz.toFixed(2)+' Hz. Move the fret slider and pluck again.'
+      if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+        wires[string].querySelector('span')?.animate([0,4,-3,2,-1,0].map(y=>({transform:'translateY('+y+'px)'})),{duration:320})
+      }
+    }catch{status.textContent='Audio unavailable. You can still explore pitch with the fret slider and waveform.'}
+  }
+  wires.forEach((wire,i)=>wire.onclick=()=>{string=i;redraw();void pluck()})
+  slider.oninput=()=>{mute();redraw();status.textContent='Pluck again to hear the new pitch.'}
+  octave.onclick=()=>{slider.value=slider.value==='12'?'0':'12';slider.dispatchEvent(new Event('input'))}
+  play.onclick=()=>void pluck()
+  stop.onclick=()=>{mute();status.textContent='Muted.'}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)mute()})
+  window.addEventListener('pagehide',mute)
+  redraw()
+</script>

@@ -1,8 +1,11 @@
+import { fitClusters, rankClusters } from './sample-clusters'
+
 // Sum linear energy into roughly octave-spaced bands, ignoring rumble.
 const edges = [
-  120, 240, 400, 650, 900, 1200, 1550, 2000, 2600, 3400, 4500, 6000, 8000,
-  11500,
+  65, 97, 135, 195, 240, 400, 650, 900, 1200, 1550, 2000, 2600, 3400, 4500,
+  6000, 8000, 11500,
 ]
+export const soundBands = edges.length - 1
 export function pulse(spectrum: Float32Array, rate: number) {
   const bands = edges.slice(1).map(() => 0)
   let total = 0,
@@ -35,19 +38,12 @@ export function extract(frames: ReturnType<typeof pulse>[], floor: number) {
   ]
 }
 export function train(groups: number[][][]) {
-  return groups.map((examples) =>
-    examples[0].map(
-      (_, i) => examples.reduce((sum, v) => sum + v[i], 0) / examples.length,
-    ),
-  )
+  return fitClusters(groups)
 }
-export function classify(model: number[][], sample: number[]) {
-  return model
-    .map((v, index) => ({
-      index,
-      distance: Math.sqrt(
-        v.reduce((n, value, i) => n + (value - sample[i]) ** 2, 0),
-      ),
-    }))
-    .sort((a, b) => a.distance - b.distance)
+
+export function classify(model: number[][][], sample: number[]) {
+  return rankClusters(model, sample).map(({ index, distance }) => ({
+    index,
+    distance: Math.sqrt(distance),
+  }))
 }
