@@ -5,6 +5,7 @@ import {
   learningRate,
   type Network,
   type Sample,
+  trainStep,
 } from './browser-model'
 
 export async function updateWeights(
@@ -56,8 +57,12 @@ export async function updateWeights(
 }
 
 export async function loadTrainer(provider: 'wasm' | 'webgpu') {
-  if (provider === 'webgpu' && !('gpu' in navigator))
-    throw new Error('WebGPU unavailable')
+  if (provider === 'webgpu') {
+    const { gpu } = navigator as Navigator & {
+      gpu?: { requestAdapter(): Promise<unknown> }
+    }
+    if (!(await gpu?.requestAdapter())) throw new Error('WebGPU unavailable')
+  }
   const ort =
     provider === 'webgpu'
       ? await import('onnxruntime-web/webgpu')
@@ -83,5 +88,55 @@ export async function loadTrainer(provider: 'wasm' | 'webgpu') {
     step: (model: Network, samples: Sample[]) =>
       updateWeights(ort, session, model, samples),
     release: () => session.release(),
+  }
+}
+
+export type Engine = 'auto' | 'webgpu' | 'wasm' | 'js'
+
+// Retry a failed update from the last committed weights. Keep the user's
+// requested engine separate from the provider that actually trained the model.
+export function createTrainer(choice: Engine, load = loadTrainer) {
+  let provider: Exclude<Engine, 'auto'> = choice === 'auto' ? 'webgpu' : choice
+  let session: Awaited<ReturnType<typeof loadTrainer>> | undefined
+  let closed = false
+  const dispose = async () => {
+    const current = session
+    session = undefined
+    await current
+      ?.release()
+      .catch(() => console.warn('ONNX session release failed'))
+  }
+  return {
+    get provider() {
+      return provider
+    },
+    async release() {
+      closed = true
+      await dispose()
+    },
+    async step(model: Network, samples: Sample[]): Promise<Network> {
+      while (!closed) {
+        if (provider === 'js') {
+          const next = {
+            hidden: model.hidden.map((row) => row.slice()),
+            output: model.output.slice(),
+          }
+          trainStep(next, samples)
+          return next
+        }
+        try {
+          session ??= await load(provider)
+          if (closed) {
+            await dispose()
+            break
+          }
+          return await session.step(model, samples)
+        } catch {
+          await dispose()
+          provider = provider === 'webgpu' ? 'wasm' : 'js'
+        }
+      }
+      throw new Error('Training stopped')
+    },
   }
 }

@@ -1,0 +1,69 @@
+<section class="lab-experiment orbit-test" id="motion" aria-labelledby="motion-title">
+  <p class="section-note">Prediction / No camera required</p>
+  <h2 id="motion-title">Read the turn</h2>
+  <p>Imagine a camera moving around a subject. Can a model learn the next position from a sequence of frames? Train for a lap, then reverse direction and watch the error jump.</p>
+  <div class="monitor">
+    <svg viewBox="0 0 180 180" aria-hidden="true">
+      <circle cx="90" cy="90" r="70" fill="none" stroke="#fff7" stroke-dasharray="1 4"/>
+      <circle cx="90" cy="90" r="54" fill="none" stroke="#fffb"/>
+      <path d="M74 86h32v8H74zM86 74h8v32h-8z" fill="#fff3cb"/>
+      <g data-point><rect x="132" y="82" width="24" height="16" rx="2" fill="#ff7026"/><path fill="#ff7026" d="M136 79h8v4h-8z"/><circle cx="144" cy="90" r="6" fill="#111527"/><circle cx="142" cy="88" r="2" fill="#81fafa"/></g>
+    </svg>
+    <div>
+      <p role="status">Frame 0 · Clockwise</p>
+      <p>Prediction error <strong>—</strong></p>
+      <p>Copy last frame <strong>—</strong></p>
+      <svg viewBox="0 0 320 65" aria-label="Recent prediction errors. Lower is better." role="img"><polyline points="" stroke="#ff7628" fill="none" stroke-width="3"/></svg>
+    </div>
+  </div>
+  <div class="steps"><button>Train one lap</button><button>Next frame</button><button>Reverse + step</button><button>Reset</button></div>
+  <details class="lab-example">
+    <summary>What’s being predicted?</summary>
+    <p>Each lap has 40 frames. A fixed projection maps each position into 12 numbers. A linear predictor estimates the next vector. We score it before updating its weights, then compare its mean squared error with simply copying the previous vector.</p>
+    <p>Try reversing twice. Why does the predictor recover faster the second time? This borrows the idea of predicting representations from JEPA. The camera studio below uses the same predictor with real pose features.</p>
+  </details>
+</section>
+<style>
+.orbit-test>p{max-width:64ch}
+.monitor{display:grid;grid-template-columns:minmax(120px,1fr) 1.7fr;align-items:center;background:#151323;color:#fff6e9;gap:3%;padding:3%;margin-block:1.3rem;border-radius:12px;font:500 clamp(12px,1.5vw,18px)/1.7 var(--font-mono)}
+.monitor svg{width:100%;display:block}
+.monitor p{margin:0;color:inherit;font:inherit}
+.monitor strong{color:#ff995e}
+.steps{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.steps button{cursor:pointer;min-height:44px;border:1px solid;border-radius:2rem;padding:.6rem 1rem;font-weight:600}
+.steps button:first-child,.steps button:hover{background:#ff7026;color:#14111a}
+@media(max-width:550px){.monitor{grid-template-columns:1fr;gap:0;padding:1rem}.monitor>svg{max-width:160px;margin:auto}.monitor strong{float:right}}
+</style>
+<script>
+  import {LatentPosePredictor} from '@utils/pose-learning'
+  const lesson=document.querySelector<HTMLElement>('.orbit-test')!
+  const model=new LatentPosePredictor()
+  const buttons=lesson.querySelectorAll('button')
+  const metrics=lesson.querySelectorAll('strong')
+  const history:number[]=[]
+  let direction=1, frame=0, angle=0
+  function advance(steps:number){
+    let error:number|null=null
+    for(let i=0;i<steps;i++){
+      angle+=direction*2*Math.PI/40
+      error=model.observe([Math.cos(angle),Math.sin(angle)],++frame*80)
+      history.push(error??0)
+      if(history.length>80)history.shift()
+    }
+    lesson.querySelector('[role=status]')!.textContent='Frame '+frame+' · '+(direction===1?'Clockwise':'Counterclockwise')
+    lesson.querySelector('[data-point]')!.setAttribute('transform','rotate('+(angle*180/Math.PI)+' 90 90)')
+    lesson.querySelector('polyline')!.setAttribute('points',history.map((v,i)=>[4*i,62-Math.min(59,v*900)].join(',')).join(' '))
+    metrics[0].textContent=error?.toPrecision(3)??'—'
+    metrics[1].textContent=model.copyLoss?.toPrecision(3)??'—'
+  }
+  buttons[0].onclick=()=>advance(40)
+  buttons[1].onclick=()=>advance(1)
+  buttons[2].onclick=()=>{direction*=-1;advance(1)}
+  buttons[3].onclick=()=>{
+    direction=1;angle=frame=history.length=0
+    model.reset()
+    model.observe([1,0],0)
+    advance(0)
+  }
+  model.observe([1,0],0)
+</script>

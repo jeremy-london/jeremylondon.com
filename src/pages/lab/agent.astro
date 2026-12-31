@@ -1,0 +1,149 @@
+---
+import Layout from '@layouts/Layout.astro'
+import { tools, examples } from '@utils/agent-router'
+const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter speed for a camera at 500 px/s','Weather tomorrow']
+---
+<Layout title="Switchboard · Local agent | Jeremy London" desc="Train a tiny tool router with local Blink embeddings, inspect its decisions and teach it when to pass.">
+<article class="switchboard">
+  <header>
+    <a href="/lab">← Model lab</a>
+    <h1>Switchboard<span>.</span></h1>
+    <p>One question, three tools. Train a tiny agent to choose between my wine notes, guitar tunings and camera calculator.</p>
+  </header>
+  <div class="bench">
+    <form>
+      <label for="request">01 / Send a request</label>
+      <textarea id="request" rows="3" required maxlength="240">{prompts[2]}</textarea>
+      <div class="patches">
+        {['Wine','Guitar','Camera','Curveball'].map((name,i)=><button type="button" data-query={prompts[i]}>{name}</button>)}
+      </div>
+      <button class="start" type="submit">Train &amp; run ↗</button>
+      <p role="status">First run loads Blink (7.7 MB). Your text stays in this tab.</p>
+    </form>
+    <section class="console" aria-label="Decision trace">
+      <h2>02 / Signal path</h2>
+      {tools.map(tool=><div class="channel"><span>{tool}</span><output>—</output><div class="rail"><i></i></div></div>)}
+      <p class="threshold">A tool needs similarity ≥ 0.30 and a lead ≥ 0.08.</p>
+      <div class="receipt" aria-live="polite">
+        <strong>Ready to route</strong>
+        <p>Run the example, then change 500 to 1000. What happens to the exposure?</p>
+      </div>
+    </section>
+  </div>
+  <section class="teach">
+    <h2>03 / Teach the router</h2>
+    <p>Try the curveball. Passing is useful when none of the tools can answer. Next, add three ways you’d ask about a camera. Train again and watch the scores move.</p>
+    <p>Use 3–100 unique examples per tool, one per line. Reload to restore the original set.</p>
+    <div class="banks">{tools.map((tool,i)=><label>{tool}<textarea data-bank rows="7" maxlength="24099" spellcheck="false">{examples[i].join('\n')}</textarea></label>)}</div>
+    <button class="fit" type="button">Retrain &amp; test ↗</button>
+    <p class="summary" role="status">Six unseen questions are reserved for validation.</p>
+    <ul></ul>
+    <details>
+      <summary>How does the agent decide?</summary>
+      <p>Blink turns each English request into 256 numbers. I average the example vectors for each tool and normalize that average to unit length. This gives each tool one representative point. Editing examples moves the points while Blink stays fixed.</p>
+      <p>Each score is a cosine similarity from −1 to 1. These scores measure alignment, not probability. The cutoffs are hand-picked. A confident mistake is still possible, especially with two tasks in one sentence.</p>
+      <p>The winner runs local code. Wine compares four fictional descriptions. Guitar chooses standard or drop D. Camera divides one pixel by the speed you give in px/s. No language generation, device controls or outside actions.</p>
+      <p>The test set contains only six in-scope questions. Once you tune against these results, try fresh prompts too.</p>
+    </details>
+  </section>
+</article>
+</Layout>
+<style>
+.switchboard{max-width:86rem;margin:auto;padding:clamp(20px,5vw,72px);line-height:1.55}
+header a,summary{font-weight:650;text-decoration:underline;text-underline-offset:.3em}
+h1{font:400 clamp(40px,12.4vw,164px)/1.1 Anton,sans-serif;transform:skew(-5deg);letter-spacing:-.03em;text-transform:uppercase;margin:2rem 0 1rem}
+h1 span{color:var(--orange)}
+p{max-width:62ch;margin:.85rem 0}
+header p{font-size:clamp(1.13rem,2vw,1.65rem);line-height:1.35;max-width:48ch}
+.bench,.banks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,3vw,3rem);margin-block:2rem}
+.banks{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+h2,label,.receipt strong{font:700 .95rem/1.35 var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+textarea{display:block;width:100%;min-width:0;margin:.75rem 0;padding:.85rem;background:var(--panel);color:var(--notebook-ink);border:1px solid var(--notebook-muted);font:500 1rem/1.5 Inter,sans-serif;resize:vertical;border-radius:5px;text-transform:none;letter-spacing:normal}
+#request{font-size:clamp(1.15rem,2vw,1.65rem)}
+button,summary{cursor:pointer;min-height:44px}
+button{padding:.5rem .85rem;border:1px solid currentColor;border-radius:4px;font-weight:600}
+button:hover{box-shadow:0 3px 0 var(--notebook-ink)}
+button:disabled{cursor:progress;opacity:.65}
+.patches{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+.start,.fit{background:var(--orange);color:var(--print);border:0;min-height:52px;padding-inline:1.6rem}
+.console{background:#191619;color:#fff6e4;padding:clamp(1rem,3vw,2rem);border-radius:10px;box-shadow:0 6px 0 #77341a}
+.console h2{color:#ff8953}
+.channel{display:grid;grid-template-columns:1fr auto;gap:.4rem;font:600 .95rem var(--font-mono);margin-top:1.3rem}
+.rail{grid-column:1/-1;background:#44383a;height:12px;mask:repeating-linear-gradient(90deg,black 0 8px,transparent 8px 11px)}
+i{display:block;width:0;height:100%;background:#ff8042}
+i{transition:width .32s}
+.threshold,form p{font-size:.9rem}
+.receipt{background:#fff1ce;color:#21181b;padding:1rem;transform:rotate(-1deg);margin-top:1.5rem}
+.receipt p{margin:.35rem 0}
+.teach{padding-top:2rem}
+li,details{padding:.85rem 0;border-top:1px dashed var(--notebook-rule)}
+details{margin-top:2rem}
+@media(max-width:800px){.bench,.banks{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>
+ import {encoder} from '@utils/blink'
+ import {fitRouter,tools} from '@utils/agent-router'
+ const app=document.querySelector<HTMLElement>('.switchboard')!
+ const get=<T extends HTMLElement=HTMLElement>(s:string)=>app.querySelector<T>(s)!
+ const request=get<HTMLTextAreaElement>('#request')
+ const status=get('form p')
+ const summary=get('.summary')
+ const channels=app.querySelectorAll<HTMLElement>('.channel')
+ const banks=[...app.querySelectorAll<HTMLTextAreaElement>('[data-bank]')]
+ let embed:ReturnType<typeof encoder>|undefined
+ let model:ReturnType<typeof fitRouter>|undefined
+ const name=(index:number|null)=>index===null?'Pass':tools[index]
+ function trace(clear=false){
+   const decision=clear?undefined:model?.decide(request.value)
+   channels.forEach((row,index)=>{
+     const score=decision?.ranked.find(r=>r.index===index)?.similarity
+     row.querySelector('output')!.textContent=score?.toFixed(3)??'—'
+     row.querySelector('i')!.style.width=Math.max(0,score??0)*100+'%'
+   })
+   get('.threshold').textContent=(decision?'Lead '+decision.gap.toFixed(3)+'. ':'')+'Minimum score 0.30 · minimum lead 0.08.'
+   get('.receipt strong').textContent=decision?name(decision.choice):'Waiting'
+   get('.receipt p').textContent=decision?.result??'Train with a request to see the result.'
+ }
+ function reset(){
+   model=undefined
+   trace()
+   get('ul').replaceChildren()
+   summary.textContent=status.textContent='Examples changed. Retrain to update the router.'
+ }
+ for(const bank of banks)bank.oninput=reset
+ function preview(){
+   if(!model)return
+   try{trace()}catch{trace(true);get('.receipt strong').textContent='Waiting';get('.receipt p').textContent='Enter an English request.'}
+ }
+ for(const button of app.querySelectorAll<HTMLButtonElement>('[data-query]')){
+   button.onclick=()=>{request.value=button.dataset.query!;preview()}
+ }
+ request.oninput=preview
+ async function run(){
+   const buttons=app.querySelectorAll<HTMLButtonElement>('.start,.fit')
+   for(const button of buttons)button.disabled=true
+   try{
+     if(!embed){
+       summary.textContent=status.textContent='Loading Blink…'
+       const [vocab,file]=await Promise.all(['vocab.txt','model.safetensors'].map(path=>fetch('/ml/blink/'+path)))
+       if(!vocab.ok||!file.ok)throw Error('Model unavailable. Check your connection and retry.')
+       embed=encoder(await vocab.text(),new Uint8Array(await file.arrayBuffer()))
+     }
+     model=fitRouter(banks.map(b=>b.value),embed)
+     const tests=model.validation
+     summary.textContent=tests.filter(v=>v.prediction===v.expected).length+' / '+tests.length+' held-out requests routed correctly.'
+     get('ul').replaceChildren(...tests.map(v=>{
+       const li=document.createElement('li')
+       li.textContent=(v.prediction===v.expected?'✓ ':'Miss · ')+v.query+' → '+name(v.prediction)+(v.prediction!==v.expected?' (expected '+name(v.expected)+')':'')
+       return li
+     }))
+     status.textContent='Ready. Edit the request to route it live.'
+     preview()
+   }catch(error){
+     reset()
+     summary.textContent=status.textContent=(error instanceof Error?error.message:'Could not train.')+' Edit or retry.'
+   }finally{for(const button of buttons)button.disabled=false}
+ }
+ get('form').onsubmit=e=>{e.preventDefault();void run()}
+ get('.fit').onclick=()=>void run()
+</script>

@@ -1,9 +1,11 @@
-const dimensions = 256
-const count = 30000
-
 // Greedy WordPiece with Blink's uncased English BERT normalization.
 export function encoder(vocabulary: string, file: Uint8Array) {
-  const table = new Map(vocabulary.split('\n').map((word, i) => [word, i]))
+  const table = new Map(
+    vocabulary
+      .trimEnd()
+      .split('\n')
+      .map((word, i) => [word, i]),
+  )
   const headerSize = new DataView(file.buffer, file.byteOffset).getUint32(
     0,
     true,
@@ -12,14 +14,15 @@ export function encoder(vocabulary: string, file: Uint8Array) {
   const header = JSON.parse(
     new TextDecoder().decode(file.subarray(8, offset)),
   ).embeddings
+  const [count, dimensions] = header.shape as [number, number]
   if (
     table.size !== count ||
     header.dtype !== 'I8' ||
-    header.shape.join(',') !== '30000,256' ||
+    !['30000,256', '29528,64'].includes(header.shape.join(',')) ||
     header.data_offsets[0] !== 0 ||
     file.length - offset !== count * dimensions
   )
-    throw Error('Invalid Blink assets')
+    throw Error('Invalid embedding table')
   const weights = new Int8Array(
     file.buffer,
     file.byteOffset + offset,
@@ -86,16 +89,23 @@ export function splitExamples(groups: string[]) {
   })
 }
 
-type Head = { weights: Float64Array; bias: number }
+type Head = { scale: Float64Array; weights: Float64Array; bias: number }
 export function score(model: Head, x: Float32Array) {
+  const dimensions = model.weights.length
+  if (x.length !== dimensions)
+    throw Error('Choose the matching embedding model.')
   let z = model.bias
-  for (let i = 0; i < dimensions; i++) z += model.weights[i] * x[i]
+  for (let i = 0; i < dimensions; i++)
+    z += model.weights[i] * x[i] * model.scale[i]
   return 1 / (1 + Math.exp(-z))
 }
 
 // Balanced binary logistic regression with L2 weight decay.
-export function trainHead(groups: Float32Array[][]) {
-  const model = { weights: new Float64Array(dimensions), bias: 0 }
+export function trainHead(groups: Float32Array[][], adapt = false) {
+  const dimensions = groups[0][0].length
+  // A trainable diagonal adapter rescales the fixed embedding dimensions.
+  const scale = new Float64Array(dimensions).fill(1)
+  const model = { scale, weights: new Float64Array(dimensions), bias: 0 }
   const gradient = new Float64Array(dimensions)
   for (let epoch = 0; epoch < 100; epoch++) {
     gradient.fill(0)
@@ -107,8 +117,11 @@ export function trainHead(groups: Float32Array[][]) {
         for (let i = 0; i < dimensions; i++) gradient[i] += residual * x[i]
       }
     })
-    for (let i = 0; i < dimensions; i++)
-      model.weights[i] -= 2 * (gradient[i] + 0.006 * model.weights[i])
+    for (let i = 0; i < dimensions; i++) {
+      const weight = model.weights[i]
+      model.weights[i] -= 2 * (gradient[i] * scale[i] + 0.006 * weight)
+      if (adapt) scale[i] -= 2 * (gradient[i] * weight + 0.006 * (scale[i] - 1))
+    }
     model.bias -= 2 * bias
   }
   return model

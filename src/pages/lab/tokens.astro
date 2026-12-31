@@ -1,0 +1,168 @@
+---
+import Layout from '@layouts/Layout.astro'
+const starter = `I pack my camera for the walk.
+I pack my snowboard for the mountain.
+I pack my guitar for the show.
+I pack my camera for the sunset.
+I take my camera to the show.
+I take my snowboard to the mountain.`
+---
+<Layout title="Next token · Jeremy London" desc="Train a tiny language model with a single causal attention head in your browser.">
+  <article class="tokens">
+    <a href="/lab">← Model lab</a>
+    <header>
+      <small>Language modeling / One attention head</small>
+      <h1>Next token<span>.</span></h1>
+      <p>What comes after “I pack my”? Train a tiny language model on a few lines of text. Then watch it write one token at a time.</p>
+    </header>
+    <section>
+      <h2>01 / Train on a tiny notebook</h2>
+      <label for="notes">Training text</label>
+      <textarea id="notes" rows="6" maxlength="2000" spellcheck="false">{starter}</textarea>
+      <p id="count"></p>
+      <p>Each word or punctuation mark is a token. Case is ignored. Use 8–240 tokens with 2–64 distinct tokens. Everything stays in this tab.</p>
+      <div class="actions"><button id="fit">Train model</button><button id="reset">Reset example</button></div>
+      <p role="status" id="result">Press Train model to start.</p>
+      <noscript>Enable JavaScript for local training.</noscript>
+    </section>
+    <section>
+      <h2>02 / Follow the prediction</h2>
+      <p>Use words from your notebook. The last token looks back across a window of up to six tokens, including itself. Attention shows how much weight each receives.</p>
+      <fieldset disabled>
+        <legend>Sampling controls</legend>
+        <label for="prompt">Prompt and generated text</label>
+        <textarea id="prompt" rows="2" maxlength="600">I pack my</textarea>
+        <label for="temp">Temperature <output id="heat">1.00</output></label>
+        <input id="temp" type="range" min="0.25" max="2" step="0.05" value="1"/>
+        <div class="actions"><button id="step">Sample next token →</button><button id="undo">Restart prompt</button></div>
+      </fieldset>
+      <p role="status" id="message"></p>
+      <div class="plot" hidden>
+        <div><h3>Attention / input</h3><ol id="attention"></ol></div>
+        <div><h3>Likeliest / next token</h3><ol id="chances"></ol></div>
+      </div>
+      <p>Compare 0.25 with 2 on the same prompt. Lower temperatures concentrate probability on the top choices. A higher setting gives unlikely tokens a better shot. Only the top six appear here, but sampling uses the whole vocabulary.</p>
+    </section>
+    <section>
+      <h2>03 / Break the pattern</h2>
+      <p>Add three more lines starting with “I pack my guitar”. Retrain. What happens to the odds of “guitar”? Try a word outside the vocabulary and see where this little model falls short.</p>
+      <details>
+        <summary>What’s learning?</summary>
+        <p>For every position after the first, the model tries to predict the next token from earlier tokens alone. It learns two square tables. One scores pairs of tokens, with a fixed bonus for recent positions. Softmax converts those scores into attention weights.</p>
+        <p>The second table gives each input token a vector of next-token scores. We mix these vectors using the attention weights, divide by temperature and apply softmax again. During training, temperature stays at one. Gradient descent updates both tables to reduce average negative log probability of the correct answer.</p>
+        <p>This is one causal attention head with word-level tokens. Large language models typically stack many layers and use subword tokens. A low loss here can mean memorization. It tells us nothing about performance on unseen text.</p>
+      </details>
+    </section>
+  </article>
+</Layout>
+<style>
+  .tokens{width:min(90%,62rem);margin:auto;padding:2rem 0 6rem;line-height:1.55}
+  header,section{padding:clamp(1.7rem,4vw,3rem) 0;border-bottom:1px dashed var(--notebook-rule)}
+  small,h3,#count{font:600 .86rem/1.5 var(--font-mono)}
+  small,h3{text-transform:uppercase}
+  .tokens h1{font:400 min(16vw,9rem)/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.04em;transform:skew(-5deg);margin:.6rem 0}
+  header p{font-size:clamp(1.12rem,2vw,1.6rem)}
+  h2{font:600 clamp(1.45rem,3vw,2.4rem)/1.2 Inter,sans-serif;letter-spacing:-.05em}
+  p{max-width:65ch;margin:.8rem 0;overflow-wrap:anywhere}
+  a,span,summary,output,#result{color:var(--notebook-blue-ink);font-weight:650}
+  label,legend{display:block;margin:1rem 0 .4rem;font-weight:600}
+  fieldset{min-width:0;border:0;padding:0}
+  textarea{width:100%;display:block;resize:vertical;min-height:4rem;padding:.85rem;font:1rem/1.55 var(--font-mono);border:1px solid var(--notebook-muted);border-radius:6px;background:var(--panel);color:inherit}
+  input{accent-color:var(--notebook-blue);width:100%;height:44px;cursor:pointer}
+  .actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+  button,summary{min-height:44px;cursor:pointer}
+  button{padding:.6rem 1rem;border:1px solid currentColor;border-radius:2rem;font-weight:600}
+  button:first-child{color:#181117;background:#ff792f;border-color:transparent}
+  button:disabled{opacity:.55;cursor:default}
+  .tokens :focus-visible{outline:3px solid var(--notebook-blue-ink);outline-offset:3px}
+  .plot:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.5rem;background:#18141b;color:#fff7ec;padding:clamp(.9rem,3vw,2rem);border-radius:.6rem;margin:1rem 0}
+  h3{color:#ff9855;margin-bottom:.8rem}
+  ol{list-style:none;padding:0}
+  .plot :global(li){display:flex;justify-content:space-between;gap:.6rem;overflow-wrap:anywhere;border-bottom:1px solid #655c68;padding:.5rem;background:linear-gradient(90deg,#73361e var(--pct),transparent var(--pct));font:500 .92rem/1.4 var(--font-mono)}
+</style>
+<script>
+  import {fitTokens,tokenize} from '@utils/tiny-attention'
+  const root=document.querySelector<HTMLElement>('.tokens')!
+  const notes=root.querySelector<HTMLTextAreaElement>('#notes')!
+  const prompt=root.querySelector<HTMLTextAreaElement>('#prompt')!
+  const temp=root.querySelector<HTMLInputElement>('#temp')!
+  const step=root.querySelector<HTMLButtonElement>('#step')!
+  const result=root.querySelector<HTMLElement>('#result')!
+  const message=root.querySelector<HTMLElement>('#message')!
+  const controls=root.querySelector('fieldset')!
+  const plot=root.querySelector<HTMLElement>('.plot')!
+  let model: ReturnType<typeof fitTokens>|undefined
+  let seed=''
+  let count=0
+  function invalidate(){
+    model=undefined
+    plot.hidden=controls.disabled=true
+    const tokens=tokenize(notes.value)
+    root.querySelector('#count')!.textContent=tokens.length+' tokens · '+new Set(tokens).size+' distinct'
+    result.textContent='Press Train model to start.'
+    message.textContent=''
+  }
+  function bars(id:string,rows:{token:string,p:number}[]){
+    root.querySelector(id)!.replaceChildren(...rows.map(({token,p})=>{
+      const row=document.createElement('li')
+      const value=document.createElement('b')
+      value.textContent=(100*p).toFixed(1)+'%'
+      row.style.setProperty('--pct',100*p+'%')
+      row.append(token,value)
+      return row
+    }))
+  }
+  function draw(){
+    root.querySelector('#heat')!.textContent=temp.valueAsNumber.toFixed(2)
+    if(!model)return
+    try{
+      const {words}=model
+      const {recent,attention,chances}=model.predict(prompt.value,temp.valueAsNumber)
+      bars('#attention',recent.map((token,i)=>({token,p:attention[i]})))
+      bars('#chances',words.map((token,i)=>({token,p:chances[i]})).sort((a,b)=>b.p-a.p).slice(0,6))
+      plot.hidden=false
+      step.disabled=count>=24||prompt.value.length>=600
+      message.textContent=step.disabled?'Limit reached. Restart or edit the prompt.':count+' / 24 generated'
+      return chances
+    }catch(error){
+      step.disabled=plot.hidden=true
+      message.textContent=(error as Error).message
+    }
+  }
+  notes.oninput=invalidate
+  root.querySelector<HTMLButtonElement>('#fit')!.onclick=()=>{
+    try{
+      model=fitTokens(notes.value)
+      result.textContent='80 passes · '+2*model.words.length**2+' parameters · Training loss '+model.initial.toFixed(3)+' → '+model.loss.toFixed(3)+' nats per token.'
+      controls.disabled=false
+      count=0
+      seed=prompt.value=tokenize(notes.value).slice(0,3).join(' ')
+      draw()
+    }catch(error){invalidate();result.textContent=(error as Error).message}
+  }
+  prompt.oninput=()=>{seed=prompt.value;count=0;draw()}
+  temp.oninput=()=>draw()
+  step.onclick=()=>{
+    const chances=draw()
+    if(!model||!chances||step.disabled)return
+    let roll=Math.random()
+    const i=chances.findIndex(p=>(roll-=p)<0)
+    const token=model.words[i<0?model.words.length-1:i]
+    const next=prompt.value.trimEnd()+' '+token
+    if(next.length>600){message.textContent='Shorten the prompt to fit 600 characters.';return}
+    prompt.value=next
+    prompt.scrollTop=prompt.scrollHeight
+    count++
+    draw()
+    message.textContent='Sampled “'+token+'”. '+message.textContent
+  }
+  root.querySelector<HTMLButtonElement>('#undo')!.onclick=()=>{prompt.value=seed;count=0;draw()}
+  root.querySelector<HTMLButtonElement>('#reset')!.onclick=()=>{
+    notes.value=notes.defaultValue
+    prompt.value=prompt.defaultValue
+    temp.value='1'
+    invalidate()
+    draw()
+  }
+  invalidate()
+</script>

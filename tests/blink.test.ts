@@ -31,3 +31,28 @@ it('learns a direction in the actual frozen Blink space', () => {
   expect(score(fit, embed('Where can I rent boots?'))).toBeLessThan(0.5)
   expect(score(fit, embed('How much is a day pass?'))).toBeGreaterThan(0.5)
 })
+it('learns a 64-dimensional head on the compact Potion table', () => {
+  const potion = encoder(
+    readFileSync('public/ml/potion/vocab.txt', 'utf8'),
+    readFileSync('public/ml/potion/model.safetensors'),
+  )
+  const groups = [
+    ['rent boots', 'helmet size', 'return my board'],
+    ['pass price', 'buy tickets', 'refund my ticket'],
+  ].map((group) => group.map(potion))
+  const model = trainHead(groups)
+  expect(model.weights).toHaveLength(64)
+  expect(score(model, potion('What size boots do I need?'))).toBeLessThan(0.5)
+  expect(score(model, potion('I need a ticket refund'))).toBeGreaterThan(0.5)
+  expect(() => score(model, embed('boots'))).toThrow()
+})
+it('tunes a separate adapter without modifying the frozen embedding table', () => {
+  const groups = [
+    ['boots', 'rental'],
+    ['refund', 'ticket'],
+  ].map((g) => g.map(embed))
+  const tuned = trainHead(groups, true)
+  expect(tuned.scale.some((value) => value !== 1)).toBe(true)
+  expect(groups[0][0]).toEqual(embed('boots'))
+  expect(score(tuned, embed('boots'))).toBeLessThan(0.5)
+})

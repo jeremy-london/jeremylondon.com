@@ -4,6 +4,7 @@ import SkiSchool from '@components/ski-school.astro'
 import Carousel from '@components/lesson-carousel.astro'
 import Layout from '@layouts/Layout.astro'
 import BrowserTrainingLab from '@components/browser-training-lab.astro'
+import MotionLab from '@components/motion-lab.astro'
 import CameraLab from '@components/camera-lab.astro'
 import DecisionSurface from '@components/decision-surface.astro'
 ---
@@ -29,9 +30,10 @@ import DecisionSurface from '@components/decision-surface.astro'
         <p>These exercises run in your tab. You choose when to turn on a sensor. The site doesn’t upload your recordings or photos. Leaving the page ends your session.</p>
       </details>
       <nav class="lab-jumps" aria-label="More experiments">
-        <a href="#camera">Pose prediction</a><a href="#train">Train with ONNX</a><a href="/lab/extract">Text extraction ↗</a>
+        <a href="#motion">Latent prediction</a><a href="#camera">Pose prediction</a><a href="#train">Train with ONNX</a><a href="/lab/extract">Text extraction ↗</a>
       </nav>
     </section>
+    <MotionLab />
     <div id="camera" class="lab-experiment">
       <CameraLab />
     </div>

@@ -76,6 +76,7 @@ export class LatentPosePredictor {
     Array(13).fill(0),
   )
   private projection: number[][] | null = null
+  copyLoss: number | null = null
   steps = 0
 
   reset() {
@@ -83,6 +84,7 @@ export class LatentPosePredictor {
     this.previousTime = 0
     this.weights = Array.from({ length: 12 }, () => Array(13).fill(0))
     this.projection = null
+    this.copyLoss = null
     this.steps = 0
   }
 
@@ -117,6 +119,9 @@ export class LatentPosePredictor {
     this.previousTime = time
     if (!previous || elapsed > 500 || previous.length !== latent.length)
       return null
+    this.copyLoss =
+      latent.reduce((sum, value, i) => sum + (value - previous[i]) ** 2, 0) /
+      latent.length
     const input = [...previous, 1]
     let loss = 0
     for (let i = 0; i < latent.length; i++) {

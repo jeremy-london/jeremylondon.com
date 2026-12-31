@@ -74,3 +74,64 @@ it('labels simulated Ricoh shots by pixel travel during exposure', () => {
     expect(label).toBe(Number(pixelsPerSecond * seconds <= 1))
   }
 })
+
+it('prefers WebGPU and retries the same failed update in real WASM', async () => {
+  const { createTrainer } = await import('../src/utils/onnx-training')
+  const order: string[] = []
+  let released = false
+  const trainer = createTrainer('auto', async (provider) => {
+    order.push(provider)
+    if (provider === 'webgpu')
+      return {
+        step: async () => {
+          throw new Error('device lost')
+        },
+        release: async () => {
+          released = true
+        },
+      }
+    const session = await ort.InferenceSession.create(
+      readFileSync('public/ml/train.onnx'),
+    )
+    return {
+      step: (model, samples) => updateWeights(ort, session, model, samples),
+      release: () => session.release(),
+    }
+  })
+  try {
+    const model = createNetwork()
+    const samples = trainingSamples('rings', 64)
+    trainStep(model, samples)
+    const expected = structuredClone(model)
+    trainStep(expected, samples)
+    const next = await trainer.step(model, samples)
+    expect(order).toEqual(['webgpu', 'wasm'])
+    expect(released).toBe(true)
+    expect(trainer.provider).toBe('wasm')
+    next.output.forEach((w, i) => {
+      expect(w).toBeCloseTo(expected.output[i], 5)
+    })
+  } finally {
+    await trainer.release()
+  }
+})
+
+it('skips unrequested engines and handles session initialization failure', async () => {
+  const { createTrainer } = await import('../src/utils/onnx-training')
+  for (const choice of ['auto', 'webgpu', 'wasm', 'js'] as const) {
+    const order: string[] = []
+    const trainer = createTrainer(choice, async (provider) => {
+      order.push(provider)
+      throw new Error('runtime unavailable')
+    })
+    const samples = trainingSamples('line', 64)
+    const expected = createNetwork()
+    trainStep(expected, samples)
+    expect(await trainer.step(createNetwork(), samples)).toEqual(expected)
+    expect(trainer.provider).toBe('js')
+    expect(order).toEqual(
+      choice === 'js' ? [] : choice === 'wasm' ? ['wasm'] : ['webgpu', 'wasm'],
+    )
+    await trainer.release()
+  }
+})
