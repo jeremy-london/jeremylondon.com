@@ -410,12 +410,20 @@ import Practice from '@components/simulated-samples.astro'
         })
         if (session !== generation) { acquired.getTracks().forEach(track => track.stop()); return }
         stream = acquired
+        acquired.getVideoTracks()[0].onended = () => {
+          if (session !== generation) return
+          release()
+          status.textContent = 'Camera disconnected. Start the camera again to reconnect.'
+        }
+        video.muted = true
+        video.playsInline = true
         video.srcObject = acquired
         video.hidden = false
         canvas.hidden = mode.value !== 'pose'
         empty.hidden = true
         indicator.textContent = 'Starting'
         await video.play()
+        if (session !== generation) return
         status.textContent = 'Loading the on-device model…'
         const { FilesetResolver, PoseLandmarker, ImageClassifier } = await import('@mediapipe/tasks-vision')
         const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/ml'

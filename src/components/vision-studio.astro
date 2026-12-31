@@ -521,12 +521,14 @@ const lessons = [
         const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false})
         if(token!==generation){media.getTracks().forEach(track=>track.stop());return}
         stream=media
+        video.muted=true
+        video.playsInline=true
+        video.hidden=false
         video.srcObject=media
         media.getVideoTracks()[0].onended=()=>{if(token===generation)stop()}
         await video.play()
         if(token!==generation)return
         starting=false
-        video.hidden=false
         root.classList.add('streaming')
         find('[data-empty]').hidden=true
         timer=window.setInterval(test,120)
