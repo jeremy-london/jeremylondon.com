@@ -39,10 +39,12 @@ const layers=[
       <h2>{name}<span>.</span></h2>
       <div><h3>{tech}</h3><p>{text}</p><a href={url}>{label}</a></div>
     </section>)}
+    <p class="credits" id="credits">Weather data from <a href="https://open-meteo.com/">Open-Meteo ↗</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 ↗</a>. I add up 24 hourly readings for each mountain.</p>
   </article>
 </Layout>
 <style>
 .stack{max-width:80rem;margin:auto;padding:1rem 6vw 4rem}
+.credits{font-size:.9rem;color:var(--notebook-muted)}
 .stack section{display:grid;grid-template-columns:1fr 1fr;gap:5vw;padding-block:clamp(2rem,5vw,5rem)}
 .stack section + section{border-top:1px solid var(--notebook-rule)}
 h2{font:400 clamp(2.5rem,5.25vw,5.7rem)/1.04 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.028em;transform:skew(-5deg);transform-origin:top left;align-self:start}
