@@ -19,6 +19,15 @@ const active = (href: string) => href === '/' ? path === '/' : path === href || 
   {links.map(({ label, href }) => <a href={href} data-umami-event="navigate" data-umami-event-section={label} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
 </nav>
 <div class="site-header__actions">
+  <a class="pass-link" href="/passport" aria-current={active('/passport')?'page':undefined} data-umami-event="passport-open" data-umami-event-source="header" title="Village passport">
+    <svg aria-hidden="true" width="26" height="30" viewBox="0 0 26 30">
+      <rect x="3" y="2" width="21" height="26" rx="3" fill="#ff832f" stroke="#28161a" stroke-width="1.5"/>
+      <path d="M7 3v24M10 12l4-5 2 3 2-2 3 4m-11 3h11" fill="none" stroke="#28161a" stroke-width="1.5"/>
+      <circle cx="17" cy="21" r="4" stroke="#28161a" fill="#fff1d2"/>
+      <path d="m15 21 1.5 1.5 2.5-3" stroke="#28161a" stroke-width="1.5" fill="none"/>
+    </svg>
+    <span>Passport</span><small data-pass-badge></small>
+  </a>
   <ThemeController variant="icon" />
   <details class="site-menu">
     <summary>Menu <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
@@ -27,6 +36,19 @@ const active = (href: string) => href === '/' ? path === '/' : path === href || 
     </nav>
   </details>
 </div>
+<style>
+.pass-link{display:inline-flex;position:relative;gap:.4rem;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:.91rem;font-weight:650;text-decoration:none;color:inherit;border-radius:2rem}
+.pass-link svg{rotate:-8deg;transition:transform .22s;flex-shrink:0}
+.pass-link:is(:hover,:focus-visible) svg{transform:rotate(13deg) translateY(-3px)}
+.pass-link small:not(:empty){position:absolute;top:1px;left:16px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#231a25;color:#fff1d9;border:1px solid #fff1d9;font:700 .7rem var(--font-mono)}
+@media(max-width:70rem){
+ .pass-link span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .pass-link small:not(:empty){left:25px}
+}
+@media(max-width:395px){
+ :global(.site-header .site-brand span:last-child){position:absolute;width:1px;overflow:hidden;clip-path:inset(50%)}
+}
+</style>
 <script>
   const menu = document.querySelector<HTMLDetailsElement>('.site-menu')
   if (menu) {

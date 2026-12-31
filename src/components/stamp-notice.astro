@@ -1,0 +1,38 @@
+<div data-award hidden>
+  <a href="/passport" data-umami-event="passport-open" data-umami-event-source="stamp">
+    <svg class="courier" aria-hidden="true" viewBox="0 0 36 29" width="50" shape-rendering="crispEdges">
+      <path fill="#22151e" d="M3 1h5v3h3v3h14V4h3V1h5v17h-4v5h-7v4h-8v-4H7v-5H3z"/>
+      <path fill="#ff7325" d="M5 4h2v3h3v3h16V7h3V4h2v13h-5v4h-5v3h-6v-3h-5v-4H5z"/>
+      <path fill="#fff2d8" d="M5 15h8v4h10v-4h8v3h-4v3h-6v4h-6v-4H9v-3H5z"/>
+      <path class="eyes" d="M10 12h3v4h-3zm13 0h3v4h-3z"/>
+      <path d="M16 18h4v3h-4z"/>
+    </svg>
+    <svg class="seal" aria-hidden="true" viewBox="-8 -8 40 40" width="50" height="50">
+      <circle cx="12" cy="12" r="19" stroke="currentColor" fill="none" stroke-width="1.5"/>
+      <circle cx="12" cy="12" r="16" stroke="currentColor" fill="none" stroke-dasharray="1 1"/>
+      <path fill="currentColor" fill-rule="evenodd"/>
+    </svg>
+    <span><small data-count></small><b></b><u>View passport</u></span>
+  </a>
+  <button type="button" aria-label="Dismiss stamp">×</button>
+</div>
+<span class="announcement" role="status" data-award-message></span>
+<style>
+.announcement{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+[data-award][hidden]{display:none}
+[data-award]{position:fixed;z-index:1000;right:max(.9rem,env(safe-area-inset-right));bottom:max(1.2rem,calc(env(safe-area-inset-bottom) + .6rem));display:flex;align-items:center;max-width:calc(100vw - 1.8rem);background:#fff1d5;color:#251923;border:2px solid;box-shadow:0 6px 24px #190f1740;animation:deliver .42s both}
+a{display:flex;color:inherit;align-items:center;gap:.8rem;padding:.8rem 0 .8rem .95rem;text-decoration:none;line-height:1.2}
+a:before{content:'';position:absolute;inset:0 auto 0 0;width:5px;background:repeating-linear-gradient(-35deg,#d5450a 0 7px,transparent 7px 13px,#20486a 13px 20px,transparent 20px 26px)}
+button{cursor:pointer;border:none;min-height:44px;min-width:44px;font-size:1.45rem;align-self:flex-start;background:transparent}
+:is(a,button):focus-visible{outline:3px solid #7a2900;outline-offset:-4px}
+small{font:650 .7rem var(--font-mono);text-transform:uppercase;color:#7e3515}
+b{display:block;font-size:1.25rem;letter-spacing:-.04em}
+u{font-size:.85rem;text-underline-offset:.16em}
+.courier{position:absolute;right:2.1rem;bottom:calc(100% - 5px);animation:peek .85s both;pointer-events:none}
+.eyes{animation:blink .22s steps(2) 1.5s;transform-origin:50% 50%}
+.seal{flex:none;rotate:-12deg;animation:stamp .44s .18s both}
+@keyframes deliver{from{opacity:0;transform:translateY(2rem) rotate(3deg)}70%{transform:translateY(-4px) rotate(-1deg)}}
+@keyframes stamp{from{scale:1.85;opacity:0}60%{scale:.78;opacity:1}80%{scale:1.12}}
+@keyframes peek{0%,40%{clip-path:inset(0 0 100%);translate:0 100%}75%{clip-path:inset(0);translate:0 -4px;rotate:-9deg}}
+@keyframes blink{50%{scale:1 .1}}
+</style>

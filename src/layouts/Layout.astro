@@ -1,5 +1,6 @@
 ---
 import OfflinePack from '@components/offline-pack.astro'
+import StampNotice from '@components/stamp-notice.astro'
 import Footer from '@components/footer.astro'
 import ExampleEditor from '@components/example-editor.astro'
 import LabNavigation from '@components/lab-navigation.astro'
@@ -254,6 +255,7 @@ const siteName = 'Jeremy London'
     {(project || type === "article") && <OfflinePack />}
     </main>
     <Footer />
+    <StampNotice />
     <style is:global>
       /* Improve Page speed */
       /* https://css-tricks.com/almanac/properties/c/content-visibility/ */
