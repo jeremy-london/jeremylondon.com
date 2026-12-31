@@ -18,7 +18,7 @@ const { heading: Heading = 'h3' } = Astro.props
       <small data-position>Stopped</small>
     </div>
     {tracks.map((name,t)=><div class="channel">
-      <button class="mute" aria-pressed="false" aria-label={'Mute '+name}>{name} <b>{t===0?'E2':t===1?'E1':''}</b></button>
+      <button class="mute" aria-pressed="false"><span class="verb">Mute </span>{name} <b>{t===0?'E2':t===1?'E1':''}</b></button>
       <div class="pads">{Array.from({length:8},(_,i)=><button class="pad" aria-label={name+' step '+(i+1)} aria-pressed="false">{i+1}</button>)}</div>
     </div>)}
     <p role="status">Choose a pad or write a pattern below. Sound starts only on Play loop.</p>
@@ -50,6 +50,7 @@ const { heading: Heading = 'h3' } = Astro.props
  [data-position]{margin-left:auto;font:500 .8rem var(--font-mono)}
  .channel{display:grid;grid-template-columns:7rem 1fr;gap:.65rem;margin:.65rem 0;align-items:center}
  .mute{border:0;background:transparent;font:600 .9rem var(--font-mono);text-align:left;text-transform:uppercase;padding:0}
+ .mute .verb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .mute b{color:#ffad78}
  .mute[aria-pressed=true]{text-decoration:line-through;color:#d3b8bd}
  .pads{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(3px,.9cqi,10px)}

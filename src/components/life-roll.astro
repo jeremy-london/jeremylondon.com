@@ -60,6 +60,7 @@ article:is(:hover,:focus-within,.active) .fly{animation:glide .85s steps(7)}
 article:is(:hover,:focus-within,.active) .pulse{animation:pulse .55s steps(3) 2}
 @keyframes glide{from{transform:translate(-22px,12px)}}
 @keyframes pulse{50%{opacity:.3}}
+@media(max-width:650px){.reel::before,.reel::after{display:none}article{flex-basis:100%;padding-inline:2px}}
 @media print{#timeline{display:none}}
 </style>
 <script>
