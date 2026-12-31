@@ -9,6 +9,7 @@ import ProjectDirectory from '@components/project-directory.astro'
 <Layout title="Model lab | Jeremy London" desc="Train a model in your browser. Explore tokenizers, AI safety, home automation, photography and sound.">
   <AlpineTitle scene="lab" title="Model lab" />
   <Carousel />
+  <div class="tryout"><a href="/challenges">Try three model challenges</a> <span>Train on a few dots. Test on 200 new ones.</span></div>
   <SkiSchool />
   <ProjectDirectory />
   <div class="lab-page">
@@ -44,6 +45,8 @@ import ProjectDirectory from '@components/project-directory.astro'
 </script>
 
 <style>
+.tryout{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1rem;margin:1rem auto 2rem;padding-inline:var(--notebook-gutter);color:var(--notebook-ink)}
+.tryout a{display:inline-block;padding:.8rem 1.2rem;border-radius:2rem;background:#ff813c;color:#1a1318;font-weight:700}
 .lab-notes.lab-explanation{max-width:60rem;margin-inline:auto;padding-bottom:3rem}
 .lab-notes.lab-explanation h2{font:400 clamp(2.7rem,5.5vw,5.4rem)/1 Anton,sans-serif;transform:skew(-5deg);text-transform:uppercase;letter-spacing:-.03em;margin-bottom:1.7rem}
 .lab-explanation .lab-example{margin:0;border:0;border-top:1px solid var(--notebook-rule);padding:.25rem 0}

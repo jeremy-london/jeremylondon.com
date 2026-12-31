@@ -1,0 +1,95 @@
+---
+const stops=[
+ ['Communications','On call','In the Army and at the White House, the question was pretty direct. Who can get this back online?', '/about#experience','My experience','#a2dbdf'],
+ ['Aerospace','On the factory floor','At Lockheed Martin I worked on the software behind manufacturing, secure networks and models that had to run across machines.','/work','See my tradeoffs','#f6b981'],
+ ['Startup','From a prototype','I joined Vody before the seed round. Talking to customers was as much a part of building search as writing the code.','/lab/search','Try search','#bfb0f9'],
+ ['Security','Leading a team','At Keeper Security I led 15 engineers building AI and threat analytics. When an agent gets a tool, I want to know where its authority stops.','/lab/agent','Explore the agent','#8ee1ce'],
+ ['Off the clock','A pocket camera','The Ricoh GR III comes along because it fits in a pocket. With a fixed lens, I have to move my feet to change the frame.','/photography','Open my darkroom','#ffc95d'],
+ ['After hours','Six strings','I like playing guitar. Getting a browser to play along turned into its own little engineering problem.','/lab/guitar','Try the fretboard','#ff9784'],
+ ['Now','One more turn','Somewhere between a snowboard run and a math lesson, I ended up drawing a line through a stand of trees.','/workbench','Ride the line','#89c6ee'],
+]
+---
+<section id="timeline" aria-label="Personal timeline">
+ <div class="controls">
+  <h2>My contact sheet</h2>
+  <div>
+   <button aria-label="Previous frame" disabled>←</button>
+   <output aria-label="Frame">1 / {stops.length}</output>
+   <button aria-label="Next frame">→</button>
+  </div>
+ </div>
+ <div class="reel" tabindex="0" role="region" aria-label="Swipe or use the left and right arrows to browse frames">
+ {stops.map(([tag,title,story,url,label,color],i)=><article>
+  <svg viewBox="0 0 168 104" aria-hidden="true" shape-rendering="crispEdges" fill="#191729">
+   <path fill={color} d="M0 0H168V104H0Z"/>
+   <circle cx="135" cy="23" r="14" fill="#fff2c8"/>
+   <path d="M0 65L29 38L58 63L108 15L132 46L148 33L168 61V104H0Z" fill="#504a77"/>
+   <path d="M10 56L29 38L46 53L31 48L27 53L24 48ZM81 41L108 15L131 45L110 30L102 37L102 28Z" fill="#fff8ea"/>
+   <path d="M0 72L42 58L79 81L128 53L168 70V104H0Z"/>
+   {i===0&&<g><path d="M62 82L83 19L104 82M74 53L97 72H70L91 53Z" stroke="#ff7328" stroke-width="4" fill="none"/><circle cx="83" cy="19" r="5" fill="#ff5721"/><path class="pulse" d="M72 12Q64 19 72 26M94 12Q102 19 94 26M62 6Q49 19 62 32M104 6Q117 19 104 32" stroke="white" stroke-width="3" fill="none"/></g>}
+   {i===1&&<g class="fly"><path d="M13 52L52 40L21 14L36 11L91 33L125 28L149 35L127 43L95 48L56 82L44 81L65 51L17 61Z"/><path fill="#fff6e9" d="M20 52L123 31L140 35L123 38L21 56Z"/><path fill="#ff762b" d="M21 54L10 34H19L42 48Z"/></g>}
+   {i===2&&<g><path d="M30 22H138V80H30Z"/><path fill="#fff6dc" d="M36 28H132V72H36Z"/><path d="M43 38H99V44H43ZM43 52H86V58H43Z"/><g class="fly"><circle cx="106" cy="44" r="14" fill="#f68b38" stroke="#201633" stroke-width="5"/><path d="M116 54L133 71" stroke="#201633" stroke-width="6"/></g></g>}
+   {i===3&&<g><path d="M64 39V26A20 20 0 0 1 104 26V39" fill="none" stroke="#191729" stroke-width="8"/><path d="M49 35H119V85H49Z"/><path fill="#ff832f" d="M54 40H114V79H54Z"/><path class="pulse" d="M68 57L80 68L101 48" fill="none" stroke="#201628" stroke-width="7"/></g>}
+   {i===4&&<g><path d="M22 31H43V24H70V31H146V84H22Z"/><path fill="#585370" d="M28 37H140V45H28Z"/><circle cx="97" cy="57" r="30" fill="#fff4dc"/><circle cx="97" cy="57" r="25"/><circle cx="97" cy="57" r="17" fill="#468d94"/><path class="pulse" fill="white" d="M98 44H107V53H98Z"/><path fill="#ff6828" d="M34 52H50V60H34Z"/></g>}
+   {i===5&&<g class="fly"><path d="M40 49Q52 27 75 41L136 14L149 26L79 56Q75 77 52 72Q27 93 18 73Q11 53 40 49Z" fill="#ff6a27" stroke="#181324" stroke-width="4"/><path d="M36 66L138 20" stroke="#201628" stroke-width="9"/><path d="M36 66L138 20" stroke="#fff6d1" stroke-width="2"/></g>}
+   {i===6&&<g><path d="M109 28Q33 54 94 65T61 102" fill="none" stroke="white" stroke-width="6"/><g class="fly"><path d="M50 53L82 47L88 52L51 60Z"/><path fill="#ff742d" d="M56 34H78V38H73V49H61V38H56Z"/><path d="M61 24H73V34H61Z"/><path d="M62 28H72" stroke="#fff3b5" stroke-width="3"/></g></g>}
+   <path fill="#fff3d7" d="M7 7H17V9H9V17H7ZM161 87V97H151V95H159V87Z"/>
+  </svg>
+  <small>{tag}</small><h3>{title}</h3>
+  <p>{story}</p>
+  <a href={url}>{label}</a>
+ </article>)}
+ </div>
+</section>
+<style>
+#timeline{padding:2rem 0}
+.controls,.controls div{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;justify-content:space-between}
+h2{font:400 clamp(2rem,5vw,4rem)/1.15 Anton,sans-serif;letter-spacing:-.03em;transform:skew(-5deg);text-transform:uppercase}
+button{background:#ff8038;color:#241817;width:44px;height:44px;border-radius:50%;font:700 1.4rem Inter,sans-serif;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+output,small{font:600 .83rem var(--font-mono)}
+.reel{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:1rem;padding:1.25rem 0;background:repeating-linear-gradient(90deg,var(--notebook-ink) 0 9px,transparent 9px 19px) 0 0/100% 5px no-repeat,repeating-linear-gradient(90deg,var(--notebook-ink) 0 9px,transparent 9px 19px) 0 100%/100% 5px no-repeat;scrollbar-width:thin}
+.reel::before,.reel::after{content:'';flex:0 0 max(0px,calc((100% - min(87%,21rem)) / 2 - 1rem))}
+article{flex:0 0 min(87%,21rem);scroll-snap-align:center;display:flex;flex-direction:column;align-items:start}
+svg{width:100%;margin-bottom:1rem}
+small,a{color:var(--notebook-blue-ink)}
+h3{font-size:1.45rem;font-weight:750;letter-spacing:-.05em;line-height:1.15;margin:.55rem 0}
+p{line-height:1.55;margin-bottom:.65rem}
+a{margin-top:auto;display:flex;align-items:center;min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:.22rem}
+article:is(:hover,:focus-within,.active) .fly{animation:glide .85s steps(7)}
+article:is(:hover,:focus-within,.active) .pulse{animation:pulse .55s steps(3) 2}
+@keyframes glide{from{transform:translate(-22px,12px)}}
+@keyframes pulse{50%{opacity:.3}}
+@media print{#timeline{display:none}}
+</style>
+<script>
+ const reel=document.querySelector<HTMLElement>('.reel')!
+ const [prev,next]=document.querySelectorAll<HTMLButtonElement>('#timeline button')
+ const frames=Array.from(reel.querySelectorAll('article'))
+ const count=document.querySelector<HTMLOutputElement>('#timeline output')!
+ let index=-1
+ function update(){
+  const step=frames[1].offsetLeft-frames[0].offsetLeft
+  const at=Math.max(0,Math.min(frames.length-1,Math.round(reel.scrollLeft/step)))
+  if(index===at)return
+  index=at
+  frames.forEach((frame,i)=>frame.classList.toggle('active',at===i))
+  count.textContent=(index+1)+' / '+frames.length
+  prev.disabled=index===0
+  next.disabled=index===frames.length-1
+ }
+ function move(by:number){
+  const step=frames[1].offsetLeft-frames[0].offsetLeft
+  reel.scrollTo({left:step*(index+by),behavior:'smooth'})
+ }
+ prev.onclick=()=>move(-1)
+ next.onclick=()=>move(1)
+ reel.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault()
+  move(e.key==='ArrowLeft'?-1:1)
+ }
+ reel.addEventListener('scroll',update,{passive:true})
+ new ResizeObserver(update).observe(reel)
+ update()
+</script>

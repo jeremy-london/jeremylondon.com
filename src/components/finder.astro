@@ -1,0 +1,100 @@
+<dialog id="finder" aria-labelledby="find-title">
+ <form method="dialog"><h2 id="find-title">Find anything<span>.</span></h2><button aria-label="Close search">×</button></form>
+ <input autofocus type="search" aria-label="Search posts, projects and pages" placeholder="Try guitar, security, or a post title" autocomplete="off" maxlength="100"/>
+ <p role="status"></p>
+ <button type="button" hidden class="retry">Try again</button>
+ <nav aria-label="Search results"></nav>
+</dialog>
+<style>
+dialog{width:min(94vw,37rem);max-width:none;margin:auto;padding:1rem;background:var(--notebook-paper);color:var(--notebook-ink);border:0;border-radius:1.2rem;max-height:88dvh;overscroll-behavior:contain}
+dialog[open]{display:flex;flex-direction:column;gap:.8rem;animation:open .16s ease-out}
+dialog::backdrop{background:#100c1dcc}
+:global(html:has(#finder[open])){overflow:hidden}
+form{display:flex;align-items:center;justify-content:space-between}
+h2{font:400 clamp(1.8rem,6vw,3rem)/1 Anton,sans-serif;text-transform:uppercase;transform:skew(-5deg)}
+span{color:#ff7628}
+button{background:#ff792f;color:#241d1b;min-width:44px;min-height:44px;font-size:1.6rem;border:0;border-radius:2rem;cursor:pointer}
+.retry{font-size:1rem}
+input{background:var(--panel);border:1px solid var(--notebook-rule);color:inherit;min-height:48px;font:inherit;font-size:1rem;padding:0 .9rem;border-radius:2rem;width:100%}
+nav{overflow:auto;overscroll-behavior:contain}
+p{color:var(--notebook-muted);font-size:.86rem}
+nav :global(a){display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.65rem;min-height:48px;border-radius:.7rem;color:inherit;text-decoration:none;overflow-wrap:anywhere;font-weight:600}
+nav :global(a:is(:hover,:focus-visible)){background:var(--sky);outline-offset:-3px}
+nav :global(small){color:var(--notebook-blue-ink);font:600 .75rem var(--font-mono);flex:none}
+@keyframes open{from{opacity:0;transform:translateY(8px)}}
+</style>
+<script>
+ import {match,type Entry} from '@utils/discover'
+ const dialog=document.querySelector<HTMLDialogElement>('#finder')!
+ const input=dialog.querySelector('input')!
+ const nav=dialog.querySelector('nav')!
+ const status=dialog.querySelector('p')!
+ const retry=dialog.querySelector<HTMLButtonElement>('.retry')!
+ let docs:Entry[]=[]
+ let pending=false
+ function paint(){
+  if(!docs.length)return
+  const found=match(docs,input.value)
+  status.textContent=!input.value.trim()?'Quick links. Use the arrow keys to browse.':found.length?found.length+' matches. Enter opens the first.':'No matches. Try fewer words or a different spelling.'
+  nav.replaceChildren(...found.map(([title,url,kind])=>{
+   const a=document.createElement('a')
+   a.href=url
+   a.textContent=title
+   const label=document.createElement('small')
+   label.textContent=kind
+   a.append(label)
+   return a
+  }))
+  nav.scrollTop=0
+ }
+ async function load(){
+  if(pending)return
+  if(docs.length)return paint()
+  pending=true
+  retry.hidden=true
+  status.textContent='Opening the index…'
+  try{
+   const response=await fetch('/find.json',{signal:AbortSignal.timeout(8000)})
+   if(!response.ok)throw Error()
+   const data=await response.json()
+   if(!Array.isArray(data)||!data.length||!data.every(row=>Array.isArray(row)&&row.length===4&&row.every(x=>typeof x==='string')&&/^\/(?![\/\\])/.test(row[1])))throw Error()
+   docs=data
+   paint()
+  }catch{
+   status.textContent='Couldn’t load search. Check your connection and try again.'
+   retry.hidden=false
+  }finally{pending=false}
+ }
+ function show(){
+  if(document.querySelector('dialog[open]'))return
+  const menu=document.querySelector<HTMLDetailsElement>('.site-menu')
+  if(menu?.open){menu.open=false;menu.querySelector('summary')?.focus()}
+  dialog.showModal()
+  input.focus()
+  input.select()
+  load()
+ }
+ document.querySelectorAll('[data-find]').forEach(el=>el.addEventListener('click',show))
+ window.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.isComposing||e.altKey||e.shiftKey)return
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
+   e.preventDefault()
+   show()
+  }
+ })
+ input.oninput=paint
+ retry.onclick=()=>{input.focus();load()}
+ nav.addEventListener('click',()=>dialog.close())
+ dialog.addEventListener('keydown',e=>{
+  if(e.isComposing||e.metaKey||e.altKey||e.ctrlKey)return
+  const links=Array.from(nav.querySelectorAll('a'))
+  if(!links.length)return
+  if(e.key==='Enter'&&e.target===input){e.preventDefault();links[0].click();return}
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return
+  e.preventDefault()
+  const index=links.indexOf(document.activeElement as HTMLAnchorElement)
+  const next=index<0?(e.key==='ArrowDown'?0:links.length-1):index+(e.key==='ArrowDown'?1:-1)
+  const target=links[next]||input
+  target.focus()
+ })
+</script>

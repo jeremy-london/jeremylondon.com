@@ -27,6 +27,7 @@ import '@styles/orbit.css'
         <nav aria-label="Meet Jeremy">
           <a href="/about" data-umami-event="profile-open" data-umami-event-source="home">My background</a>
           <a href="/work">Case studies</a>
+          <a href="/workbench">Workbench</a>
           <a href="/contact" data-umami-event="contact-open" data-umami-event-source="home">Get in touch</a>
         </nav>
       </div>
@@ -35,6 +36,7 @@ import '@styles/orbit.css'
     <section class="directory">
       <h2>Writing</h2>
       {latestPosts.slice(0,4).map(({data,id})=><a data-umami-event="article-open" data-umami-event-source="home" href={'/blog/'+id}><small>{data.publishDate.toISOString().slice(5,10)}</small><strong>{data.title}</strong></a>)}
+      <a href="/trails">Reading trails <small>Four routes through the archive</small></a>
       <a href="/blog">All writing</a>
     </section>
   </div>

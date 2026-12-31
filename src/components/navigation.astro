@@ -19,6 +19,7 @@ const active = (href: string) => href === '/' ? path === '/' : path === href || 
   {links.map(({ label, href }) => <a href={href} data-umami-event="navigate" data-umami-event-section={label} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
 </nav>
 <div class="site-header__actions">
+  <button class="quick" aria-label="Search site" title="Search site (Ctrl or Command K)" aria-keyshortcuts="Control+k Meta+k" data-find aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
   <a class="pass-link" href="/passport" aria-current={active('/passport')?'page':undefined} data-umami-event="passport-open" data-umami-event-source="header" title="Village passport">
     <svg aria-hidden="true" width="26" height="30" viewBox="0 0 26 30">
       <rect x="3" y="2" width="21" height="26" rx="3" fill="#ff832f" stroke="#28161a" stroke-width="1.5"/>
@@ -32,11 +33,18 @@ const active = (href: string) => href === '/' ? path === '/' : path === href || 
   <details class="site-menu">
     <summary>Menu <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
     <nav aria-label="Mobile navigation">
+      <button class="mobile-find" data-find aria-haspopup="dialog">Search site</button>
       {links.map(({ label, href }) => <a href={href} data-umami-event="navigate" data-umami-event-section={label} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
     </nav>
   </details>
 </div>
 <style>
+.quick,.mobile-find{background:none;color:inherit;border:none;cursor:pointer;min-height:44px;border-radius:2rem}
+.quick{display:grid;place-items:center;width:44px}
+.mobile-find{padding:0 .7rem;width:100%;text-align:left;font-weight:650}
+.quick:hover,.mobile-find:hover{background:var(--sky);color:var(--notebook-ink)}
+@media(max-width:53rem){.quick{display:none}}
+@media(min-width:53.01rem) and (max-width:64rem){:global(.site-header .site-brand span:last-child){display:none}}
 .pass-link{display:inline-flex;position:relative;gap:.4rem;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:.91rem;font-weight:650;text-decoration:none;color:inherit;border-radius:2rem}
 .pass-link svg{rotate:-8deg;transition:transform .22s;flex-shrink:0}
 .pass-link:is(:hover,:focus-visible) svg{transform:rotate(13deg) translateY(-3px)}

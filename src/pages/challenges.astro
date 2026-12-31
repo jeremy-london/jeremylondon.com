@@ -1,0 +1,136 @@
+---
+import Layout from '@layouts/Layout.astro'
+import {missions} from '@utils/missions'
+---
+<Layout title="Model challenges | Jeremy London" desc="Train a tiny neural network on three puzzles. See where it misses on 200 unseen points.">
+ <article class="missions">
+  <a href="/lab">Model lab</a>
+  <h1>Beat the test<span>.</span></h1>
+  <p>Can you get a tiny network to recognize a pattern it hasn’t seen yet? Pick a challenge. Choose how many examples to give the model and how many times it should practice.</p>
+  <div class="choices" role="group" aria-label="Challenge">
+   {missions.map((m,i)=><button data-mission={i} aria-pressed={i===0?'true':'false'}>
+    <svg width="34" height="34" viewBox="0 0 32 32" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+     <path d={['M2 10H9V6H21V10H30V28H2ZM9 18a7 7 0 1 0 14 0a7 7 0 1 0-14 0M13 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0','M2 16a14 14 0 1 0 28 0a14 14 0 1 0-28 0M6 16a10 10 0 1 0 20 0a10 10 0 1 0-20 0M10 16a6 6 0 1 0 12 0a6 6 0 1 0-12 0','M1 27L11 7L16 14L22 3L31 27ZM15 23L22 10L28 23Z'][i]}/>
+    </svg>{m.title}<small>{m.goal*100}% goal</small>
+   </button>)}
+  </div>
+  <div class="board">
+   <figure>
+    <canvas width="400" height="400" aria-label="Example positions on two axes"></canvas>
+    <figcaption></figcaption>
+   </figure>
+   <div>
+    <h2></h2>
+    <p id="brief"></p>
+    <label>Practice examples <output></output><input type="range" min="8" step="8" max="80" value="8"/></label>
+    <label>Training passes <output></output><input type="range" min="4" step="4" max="96" value="4"/></label>
+    <button class="run" data-umami-event="challenge-train">Train and test</button>
+    <p role="status"></p>
+    <button class="next" hidden>Next challenge</button>
+   </div>
+  </div>
+  <details>
+   <summary>What counts as a win?</summary>
+   <p>The practice dots are all the model gets. After training, the shaded regions show its two guesses. I score those guesses on a separate set of 200 points. A white cross marks each mistake.</p>
+   <p>Every run starts from the same weights and reuses the same test set so you can isolate one change. Once you tune against that score it’s a validation set. For a real release I’d keep one more set locked away.</p>
+   <a href="/lab/train">Draw your own practice set</a>
+  </details>
+ </article>
+</Layout>
+<script>
+ import {missions,run} from '@utils/missions'
+ import {predict,trainingSamples,type Network,type Sample} from '@utils/browser-model'
+ const root=document.querySelector('.missions')!
+ const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mission]'))
+ const [examples,passes]=root.querySelectorAll('input')
+ const canvas=root.querySelector('canvas')!
+ const brush=canvas.getContext('2d')!
+ const status=root.querySelector<HTMLElement>('[role=status]')!
+ const next=root.querySelector<HTMLButtonElement>('.next')!
+ const train=root.querySelector<HTMLButtonElement>('.run')!
+ const caption=root.querySelector('figcaption')!
+ const color=['#ff8344','#87efdb']
+ let index=0
+ function draw(points:Sample[],model?:Network){
+  brush.fillStyle='#171425'
+  brush.fillRect(0,0,400,400)
+  if(model){
+   for(let y=0;y<400;y+=8)for(let x=0;x<400;x+=8){
+    brush.fillStyle=predict(model,(x+4)/200-1,1-(y+4)/200)<.5?'#582920':'#14464a'
+    brush.fillRect(x,y,8,8)
+   }
+  }
+  brush.fillStyle='#ffffff60'
+  brush.fillRect(199,0,2,400);brush.fillRect(0,199,400,2)
+  for(const {x,y,label} of points){
+   const a=(x+1)*200,b=(1-y)*200
+   brush.fillStyle=color[label]
+   if(model&&Number(predict(model,x,y)>=.5)!==label){
+    brush.strokeStyle='#fff';brush.lineWidth=3;brush.beginPath()
+    brush.moveTo(a-5,b-5);brush.lineTo(a+5,b+5);brush.moveTo(a+5,b-5);brush.lineTo(a-5,b+5);brush.stroke()
+   }else if(label)brush.fillRect(a-4,b-4,8,8)
+   else{brush.beginPath();brush.arc(a,b,5,0,2*Math.PI);brush.fill()}
+  }
+  const m=missions[index]
+  caption.textContent=(model?'Test':'Practice')+' - '+m.axes+' (x / y). Orange dots mean '+m.labels[0].toLowerCase()+', mint squares mean '+m.labels[1].toLowerCase()+'.'+(model?' Crosses mark misses.':'')
+ }
+ function preview(){
+  const m=missions[index]
+  root.querySelector('h2')!.textContent=m.title
+  root.querySelector('#brief')!.textContent=m.prompt
+  for(const el of [examples,passes])el.parentElement!.querySelector('output')!.value=el.value
+  next.hidden=true
+  status.textContent='Aim for '+m.goal*200+' correct out of 200.'
+  draw(trainingSamples(m.kind,examples.valueAsNumber))
+ }
+ function medal(i:number){
+  buttons[i].querySelector('small')!.textContent='✓ '+missions[i].badge
+  buttons[i].classList.add('won')
+ }
+ buttons.forEach((btn,i)=>{
+  btn.onclick=()=>{
+   index=i
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+   preview()
+  }
+  try{if(localStorage.getItem('jl:challenge:'+missions[i].kind)==='won')medal(i)}catch{}
+ })
+ examples.oninput=passes.oninput=preview
+ train.onclick=()=>{
+  const m=missions[index]
+  const result=run(m,examples.valueAsNumber,passes.valueAsNumber)
+  draw(result.test,result.model)
+  const wins=Math.round(result.accuracy*200)
+  const passed=result.accuracy>=m.goal
+  status.textContent='Practice '+Math.round(result.fit*100)+'%. Test '+wins+'/200 ('+wins/2+'%). '+(passed?'You earned '+m.badge+'!':examples.valueAsNumber<32?'Try more examples.':'Try a few more passes or change the sample size.')
+  next.hidden=!passed
+  if(passed){
+   medal(index)
+   try{localStorage.setItem('jl:challenge:'+m.kind,'won')}catch{status.textContent+=' This badge only lasts on this page.'}
+  }
+ }
+ next.onclick=()=>{const btn=buttons[(index+1)%buttons.length];btn.click();btn.focus()}
+ preview()
+</script>
+<style>
+.missions{max-width:65rem;margin:auto;padding:clamp(2rem,6vw,5rem) var(--notebook-gutter);color:var(--notebook-ink);line-height:1.5}
+h1,h2{font:400 clamp(2.8rem,9vw,7rem)/1.1 Anton,sans-serif;text-transform:uppercase;transform:skew(-5deg);margin:.7rem 0}
+h2{font-size:clamp(2rem,4vw,3rem)}
+h1 span{color:#ff6e26}
+p{max-width:60ch;margin:.7rem 0}
+a,summary{color:var(--notebook-blue-ink);font-weight:650;cursor:pointer;text-decoration:underline;text-underline-offset:.25em}
+.choices,.board{display:grid;gap:clamp(.4rem,1vw,1rem);grid-template-columns:repeat(3,minmax(0,1fr));margin:1.5rem 0}
+.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}
+button{min-height:44px;border-radius:2rem;padding:.7rem 1rem;background:var(--sky);color:inherit;cursor:pointer;font-weight:700;border:0}
+.choices button{display:grid;justify-items:center;gap:.25rem;border-radius:1rem;font-size:clamp(.78rem,2vw,1.05rem);overflow-wrap:anywhere;padding:.7rem .2rem}
+button[aria-pressed=true],.run{background:#ff8037;color:#1b1421}
+.won svg{animation:win .48s}
+@keyframes win{50%{transform:rotate(-20deg) scale(1.35)}}
+canvas{width:100%;height:auto;border-radius:1rem}
+figcaption{font-size:.85rem;color:var(--notebook-muted)}
+label{display:block;font-weight:650}
+output{float:right;color:var(--notebook-blue-ink)}
+input{width:100%;height:44px;accent-color:var(--notebook-blue)}
+summary{padding:.8rem 0}
+@media(max-width:670px){.board{grid-template-columns:minmax(0,1fr);gap:.4rem}figure{width:100%;max-width:19rem;margin:auto}}
+</style>

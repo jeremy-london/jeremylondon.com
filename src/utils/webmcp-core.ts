@@ -40,6 +40,14 @@ export const buildWebmcpBlogIndex = (
   }))
 
 export const webmcpPageTargets = {
+  cases: '/work',
+  trails: '/trails',
+  workbench: '/workbench',
+  challenges: '/challenges',
+  timeline: '/about#timeline',
+  photos: '/photography',
+  passport: '/passport',
+  now: '/now',
   home: '/',
   summit: '/#summit',
   village: '/#village',
