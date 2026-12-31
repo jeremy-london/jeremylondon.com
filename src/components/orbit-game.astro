@@ -1,0 +1,107 @@
+---
+import { width, height } from '@utils/orbit-game'
+---
+<orbit-trail>
+  <div class="instructions">
+    <span>Arcade / 01</span>
+    <h2>Comet trail</h2>
+    <p>Eat the orange stars. Your tail grows with every bite. The edges wrap around, but running into your own tail ends the flight.</p>
+    <p>Train four directions above, leave the camera running and hold one gesture at a time. Check the input below before you launch. You can also use the arrow keys or tap the pad.</p>
+    <div class="actions">
+      <button data-play>Launch</button>
+      <label>Speed <select><option value="570">Cruise</option><option value="300">Fast</option><option value="165">Turbo</option></select></label>
+    </div>
+    <p data-status role="status">Ready for launch.</p>
+  </div>
+  <div class="console">
+    <div class="strip"><span data-input>Input —</span><span data-score>Stars 0</span></div>
+    <div class="board" aria-label="Comet trail game board" role="img">
+      {Array.from({length:width*height},()=> <i></i>)}
+    </div>
+    <div class="pad">
+      {['left','up','down','right'].map((d,i)=><button aria-label={'Turn '+d} data-turn={d}>{['←','↑','↓','→'][i]}</button>)}
+    </div>
+  </div>
+</orbit-trail>
+<style>
+  orbit-trail {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(1rem,4vw,4rem);color:#fff8ee;background:#100e10;border-radius:1.5rem;padding:clamp(1rem,3vw,3rem)}
+  .instructions>span,.strip {font:600 .8rem var(--font-mono,monospace);letter-spacing:.04em;color:#ff995e;text-transform:uppercase}
+  .instructions h2 {font:600 clamp(2rem,4vw,4rem)/1.1 Inter,sans-serif;letter-spacing:-.055em;margin:.7rem 0;color:inherit}
+  .instructions p {font:400 1rem/1.55 Inter,sans-serif;margin:.8rem 0;color:#e1d8d0}
+  .actions,.strip,.pad {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+  .strip {justify-content:space-between}
+  .console {width:min(100%,28rem);margin:auto}
+  .board {display:grid;grid-template-columns:repeat(15,1fr);background:radial-gradient(ellipse at 80% 10%,#442417,#161315 80%);gap:3px;padding:.6rem;margin:.75rem 0;border-radius:1rem;border:1px solid #694436}
+  .board i {aspect-ratio:1;background:radial-gradient(#ffffff35 8%,transparent 11%);border-radius:35%}
+  .board .body {background:#ffccaa}
+  .board .head {background:radial-gradient(circle at 32% 42%,#151115 10%,transparent 13%),radial-gradient(circle at 68% 42%,#151115 10%,transparent 13%),#fff}
+  .board .star {background:#ff813d;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}
+  button,select {background:#2a2220;color:inherit;border:1px solid #72594a;border-radius:1.5rem;padding:.5rem 1rem;min-height:44px;cursor:pointer;font-weight:600}
+  .pad button {flex:1;padding:.3rem;font-size:1.35rem}
+  button:hover,button[data-play],button:active {background:#ff813d;color:#100e10}
+  @media(max-width:760px){orbit-trail{grid-template-columns:1fr}}
+</style>
+<script>
+  import {advance,newGame,type Direction} from '@utils/orbit-game'
+  class OrbitTrail extends HTMLElement {
+    events=new AbortController()
+    timer=0
+    connectedCallback(){
+      this.events=new AbortController()
+      const {signal}=this.events
+      const play=this.querySelector<HTMLButtonElement>('[data-play]')!
+      const status=this.querySelector<HTMLElement>('[data-status]')!
+      const score=this.querySelector<HTMLElement>('[data-score]')!
+      const input=this.querySelector<HTMLElement>('[data-input]')!
+      const cells=this.querySelectorAll('i')
+      const speed=this.querySelector('select')!
+      let state=newGame()
+      let queued:Direction='right'
+      function draw(){
+        cells.forEach((cell,i)=>{cell.className=i===state.food?'star':i===state.trail[0]?'head':state.trail.includes(i)?'body':''})
+        score.textContent='Stars '+(state.trail.length-3)
+      }
+      const pause=()=>{
+        clearTimeout(this.timer)
+        this.timer=0
+        play.textContent=state.over?'Play again':'Resume'
+        status.textContent=state.over?(state.food<0?'You filled the sky!':'Tail collision. Try a wider turn.'):'Paused.'
+      }
+      const step=()=>{
+        state=advance(state,queued)
+        queued=state.direction
+        draw()
+        if(state.over)pause()
+        else this.timer=window.setTimeout(step,Number(speed.value))
+      }
+      const turn=(value:string,source:string)=>{
+        if(value!=='left'&&value!=='right'&&value!=='up'&&value!=='down')return
+        input.textContent=source+' · '+value
+        queued=value
+      }
+      play.onclick=()=>{
+        if(this.timer){pause();return}
+        if(state.over){state=newGame();queued='right';draw()}
+        status.textContent='Flying. Press Escape to pause.'
+        play.textContent='Pause'
+        this.timer=window.setTimeout(step,Number(speed.value))
+      }
+      this.querySelectorAll<HTMLButtonElement>('[data-turn]').forEach(b=>{b.onclick=()=>turn(b.dataset.turn!,'Pad')})
+      window.addEventListener('orbit-direction',e=>turn((e as CustomEvent).detail,'Camera'),{signal})
+      window.addEventListener('keydown',e=>{
+        if(!this.timer)return
+        if(e.key==='Escape'){pause();return}
+        if(!e.key.startsWith('Arrow')||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||e.target instanceof HTMLTextAreaElement)return
+        e.preventDefault()
+        turn(e.key.slice(5).toLowerCase(),'Keys')
+      },{signal})
+      document.addEventListener('visibilitychange',()=>{if(document.hidden&&this.timer)pause()},{signal})
+      const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&this.timer)pause()})
+      observer.observe(this)
+      signal.addEventListener('abort',()=>observer.disconnect())
+      draw()
+    }
+    disconnectedCallback(){this.events.abort();clearTimeout(this.timer);this.timer=0}
+  }
+  if(!customElements.get('orbit-trail'))customElements.define('orbit-trail',OrbitTrail)
+</script>

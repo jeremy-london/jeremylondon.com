@@ -1,0 +1,419 @@
+---
+const lessons = [
+  {id:'banana',title:'Banameter',labels:['Green','Yellow','Spotted'],setup:'Find bananas at three stages, or use photos of them. Fill the square with the peel. Keep the light and background the same for all three.',tryIt:'Try another banana under the same light, then change the light. This estimates peel appearance, so a yellow mug can fool it.'},
+  {id:'custom',title:'Your own images',labels:['Mug','Book'],setup:'Pick two objects and edit the labels below. Hold each in the center at the same distance. Include a few angles of each on the same background.',tryIt:'Test on a new view of each object. Then show an empty frame. The model only knows your two labels and may pick one anyway.'},
+  {id:'tilt',title:'Head tilt',labels:['Tilt left','Upright','Tilt right'],setup:'Face the camera with your nose in the middle. Keep your shoulders still and lean one ear toward your shoulder. Use your own left and right.',tryIt:'Move slowly between poses. If the label flips too early, add small tilts to Upright. Keep your face the same size in the square.'},
+  {id:'gaze',title:'Eye gaze',labels:['Look left','Look right'],setup:'Move close until both eyes fill the narrow strip. Rest your chin on your hand. Start a capture, then look toward one edge of the screen during the countdown.',tryIt:'Alternate between screen edges without turning your head. Keep light off your glasses. This compares eye crops and can mistake tiny head movements for gaze.'},
+  {id:'paper',title:'Paper arrows',labels:['Up','Right','Down','Left'],setup:'Draw a thick black arrow on a square of white paper. Fill the frame with the paper. Rotate it a quarter turn for each class. Follow the direction you see in the preview.',tryIt:'Test each direction in order with the same card. If turns get missed, center the arrow shaft and hold for half a second. Try the game below.'},
+  {id:'finger',title:'Finger controller',labels:['Up','Right','Down','Left'],setup:'Point one index finger against a plain contrasting wall. Center your knuckle and aim at each edge of the preview. Keep other fingers curled and your face out of frame.',tryIt:'Test slowly and check the predicted direction before playing below. If moving your arm changes the label, collect extra examples with your hand slightly offset.'},
+]
+---
+<section class="vs" aria-labelledby="vs-title" data-lessons={JSON.stringify(lessons)}>
+  <header>
+    <h2 id="vs-title">Teach with images</h2>
+    <label>Choose a project
+      <select data-lesson>{lessons.map(l=><option value={l.id}>{l.title}</option>)}</select>
+    </label>
+  </header>
+  <p class="setup" data-setup>{lessons[0].setup}</p>
+  <aside data-pack>
+    <h3>No bananas handy?</h3>
+    <p>Start with nine drawings, train the model, then test it on a new drawing. These examples share a background and shape. Clear them before teaching the model with photos of real fruit.</p>
+    <div class="buttons">
+      <button data-samples disabled>Load example drawings</button>
+      <button data-challenge disabled>Try a fresh drawing</button>
+    </div>
+    <p data-answer role="status"></p>
+  </aside>
+  <div class="workspace">
+    <div>
+      <h3>01 / Frame your subject</h3>
+      <div class="view">
+        <span data-empty>Camera off · No photo selected</span>
+        <video muted playsinline hidden></video>
+        <canvas width="480" height="480" data-photo hidden aria-label="Selected photo cropped to the center"></canvas>
+        <span class="brackets" aria-hidden="true"></span>
+        <strong data-countdown></strong>
+      </div>
+      <div class="buttons">
+        <button data-camera disabled>Start camera</button>
+        <button data-browse disabled>Choose photo</button>
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden />
+      </div>
+      <p>Unmirrored preview. Photos stay on this device. Switching projects or leaving clears your samples.</p>
+    </div>
+    <div>
+      <h3>02 / Collect examples</h3>
+      <p>Choose a label to save the current photo, or hold a pose for a timed burst of three camera frames. Aim for two different views per label or more.</p>
+      <div data-classes></div>
+      <p role="status" data-status>Start your camera or choose a photo.</p>
+      <div class="buttons">
+        <button class="primary" data-train disabled>Train model</button>
+        <button data-reset disabled>Clear all</button>
+      </div>
+      <h3>03 / Try a new example</h3>
+      <p data-test>{lessons[0].tryIt}</p>
+      <div class="result">
+        <span data-prediction>Waiting for training</span>
+        <meter min="0" max="1" value="0" aria-label="Distance advantage over the next label"></meter>
+      </div>
+      <a href="#game" hidden>Play with your controller ↓</a>
+    </div>
+  </div>
+  <details>
+    <summary>What does the model learn?</summary>
+    <p>Each example becomes a 32 × 32 grid. Color lessons keep red, green and blue. Motion lessons compare light and dark patterns. Training averages the grids for each label. Testing picks the closest average. The bar shows how much closer it is than the runner-up, not the probability of a correct answer.</p>
+    <p>For a fair test, set aside a few examples before training. Count correct guesses on those and try changing one thing, like the background. If the score drops, add more varied examples to every label and retrain.</p>
+  </details>
+  <noscript>Enable JavaScript to train a local classifier.</noscript>
+</section>
+
+<style>
+  .vs{--fire:#ff813d;color:#fff7f1;background:#100e10;padding:clamp(1rem,3vw,3rem);border-radius:1.6rem;line-height:1.5}
+  header,.buttons,.result{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;justify-content:space-between}
+  header label{display:grid;gap:.4rem;font-size:.85rem}
+  .vs h2{font:600 clamp(2rem,4vw,4rem)/1 Inter,sans-serif;letter-spacing:-.065em;margin:0;color:inherit}
+  .vs h3{font:600 1rem/1.5 Inter,sans-serif;letter-spacing:-.015em;margin:0 0 .75rem;color:var(--fire)}
+  .vs p{font:400 .95rem/1.55 Inter,sans-serif;color:#dbd3d0;margin:0 0 1rem;max-width:76ch}
+  .vs .setup{font-size:clamp(1rem,1.5vw,1.25rem);margin:1.5rem 0 2rem}
+  aside{background:#221b19;padding:1.2rem;border-inline-start:3px solid var(--fire);border-radius:0 1rem 1rem 0;margin-bottom:1.7rem}
+  .vs aside :last-child{margin-bottom:0}
+  .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem)}
+  .view{position:relative;aspect-ratio:1;overflow:hidden;display:grid;place-items:center;border-radius:1rem;color:#e0d6d3;background:repeating-radial-gradient(circle at center,#322721 0 1px,transparent 1px 34px),#191519;font:12px monospace;text-align:center}
+  .view :is(video,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .brackets{position:absolute;inset:4%;border:2px solid var(--fire);clip-path:polygon(0 0,12% 0,12% 12%,88% 12%,88% 0,100% 0,100% 12%,88% 12%,88% 88%,100% 88%,100% 100%,88% 100%,88% 88%,12% 88%,12% 100%,0 100%,0 88%,12% 88%,12% 12%,0 12%)}
+  .gaze .brackets{inset:34% 0;clip-path:none;box-shadow:0 0 0 100vw #100e10aa}
+  .view strong{position:absolute;font:700 4rem Inter,sans-serif;text-shadow:0 2px 12px black}
+  .buttons{justify-content:start;margin:1rem 0}
+  .vs :global(:is(button,select,[data-classes] input)){min-height:44px;min-width:0;padding:.55rem .85rem;border-radius:.7rem;background:#262024;color:inherit;border:1px solid #665252;font:500 .9rem Inter,sans-serif;cursor:pointer}
+  .vs :global(:is(button,select):hover:not(:disabled)){border-color:var(--fire)}
+  .vs :global(:disabled){opacity:.6;cursor:default}
+  .vs .primary{color:#181014;background:var(--fire)}
+  .vs :global([data-classes]>div){display:flex;align-items:center;gap:.55rem;margin:.6rem 0}
+  .vs :global([data-classes] input){width:7rem;flex:1;cursor:text}
+  .vs :global([data-classes] button:first-of-type){flex:1}
+  .vs :global([data-classes] canvas){width:38px;height:38px;background:#2e2525;border-radius:.5rem}
+  .vs [data-status]{min-height:3em;font-size:.875rem}
+  .result{background:#242024;padding:1rem;border-radius:.8rem;font-weight:600;overflow-wrap:anywhere}
+  meter{width:100%;height:12px;accent-color:var(--fire)}
+  meter::-webkit-meter-optimum-value{background:var(--fire)}
+  details{margin-top:2rem;border-top:1px solid #594949;padding-top:1rem}
+  summary,.vs a{cursor:pointer;color:var(--fire);padding:.8rem 0}
+  .vs a:not([hidden]){display:inline-block}
+  .vs [hidden]{display:none}
+  .vs :global(:is(input,button,select,summary,a):focus-visible){outline:3px solid white;outline-offset:3px}
+  @media(max-width:770px){
+    .vs.streaming .workspace>div:first-child{position:sticky;top:0;z-index:2;background:#100e10;padding:.5rem 0;display:grid;grid-template-columns:42% 1fr;gap:.5rem;align-items:center}
+    .vs.streaming .workspace>div:first-child :is(p,h3){display:none}
+    .vs.streaming .workspace>div:first-child .buttons{margin:0}
+    .vs.streaming .view strong{font-size:2rem}
+    .workspace{grid-template-columns:minmax(0,1fr)}.vs :global([data-classes] button){padding:.5rem}.vs :global([data-classes] canvas){width:30px;height:30px}}
+</style>
+
+<script>
+  import { trainImages, predictImage, visionFeatures, DirectionFilter } from '@utils/vision-studio'
+  const element=document.querySelector<HTMLElement>('[data-lessons]')
+  if(element){
+    const root=element
+    const lessons=JSON.parse(root.dataset.lessons!) as {id:string,title:string,labels:string[],setup:string,tryIt:string}[]
+    const find=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!
+    const game=document.getElementById('game')
+    const select=find<HTMLSelectElement>('select')
+    const video=find<HTMLVideoElement>('video')
+    const photo=find<HTMLCanvasElement>('[data-photo]')
+    const file=find<HTMLInputElement>('input[type=file]')
+    const cam=find<HTMLButtonElement>('[data-camera]')
+    const browse=find<HTMLButtonElement>('[data-browse]')
+    const train=find<HTMLButtonElement>('[data-train]')
+    const reset=find<HTMLButtonElement>('[data-reset]')
+    const status=find('[data-status]')
+    const prediction=find('[data-prediction]')
+    const meter=find<HTMLMeterElement>('meter')
+    const countdown=find('[data-countdown]')
+    const rows=find('[data-classes]')
+    const pack=find<HTMLButtonElement>('[data-samples]')
+    const challenge=find<HTMLButtonElement>('[data-challenge]')
+    const answer=find('[data-answer]')
+    let demo=false
+    let previous=-1
+    const grid=document.createElement('canvas')
+    grid.width=grid.height=32
+    const ctx=grid.getContext('2d',{willReadFrequently:true})!
+    let lesson=lessons[0]
+    let samples:number[][][]=[]
+    let names:string[]=[]
+    let model:number[][]|null=null
+    let stream:MediaStream|null=null
+    let generation=0, burst=0, timer=0
+    let busy=false, starting=false
+    let filter=new DirectionFilter()
+    const playable=()=>['finger','paper'].includes(lesson.id)
+    const live=()=>!!stream && video.readyState>=2 && !video.hidden
+    function update(){
+      train.disabled=busy||samples.some(group=>group.length<2)||!!model
+      reset.disabled=busy||!samples.some(group=>group.length)
+      browse.disabled=busy||starting
+      pack.disabled=busy||starting||samples.some(group=>group.length>0)
+      challenge.disabled=!demo||!model||busy||starting
+      if(!model)answer.textContent=''
+      cam.textContent=starting?'Cancel':stream?'Stop camera':'Start camera'
+      Array.from(rows.children).forEach((row,i)=>{
+        const [capture,undo]=row.querySelectorAll('button')
+        capture.textContent=(lesson.id==='custom'?'Add':names[i])+' · '+samples[i].length
+        capture.setAttribute('aria-label','Add to '+names[i]+', '+samples[i].length+' collected')
+        capture.disabled=busy||(!live()&&photo.hidden)||samples[i].length>=60
+        undo.disabled=busy||!samples[i].length
+        undo.setAttribute('aria-label','Undo last '+names[i]+' example')
+        const image=row.querySelector('canvas')!
+        const painter=image.getContext('2d')!
+        painter.clearRect(0,0,32,32)
+        const last=samples[i].at(-1)
+        if(!last)return
+        const data=painter.createImageData(32,32)
+        for(let j=0;j<1024;j++){
+          for(let c=0;c<3;c++) data.data[j*4+c]=last.length===1024?128+45*last[j]:255*last[j*3+c]
+          data.data[j*4+3]=255
+        }
+        painter.putImageData(data,0,0)
+      })
+    }
+    function stop(){
+      generation++
+      answer.textContent=''
+      clearInterval(timer)
+      clearTimeout(burst)
+      countdown.textContent=''
+      busy=starting=false
+      stream?.getTracks().forEach(track=>track.stop())
+      root.classList.remove('streaming')
+      stream=null
+      video.srcObject=null
+      video.hidden=photo.hidden=true
+      photo.getContext('2d')?.clearRect(0,0,480,480)
+      find('[data-empty]').hidden=false
+      filter=new DirectionFilter()
+      meter.value=0
+      prediction.textContent=model?'Waiting for a test image':'Waiting for training'
+      status.textContent='Start your camera or choose a photo.'
+      update()
+    }
+    function invalidate(){
+      model=null
+      filter=new DirectionFilter()
+      meter.value=0
+      prediction.textContent='Waiting for training'
+      const needed=names.filter((_,i)=>samples[i].length<2)
+      status.textContent=needed.length?'Collect at least two for '+needed.join(', ')+'.':'Ready to train. Add more examples if the views look alike.'
+      update()
+    }
+    function features(){
+      const source=live()?video:photo
+      const w=source===video?video.videoWidth:480,h=source===video?video.videoHeight:480
+      const size=Math.min(w,h),height=lesson.id==='gaze'?size*.32:size
+      ctx.drawImage(source,(w-size)/2,(h-height)/2,size,height,0,0,32,32)
+      return visionFeatures(ctx.getImageData(0,0,32,32).data,['banana','custom'].includes(lesson.id))
+    }
+    function test(){
+      if(!model||(!live()&&photo.hidden))return
+      const {index,margin}=predictImage(model,features())
+      prediction.textContent=margin<.08?'Too close to call':names[index]
+      meter.value=margin
+      if(playable()&&live()){
+        const move=filter.update(names[index].toLowerCase(),margin)
+        if(move)window.dispatchEvent(new CustomEvent('orbit-direction',{detail:move}))
+      }
+    }
+    function collect(i:number){
+      if(!live()){
+        if(photo.hidden)return
+        samples[i].push(features())
+        stop()
+        invalidate()
+        return
+      }
+      busy=true
+      invalidate()
+      let remaining=Math.min(3,60-samples[i].length)
+      const grab=()=>{
+        if(!live()){stop();return}
+        samples[i].push(features())
+        remaining--
+        countdown.textContent=remaining?'•':''
+        if(remaining)burst=window.setTimeout(grab,320)
+        else busy=false
+        invalidate()
+      }
+      countdown.textContent='2'
+      status.textContent='Hold '+names[i]+' until the dot disappears.'
+      burst=window.setTimeout(()=>{countdown.textContent='1';burst=window.setTimeout(grab,1000)},1000)
+    }
+    function loadLesson(id:string){
+      stop()
+      demo=false
+      lesson=lessons.find(l=>l.id===id)??lessons[0]
+      select.value=lesson.id
+      find('[data-pack]').hidden=lesson.id!=='banana'
+      root.classList.toggle('gaze',lesson.id==='gaze')
+      find('[data-setup]').textContent=lesson.setup
+      find('[data-test]').textContent=lesson.tryIt
+      find('a').hidden=!playable()
+      if(game)game.hidden=!playable()
+      names=[...lesson.labels]
+      samples=names.map(()=>[])
+      rows.replaceChildren()
+      names.forEach((label,i)=>{
+        const row=document.createElement('div')
+        if(lesson.id==='custom'){
+          const input=document.createElement('input')
+          input.value=label
+          input.maxLength=24
+          input.setAttribute('aria-label','Label '+(i+1))
+          input.oninput=()=>{names[i]=input.value.trim()||label;invalidate()}
+          row.append(input)
+        }
+        const thumb=document.createElement('canvas')
+        thumb.width=thumb.height=32
+        thumb.setAttribute('aria-hidden','true')
+        const capture=document.createElement('button')
+        capture.onclick=()=>collect(i)
+        const undo=document.createElement('button')
+        undo.textContent='Undo'
+        undo.onclick=()=>{samples[i].pop();invalidate()}
+        row.append(thumb,capture,undo)
+        rows.append(row)
+      })
+      invalidate()
+    }
+    select.onchange=()=>{
+      const url=new URL(location.href)
+      url.searchParams.set('lesson',select.value)
+      history.replaceState(history.state,'',url)
+      loadLesson(select.value)
+    }
+    reset.onclick=()=>{
+      if(demo)stop()
+      demo=false
+      samples=names.map(()=>[])
+      invalidate()
+    }
+    function banana(kind:number){
+      const brush=photo.getContext('2d')!
+      brush.fillStyle='#251d27'
+      brush.fillRect(0,0,480,480)
+      brush.save()
+      brush.translate(240+Math.random()*12-6,240+Math.random()*12-6)
+      brush.rotate((Math.random()-.5)*.16)
+      brush.fillStyle=kind===0?'#94ce32':kind===1?'#ffdf32':'#db9d36'
+      const peel=new Path2D('M-178 -129 Q-79 98 145 -33 L174 -84 L193 -72 L166 -18 C140 166 -141 208 -193 -124 Z')
+      brush.fill(peel)
+      brush.strokeStyle='#ffefa688'
+      brush.lineWidth=9
+      brush.stroke(new Path2D('M-154 -34 Q-36 165 135 12'))
+      brush.fillStyle='#593c25'
+      brush.fillRect(-193,-132,18,14)
+      brush.fillRect(173,-87,20,12)
+      if(kind===2){
+        brush.clip(peel)
+        for(let i=0;i<110;i++){
+          brush.beginPath()
+          brush.arc(Math.random()*380-190,Math.random()*240-116,2+Math.random()*10,0,Math.PI*2)
+          brush.fill()
+        }
+      }
+      brush.restore()
+      photo.hidden=false
+      find('[data-empty]').hidden=true
+    }
+    pack.onclick=()=>{
+      stop()
+      demo=true
+      samples=names.map((_,kind)=>Array.from({length:3},()=>{
+        banana(kind)
+        return features()
+      }))
+      invalidate()
+      status.textContent='Nine examples loaded. Select Train model to average the three drawings for each label.'
+    }
+    challenge.onclick=()=>{
+      if(!model)return
+      stop()
+      const options=[0,1,2].filter(i=>i!==previous)
+      previous=options[Math.floor(Math.random()*options.length)]
+      banana(previous)
+      test()
+      update()
+      status.textContent='New test drawing. The training set is unchanged.'
+      answer.textContent='Model guess: '+prediction.textContent+'. Actual drawing: '+names[previous]+'.'
+    }
+    train.onclick=()=>{
+      if(new Set(names.map(s=>s.toLowerCase())).size!==names.length){
+        status.textContent='Give each class a different name.'
+        return
+      }
+      model=trainImages(samples)
+      status.textContent='Trained on '+samples.flat().length+' examples. Show a new view or choose another photo.'
+      prediction.textContent='Waiting for a test image'
+      update()
+      if(demo){
+        prediction.textContent='Ready for a fresh drawing'
+        answer.textContent='Trained. Select Try a fresh drawing to test it.'
+      }else test()
+    }
+    cam.disabled=false
+    cam.onclick=async()=>{
+      const closing=stream||starting
+      stop()
+      if(closing)return
+      const token=generation
+      starting=true
+      update()
+      status.textContent='Waiting for camera permission…'
+      try{
+        const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false})
+        if(token!==generation){media.getTracks().forEach(track=>track.stop());return}
+        stream=media
+        video.srcObject=media
+        media.getVideoTracks()[0].onended=()=>{if(token===generation)stop()}
+        await video.play()
+        if(token!==generation)return
+        starting=false
+        video.hidden=false
+        root.classList.add('streaming')
+        find('[data-empty]').hidden=true
+        timer=window.setInterval(test,120)
+        status.textContent=model?'Testing live.':'Choose a label to start a timed capture.'
+        update()
+      }catch{
+        if(token!==generation)return
+        stop()
+        status.textContent='Camera unavailable. Check permission and retry, or choose a local photo.'
+      }
+    }
+    browse.onclick=()=>file.click()
+    file.onchange=async()=>{
+      const selected=file.files?.[0]
+      file.value=''
+      if(!selected)return
+      stop()
+      if(selected.size>12*1024*1024){status.textContent='Choose a photo under 12 MB.';return}
+      const token=generation
+      status.textContent='Opening photo…'
+      try{
+        const bitmap=await createImageBitmap(selected)
+        try{
+          if(token!==generation)return
+          const {width:w,height:h}=bitmap,size=Math.min(w,h)
+          photo.getContext('2d')!.drawImage(bitmap,(w-size)/2,(h-size)/2,size,size,0,0,480,480)
+        }finally{bitmap.close()}
+        photo.hidden=false
+        find('[data-empty]').hidden=true
+        status.textContent=model?'Prediction below. Choose a label only to add this to training.':'Choose the matching label to save this example.'
+        update()
+        test()
+      }catch{if(token===generation)status.textContent='Couldn’t open that photo. Try a JPEG or PNG.'}
+    }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&(stream||starting))stop()})
+    window.addEventListener('pagehide',()=>{stop();samples=names.map(()=>[]);invalidate()})
+    loadLesson(new URLSearchParams(location.search).get('lesson')??'banana')
+  }
+</script>

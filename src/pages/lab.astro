@@ -1,4 +1,5 @@
 ---
+import Carousel from '@components/lesson-carousel.astro'
 import Layout from '@layouts/Layout.astro'
 import BrowserTrainingLab from '@components/browser-training-lab.astro'
 import CameraLab from '@components/camera-lab.astro'
@@ -6,23 +7,35 @@ import DecisionSurface from '@components/decision-surface.astro'
 ---
 
 <Layout title="Model lab | Jeremy London" desc="Explore webcam inference, browser training and local text extraction.">
+  <Carousel />
   <div class="lab-page">
-    <header class="lab-intro">
-      <p class="section-note">Jeremy’s model lab</p>
-      <h1>Model lab.</h1>
-      <p>Explore live vision, train a small neural network, or turn notes into structured data. The experiments run in your browser.</p>
-      <nav class="lab-jumps" aria-label="Lab experiments">
-        <a href="#camera">Live vision</a>
-        <a href="#train">Train a model</a>
-        <a href="/lab/extract">Text extraction ↗</a>
+    <section class="lab-notes lab-explanation" id="guide">
+      <h2>First time here?</h2>
+      <details class="lab-example" open>
+        <summary>What am I teaching it?</summary>
+        <p>Start with two labels, like “mug” and “empty desk.” Take a few pictures of each from different angles. Training connects the patterns in those pictures with your labels. Try a new picture and see which label wins.</p>
+      </details>
+      <details class="lab-example"><summary>How can I tell what it learned?</summary>
+        <p>Put the mug on the other side of the desk. If the prediction changes, your model may be using position as a shortcut. Show it both labels on both sides, train again, and repeat the test with a fresh photo.</p>
+      </details>
+      <details class="lab-example"><summary>Why does it pick a label when nothing’s there?</summary>
+        <p>A classifier can only choose among the labels it knows. Include everyday background noise or an empty frame as a class. Aim for roughly equal numbers of examples per label.</p>
+      </details>
+      <details class="lab-example"><summary>What happens to my samples?</summary>
+        <p>These exercises run in your tab. You choose when to turn on a sensor. The site doesn’t upload your recordings or photos. Leaving the page ends your session.</p>
+      </details>
+      <nav class="lab-jumps" aria-label="More experiments">
+        <a href="#camera">Pose prediction</a><a href="#train">3D neural network</a><a href="/lab/extract">Text extraction ↗</a>
       </nav>
-    </header>
+    </section>
     <div id="camera" class="lab-experiment">
       <CameraLab />
     </div>
     <section id="train" class="lab-experiment" aria-labelledby="train-heading">
       <p class="section-note">Experiment 02</p>
       <h2 id="train-heading">Train a tiny model</h2>
+      <p class="primer"><strong>Start with Diagonal split.</strong> Press Train model. Each epoch is one pass over the dots. Watch the surface rise over the teal dots as the loss falls. Pause and drag the surface to look along the boundary.</p>
+      <p class="primer"><strong>Now break the pattern.</strong> Add an orange dot deep in the teal region. Train again. Does the boundary bend enough to catch it? Try the rings dataset and see why a single straight line wouldn’t work.</p>
       <BrowserTrainingLab />
     </section>
     <section class="lab-explanation lab-notes">

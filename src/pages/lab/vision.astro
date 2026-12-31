@@ -1,0 +1,16 @@
+---
+import Layout from '@layouts/Layout.astro'
+import VisionStudio from '@components/vision-studio.astro'
+import OrbitGame from '@components/orbit-game.astro'
+---
+<Layout title="Teach a visual classifier | Jeremy London">
+  <div class="lab-page">
+    <a class="lab-back" href="/lab">← All experiments</a>
+    <header class="lab-intro">
+      <h1>Teach by showing.</h1>
+      <p>Give the computer examples of each thing you want it to recognize. Keep a few aside to see if it can handle something new.</p>
+    </header>
+    <div id="vision"><VisionStudio /></div>
+    <div id="game"><OrbitGame /></div>
+  </div>
+</Layout>

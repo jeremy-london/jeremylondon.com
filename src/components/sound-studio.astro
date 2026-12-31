@@ -1,0 +1,250 @@
+<signal-studio>
+  <div class="intro">
+    <div>
+      <small>01 / Tune in</small>
+      <h2>Snap, clap, whistle.</h2>
+      <p>Can your computer tell two quick sounds apart? Find a quiet spot. Turn on the microphone and stay silent for one second while it measures the room.</p>
+      <div class="actions">
+        <button data-start class="primary" disabled>Enable microphone</button>
+        <button data-stop disabled>Stop mic</button>
+      </div>
+    </div>
+    <div class="scope">
+      <div class="meter" aria-hidden="true">{Array.from({length:39},()=> <i></i>)}</div>
+      <div class="labels"><small>Low</small><small>Frequency</small><small>High</small></div>
+      <p data-status role="status">Mic off. Audio stays in this tab. Only sound features are kept until you clear or leave.</p>
+    </div>
+  </div>
+  <hr />
+  <small>02 / Gather examples</small>
+  <p>Keep the mic an arm’s length away. Tap Record, make one sound in the next 1.5 seconds, then wait for the count to change. Repeat three times per sound. Try a different distance for the last take.</p>
+  <p>Can’t whistle? Rename a sound before recording. Try a hum, a tap or a rustling bag.</p>
+  <div class="tracks">
+    {['Snap','Clap','Whistle'].map((name,index)=>
+      <div class="track">
+        <label>Sound {index+1}<input value={name} maxlength="24" /></label>
+        <div class="actions">
+          <button disabled data-record>Record</button>
+          <button disabled data-clear>Clear</button>
+          <span data-count>0 / 3</span>
+        </div>
+      </div>)}
+  </div>
+  <hr />
+  <small>03 / Train and test</small>
+  <p>Training builds a typical pattern for each sound. Test with a fresh example and compare its pitch, duration and texture to those patterns. A shorter distance means a closer match.</p>
+  <div class="actions">
+    <button class="primary" data-train disabled>Train classifier</button>
+    <button data-test disabled>Test a sound</button>
+    <button data-reset disabled>Clear all</button>
+  </div>
+  <p data-result role="status">Collect at least three examples of each sound to unlock training.</p>
+  <div class="ranks"></div>
+  <details>
+    <summary>Why do my claps look like snaps?</summary>
+    <p>Both are short bursts with energy across many frequencies. Clear a class if a take caught the wrong sound. Try five examples per class, turn off music, and keep the same microphone. A sustained whistle should show a narrower spike. If the room changes, stop and re-enable the mic to measure it again.</p>
+    <p>Test each class five times without reusing training takes. Count correct guesses out of 15. Try a different room and compare the scores. The classifier only knows your three classes, so a new sound can fool it.</p>
+  </details>
+  <noscript>Enable JavaScript to train this classifier.</noscript>
+</signal-studio>
+<style>
+  signal-studio {display:block;color:#fff8ef;background:#100e10;border-radius:1.6rem;padding:clamp(1rem,3vw,3rem);font:400 1rem/1.58 Inter,sans-serif}
+  .intro,.tracks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+  .tracks {grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1.5rem}
+  .track,.scope {background:#201a19;border:1px solid #46342e;border-radius:1rem;padding:1rem}
+  .track label,small {font:600 .8rem/1.5 var(--font-mono,monospace);color:#ffa266;text-transform:uppercase;letter-spacing:.06em}
+  input {display:block;width:100%;min-width:0;font:600 1.3rem Inter,sans-serif;background:#100e10;border-radius:.6rem;border:1px solid #96776a;padding:.5rem .7rem;color:white;margin:.4rem 0 .9rem;min-height:44px}
+  signal-studio h2 {font:600 clamp(2rem,4vw,4.2rem)/1.02 Inter,sans-serif;letter-spacing:-.06em;margin:.8rem 0;color:inherit}
+  signal-studio p {max-width:72ch;margin:.85rem 0;color:#e6dbd3}
+  .actions,.labels {display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+  .labels {justify-content:space-between}
+  .meter {display:flex;gap:1%;align-items:center;height:8rem;border-radius:.8rem;background:radial-gradient(ellipse,#56230d,transparent 75%)}
+  i {flex:1;height:4px;background:#ff813d;border-radius:8px}
+  button {font:600 .95rem Inter,sans-serif;min-height:44px;background:#2e2523;color:inherit;cursor:pointer;border-radius:4rem;border:1px solid #927662;padding:.55rem .95rem}
+  button.primary,button:hover:enabled,button.live {background:#ff813d;color:#100e10;border-color:#ff813d}
+  button:disabled {opacity:.56;cursor:default}
+  signal-studio :is(button,input,summary):focus-visible {outline:3px solid #ffc39f;outline-offset:3px}
+  hr {margin:2rem 0;border-color:#513e38}
+  summary {cursor:pointer;color:#ffad78;font-weight:600;padding:.75rem 0}
+  [data-count] {font:500 .85rem var(--font-mono,monospace)}
+  [data-status],[data-result] {color:#ffcfb0;overflow-wrap:anywhere}
+  .ranks {white-space:pre-line;font:500 .95rem/1.8 var(--font-mono,monospace);overflow-wrap:anywhere}
+  @media(max-width:950px){.tracks{grid-template-columns:1fr}.track {display:flex;gap:1rem;align-items:end;flex-wrap:wrap}.track label{flex:1 1 8rem}.track input{margin-bottom:0}}
+  @media(max-width:700px){.intro{grid-template-columns:1fr}.meter{height:5rem}}
+  @media(prefers-reduced-motion:reduce){.meter{display:none}.labels{display:none}}
+</style>
+<script>
+  import { pulse,extract,train,classify } from '@utils/sound-learning'
+  class SignalStudio extends HTMLElement {
+    release=()=>{}
+    connectedCallback(){
+      const get=(selector:string)=>this.querySelector<HTMLElement>(selector)!
+      const btn=(name:string)=>this.querySelector<HTMLButtonElement>('[data-'+name+']')!
+      const start=btn('start'),stop=btn('stop'),fit=btn('train'),test=btn('test'),reset=btn('reset')
+      const status=get('[data-status]'),result=get('[data-result]'),ranks=get('.ranks')
+      const tracks=Array.from(this.querySelectorAll<HTMLElement>('.track')).map(el=>({
+        label:el.querySelector('input')!,record:el.querySelector<HTMLButtonElement>('[data-record]')!,
+        clear:el.querySelector<HTMLButtonElement>('[data-clear]')!,count:el.querySelector<HTMLElement>('[data-count]')!,
+        samples:[] as number[][]
+      }))
+      const bars=this.querySelectorAll('i')
+      let context:AudioContext|undefined,stream:MediaStream|undefined,model:number[][]=[]
+      let generation=0,interval=0,busy=false,floor=-70
+      let frames:ReturnType<typeof pulse>[]=[]
+      let recording=-1,started=0
+      const names=()=>tracks.map(t=>t.label.value.trim())
+      const valid=()=>names().every(Boolean)&&new Set(names().map(n=>n.toLowerCase())).size===3
+      function update(){
+        start.disabled=!!context
+        stop.disabled=!context
+        fit.disabled=busy||!valid()||tracks.some(t=>t.samples.length<3)
+        test.disabled=busy||!stream||!model.length
+        reset.disabled=busy||tracks.every(t=>!t.samples.length)
+        tracks.forEach(({label,record,clear,count,samples},i)=>{
+          label.disabled=busy||!!samples.length
+          record.disabled=busy||!stream||!valid()||samples.length>=30
+          clear.disabled=busy||!samples.length
+          count.textContent=samples.length<3?samples.length+' / 3':samples.length+' takes'
+          record.setAttribute('aria-label','Record '+label.value)
+          clear.setAttribute('aria-label','Clear '+label.value)
+          record.classList.toggle('live',recording===i)
+          record.textContent=recording===i?'Go!':'Record'
+        })
+        test.classList.toggle('live',recording===3)
+        test.textContent=recording===3?'Listening…':'Test a sound'
+      }
+      function invalidate(){
+        model=[]
+        ranks.textContent=''
+        result.textContent=!valid()?'Give each sound a different name.':tracks.every(t=>t.samples.length>=3)?'Your examples are ready. Train the classifier.':'Collect three or more examples per sound, up to 30 each.'
+        update()
+      }
+      function off(message='Mic off. Your examples stay available in this tab.'){
+        generation++
+        window.clearInterval(interval)
+        stream?.getTracks().forEach(t=>t.stop())
+        stream=undefined
+        void context?.close()
+        context=undefined
+        frames=[]
+        busy=false
+        if(recording>=0)result.textContent='Recording canceled. Enable the mic and try again.'
+        recording=-1
+        bars.forEach(bar=>{bar.style.height='4px'})
+        status.textContent=message
+        update()
+      }
+      function report(text:string){
+        status.textContent=text
+        result.textContent=text
+      }
+      function capture(index:number){
+        ranks.textContent=''
+        frames=[]
+        busy=true
+        started=performance.now()
+        recording=index
+        report(index===3?'Make a sound now…':'Make this sound now — '+names()[index])
+        update()
+      }
+      function finish(){
+        const features=extract(frames,floor)
+        const index=recording
+        frames=[]
+        busy=false
+        recording=-1
+        if(!features)report('Too quiet. Try closer to the mic, or restart it and keep silent during calibration.')
+        else if(index===3){
+          const matches=classify(model,features)
+          const best=matches[0]
+          report((matches[1].distance-best.distance<.09||best.distance>.7?'Uncertain. Closest sound — ':'My guess — ')+names()[best.index])
+          ranks.textContent=matches.map(m=>names()[m.index]+' · distance '+m.distance.toFixed(2)).join('\n')
+        }else{
+          tracks[index].samples.push(features)
+          invalidate()
+          status.textContent='Captured '+names()[index]+'. Ready for another take.'
+        }
+        update()
+      }
+      start.onclick=async()=>{
+        if(!navigator.mediaDevices?.getUserMedia||!window.AudioContext){
+          status.textContent='Microphone access needs a supported browser on HTTPS or localhost.'
+          return
+        }
+        const session=++generation
+        try{
+          context=new AudioContext()
+          busy=true
+          update()
+          status.textContent='Allow microphone access in your browser. Stay quiet for one second.'
+          await context.resume()
+          if(session!==generation)return
+          const source=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,autoGainControl:false,echoCancellation:false}})
+          if(session!==generation){source.getTracks().forEach(t=>t.stop());return}
+          stream=source
+          stream.getAudioTracks()[0].onended=()=>{if(session===generation)off('Microphone disconnected. Reconnect and enable it again.')}
+          const analyser=context.createAnalyser()
+          analyser.fftSize=1024
+          analyser.smoothingTimeConstant=0
+          context.createMediaStreamSource(stream).connect(analyser)
+          const bins=new Float32Array(analyser.frequencyBinCount)
+          const rate=context.sampleRate
+          const noise:number[]=[]
+          status.textContent='Measuring the room. Stay quiet…'
+          interval=window.setInterval(()=>{
+            analyser.getFloatFrequencyData(bins)
+            const frame=pulse(bins,rate)
+            if(noise.length<80){
+              noise.push(frame.db)
+              if(noise.length===80){
+                floor=noise.sort((a,b)=>a-b)[56]
+                busy=false
+                status.textContent='Mic on. Tap Record beside the sound you want to teach.'
+                update()
+              }
+            }else if(recording>=0){
+              frames.push(frame)
+              if(performance.now()-started>=1500)finish()
+            }
+            bars.forEach((bar,i)=>{
+              const db=10*Math.log10(frame.bands[Math.floor(i/3)]||1e-12)
+              bar.style.height=Math.max(3,Math.min(100,(db+85)*1.5-[10,0,7][i%3]))+'%'
+            })
+          },12)
+        }catch(error){
+          if(session===generation)off(error instanceof DOMException&&error.name==='NotAllowedError'?'Mic blocked. Allow microphone access in site settings, then retry.':'Couldn’t start audio. Connect a microphone, close other recording apps and retry.')
+        }
+      }
+      tracks.forEach((track,i)=>{
+        track.label.oninput=invalidate
+        track.record.onclick=()=>capture(i)
+        track.clear.onclick=()=>{track.samples=[];invalidate()}
+      })
+      fit.onclick=()=>{
+        model=train(tracks.map(t=>t.samples))
+        result.textContent='Model trained. Tap Test a sound, then make any of your three sounds within 1.5 seconds.'
+        ranks.textContent=''
+        update()
+      }
+      reset.onclick=()=>{tracks.forEach(t=>{t.samples=[]});invalidate();status.textContent=stream?'Mic on. Examples cleared.':'Mic off. Examples cleared.'}
+      test.onclick=()=>capture(3)
+      stop.onclick=()=>off()
+      const hide=()=>{if(document.hidden&&context)off()}
+      const leave=()=>{
+        off('Mic off. Record new examples to begin.')
+        tracks.forEach(track=>{track.samples=[]})
+        invalidate()
+      }
+      document.addEventListener('visibilitychange',hide)
+      window.addEventListener('pagehide',leave)
+      this.release=()=>{
+        off()
+        document.removeEventListener('visibilitychange',hide)
+        window.removeEventListener('pagehide',leave)
+      }
+      update()
+    }
+    disconnectedCallback(){this.release()}
+  }
+  if(!customElements.get('signal-studio'))customElements.define('signal-studio',SignalStudio)
+</script>

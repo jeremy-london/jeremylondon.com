@@ -39,7 +39,7 @@
       <legend>Add a labeled sample</legend>
       <div class="training-lab__sample-controls">
         <label>Class
-          <select data-class><option value="0">Clay · 0</option><option value="1">Teal · 1</option></select>
+          <select data-class><option value="0">Orange · 0</option><option value="1">Teal · 1</option></select>
         </label>
         <label>x <input data-sample-x type="number" min="-1" max="1" step=".01" value="0" /></label>
         <label>y <input data-sample-y type="number" min="-1" max="1" step=".01" value="0" /></label>
@@ -82,7 +82,7 @@
     let yaw = -.65
     let pitch = .57
     let drag: { x: number; y: number; id: number } | null = null
-    const colors = ['#4546db', '#0396a7']
+    const colors = ['#dc5308', '#0396a7']
     const maxEpoch = 1800
 
     const size = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
@@ -103,7 +103,7 @@
       return { x: (w - side) / 2, y: (h - side) / 2, side }
     }
     const mix = (p: number) => {
-      const a = [105, 95, 231], b = [21, 179, 213]
+      const a = [249, 114, 41], b = [21, 179, 213]
       return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * p)).join(',')})`
     }
     const drawSamples = () => {

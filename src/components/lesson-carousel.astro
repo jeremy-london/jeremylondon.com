@@ -1,0 +1,107 @@
+---
+const lessons = [
+  ['Banameter', 'Images', 'Can a camera tell a green banana from a ripe one?', 'banana', '#ffd447', 'M18 3h3v5h1v5h-2v4h-3v3h-5v2H5v-2H2v-3h7v-2h4v-3h3V8h2z'],
+  ['Snap, clap, whistle', 'Microphone', 'Teach a model the difference between three sounds.', 'sound', '#ff8450', 'M2 10h2v5H2zm4-4h2v13H6zm4-4h2v20h-2zm4 6h2v8h-2zm4-3h2v14h-2zm4 5h2v4h-2z'],
+  ['Paper Snake', 'Camera + game', 'Draw an arrow, teach four directions, then steer a hungry snake.', 'paper', '#a6efad', 'M2 19h6v-6h5V8H9V3h11v2h2v5h-5v7h-5v6H2z M17 5v2h2V5z'],
+  ['Tilt your head', 'Camera', 'Train a left and right tilt. Try it again with a different expression.', 'tilt', '#ffa1bd', 'M5 4h13v2h3v12h-3v3H5v-3H2V7h3zm2 5v3h2V9zm7 0v3h2V9zM8 15v2h7v-2z'],
+  ['Side eye', 'Camera', 'Hold still and test whether a small change in gaze is enough.', 'gaze', '#a6caff', 'M1 10h3V7h4V5h9v2h3v3h3v5h-3v3h-4v2H8v-2H4v-3H1zm12-2v2h-2v5h2v2h5v-2h2v-5h-2V8z'],
+  ['Finger controls', 'Camera + game', 'Use your index finger as the controller. Can you turn a corner?', 'finger', '#dfa7ff', 'M1 9h4V6h7V3h3v4h-2v2h10v4h-8v2h2v3h-3v3H5v-2H1z'],
+  ['Your own labels', 'Files or camera', 'Pick two objects within reach and invent your own test.', 'custom', '#ff9860', 'M9 1h6v8h8v6h-8v8H9v-8H1V9h8z'],
+]
+---
+<section class="arcade" aria-labelledby="lab-title">
+  <h1 id="lab-title">Model lab<span>.</span></h1>
+  <p>Pick a project. Train it here in your browser.</p>
+  <div class="rack" aria-label="Training projects">
+    {lessons.map(([title,kind,description,id,color,path],i)=>
+      <a href={id==='sound'?'/lab/sound':'/lab/vision?lesson='+id} style={'--label:'+color} class="tape" draggable="false" data-description={description}>
+        <div class="label">
+          <small>JL / 0{i+1} <span>{kind}</span></small>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d={path}/></svg>
+          <strong>{title}</strong>
+        </div>
+        <div class="grip" aria-hidden="true">▼</div>
+      </a>)}
+  </div>
+  <div class="switches" hidden>
+    <button aria-label="Previous project">←</button>
+    <a class="launch" href="/lab/vision?lesson=banana">Start Banameter ↗</a>
+    <button aria-label="Next project">→</button>
+  </div>
+  <p class="caption" aria-live="polite"></p>
+  <nav aria-label="Lab shortcuts"><a href="#guide">How it works ↓</a><a href="#camera">Pose tracking</a><a href="#train">3D network</a><a href="/lab/extract">Text tools</a></nav>
+</section>
+<style>
+.arcade {overflow:hidden;text-align:center;padding:clamp(24px,5vh,72px) 0 1rem;background:radial-gradient(ellipse 52% 43% at 50% 52%,var(--sky),transparent)}
+.arcade h1 {font:600 clamp(3.5rem,7vw,7rem)/1 Inter,sans-serif;letter-spacing:-.08em}
+.arcade h1 span {color:var(--notebook-blue)}
+.arcade p {font-size:clamp(.92rem,1.25vw,1.22rem);margin:1rem auto 0;max-width:38rem;padding-inline:1rem;color:var(--notebook-muted)}
+.rack {--w:clamp(210px,min(32vw,35vh),345px);display:flex;overflow:auto;gap:1rem;padding:2rem;perspective:1150px}
+.tape {width:var(--w);flex:none;display:block;aspect-ratio:.96;background:linear-gradient(118deg,#484446,#252429 43%,#373538);color:white;padding:3.5% 5% 0;border-radius:7% 7% 4% 4%;border:1px solid #777;box-shadow:inset 0 3px #ffffff35,inset 0 -6px #111,0 5px #08080a,0 22px 38px #0006;text-decoration:none;position:relative;user-select:none;padding:calc(var(--w)*.054)}
+.label {background:var(--label);height:84%;color:#221718;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:5%;padding:6% 5%;box-shadow:0 0 0 4px #141317,inset 1px 2px #fff5;transform:rotate(-.8deg);background-image:repeating-linear-gradient(0deg,#00000008 0 1px,transparent 1px 4px)}
+.tape:nth-child(even) .label {transform:rotate(.8deg)}
+.label small {width:100%;display:flex;justify-content:space-between;font:700 calc(var(--w)*.037) var(--font-mono);text-transform:uppercase}
+.label svg {width:49%;transform:rotate(-11deg);filter:drop-shadow(4px 4px 0 #fff7)}
+.label strong {font:700 calc(var(--w)*.083)/1 Inter,sans-serif;letter-spacing:-.06em}
+.grip {margin:6% auto 0;background:repeating-linear-gradient(#151518 0 2px,#494749 2px 4px);font-size:calc(var(--w)*.05);color:#d4d0cb}
+.rack.ready {height:calc(var(--w)*1.43);position:relative;overflow:visible;touch-action:pan-y;display:grid;place-items:center;padding:0}
+.ready .tape {position:absolute;transform:translateX(calc(var(--i)*83%)) translateZ(calc(var(--d)*-100px)) rotateY(calc(var(--i)*-18deg)) rotateZ(calc(var(--i)*5deg));filter:brightness(calc(1 - var(--d)*.17));transition:transform .55s cubic-bezier(.19,.8,.19,1),filter .4s;z-index:calc(5 - var(--d))}
+.ready .tape[data-center]:hover {transform:translateY(-8px) rotateX(-7deg) rotateY(5deg)}
+.switches:not([hidden]),.arcade nav {display:flex;align-items:center;justify-content:center;gap:1rem}
+.switches button,.launch {display:grid;place-items:center;min-height:48px;border-radius:48px;cursor:pointer;font-weight:600;text-decoration:none}
+.switches button {width:48px;border:1px solid var(--notebook-rule);font-size:22px}
+.switches button:hover {background:var(--sky)}
+.launch {background:var(--notebook-blue);color:var(--notebook-paper);min-width:min(15rem,59vw);padding:0 .7rem;font-size:clamp(.85rem,2vw,1rem)}
+.arcade nav {margin:2.2rem auto 0;flex-wrap:wrap;gap:.4rem 1.4rem;padding:0 1rem}
+.arcade nav a {font:500 .85rem var(--font-mono);padding:.65rem 0;text-underline-offset:.35rem}
+@media(max-width:600px){.rack{--w:min(61vw,265px)}.switches:not([hidden]){gap:.5rem}.caption{min-height:3rem}}
+</style>
+<script>
+  const rack=document.querySelector<HTMLElement>('.rack')!
+  const tapes=Array.from(rack.querySelectorAll<HTMLAnchorElement>('.tape'))
+  const switches=document.querySelector<HTMLElement>('.switches')!
+  const launch=switches.querySelector('a')!
+  const caption=document.querySelector<HTMLElement>('.caption')!
+  let index=0
+  function select(next:number){
+    index=(next+tapes.length)%tapes.length
+    tapes.forEach((tape,i)=>{
+      const half=Math.floor(tapes.length/2)
+      const offset=(i-index+tapes.length+half)%tapes.length-half
+      tape.style.setProperty('--i',String(offset))
+      tape.style.setProperty('--d',String(Math.abs(offset)))
+      tape.toggleAttribute('data-center',offset===0)
+      tape.tabIndex=offset===0?0:-1
+      tape.inert=Math.abs(offset)>2
+      tape.style.visibility=Math.abs(offset)>2?'hidden':'visible'
+    })
+    launch.href=tapes[index].href
+    launch.textContent='Start '+tapes[index].querySelector('strong')?.textContent+' ↗'
+    caption.textContent=tapes[index].dataset.description ?? ''
+  }
+  rack.classList.add('ready')
+  switches.hidden=false
+  select(0)
+  switches.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>select(index+(i?1:-1)))
+  let start:number|undefined
+  let swiped=false
+  rack.onpointerdown=e=>{start=e.clientX;swiped=false}
+  rack.onpointercancel=()=>{start=undefined}
+  rack.onpointerup=e=>{
+    if(start!==undefined && Math.abs(e.clientX-start)>35){
+      swiped=true
+      select(index+(start>e.clientX?1:-1))
+    }
+    start=undefined
+  }
+  tapes.forEach((tape,i)=>tape.onclick=e=>{
+    if(swiped && e.detail){e.preventDefault();swiped=false;return}
+    if(index!==i){e.preventDefault();select(i)}
+  })
+  rack.onkeydown=e=>{
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+    e.preventDefault()
+    select(index+(e.key==='ArrowLeft'?-1:1))
+    tapes[index].focus({preventScroll:true})
+  }
+</script>

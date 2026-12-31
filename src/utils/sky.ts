@@ -1,7 +1,8 @@
 // A depth grid of luminous points. GPU projection keeps the surface interactive without a geometry download.
 const vertex = `
 attribute vec2 uv;
-uniform float t, scale, scroll;
+uniform float t, scale, scroll, remix, age;
+uniform vec2 impulse;
 uniform vec2 cursor;
 varying float light;
 varying float depth;
@@ -19,7 +20,13 @@ void main(){
   y+=.09*exp(-6.*abs(u-cursor.x)-4.*abs(z-.38));
   float dust=step(.93,r);
   y+=dust*pow(hash(uv+1.),4.)*.32;
-  gl_Position=vec4(u,y,0.,1.);
+  float radius=length(vec2(u-impulse.x,(z-impulse.y)*1.4));
+  y+=.14*sin(28.*radius-age*9.)*exp(-5.*abs(radius-age*.32)-age*.55);
+  float angle=uv.x*3.14*(1.+z*1.78)+t*.45;
+  float twist=6.28*z+angle*3.+t;
+  float ring=.78+.18*cos(twist);
+  vec2 orbit=vec2(ring*cos(angle),.66*ring*sin(angle)+.145*sin(twist));
+  gl_Position=vec4(mix(vec2(u,y),orbit,remix),0.,1.);
   light=(.13+.86*ridge)*(.55+.45*sin(z*43.+u*4.+t+a*8.))*(.3+r*.85);
   depth=z;
   gl_PointSize=scale*(.85+z*.9+dust*r);
@@ -31,7 +38,7 @@ varying float depth;
 void main(){
  float d=length(gl_PointCoord-.5);
  float alpha=(1.-smoothstep(.17,.5,d))*light;
- gl_FragColor=vec4(mix(vec3(.08,.32,1.),vec3(.3,.95,1.),light),alpha);
+ gl_FragColor=vec4(mix(vec3(1.,.18,.02),vec3(1.,.76,.32),light),alpha);
 }`
 export function startSky() {
   const root = document.querySelector<HTMLElement>('.sky')
@@ -52,11 +59,11 @@ export function startSky() {
   }
   tick()
   setInterval(tick, 10000)
-  let hue = 0
-  sky.querySelector('.pip')?.addEventListener('click', () => {
-    hue = (hue + 65) % 360
-    sky.style.filter = `hue-rotate(${hue}deg)`
-  })
+  let shape = 0,
+    targetShape = 0,
+    impact = -10
+  const robot = sky.querySelector<HTMLButtonElement>('.pip')
+  if (robot) robot.disabled = true
   let seed = 17
   const random = () => {
     seed = (seed * 16807) % 2147483647
@@ -77,7 +84,7 @@ export function startSky() {
       size +
       'px;aspect-ratio:1;background:white;opacity:' +
       (random() * 0.7 + 0.18) +
-      ';border-radius:50%;box-shadow:0 0 8px #87dfff'
+      ';border-radius:50%;box-shadow:0 0 8px #ffc680'
     if (size === 5)
       star.style.clipPath =
         'polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)'
@@ -111,6 +118,16 @@ export function startSky() {
   }
   // biome-ignore lint/correctness/useHookAtTopLevel: WebGL method
   gl.useProgram(program)
+  if (robot) {
+    robot.disabled = false
+    robot.onclick = () => {
+      targetShape = 1 - targetShape
+      if (stopped) {
+        shape = targetShape
+        draw()
+      }
+    }
+  }
   pause.hidden = false
   const buffer = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
@@ -120,6 +137,9 @@ export function startSky() {
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE)
   const uniform = (name: string) => gl.getUniformLocation(program, name)
+  const remix = uniform('remix'),
+    impulse = uniform('impulse'),
+    age = uniform('age')
   const time = uniform('t'),
     mouse = uniform('cursor'),
     scroll = uniform('scroll')
@@ -137,6 +157,8 @@ export function startSky() {
     if (!gl) return
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.uniform1f(time, elapsed)
+    gl.uniform1f(remix, shape)
+    gl.uniform1f(age, (elapsed - impact) * 3)
     gl.uniform2f(mouse, x, y)
     gl.uniform1f(scroll, stopped ? 0 : window.scrollY / sky.clientHeight)
     gl.drawArrays(gl.POINTS, 0, count)
@@ -164,10 +186,24 @@ export function startSky() {
     targetX = (2 * e.clientX) / innerWidth - 1
     targetY = 1 - (2 * e.clientY) / innerHeight
   })
+  sky.addEventListener('pointerdown', (event) => {
+    if (
+      stopped ||
+      (event.target instanceof Element && event.target.closest('a,button'))
+    )
+      return
+    impact = elapsed
+    gl.uniform2f(
+      impulse,
+      (2 * event.clientX) / innerWidth - 1,
+      Math.max(0, (event.clientY / sky.clientHeight - 0.54) * 2),
+    )
+  })
   function loop(now: number) {
-    if (now - last >= 30) {
+    if (now - last >= 15) {
       elapsed += Math.min(now - last, 60) * 0.00032
       last = now
+      shape += (targetShape - shape) * 0.048
       x += (targetX - x) * 0.09
       y += (targetY - y) * 0.09
       draw()

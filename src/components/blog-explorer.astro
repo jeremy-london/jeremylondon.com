@@ -509,6 +509,7 @@ const readingTimes = new Map<
       monthValue
         ? new Date(`${monthValue}-01T00:00:00Z`).toLocaleDateString("en-us", {
             month: "long",
+            timeZone: "UTC",
             year: "numeric",
           })
         : "";
@@ -597,13 +598,19 @@ const readingTimes = new Map<
       all.classList.toggle("inline-flex", hasValue);
     };
 
+    const optionLabel = (input, value) => {
+      const refs = comboRefsByRoot.get(input.closest("[data-combobox]"));
+      const option = refs.optionList.find((item) => item.dataset.value === value);
+      return option ? getOptionLabel(option) : value;
+    };
+
     const renderActiveFilters = (state) => {
       const chips = [];
 
       state.categoryValues.forEach((value) => {
         chips.push({
           key: `category-${value}`,
-          label: `Category: ${categoryTitle(value)}`,
+          label: `Category: ${optionLabel(category, value)}`,
           value,
           filter: "category",
         });
@@ -612,7 +619,7 @@ const readingTimes = new Map<
       state.tagValues.forEach((value) => {
         chips.push({
           key: `tag-${value}`,
-          label: `Tag: ${activeTags.find((tag) => tag.slug === value)?.label ?? value}`,
+          label: `Tag: ${optionLabel(tag, value)}`,
           value,
           filter: "tag",
         });
@@ -639,7 +646,7 @@ const readingTimes = new Map<
       if (state.sortValue !== "newest") {
         chips.push({
           key: `sort-${state.sortValue}`,
-          label: `Sort: ${sortOptions.find(([value]) => value === state.sortValue)?.[1] ?? state.sortValue}`,
+          label: `Sort: ${optionLabel(sort, state.sortValue)}`,
           value: state.sortValue,
           filter: "sort",
         });
@@ -1156,6 +1163,7 @@ const readingTimes = new Map<
         matching.length === 1 ? "post" : "posts"
       }`;
       status.textContent = totalLabel;
+      explorer.dispatchEvent(new Event("archive-filter"));
       empty.classList.toggle("hidden", matching.length !== 0);
       const hasActiveFilters =
         state.query ||

@@ -1,32 +1,32 @@
 /* Shared surfaces and typography for the archive, lab and profile. */
 :root {
   color-scheme: light;
-  --notebook-paper: #f3f9ff;
-  --notebook-ink: #081733;
-  --notebook-muted: #445b78;
-  --notebook-rule: #a9bdd5;
-  --notebook-soft-rule: #cfdeed;
-  --notebook-blue: #005f9c;
-  --notebook-blue-ink: #005e94;
+  --notebook-paper: #fff8ef;
+  --notebook-ink: #201817;
+  --notebook-muted: #664d40;
+  --notebook-rule: #d1b4a1;
+  --notebook-soft-rule: #e9dacf;
+  --notebook-blue: #aa3900;
+  --notebook-blue-ink: #983300;
   --notebook-plot: #10295b;
-  --notebook-highlight: #84eaff;
+  --notebook-highlight: #ffa259;
   --notebook-max: 94rem;
   --notebook-gutter: clamp(1.25rem, 4.5vw, 5rem);
   --panel: #ffffff;
-  --sky: #cdeaff;
+  --sky: #ffe4cb;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --notebook-paper: #030718;
-  --notebook-ink: #f0f7ff;
-  --notebook-muted: #aebed6;
-  --notebook-rule: #364662;
-  --notebook-soft-rule: #202e49;
-  --notebook-blue: #72ddff;
-  --notebook-blue-ink: #8fe4ff;
-  --panel: #0a1329;
-  --sky: #082551;
+  --notebook-paper: #100e10;
+  --notebook-ink: #fff8ef;
+  --notebook-muted: #cbbfba;
+  --notebook-rule: #58443c;
+  --notebook-soft-rule: #392c29;
+  --notebook-blue: #ff813d;
+  --notebook-blue-ink: #ffa56f;
+  --panel: #1b1718;
+  --sky: #482111;
 }
 
 body.site-body {
@@ -531,7 +531,7 @@ body.site-body {
   display: block;
   width: 100%;
   aspect-ratio: 1.22;
-  background: #e6f4ff;
+  background: #fff4e5;
   border: 1px solid var(--notebook-rule);
 }
 [data-samples-canvas] { cursor: crosshair; touch-action: manipulation; }
@@ -672,19 +672,19 @@ body.site-body {
   box-shadow: none;
 }
 .lab-page .camera-lab .camera-stage {
-  border-color: #214977;
+  border-color: #804722;
   border-radius: .85rem;
-  background: radial-gradient(ellipse at center, #0c2e55, #030718);
-  color: #9ae9ff;
+  background: radial-gradient(ellipse at center, #552208, #100e10);
+  color: #ffb883;
 }
 .lab-page .camera-lab .camera-stage__empty {
-  background-image: radial-gradient(circle, #85daff45 1px, transparent 1px);
+  background-image: radial-gradient(circle, #ffaf7745 1px, transparent 1px);
 }
 .lab-page .camera-lab .camera-indicator {
-  border-color: #49607e;
+  border-color: #765241;
   border-radius: 1rem;
-  color: #d1ecff;
-  background: #08162d;
+  color: #ffe5ce;
+  background: #22150e;
 }
 .lab-page .camera-lab .camera-actions [data-camera-start] {
   background: var(--notebook-blue);
@@ -696,6 +696,37 @@ body.site-body {
 .lab-page > .ink-link { margin-right: 1.3rem; }
 .lab-page .camera-lab .camera-indicator[data-live="true"] {
   color: #07122c;
-  background: #72ddff;
+  background: #ff813d;
   border-color: #a5efff;
 }
+
+/* Cross-document transitions keep camera and microphone lifetimes tied to the page. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion:no-preference) {
+  ::view-transition-old(root) { animation: launch .48s ease both; }
+  ::view-transition-new(root) { animation: aperture .56s cubic-bezier(.24,.78,.15,1) both; }
+  @keyframes launch { to {transform:scale(.92);opacity:.25} }
+  @keyframes aperture { from {clip-path:circle(0% at 50% 50%);transform:scale(1.07)} to {clip-path:circle(72% at 50% 50%);transform:none} }
+  .site-brand:hover .site-brand__mark { transform:rotate(-13deg) translateY(-4px) }
+  .site-brand__mark { transition:transform .35s }
+  @supports (animation-timeline:view()) {
+    .directory a,.about-notebook article,.lab-experiment {
+      animation: approach linear both; animation-timeline:view();animation-range:entry 0% entry 25%;
+    }
+    @keyframes approach {from{opacity:.4;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+  }
+}
+@media (prefers-reduced-motion:reduce) { ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*) {animation:none!important} }
+.site-body {isolation:isolate}
+.site-header ~ .site-main::before {
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(1px 1px at 23% 42%,currentColor,transparent) 0 0/123px 147px,
+    radial-gradient(1.4px 1.4px at 68% 81%,var(--notebook-blue),transparent) 0 0/201px 189px,
+    radial-gradient(1px 1px at 8% 32%,currentColor,transparent) 0 0/87px 113px,
+    radial-gradient(ellipse at var(--star-x,20%) var(--star-y,80%),var(--sky),transparent 50%);
+  opacity:.38;mask-image:linear-gradient(90deg,black,transparent 45%,black)
+}
+.lab-back {font:500 .9rem var(--font-mono);color:var(--notebook-blue);padding-block:12px;display:inline-block;margin-bottom:1rem}
+.lab-page .primer {max-width:65ch;font-size:1.1rem;line-height:1.6;margin:0 0 2rem;color:var(--notebook-muted)}
+.lab-page .primer strong {color:var(--notebook-ink)}
+#game {scroll-margin-top:1rem;margin-top:2.5rem}

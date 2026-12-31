@@ -86,10 +86,14 @@ const relatedPosts = latestPosts
   <div class="reader-progress" data-reader-progress aria-hidden="true"><span></span></div>
   <div class="reader-shell" data-reader>
     <header class="reader-header">
-      <a class="reader-category" href={`/category/${category.slug}`}>
+      <a class="reader-category" href={`/blog?category=${category.slug}`}>
         <span aria-hidden="true">↗</span> {category.title}
       </a>
       <h1>{post.data.title}</h1>
+      <svg class="reader-scribble" aria-hidden="true" viewBox="0 0 225 26" fill="none" stroke="currentColor" stroke-linecap="round">
+        <path stroke-width="3" d="M3 17Q54 7 126 7T214 10Q196 9 138 15T57 22Q113 13 173 16"/>
+        <path stroke-width="2" d="M191 16l30-1"/>
+      </svg>
       <p class="reader-deck">{post.data.excerpt}</p>
       <div class="reader-meta">
         <a href="/about">Jeremy London</a>
@@ -103,6 +107,12 @@ const relatedPosts = latestPosts
         <span>{readingTimeText}</span>
         <button type="button" class="reader-copy" data-reader-copy hidden>Copy link</button>
         <span class="reader-copy-status" data-reader-copy-status role="status"></span>
+      </div>
+      <div class="reader-settings" data-reader-settings hidden role="group" aria-label="Reading preferences">
+        <button type="button" data-size="-1" aria-label="Smaller text">A−</button>
+        <button type="button" data-size="1" aria-label="Larger text">A+</button>
+        <button type="button" data-focus aria-pressed="false">Focus mode</button>
+        <span role="status" data-size-label></span>
       </div>
     </header>
 
@@ -250,6 +260,27 @@ const relatedPosts = latestPosts
       clearTimeout(reset)
       reset = setTimeout(() => { copyStatus.textContent = '' }, 3000)
     })
+  }
+
+  const settings = reader?.querySelector<HTMLElement>('[data-reader-settings]')
+  if (reader && settings) {
+    const focus = settings.querySelector<HTMLButtonElement>('[data-focus]')
+    const label = settings.querySelector<HTMLElement>('[data-size-label]')
+    const buttons = settings.querySelectorAll<HTMLButtonElement>('[data-size]')
+    const renderPrefs = (size: number, focused: boolean) => {
+      reader.style.setProperty('--read-scale', String(size / 100))
+      reader.classList.toggle('reading-focus', focused)
+      focus?.setAttribute('aria-pressed', String(focused))
+      if (label) label.textContent = size + '%'
+      buttons.forEach((button) => {
+        const delta = Number(button.dataset.size) * 10
+        button.disabled = size + delta < 90 || size + delta > 150
+        button.onclick = () => renderPrefs(size + delta, focused)
+      })
+      if (focus) focus.onclick = () => renderPrefs(size, !focused)
+    }
+    renderPrefs(100, false)
+    settings.hidden = false
   }
 
   if (reader && content && progress) {

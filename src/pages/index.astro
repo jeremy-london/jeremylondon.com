@@ -5,10 +5,12 @@ import { latestPosts } from '@utils/content'
 import '@styles/orbit.css'
 
 const projects = [
-  ['01', 'Teach a pose', 'Camera + motion prediction', '/lab#camera'],
-  ['02', 'Train a neural network', 'Interactive 3D model', '/lab#train'],
-  ['03', 'Extract text fields', 'Browser tools for agents', '/lab/extract'],
-  ['04', 'Behind this site', 'Source on GitHub', 'https://github.com/jeremy-london/jeremylondon.com'],
+  ['01', 'Play Snake with a paper arrow', 'Train a controller', '/lab/vision?lesson=paper'],
+  ['02', 'Snap, clap, whistle', 'Teach a sound classifier', '/lab/sound'],
+  ['03', 'Banameter', 'Test a banana for ripeness', '/lab/vision?lesson=banana'],
+  ['04', 'Train a neural network', 'Interactive 3D model', '/lab#train'],
+  ['05', 'Extract text fields', 'Browser tools for agents', '/lab/extract'],
+  ['06', 'Behind this site', 'Source on GitHub', 'https://github.com/jeremy-london/jeremylondon.com'],
 ]
 const paths = [
   ['About', '/about', 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0'],
@@ -28,7 +30,12 @@ const paths = [
         <button class="pause" hidden aria-label="Pause motion"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
       </div>
       <div class="identity">
-        <button class="pip" aria-label="Change the landscape colors" title="Change the landscape colors"><Pip /></button>
+        <button class="pip" aria-label="Remix the landscape" title="Remix the landscape"><Pip /><svg class="scribble" viewBox="0 0 105 55" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M62 32C44 55 23 35 37 31C49 28 35 53 5 45M14 40L4 45l9 7"/>
+            <path d="M32 14l9-3m-5-4c-2 15 2 16 6 10m2-7 1 8q2-12 6-9m2-2q4 17 7-1c4 22-10 24-6 17M70 6l2 9q2-18 6-2q3-18 6-1m4-4q9-2 5-6c-7-2-9 17 4 9"/>
+          </g>
+        </svg></button>
         <h1>Jeremy London</h1>
         <p>Engineering leader <i>✳</i> AI &amp; machine learning</p>
       </div>

@@ -4,12 +4,16 @@ The homepage opens on a WebGL landscape with a pixel robot, local Denver time an
 
 ## Visual direction
 
-- White Inter lettering over midnight blue, with cyan accents and an optional light theme on interior pages.
-- A procedural point grid responds to the pointer and scrolling. The robot cycles the palette.
+- White Inter lettering over charcoal, with orange accents and an optional light theme on interior pages.
+- A procedural point grid responds to the pointer and scrolling. Taps create ripples. The robot folds the surface into a spinning ring.
 - Visitors can pause the animation. Reduced motion starts the landscape paused.
 - Navigation, identity and links remain usable without WebGL.
 
 ## Lab and reading
+
+A shelf of illustrated cartridges opens guided browser exercises. The vision projects compare 32 × 32 image grids. The sound studio compares frequency bands, tone and duration. Both train class averages locally and forget samples on page exit. Paper and finger directions steer Comet Trail after two consistent predictions. Eye gaze is a close-up image comparison and needs careful alignment.
+
+The writing archive maps filtered posts to a draggable globe. Readers can change type size or use focus mode. Native cross-document view transitions preserve ordinary page navigation and respect reduced motion.
 
 The camera studio loads self-hosted MediaPipe models on demand. Visitors can teach two pose classes, see a short movement forecast, or classify a camera frame or local image. Frames and examples remain in browser memory. The latent predictor is a small JEPA-inspired experiment using a fixed projection and an online linear predictor.
 

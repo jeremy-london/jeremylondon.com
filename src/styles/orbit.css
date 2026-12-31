@@ -1,37 +1,37 @@
-.orbit {background:#020516;color:#f4faff;font-family:Inter,sans-serif;--glow:#6adaff}
-.sky {height:100svh;min-height:34rem;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse 85% 48% at 50% 80%,#164bb9 0%,#071c56 41%,transparent 90%),linear-gradient(#020310,#060e2a 65%,#020516)}
+.orbit {background:#100e10;color:#fff8ef;font-family:Inter,sans-serif;--glow:#ff813d}
+.sky {height:100svh;min-height:34rem;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse 85% 48% at 50% 80%,#a53704 0%,#461506 41%,transparent 90%),linear-gradient(#09080b,#180f10 65%,#100e10)}
 .sky canvas {width:100%;height:100%;position:absolute;inset:0;z-index:-1}
 .sky-top {position:absolute;top:clamp(20px,4vh,52px);inset-inline:4%;display:flex;align-items:center;gap:18px}
 .monogram {width:46px;margin-right:auto}
 .local,.descend {font:500 11px var(--font-mono);text-transform:uppercase;letter-spacing:.1em}
-.local time {color:#9facce;margin-left:6px}
+.local time {color:#e1bba2;margin-left:6px}
 .pause {width:42px;height:42px;border:1px solid #ffffff35;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .pause svg {width:16px}
 .pause:hover,.dock a:hover {background:#ffffff21}
 .identity {position:absolute;top:37%;left:0;width:100%;transform:translateY(-50%);text-align:center}
 .orbit .identity h1 {font:600 min(10.7vw,20vh)/1.08 Inter,sans-serif;letter-spacing:-.067em;margin:0;padding-right:.08em;color:white}
-.identity p {font:400 clamp(16px,1.55vw,30px)/1.45 Inter,sans-serif;letter-spacing:-.035em;margin-top:1.25rem;color:#dae5ff}
+.identity p {font:400 clamp(16px,1.55vw,30px)/1.45 Inter,sans-serif;letter-spacing:-.035em;margin-top:1.25rem;color:#ffe8da}
 .identity i {font-style:normal;color:var(--glow);margin:0 .5em}
-.pip {width:clamp(54px,4.7vw,84px);color:white;filter:drop-shadow(0 0 15px #3a96ff99);cursor:pointer;margin-bottom:1.3rem;animation:float-pip 4s ease-in-out infinite}
+.pip {position:relative;width:clamp(54px,4.7vw,84px);color:white;filter:drop-shadow(0 0 15px #ff702499);cursor:pointer;margin-bottom:1.3rem;animation:float-pip 4s ease-in-out infinite}
 .pip .eyes {transform-origin:center;animation:blink-pip 5s infinite}
-.pip svg {transition:transform .35s}
-.pip:hover svg {transform:rotate(-12deg) scale(1.2)}
+.pip > svg:first-child {transition:transform .35s}
+.pip:hover > svg:first-child {transform:rotate(-12deg) scale(1.2)}
 @keyframes float-pip {50%{transform:translateY(-10px)}}
 @keyframes blink-pip {48%,52%{transform:scaleY(1)}50%{transform:scaleY(.1)}}
 .sky.still * {animation-play-state:paused}
-.dock {position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:flex;gap:3px;align-items:center;padding:7px;border-radius:50px;background:#081126b8;border:1px solid #b1ddff55;box-shadow:inset 0 1px 1px #fff2,0 8px 30px #0004;backdrop-filter:blur(22px)}
+.dock {position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:flex;gap:3px;align-items:center;padding:7px;border-radius:50px;background:#1d100cb8;border:1px solid #ffbc8955;box-shadow:inset 0 1px 1px #fff2,0 8px 30px #0004;backdrop-filter:blur(22px)}
 .dock a {display:flex;align-items:center;gap:9px;color:white;text-decoration:none;padding:15px 19px;white-space:nowrap;font:500 15px Inter,sans-serif;border-radius:34px;transition:transform .22s,background .22s}
 .dock a:hover {transform:translateY(-4px)}
-.dock svg {width:19px;color:#bcdaff}
-.descend {position:absolute;bottom:3%;left:50%;transform:translateX(-50%);color:#bdcee8;text-decoration:none;font-size:10px}
-.orbit :is(a,button):focus-visible {outline:3px solid cyan;outline-offset:3px}
+.dock svg {width:19px;color:#ffad74}
+.descend {position:absolute;bottom:3%;left:50%;transform:translateX(-50%);color:#ffe4d7;text-decoration:none;font-size:10px}
+.orbit :is(a,button):focus-visible {outline:3px solid #ff9844;outline-offset:3px}
 .directory {padding:9vh 6vw 7vh;max-width:1600px;margin:auto}
 .directory h2 {font:500 clamp(42px,7vw,112px)/1.1 Inter,sans-serif;letter-spacing:-.075em;margin-bottom:5vh}
 .directory h2 span {color:var(--glow);margin-left:.3em}
 .directory a {display:flex;align-items:center;padding:2rem 0;gap:3vw;border-top:1px solid #ffffff30;color:inherit;text-decoration:none;transition:color .25s,padding .25s}
 .directory a:hover {color:var(--glow);padding-left:1vw}
 .directory strong {font:500 clamp(21px,2.6vw,45px)/1.2 Inter,sans-serif;letter-spacing:-.05em;margin-right:auto}
-.directory small,.directory a span {font:13px var(--font-mono);color:#bfceed}
+.directory small,.directory a span {font:13px var(--font-mono);color:#e8ccbe}
 .directory b {font-size:1.6rem;font-weight:400}
 @media(max-width:730px){
 .dock {width:min(94%,420px);justify-content:space-around;border-radius:28px;padding:4px;gap:0}
@@ -50,3 +50,7 @@
 }
 @media(prefers-reduced-motion:reduce){.sky *,.directory a{animation:none;transition:none}}
 .sky .pause[hidden] {display:none}
+
+.pip .scribble {position:absolute;width:clamp(75px,7vw,108px);left:110%;top:-22%;transform:rotate(-6deg);color:#ffa46b;transition:opacity .3s}
+.pip:disabled .scribble,.pip:hover .scribble,.pip:focus .scribble {opacity:0}
+.identity p {text-shadow:0 1px 7px #100e10,0 0 18px #100e10}

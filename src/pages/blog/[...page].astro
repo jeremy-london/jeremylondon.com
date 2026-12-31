@@ -1,7 +1,7 @@
 ---
 import Container from '@components/container.astro'
 import BlogExplorer from '@components/blog-explorer.astro'
-import Pagetitle from '@components/page-title.astro'
+import ArticleGlobe from '@components/blog/article-globe.astro'
 import Layout from '@layouts/Layout.astro'
 import { latestPosts } from '@utils/content'
 
@@ -22,13 +22,7 @@ const { posts } = Astro.props as { posts: typeof latestPosts }
   desc="Read Jeremy London's writing on AI systems, agent workflows, distributed systems, security, reliability, and engineering leadership.">
   <Container class="py-3 lg:py-4">
     <div class="max-w-full w-full">
-      <Pagetitle>
-        <Fragment slot="title">Writing archive</Fragment>
-        <Fragment slot="desc">
-          Search by topic, filter by category or year, and sort through the
-          archive without losing the thread.
-        </Fragment>
-      </Pagetitle>
+      <ArticleGlobe />
       <BlogExplorer posts={posts} />
     </div>
   </Container>

@@ -1,0 +1,194 @@
+<header class="atlas">
+  <div>
+    <h1>Writing<span>.</span></h1>
+    <div class="atlas-picker" hidden>
+      <div aria-live="polite" aria-atomic="true">
+        <p data-coordinate></p>
+        <a data-feature></a>
+      </div>
+      <div class="atlas-controls">
+        <button aria-label="Previous article in results" data-step="-1">←</button>
+        <button aria-label="Next article in results" data-step="1">→</button>
+        <button data-step="random">Surprise me <span aria-hidden="true">⤨</span></button>
+      </div>
+    </div>
+    <a class="atlas-browse" href="#blog-search">Search the archive ↓</a>
+  </div>
+  <figure hidden>
+    <canvas aria-hidden="true"></canvas>
+    <figcaption>One dot per post. Drag to spin, tap to pick.</figcaption>
+  </figure>
+</header>
+
+<style>
+  .atlas {display:grid;grid-template-columns:1fr 1.1fr;gap:2rem;align-items:center;padding:clamp(1rem,3vw,3.5rem) 0}
+  .atlas h1 {font:600 clamp(4rem,9vw,10rem)/1 var(--font-sans);letter-spacing:-.083em;margin:0 0 1.5rem}
+  .atlas span,.atlas-browse {color:var(--notebook-blue-ink)}
+  .atlas-picker p,figcaption,.atlas-browse {font:500 .78rem/1.5 var(--font-mono);color:var(--notebook-muted)}
+  .atlas-browse {display:inline-block;padding:.8rem 0;color:var(--notebook-blue-ink)}
+  .atlas-picker a {display:block;min-height:2.3em;max-width:26ch;font-size:clamp(1.3rem,2.1vw,2.3rem);font-weight:550;line-height:1.15;letter-spacing:-.04em;margin:.55rem 0 1.25rem;text-wrap:balance}
+  .atlas-picker a[href]::after {content:' ↗';color:var(--notebook-blue-ink)}
+  .atlas-controls {display:flex;gap:.45rem;margin-bottom:.5rem}
+  button {border:1px solid var(--notebook-rule);border-radius:999px;cursor:pointer;min-width:46px;height:46px;font-size:1.2rem}
+  button:last-child {font-size:.94rem;padding:0 1.2rem}
+  button:disabled {opacity:.45;cursor:default}
+  button:enabled:hover {background:var(--panel);border-color:var(--notebook-blue-ink)}
+  .atlas figure {position:relative;text-align:center;background:radial-gradient(ellipse closest-side,#fe6e2117,transparent)}
+  canvas {width:100%;aspect-ratio:1.48;touch-action:pan-y;cursor:grab}
+  canvas:active {cursor:grabbing}
+  figcaption {margin-top:.4rem}
+  @media(max-width:720px){
+    .atlas {grid-template-columns:1fr;gap:0;position:relative}
+    .atlas figure {grid-row:1;width:100%;max-width:24rem;justify-self:center}
+    .atlas h1 {font-size:3.7rem;margin:1.25rem 0 1rem}
+    figcaption {font-size:.7rem}
+  }
+</style>
+
+<style is:global>
+  .site-container:has(.atlas) [data-blog-explorer] > search {
+    background:none;border:0;border-top:1px solid var(--notebook-rule);border-radius:0;padding:1.8rem 0 0;
+  }
+  .site-container:has(.atlas) #blog-search {font-size:clamp(1.05rem,2.3vw,1.85rem);letter-spacing:-.04em;border-radius:4rem;padding-inline:1.5rem;background:var(--panel);scroll-margin-top:6rem}
+  .site-container:has(.atlas) #blog-search::placeholder {color:var(--notebook-muted)}
+  .site-container:has(.atlas) [data-blog-card] {padding-block:clamp(1.5rem,3vw,3.5rem)}
+  .site-container:has(.atlas) [data-blog-card] article {max-width:none}
+  .site-container:has(.atlas) [data-blog-card] h2 {font-size:clamp(1.65rem,3.2vw,3.4rem);line-height:1.09;letter-spacing:-.055em}
+  .site-container:has(.atlas) [data-blog-card]:is(:hover,:focus-within) h2 a {color:var(--notebook-blue-ink)}
+  @media(prefers-reduced-motion:no-preference){
+    .site-container:has(.atlas) [data-blog-card] article {transition:transform .25s ease-out}
+    .site-container:has(.atlas) [data-blog-card]:is(:hover,:focus-within) article {transform:translateX(.55rem)}
+  }
+</style>
+
+<script>
+  function mountGlobe() {
+    const archive = document.querySelector('[data-blog-explorer]')
+    const picker = document.querySelector<HTMLElement>('.atlas-picker')
+    const figure = document.querySelector<HTMLElement>('.atlas figure')
+    const feature = picker?.querySelector<HTMLAnchorElement>('[data-feature]')
+    const label = picker?.querySelector('[data-coordinate]')
+    const canvas = figure?.querySelector('canvas')
+    const ctx = canvas?.getContext('2d')
+    if (!archive || !picker || !feature || !figure || !canvas || !ctx || !label) return
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    let articles: HTMLAnchorElement[] = []
+    let selected = 0
+    let angle = .6
+    let target = angle
+    let frame = 0
+    let dots: {x:number; y:number; index:number; z:number}[] = []
+    const draw = () => {
+      frame = 0
+      angle += (target - angle) * (reduce.matches ? 1 : .16)
+      const w = canvas.clientWidth, h = canvas.clientHeight
+      if (!w || !h) return
+      const ratio = Math.min(2, devicePixelRatio)
+      if (canvas.width !== Math.round(w*ratio) || canvas.height !== Math.round(h*ratio)) {
+        canvas.width = Math.round(w*ratio)
+        canvas.height = Math.round(h*ratio)
+      }
+      ctx.setTransform(ratio,0,0,ratio,0,0)
+      ctx.clearRect(0,0,w,h)
+      ctx.translate(w/2,h/2)
+      const radius = h*.45
+      const colors = getComputedStyle(canvas)
+      const ink = colors.color
+      const accent = colors.getPropertyValue('--notebook-blue-ink').trim()
+      ctx.strokeStyle = accent
+      ctx.lineWidth = 1
+      for(let j=0;j<9;j++){
+        ctx.globalAlpha = .16
+        ctx.beginPath()
+        ctx.ellipse(0,0,radius*Math.max(.01,Math.abs(Math.cos(angle+j*Math.PI/9))),radius,-.33,0,Math.PI*2)
+        ctx.stroke()
+      }
+      for(let i=0;i<3;i++){
+        ctx.globalAlpha = .43-i*.12
+        ctx.beginPath()
+        ctx.ellipse(0,0,radius*(1.48+i*.033),radius*(.26+i*.08),-.32+i*.02,0,Math.PI*2)
+        ctx.stroke()
+      }
+      dots = articles.map((_,index)=>{
+        const y = (2*index+1)/articles.length-1
+        const band = Math.sqrt(1-y*y)
+        const a = angle+index*2.399963
+        const x = band*Math.sin(a)
+        return {index,x:radius*(.946*x+.324*y),y:radius*(.946*y-.324*x),z:band*Math.cos(a)}
+      }).sort((a,b)=>a.z-b.z)
+      for(const dot of dots){
+        const active = dot.index===selected
+        ctx.globalAlpha = active?1:.58+.4*dot.z
+        ctx.fillStyle = active ? ink : accent
+        ctx.beginPath()
+        ctx.arc(dot.x,dot.y,active?5:2.3+dot.z,0,Math.PI*2)
+        ctx.fill()
+        if(active){
+          ctx.beginPath()
+          ctx.arc(dot.x,dot.y,10,0,Math.PI*2)
+          ctx.stroke()
+        }
+      }
+      if(Math.abs(target-angle)>.001) frame=requestAnimationFrame(draw)
+    }
+    const schedule = () => { if(!frame) frame=requestAnimationFrame(draw) }
+    const pick = (index:number, turn=true) => {
+      selected=index
+      const link=articles[selected]
+      if (!link) return
+      feature.href = link.href
+      feature.textContent = link.textContent?.replace('↗','').trim() ?? ''
+      label.textContent = (selected+1)+' / '+articles.length+'   •   '+link.closest('article')?.querySelector('time')?.textContent
+      if(turn) target -= (target+selected*2.399963)%(2*Math.PI)
+      schedule()
+    }
+    const sync = () => {
+      articles = Array.from(archive.querySelectorAll<HTMLAnchorElement>('[data-blog-card]:not([hidden]) h2 a'))
+      picker.hidden = figure.hidden = false
+      picker.querySelectorAll("button").forEach(button => { button.disabled = articles.length < 2 })
+      if (articles.length) {
+        pick(0)
+      } else {
+        label.textContent = '0 posts'
+        feature.textContent = 'Try a shorter search or clear the filters.'
+        feature.removeAttribute('href')
+        schedule()
+      }
+    }
+    archive.addEventListener('archive-filter',sync)
+    picker.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button=>{
+      button.onclick = () => {
+        const count=articles.length
+        if(!count)return
+        const step=button.dataset.step==='random'?1+Math.floor(Math.random()*(count-1)):Number(button.dataset.step)
+        pick((selected+step+count)%count)
+      }
+    })
+    let start:number|undefined
+    let initial=0
+    canvas.onpointerdown=e=>{
+      start=e.clientX
+      initial=target=angle
+      canvas.setPointerCapture(e.pointerId)
+    }
+    canvas.onpointermove=e=>{
+      if(start===undefined)return
+      target=initial+(e.clientX-start)*.014
+      schedule()
+    }
+    canvas.onpointercancel=()=>{start=undefined}
+    canvas.onpointerup=e=>{
+      if(start!==undefined&&Math.abs(e.clientX-start)<6&&dots.length){
+        const bounds=canvas.getBoundingClientRect()
+        const x=e.clientX-bounds.left-bounds.width/2,y=e.clientY-bounds.top-bounds.height/2
+        const distance=(point:typeof dots[number])=>Math.hypot(point.x-x,point.y-y)
+        pick(dots.reduce((a,b)=>distance(a)<distance(b)?a:b).index,false)
+      }
+      start=undefined
+    }
+    new ResizeObserver(schedule).observe(canvas)
+    new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+    sync()
+  }
+  mountGlobe()
+</script>

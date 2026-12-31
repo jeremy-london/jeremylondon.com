@@ -35,3 +35,18 @@ const active = (href: string) => href === '/' ? path === '/' : path === href || 
     </div>
   </div>
 </header>
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const main = document.querySelector<HTMLElement>('.site-main')
+    let pending = false
+    window.addEventListener('pointermove', event => {
+      if (pending || event.pointerType !== 'mouse') return
+      pending = true
+      requestAnimationFrame(() => {
+        main?.style.setProperty('--star-x', event.clientX+'px')
+        main?.style.setProperty('--star-y', event.clientY+'px')
+        pending = false
+      })
+    })
+  }
+</script>
