@@ -9,6 +9,7 @@ test('village controls take taps after zooming',async({page})=>{
  await expect(page.locator('.bill a[data-umami-event]:visible')).toHaveCount(1)
  await page.getByRole('button',{name:'Mountain weather'}).click()
  await expect(page.locator('.report')).toContainText('21°F')
+ await expect(page.getByRole('link',{name:/Colorado snow reports/})).toHaveAttribute('href','https://www.coloradoski.com/snow-report/')
  await page.locator('.town-exits').getByText('Passport').click()
  await page.getByRole('button',{name:'Look behind tree 5'}).click()
  await expect(page.locator('[data-award] b')).toHaveText('Side hit')

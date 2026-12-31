@@ -15,7 +15,10 @@ const events=[
     {season==='fall'&&<><path d="M5 2h12v10h-2v2h-3v4h5v2H5v-2h5v-4H7v-2H5z"/><path fill="#fff5d8" d="M7 4h8v4H7z"/></>}
    </svg>{event}</a>)}
  <button type="button" title="Get Winter Park conditions from Open-Meteo">Mountain weather</button>
- <a class="report" hidden href="https://open-meteo.com/" rel="noreferrer" target="_blank"></a>
+ <a class="report" hidden href="https://www.coloradoski.com/snow-report/" rel="noreferrer" target="_blank" data-umami-event="colorado-snow-reports" title="Colorado snow reports (opens in a new tab)">
+   <span class="conditions"></span>
+   <small>Snow reports ↗</small>
+ </a>
  <span role="status" class="sr-only"></span>
 </div>
 <style>
@@ -28,6 +31,8 @@ const events=[
 :global([data-season=winter]) .bill .winter,:global([data-season=spring]) .bill .spring,:global([data-season=summer]) .bill .summer,:global([data-season=fall]) .bill .fall,.bill .report:not([hidden]),.bill button:not([hidden]){display:inline-flex}
 .bill:not([inert])>*{pointer-events:auto}
 .bill .report,.bill button{background:#20191b;color:#fff8ea}
+.bill .report{flex-direction:column;justify-content:center;gap:2px}
+.bill .report small{color:#ffae76;font-size:.9em}
 .bill :is(a,button):is(:hover,:focus-visible){outline:2px solid white;outline-offset:2px}
 @media(max-width:375px){.bill{font-size:.68rem}.bill svg{width:17px}.bill a,.bill button{padding-inline:.6em}}
 @media(max-height:550px){.bill{margin-top:.2rem;font-size:.7rem}}
@@ -36,13 +41,14 @@ const events=[
  const bill=document.querySelector('.bill')!
  const button=bill.querySelector('button')!
  const report=bill.querySelector<HTMLAnchorElement>('.report')!
- const status=bill.querySelector('span')!
+ const status=bill.querySelector('[role=status]')!
+ const conditions=report.querySelector('.conditions')!
  const key='jl:winter-park'
  function show({time,temp,snow,cloud}:{time:number,temp:number,snow:number,cloud:number}){
   if(![time,temp,snow,cloud].every(Number.isFinite)||Math.abs(Date.now()-time)>1800000)return false
-  report.textContent=Math.round(temp)+'°F / '+(snow>0?'Snow':cloud>60?'Cloudy':cloud>20?'Mixed':'Clear')+' ↗'
-  report.title='Winter Park, CO - Open-Meteo'
-  status.textContent='Winter Park via Open-Meteo. '+report.textContent
+  conditions.textContent=Math.round(temp)+'°F / '+(snow>0?'Snow':cloud>60?'Cloudy':cloud>20?'Mixed':'Clear')
+  report.setAttribute('aria-label',conditions.textContent+' in Winter Park. Colorado snow reports (opens in a new tab)')
+  status.textContent='Winter Park via Open-Meteo. '+conditions.textContent
   button.hidden=true
   report.hidden=false
   const poster=document.querySelector<HTMLElement>('.poster')!
