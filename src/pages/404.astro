@@ -1,40 +1,26 @@
 ---
-import Container from '@components/container.astro'
-import Link from '@components/ui/link.astro'
 import Layout from '@layouts/Layout.astro'
-import { Image } from 'astro:assets'
-import NotFoundImg from '@assets/404.webp'
+import RadioPeak from '@components/radio-peak.astro'
 ---
-
-<Layout title="404 - Page Not Found">
-  <Container>
-    <header class="max-w-full w-full">
-      <div class="flex flex-col items-center justify-center gap-10 h-[75vh]">
-        <div class="flex w-full max-w-2xl flex-col items-center text-center">
-          <h1 class="text-4xl font-bold leading-tight text-brand-primary sm:text-5xl dark:text-white">
-            Page not found
-          </h1>
-          <p class="mt-4 max-w-2xl text-lg leading-8 text-gray-600 dark:text-gray-300">
-            That URL does not map to anything here. The useful paths are still
-            close by: visit my blog or go back to the homepage.
-          </p>
-          <div class="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/blog">Read my blog</Link>
-            <Link href="/" style="outline">Go home</Link>
-          </div>
-        </div>
-
-        <figure class="cool-profile mx-auto w-full max-w-80" aria-label="404 illustration">
-          <span class="cool-profile__orbit cool-profile__orbit--back" aria-hidden="true"></span>
-          <span class="cool-profile__orbit cool-profile__orbit--front" aria-hidden="true"></span>
-          <Image
-            src={NotFoundImg}
-            alt="Abstract 404 illustration"
-            format="avif"
-            class="cool-profile__image"
-          />
-        </figure>
-      </div>
-    </header>
-  </Container>
+<Layout title="404 · Page not found | Jeremy London" noindex>
+  <section class="lost">
+    <div>
+      <h1>404<span>.</span></h1>
+      <h2>Lost the signal</h2>
+      <p>I couldn’t find that page. Try the writing archive or explore the model lab.</p>
+      <nav aria-label="Find a page"><a href="/">Home</a><a href="/blog">Writing</a><a href="/lab">Model lab</a></nav>
+    </div>
+    <RadioPeak lost/>
+  </section>
 </Layout>
+<style>
+.lost{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6vw;max-width:78rem;margin:auto;padding:6vw;min-height:70svh}
+h1,h2{font:400 clamp(6rem,19vw,18rem)/1 Anton,sans-serif;transform:skew(-6deg);letter-spacing:-.04em;text-transform:uppercase}
+h1 span{color:var(--orange)}
+h2{font-size:clamp(2rem,4.4vw,5rem);margin-top:1rem}
+p{margin:1.4rem 0 2rem;max-width:38ch;line-height:1.6}
+nav{display:flex;gap:.6rem;flex-wrap:wrap}
+a{display:grid;place-items:center;min-height:46px;text-decoration:none;border:1px solid currentColor;border-radius:99px;font-weight:600;padding:.6rem 1.1rem}
+a:first-child,a:hover{background:var(--orange);color:var(--print);border-color:transparent}
+@media(max-width:700px){.lost{grid-template-columns:1fr;gap:2rem;padding:2rem 6vw 4rem}}
+</style>

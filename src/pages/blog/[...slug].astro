@@ -83,11 +83,11 @@ const relatedPosts = latestPosts
   ogimage={postImage}
   load_pyodide={post.data.load_pyodide}
   load_mathjax={post.data.load_mathjax}>
-  <div class="reader-progress" data-reader-progress aria-hidden="true"><span></span></div>
+  <div class="reader-progress" data-reader-progress role="progressbar" aria-label="Reading progress" aria-valuenow="0"><span></span><i aria-hidden="true"></i><b aria-hidden="true">0%</b></div>
   <div class="reader-shell" data-reader>
     <header class="reader-header">
       <a class="reader-category" href={`/blog?category=${category.slug}`}>
-        <span aria-hidden="true">↗</span> {category.title}
+        {category.title}
       </a>
       <h1>{post.data.title}</h1>
       <svg class="reader-scribble" aria-hidden="true" viewBox="0 0 225 26" fill="none" stroke="currentColor" stroke-linecap="round">
@@ -284,12 +284,46 @@ const relatedPosts = latestPosts
   }
 
   if (reader && content && progress) {
+    const tracker = progress.parentElement!
+    const percent = tracker.querySelector('b')!
+    for(const block of content.querySelectorAll<HTMLElement>('pre.astro-code')){
+      const bar=document.createElement('div')
+      bar.className='source-tools'
+      const label=document.createElement('span')
+      label.textContent=block.dataset.language || 'Code'
+      const copy=document.createElement('button')
+      copy.type='button'
+      copy.textContent='Copy code'
+      copy.onclick=async()=>{
+        try{
+          await navigator.clipboard.writeText(block.textContent??'')
+          copy.textContent='Copied'
+        }catch{
+          const range=document.createRange()
+          range.selectNodeContents(block)
+          window.getSelection()?.removeAllRanges()
+          window.getSelection()?.addRange(range)
+          copy.textContent='Select and copy'
+        }
+        window.setTimeout(()=>copy.textContent='Copy code',2400)
+      }
+      bar.append(label,copy)
+      block.before(bar)
+    }
     let pending = false
     const update = () => {
       pending = false
       const bounds = content.getBoundingClientRect()
-      const distance = Math.max(1, bounds.height - window.innerHeight)
-      const ratio = Math.max(0, Math.min(1, -bounds.top / distance))
+      const start = reader.getBoundingClientRect().top
+      const distance = Math.max(1, bounds.bottom - start - .85 * window.innerHeight)
+      const ratio = Math.max(0, Math.min(1, -start / distance))
+      const value = Math.floor(100 * ratio)
+      if (String(value)!==tracker.getAttribute('aria-valuenow')){
+        tracker.setAttribute('aria-valuenow',String(value))
+        percent.textContent=value+'%'
+      }
+      percent.hidden=value===0 || bounds.bottom<0
+      tracker.style.setProperty('--read', ratio*100+'%')
       progress.style.transform = `scaleX(${ratio})`
       const active = targets.filter((heading) => heading.getBoundingClientRect().top <= 120).at(-1)
       for (const link of links) {

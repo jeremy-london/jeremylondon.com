@@ -35,18 +35,23 @@ const dateOnlySitemapLastmod = () => ({
   },
 });
 
+const highlighting = {
+  syntaxHighlight: "shiki",
+  shikiConfig: { themes: { light: "gruvbox-light-hard", dark: "gruvbox-dark-hard" } },
+};
+
 export default defineConfig({
   site: "https://jeremylondon.com/",
 
   markdown: unified({
-    syntaxHighlight: "prism",
+    ...highlighting,
     remarkPlugins: [remarkReadingTime],
   }),
 
   integrations: [
     icon(),
     react(),
-    mdx(),
+    mdx(highlighting),
     sitemap({
       serialize(item) {
         item.changefreq = "always";

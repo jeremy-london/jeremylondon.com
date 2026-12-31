@@ -209,7 +209,7 @@
 .reader-header::before {
   content: "";
   position: absolute;
-  inset: -5% -8%;
+  inset: -5% max(-5%, -1rem);
   background: radial-gradient(ellipse at 25% 45%, #ff762a11, transparent 68%);
   pointer-events: none;
 }
@@ -239,3 +239,18 @@
 .reader-progress span { box-shadow: 0 0 12px var(--reader-accent); }
   .reader-scribble path { stroke-dasharray: 600; animation: ink-stroke 1.2s ease-out both; }
   @keyframes ink-stroke { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+
+.reader-progress{height:5px;background:var(--notebook-rule);z-index:70}
+.reader-progress span{background:var(--orange);box-shadow:none}
+.reader-progress b{position:absolute;right:1.25rem;top:5px;padding:.28rem .65rem;border-radius:0 0 .7rem .7rem;background:var(--orange);color:var(--print);font:650 .75rem/1.2 var(--font-mono)}
+.reader-shell .reader-tags a,.reader-shell .reader-copy{border-radius:99px}
+.reader-content .source-tools{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--sky);padding:.35rem .75rem .35rem 1.2rem;border-radius:1rem 1rem 0 0;border:1px solid var(--notebook-rule);font:600 .82rem/1.4 var(--font-mono);margin-top:2em}
+.reader-content .source-tools span{text-transform:uppercase;letter-spacing:.05em}
+.reader-content .source-tools button{font:600 .86rem Inter,sans-serif;min-height:44px;padding:.45rem 1rem;border-radius:99px;cursor:pointer;color:var(--notebook-ink);background:var(--notebook-paper)}
+.reader-content .source-tools button:hover{color:var(--print);background:var(--orange)}
+.site-main .reader-content .source-tools+pre.astro-code{margin-top:0;border-radius:0 0 1rem 1rem;border-top:0}
+.reader-content pre.astro-code{padding:1.3rem;line-height:1.68;tab-size:2}
+.reader-content pre.astro-code code{background:none;font-family:var(--font-mono);color:inherit}
+.reader-content :not(pre)>code{color:var(--notebook-blue-ink);background:var(--sky);padding:.12em .32em;border-radius:.3em}
+.reader-content :not(pre)>code::before,.reader-content :not(pre)>code::after{content:none}
+[data-theme=dark] .reader-content :is(pre.astro-code,pre.astro-code span){color:var(--shiki-dark)!important;background-color:var(--shiki-dark-bg,transparent)!important}

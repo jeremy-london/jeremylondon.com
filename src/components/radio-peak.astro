@@ -1,0 +1,44 @@
+---
+interface Props { lost?: boolean }
+const {lost=false}=Astro.props
+---
+<div class="signal-art" aria-hidden="true">
+  <svg viewBox="0 0 200 144" shape-rendering="crispEdges">
+    <rect fill="var(--sky)" width="200" height="144"/>
+    <circle cx="49" cy="47" r="28" fill="#ff611a"/>
+    <g class="clouds" fill="var(--cream)">
+      <path d="M8 28h8v-4h11v-5h10v5h6v4h10v4H8zm91 19h13v-4h11v-5h9v5h8v4h7v4H99z"/>
+    </g>
+    {[0,1,2].map((n)=><g transform={'translate(0 '+n*17+')'} fill={['#817689','#574861','#262036'][n]}>
+      <path d={n===1?'M0 96L33 53L56 73L76 61L115 85L149 45L200 91V144H0Z':'M0 85L28 55L47 65L75 35L124 84L154 56L181 72L200 52V144H0Z'}/>
+      <path fill="var(--cap)" d={n===1?'M21 69L33 53L47 65L34 60L36 69L30 62Z':'M48 64L75 35L100 60L80 49L83 57L72 45L68 54L65 50Z'}/>
+    </g>)}
+    <g stroke="#18131f" stroke-width="2" fill="none">
+      <path d="M123 112L135 24L147 112M126 96L143 79L130 67L139 55L133 45M144 96L127 79L140 67L131 55L137 45M122 89H148M128 54H142"/>
+    </g>
+    <path d="M132 19h6v6h-6z" fill="#ff6021"/>
+    {lost?<path fill="#ff6021" d="M145 9h4v4h4V9h4v4h-4v4h4v4h-4v-4h-4v4h-4v-4h4v-4h-4z"/>:
+      [1,2,3].map(n=><g class="wave" style={'animation-delay:'+n*.25+'s'} stroke="var(--signal)" stroke-width="2" fill="none">
+        <path d={'M'+(135-6*n)+' '+(22-5*n)+'q-'+6*n+' '+5*n+' 0 '+10*n+'m'+12*n+' 0q'+6*n+' -'+5*n+' 0 -'+10*n}/>
+      </g>)}
+    <path d="M0 111L64 123L149 98L200 107V144H0Z" fill="var(--cap)"/>
+    <path d="M99 94h30v18H99z" fill="#ac4627"/>
+    <path d="M94 96l9-12h23l9 12zM104 101h7v11h-7z" fill="#201728"/>
+    <path d="M115 99h10v6h-10z" fill="#ffda69"/>
+    {[5,22,40,60,78,163,181,196].map((x,i)=><g transform={'translate('+x+' '+(121+i%3*6)+') scale('+(1+i%4*.22)+')'}>
+      <path fill="#17172b" d="M-2 8V0H-9L-4-9H-7L-3-16H-5L0-27L5-16H3L7-9H4L9 0H2V8Z"/>
+    </g>)}
+    <path d="M0 131L37 126L146 138L200 121V144H0Z" fill="#171421"/>
+  </svg>
+</div>
+<style>
+.signal-art{--cap:#fffae6;--signal:#261f32;rotate:3deg;background:#fff5de;padding:3%;box-shadow:0 6px 0 #201827,0 16px 35px #14091436}
+:global([data-theme=dark]) .signal-art{--sky:#393357;--signal:#ffefa0}
+:global([data-season=summer]) .signal-art{--cap:#89a767}
+:global([data-season=fall]) .signal-art{--cap:#ec9e42}
+svg{width:100%;display:block}
+ .wave{animation:pulse 1.55s ease-in-out infinite}
+ .clouds{animation:drift 9s ease-in-out infinite alternate}
+ @keyframes pulse{50%{opacity:.15}}
+ @keyframes drift{from{translate:-12px}to{translate:8px}}
+</style>

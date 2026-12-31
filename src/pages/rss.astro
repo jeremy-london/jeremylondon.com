@@ -1,92 +1,61 @@
 ---
-import { authors } from '@data/authors'
+import Layout from '@layouts/Layout.astro'
+import RadioPeak from '@components/radio-peak.astro'
 import { getFormattedDate } from '@utils/all'
 import { latestPosts } from '@utils/content'
-
-const site =
-  import.meta.env.DEV || !Astro.site ? new URL('/', Astro.url) : Astro.site
-const absoluteUrl = (path: string) => new URL(path, site).toString()
-const feedUrl = absoluteUrl('/rss.xml')
-const homeUrl = absoluteUrl('/')
-const authorName = (slug: string) =>
-  authors.find((author) => author.slug === slug)?.name ?? 'Jeremy London'
+const feedUrl = new URL('/rss.xml', Astro.site || Astro.url).href
 ---
-
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>jeremylondon.com Web Feed</title>
-    <link rel="alternate" type="application/rss+xml" title="jeremylondon.com RSS Feed" href={feedUrl} />
-    <link rel="stylesheet" href="/rss/rss-style.css" />
-    <script is:inline src="/rss/toggle-theme.js"></script>
-    <script is:inline src="/rss/webmcp.js"></script>
-  </head>
-  <body>
-    <header class="banner">
-      <div class="subscribe">
-        <strong>This is a web feed preview.</strong>{' '}
-        Subscribe by copying <a href="/rss.xml">the RSS feed URL</a>{' '}
-        into your newsreader.
+<Layout title="RSS feed | Jeremy London" desc="Follow Jeremy London’s posts on engineering, software and machine learning in your feed reader.">
+  <article class="feed">
+    <header>
+      <div>
+        <h1>RSS feed<span>.</span></h1>
+        <p>Get each new post in your reader. Copy this address and paste it into the subscription box.</p>
+        <input readonly aria-label="RSS feed address" value={feedUrl} />
+        <div class="actions">
+          <button type="button" id="feed-copy" hidden>Copy feed address</button>
+          <a href="/rss.xml">Open XML</a>
+        </div>
+        <p role="status"></p>
       </div>
-      <div class="theme-toggle-container">
-        <label class="theme-switch">
-          <input type="checkbox" id="theme-toggle" />
-          <span class="slider round"></span>
-        </label>
-        <span id="toggle-label">Light Mode</span>
-      </div>
+      <RadioPeak />
     </header>
-
-    <section>
-      <h1 class="title">jeremylondon.com RSS Feed Preview</h1>
-      <p class="description">
-        Engineering leader and builder working across AI platforms, distributed systems, security, and reliability.
-        <a href={homeUrl}>Visit Website &#x2192;</a>
-      </p>
-    </section>
-
-    <main>
-      <h2>All Posts</h2>
-      <ul class="posts">
-        {
-          latestPosts.map((post) => (
-            <li class="posts__post post">
-              <h3 class="post__title">
-                <a
-                  class="post__link"
-                  href={absoluteUrl(`/blog/${post.id}/`)}
-                  target="_blank"
-                  rel="noopener noreferrer">
-                  {post.data.title}
-                </a>
-              </h3>
-              <p>By: {authorName(post.data.author)}</p>
-              <p class="post__details">
-                <small>Published: {getFormattedDate(post.data.publishDate)}</small>
-                {' // '}
-                <small>Category: {post.data.category}</small>
-              </p>
-              <p class="post__preview">
-                <strong>Description: </strong>
-                {post.data.excerpt}
-                <a
-                  class="post__more"
-                  href={absoluteUrl(`/blog/${post.id}/`)}
-                  target="_blank"
-                  rel="noopener noreferrer">
-                  Read more
-                </a>
-              </p>
-            </li>
-          ))
-        }
-      </ul>
-
-      <p class="cta">
-        <a class="cta__link" href={homeUrl}>View all posts on <strong>jeremylondon.com</strong></a>
-      </p>
-    </main>
-  </body>
-</html>
+    <h2>Latest posts</h2>
+    <ol>
+      {latestPosts.map(({id,data})=><li>
+        <time datetime={data.publishDate.toISOString()}>{getFormattedDate(data.publishDate)}</time>
+        <div><h3><a href={'/blog/'+id} data-umami-event="article-open" data-umami-event-source="rss" >{data.title}</a></h3><p>{data.excerpt}</p></div>
+      </li>)}
+    </ol>
+  </article>
+</Layout>
+<style>
+.feed{max-width:74rem;padding:clamp(1.25rem,5vw,5rem);margin:auto}
+header,li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:5vw}
+header{margin:1.5rem 0 4rem}
+h1,h2{font:400 clamp(3.6rem,9vw,8rem)/1.1 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.035em;transform:skew(-5deg)}
+h1 span{color:var(--orange)}
+header p{margin:1rem 0;max-width:43ch;font-size:1.14rem;line-height:1.55}
+header [role=status]{font-size:1rem;min-height:1.6em}
+input{width:100%;border:1px dashed var(--notebook-muted);padding:1rem .8rem;background:var(--panel);font:500 1rem Inter,sans-serif;letter-spacing:-.035em;border-radius:.4rem}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.actions :is(button:not([hidden]),a){display:grid;place-items:center;border:1px solid currentColor;border-radius:99px;min-height:46px;padding:.7rem 1.25rem;text-decoration:none;font-weight:600;cursor:pointer}
+.actions button:not([hidden]),.actions a:hover{color:var(--print);background:var(--orange);border-color:transparent}
+.actions button:hover,li a:hover{text-decoration:underline}
+h2{font-size:clamp(2.6rem,5.3vw,5rem);margin-bottom:1rem}
+li{grid-template-columns:9rem minmax(0,1fr);gap:2rem;align-items:start;border-top:1px dashed var(--notebook-rule);padding-block:1.65rem;content-visibility:auto;contain-intrinsic-size:auto 160px}
+time{font:600 .85rem/1.6 var(--font-mono);color:var(--notebook-blue-ink)}
+h3{font:650 clamp(1.25rem,2.2vw,2rem)/1.2 Inter,sans-serif;letter-spacing:-.04em}
+li p{color:var(--notebook-muted);line-height:1.55;margin-top:.6rem;max-width:66ch}
+@media(max-width:720px){header,li{grid-template-columns:minmax(0,1fr);gap:.65rem}header :global(.signal-art){width:76%;margin:auto}}
+</style>
+<script>
+ const copy=document.querySelector<HTMLButtonElement>('#feed-copy')!
+ const address=document.querySelector<HTMLInputElement>('.feed input')!
+ const status=document.querySelector<HTMLElement>('.feed [role=status]')!
+ copy.hidden=false
+ copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(address.value);status.textContent='Feed address copied.'}
+   catch{address.focus();address.select();status.textContent='Copy the selected address to your reader.'}
+ }
+</script>
