@@ -108,8 +108,10 @@ const lessons=projects.map(({id,name,group,title,url},i)=>{
     tapes.forEach((tape,i)=>{
       const half=Math.floor(tapes.length/2)
       const offset=(i-index+tapes.length+half)%tapes.length-half
-      tape.style.setProperty('--i',String(offset))
-      tape.style.setProperty('--d',String(Math.abs(offset)))
+      // Leave distant covers alone instead of animating 50 hidden layers.
+      if (Math.abs(offset)>3 && tape.inert) return
+      tape.style.setProperty('--i',String(Math.max(-3,Math.min(3,offset))))
+      tape.style.setProperty('--d',String(Math.min(3,Math.abs(offset))))
       tape.toggleAttribute('data-center',offset===0)
       if(offset===0)tape.dataset.umamiEvent='lab-open'
       else delete tape.dataset.umamiEvent

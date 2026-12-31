@@ -208,7 +208,7 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.8
         version: 3.7.8
-      '@fontsource/inter':
+      '@fontsource-variable/inter':
         specifier: ^6.0.1
         version: 6.0.1
       '@mediapipe/tasks-vision':
@@ -614,8 +614,8 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@fontsource/inter@6.0.1':
-    resolution: {integrity: sha512-OEfXjNhEHDwkhyLHPWjk3ru0vV65JPP8eL5ga9n28bENQk7YPkkSOzcHwOkuFECruvrKhT1j0a7ezGOVhdIGwg==}
+  '@fontsource-variable/inter@6.0.1':
+    resolution: {integrity: sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw==}
 
   '@iconify-json/heroicons-outline@1.2.1':
     resolution: {integrity: sha512-QNYV4/KsW8Ww9a3B+hxDntS5BwLLbErKpL1V3MkvB8X+ZVTX5VLxjlj8rAEih+GCDWzaiZJOrdO/pagvsuBkXg==}
@@ -3066,7 +3066,7 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@fontsource/inter@6.0.1': {}
+  '@fontsource-variable/inter@6.0.1': {}
 
   '@iconify-json/heroicons-outline@1.2.1':
     dependencies:
