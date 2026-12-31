@@ -1,0 +1,131 @@
+---
+import Layout from '@layouts/Layout.astro'
+import {collections} from '@utils/workshops'
+export function getStaticPaths(){
+  return collections.flatMap(({group,labs})=>labs.map(lab=>({params:{experiment:lab.id},props:{lab,group}})))
+}
+const {lab,group}=Astro.props
+const demo=lab.run(lab.data,lab.query,lab.value)
+---
+<Layout title={lab.name+' · Model lab | Jeremy London'} desc={lab.title}>
+  <article class="studio" data-experiment={lab.id}>
+    <header><h1>{lab.name}<span>.</span></h1><p>{lab.lesson}</p></header>
+    <div class="bench">
+      <form>
+        <label>{lab.dataLabel}<textarea data-examples rows="6" maxlength="4000" spellcheck="false" required>{lab.data}</textarea></label>
+        <label>Try an example
+          <select><option value="">Choose a scenario</option>{lab.samples?.map((sample,i)=><option value={sample}>{i+1}. {sample}</option>)}</select>
+        </label>
+        <label>{lab.queryLabel}<textarea rows="2" maxlength="600" required>{lab.query}</textarea></label>
+        <label>{lab.knob}<output for="knob">{lab.value}</output>
+          <input id="knob" type="range" min={lab.min} max={lab.max} step={lab.step} value={lab.value}/>
+        </label>
+        <div class="actions"><button class="ink-button" type="submit" disabled>{lab.action}</button><button class="ink-link" type="reset">Reset example</button></div>
+        <p role="alert"></p>
+      </form>
+      <section class="result" aria-label="Output">
+        <div class="screen">
+          <div class="readout"><svg width="32" height="24" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><path d="M7 0h2v3h5v2h2v5h-2v2H2v-2H0V5h2V3h5z"/><path fill="#19171c" d="M3 5h10v5H3z"/><path d="M5 6h2v2H5zm4 0h2v2H9z"/></svg><span role="status">Example output</span></div>
+          <h2>{demo.headline}</h2>
+          <p>{demo.detail}</p>
+          <ul>{demo.items.map(item=><li><span>{item.label}</span><i style={'--level:'+item.score}></i></li>)}</ul>
+        </div>
+        <h3>How it works</h3>
+        <ol>{demo.trace.map(step=><li>{step}</li>)}</ol>
+      </section>
+    </div>
+    <aside><strong>Try this</strong><p>{lab.challenge}</p></aside>
+    <footer>{group} · Runs in this tab. No connected devices or outside services.</footer>
+  </article>
+</Layout>
+<script>
+  import {workshops} from '@utils/workshops'
+  import {progress} from '@utils/analytics'
+  const studio=document.querySelector<HTMLElement>('[data-experiment]')!
+  const lab=workshops.find(w=>w.id===studio.dataset.experiment)!
+  const form=studio.querySelector('form')!
+  const [examples,probe]=form.querySelectorAll('textarea')
+  const knob=form.querySelector('input')!
+  const status=studio.querySelector('[role=status]')!
+  const message=form.querySelector('[role=alert]')!
+  const result=studio.querySelector<HTMLElement>('.screen')!
+  let runs=0
+  function display(reset=false){
+    message.textContent=''
+    try {
+      const out=reset?lab.run(lab.data,lab.query,lab.value):lab.run(examples.value,probe.value,knob.valueAsNumber)
+      result.querySelector('h2')!.textContent=out.headline
+      result.querySelector('p')!.textContent=out.detail
+      result.querySelector('ul')!.replaceChildren(...out.items.map(item=>{
+        const row=document.createElement('li')
+        const text=document.createElement('span')
+        text.textContent=item.label
+        const bar=document.createElement('i')
+        bar.style.setProperty('--level',String(item.score))
+        row.append(text,bar)
+        return row
+      }))
+      studio.querySelector('ol')!.replaceChildren(...out.trace.map(line=>{
+        const row=document.createElement('li')
+        row.textContent=line
+        return row
+      }))
+      status.textContent=reset?'Example output':'Run '+(++runs)+' · '+out.headline
+      if(!reset)progress('complete')
+    }catch(error){
+      message.textContent=error instanceof Error?error.message:'Check your examples and try again.'
+      status.textContent='Previous result'
+      progress('error')
+    }
+  }
+  const presets=form.querySelector('select')!
+  presets.onchange=()=>{
+    if(presets.value)probe.value=presets.value
+  }
+  probe.addEventListener('input',()=>{presets.value=''})
+  form.oninput=()=>{
+    form.querySelector('output')!.value=knob.value
+    message.textContent=''
+    status.textContent='Inputs changed · Run again'
+  }
+  form.onsubmit=event=>{
+    event.preventDefault()
+    progress('start')
+    display()
+    if(!message.textContent && matchMedia('(max-width:780px)').matches)result.scrollIntoView({behavior:'smooth',block:'start'})
+  }
+  form.querySelector<HTMLButtonElement>('[type=submit]')!.disabled=false
+  form.onreset=()=>{runs=0;display(true)}
+</script>
+<style>
+.studio{max-width:85rem;margin:auto;padding:0 5vw 5rem;overflow-wrap:anywhere}
+header p{max-width:64ch;font-size:clamp(1.05rem,1.65vw,1.45rem);line-height:1.5}
+.bench{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,5rem);margin-top:2rem}
+form,.result{min-width:0}
+select{display:block;width:100%;margin-top:.5rem}
+label{display:block;font-weight:650;margin-bottom:1.4rem}
+textarea{display:block;width:100%;margin-top:.5rem;border-radius:.9rem;padding:.9rem;background:color-mix(in srgb,currentColor 4%,transparent);border:1px solid var(--notebook-rule);font:500 .94rem/1.55 var(--font-mono);color:inherit}
+output{float:right;font:600 1rem var(--font-mono);color:var(--notebook-blue-ink)}
+input{display:block;width:100%;min-height:44px;accent-color:var(--orange)}
+.actions,.readout{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+button.ink-button{background:var(--orange);color:#19171c;padding:.85rem 1.4rem}
+[role=alert]:not(:empty){margin-top:1rem;border-left:4px solid var(--orange);padding-left:1rem}
+.screen{scroll-margin-top:1rem;padding:clamp(1.15rem,3vw,2rem);border-radius:1.5rem;color:#fff5df;background:radial-gradient(#fff1 .8px,transparent 1px) 0 0/8px 8px,#19171c;box-shadow:0 5px 0 var(--orange)}
+.readout,footer{font:550 .82rem/1.5 var(--font-mono)}
+.readout{color:#ff975a;flex-wrap:nowrap}
+.readout svg{flex:none}
+h2{font:400 clamp(1.75rem,3.6vw,3.2rem)/1.1 Anton,sans-serif;margin:.75rem 0}
+p,ol{line-height:1.55}
+ul{display:grid;gap:.6rem;margin-top:1.3rem;max-height:18rem;overflow:auto;font:500 .9rem/1.4 var(--font-mono)}
+ul :global(span){white-space:pre-wrap}
+ul :global(i){display:block;height:9px;margin-top:.25rem;background:#fff2}
+ul :global(i)::after{content:'';display:block;height:100%;width:calc(100% * var(--level));background:repeating-linear-gradient(90deg,#ff833d 0 6px,transparent 6px 8px);animation:read .45s ease-out}
+@keyframes read{from{width:0}}
+h3{font-weight:700;font-size:1.3rem;margin:1.6rem 0 .65rem}
+ol{list-style:decimal;padding-left:1.4rem}
+ol :global(li){margin-bottom:.5rem;padding-left:.35rem}
+ol :global(li)::marker{font-family:var(--font-mono);color:var(--notebook-blue-ink)}
+aside{margin:2rem 0 1rem;padding:1.4rem 0;border-block:1px dashed var(--notebook-rule);display:flex;gap:1rem}
+aside strong{flex:none;color:var(--notebook-blue-ink)}
+@media(max-width:780px){.bench{grid-template-columns:100%}aside{display:block}}
+</style>

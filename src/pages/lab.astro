@@ -6,11 +6,11 @@ import Layout from '@layouts/Layout.astro'
 import ProjectDirectory from '@components/project-directory.astro'
 ---
 
-<Layout title="Model lab | Jeremy London" desc="Explore webcam inference, browser training and local text extraction.">
+<Layout title="Model lab | Jeremy London" desc="Train a model in your browser. Explore tokenizers, AI safety, home automation, photography and sound.">
   <AlpineTitle title="Model lab" />
   <Carousel />
-  <ProjectDirectory />
   <SkiSchool />
+  <ProjectDirectory />
   <div class="lab-page">
     <section class="lab-notes lab-explanation" id="guide">
       <h2>First time here?</h2>
@@ -38,3 +38,14 @@ import ProjectDirectory from '@components/project-directory.astro'
   const project=location.hash.slice(1)
   if(['camera','train','motion'].includes(project)) location.replace('/lab/'+project)
 </script>
+
+<style>
+.lab-notes.lab-explanation{max-width:60rem;margin-inline:auto;padding-bottom:3rem}
+.lab-notes.lab-explanation h2{font:400 clamp(2.7rem,5.5vw,5.4rem)/1 Anton,sans-serif;transform:skew(-5deg);text-transform:uppercase;letter-spacing:-.03em;margin-bottom:1.7rem}
+.lab-explanation .lab-example{margin:0;border:0;border-top:1px solid var(--notebook-rule);padding:.25rem 0}
+.lab-example summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:clamp(1rem,2vw,1.35rem);letter-spacing:-.03em;min-height:4rem}
+summary::-webkit-details-marker{display:none}
+.lab-example summary::after{content:'+';flex:none;display:grid;place-items:center;width:2rem;aspect-ratio:1;border-radius:50%;background:var(--orange);color:#19171c;font:600 1.35rem/1 Inter,sans-serif;transition:transform .25s}
+.lab-example[open] summary::after{transform:rotate(45deg)}
+.lab-example p{max-width:62ch;line-height:1.65;padding-bottom:1.3rem}
+</style>

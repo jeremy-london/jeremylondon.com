@@ -1,3 +1,4 @@
+import {workshops} from '../src/utils/workshops'
 import { readFileSync, readdirSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { expect, it, vi } from 'vitest'
@@ -60,6 +61,10 @@ it('discovers every lab route without navigation or setting changes', async () =
   expect(tools.has('set_site_motion')).toBe(false)
   const { experiments } = await call('list_experiments')
   for (const file of readdirSync('src/pages/lab')) {
+    if(file==='[experiment].astro'){
+      for(const lab of workshops) expect(experiments).toContainEqual(expect.objectContaining({id:lab.id,url:`/lab/${lab.id}`}))
+      continue
+    }
     expect(
       experiments.some(
         (item) =>

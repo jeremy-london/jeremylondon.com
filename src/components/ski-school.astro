@@ -6,8 +6,8 @@ const lessons = [
 ]
 ---
 <section class="school" id="lessons">
-  <h2>Three ways to predict</h2>
-  <p>Train on simulated mountain data. No camera or account needed.</p>
+  <h2>What can a model learn?</h2>
+  <p>A spam filter picks a category. A maps app estimates travel time. Your thermostat forecasts when the house will cool down. Try those same tasks with a mountain’s worth of simulated data.</p>
   <div class="slopes">
     {lessons.map(([title,question,path,hint],i)=>
       <a data-umami-event="lab-open" data-umami-event-project={path} data-umami-event-source="lessons" href={'/lab/'+path}>
@@ -23,11 +23,16 @@ const lessons = [
         <b>Start lesson</b>
       </a>)}
   </div>
+  <div class="deeper">
+    <h3>Where does deep learning fit?</h3>
+    <p>These are tasks. A neural network is one way to solve them. Layers of simple calculations learn patterns from examples. Even a language model does something familiar at each step. It scores the possible next tokens, then picks one and repeats.</p>
+    <div><a href="/lab/train" data-umami-event="lab-open" data-umami-event-source="lessons" data-umami-event-project="train">Train a network</a><a href="/lab/tokens" data-umami-event="lab-open" data-umami-event-source="lessons" data-umami-event-project="tokens">Predict the next token</a></div>
+  </div>
 </section>
 <style>
 .school{position:relative;max-width:94rem;margin:auto;padding:clamp(48px,7vw,110px) 5vw}
-.school h2{font:600 clamp(36px,5vw,80px)/1 Inter,sans-serif;letter-spacing:-.065em;text-wrap:balance}
-.school p{margin:1rem 0 2.4rem;opacity:.82}
+.school h2{font:400 clamp(2.8rem,6.4vw,6rem)/1 Anton,sans-serif;transform:skew(-5deg);text-transform:uppercase;letter-spacing:-.03em;text-wrap:balance}
+.school p{margin:1rem 0 2.4rem;max-width:64ch;line-height:1.55;font-size:clamp(1rem,1.45vw,1.3rem)}
 .slopes{display:grid;grid-template-columns:repeat(3,1fr);gap:2.7vw}
 .slopes a{display:flex;flex-direction:column;gap:1rem;border-top:1px solid currentColor;padding:1rem 0;text-decoration:none;color:inherit}
 .slopes small,.slopes b{font:600 .85rem var(--font-mono);text-transform:uppercase;color:var(--glow,var(--notebook-blue-ink))}
@@ -36,4 +41,10 @@ const lessons = [
 .slopes strong{font:600 clamp(24px,2.5vw,42px)/1.05 Inter,sans-serif;letter-spacing:-.05em;text-wrap:balance}
 .slopes span{max-width:33ch;opacity:.8;margin-bottom:auto}
 @media(max-width:700px){.slopes{grid-template-columns:1fr}.slopes a{display:grid;grid-template-columns:1fr 30%;gap:.65rem}.slopes svg{grid-column:2;grid-row:1/5;align-self:center}.slopes small{font-size:12px}.slopes span{font-size:14px}}
+.deeper{margin-top:2.2rem;background:color-mix(in srgb,var(--orange) 10%,transparent);border-radius:1.5rem;padding:clamp(1.2rem,3vw,2.75rem)}
+.deeper h3{font:700 clamp(1.5rem,3vw,2.6rem)/1.05 Inter,sans-serif;letter-spacing:-.05em}
+.deeper p{margin-bottom:1.25rem}
+.deeper div{display:flex;gap:.75rem;flex-wrap:wrap}
+.deeper a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;border:1px solid;border-radius:2rem;padding:.65rem 1rem;text-decoration:none}
+.deeper a:first-child,.deeper a:hover{background:var(--orange);color:#171315;border-color:transparent}
 </style>

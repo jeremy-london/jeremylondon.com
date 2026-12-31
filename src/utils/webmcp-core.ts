@@ -2,6 +2,7 @@ import type { Category } from '@data/category'
 import { cleanMDXContent } from './content-core.js'
 import { getReadingTimeDetails } from './reading-time.js'
 import { slugifyTag } from './tags'
+import { workshops } from './workshops'
 
 type BlogPost = {
   id: string
@@ -187,4 +188,10 @@ export const webmcpExperiments = [
     '/lab/vision?lesson=finger',
     'camera',
   ],
+  ...workshops.map(({ id, title }) => [
+    id,
+    title,
+    `/lab/${id}`,
+    'editable examples',
+  ]),
 ].map(([id, title, url, input]) => ({ id, title, url, input }))

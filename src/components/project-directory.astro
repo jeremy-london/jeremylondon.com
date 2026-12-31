@@ -4,9 +4,14 @@ import {projects, sections} from '@utils/projects'
 <section class="catalog" id="projects" aria-labelledby="all-projects">
   <header>
     <h2 id="all-projects">All projects</h2>
-    <label>Find a project
-      <input type="search" placeholder="Try “camera” or “safety”" autocomplete="off"/>
-    </label>
+    <div class="finder">
+      <label for="project-query">Find a project</label>
+      <div class="field">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
+        <input id="project-query" type="search" placeholder="Camera, tokenizer…" autocomplete="off"/>
+        <button type="button" class="clear" aria-label="Clear search" hidden>×</button>
+      </div>
+    </div>
   </header>
   <div class="filters" role="group" aria-label="Project category">
     {['All',...sections].map((group,i)=><button aria-pressed={i===0?'true':'false'}>{group}</button>)}
@@ -25,7 +30,15 @@ import {projects, sections} from '@utils/projects'
 header,.filters{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem}
 .catalog h2{font:400 clamp(3rem,7vw,7rem)/1 Anton,sans-serif;text-transform:uppercase;transform:skew(-6deg);letter-spacing:-.03em}
 label,small,[role=status]{font:600 .78rem/1.4 var(--font-mono);text-transform:uppercase}
-input{display:block;border-bottom:2px solid;padding:.5rem 0;min-height:44px;font:500 1rem Inter,sans-serif;width:100%}
+.finder{width:min(100%,27rem);min-width:0}
+.field{display:flex;align-items:center;gap:.65rem;border:1.5px solid var(--notebook-ink);border-radius:2rem;padding:.3rem .45rem .3rem 1.1rem;margin-top:.45rem;background:var(--notebook-paper);box-shadow:0 3px var(--notebook-ink)}
+.field:focus-within{box-shadow:0 4px var(--orange);border-color:var(--notebook-blue-ink)}
+.field svg{flex:none;color:var(--notebook-blue-ink)}
+.field input{flex:1;width:0;min-height:44px;font:500 1rem Inter,sans-serif;letter-spacing:-.02em;color:inherit;background:transparent;border:0;padding:0;outline-offset:2px}
+.field input:focus-visible{outline:0;box-shadow:none}.field:has(input:focus-visible){outline:3px solid var(--notebook-blue-ink);outline-offset:4px}
+.field input::-webkit-search-cancel-button{display:none}
+.field .clear{width:44px;padding:0;font-size:1.5rem;background:var(--orange);color:#171315}
+@media(max-width:780px){.finder{width:100%}}
 .filters{justify-content:flex-start;gap:.5rem;margin:2rem 0 1rem}
 button{border:1px solid var(--notebook-rule);padding:.5rem .95rem;min-height:44px;border-radius:2rem;font-size:.93rem;cursor:pointer}
 button[aria-pressed=true]{background:var(--orange);color:#161315;border-color:transparent;font-weight:650}
@@ -40,16 +53,23 @@ a:is(:hover,:focus-visible) strong{text-decoration:underline;text-decoration-col
 <script>
  const section=document.querySelector<HTMLElement>('.catalog')!
  const input=section.querySelector('input')!
- const filters=Array.from(section.querySelectorAll('button'))
+ const filters=Array.from(section.querySelectorAll('.filters button'))
  const items=Array.from(section.querySelectorAll<HTMLAnchorElement>('.entries a'))
+ const clear=section.querySelector<HTMLButtonElement>('.clear')!
+ clear.onclick=()=>{input.value='';update();input.focus()}
+ const synonyms:Record<string,string>={
+   injection:'cybersecurity cyber security prompt injection classifier',moderation:'cybersecurity safety classifier',routing:'router routing costs',intent:'intent classification routing',languages:'multilingual tokenizer languages',lights:'lighting sensor',split:'tokenization llm',merges:'tokenization bpe',sampling:'next token llm',retrieval:'rag search',signals:'cyber security cybersecurity',safety:'cyber security cybersecurity',workflow:'agentic workflow',planner:'agentic workflow tools'
+ }
  let category=0
  function update(){
    filters.forEach((filter,i)=>filter.setAttribute('aria-pressed',String(category===i)))
+   clear.hidden=!input.value
+   const terms=input.value.trim().toLowerCase().split(/\s+/)
    let count=0
    for(const item of items){
      const group=item.dataset.category
-     const words=[item.textContent,group,item.href.split('/').pop()].join(' ').toLowerCase()
-     item.hidden=Boolean((category && group!==filters[category].textContent)||!words.includes(input.value.trim().toLowerCase()))
+     const words=[item.textContent,group,item.dataset.umamiEventProject,synonyms[item.dataset.umamiEventProject!]].join(' ').toLowerCase()
+     item.hidden=Boolean((category && group!==filters[category].textContent)||!terms.every(term=>words.includes(term)))
      if(!item.hidden)count++
    }
    section.querySelector('[role=status]')!.textContent=count?count+(count===1?' project':' projects'):'No matches. Clear the search or choose All.'

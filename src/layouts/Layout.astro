@@ -1,5 +1,6 @@
 ---
 import Footer from '@components/footer.astro'
+import ExampleEditor from '@components/example-editor.astro'
 import LabNavigation from '@components/lab-navigation.astro'
 import Navbar from '@components/navbar.astro'
 import { checkImageUrl } from '@utils/all'
@@ -237,6 +238,7 @@ const siteName = 'Jeremy London'
     <main id="main-content" class:list={["site-main",{project}]} data-project={project ? Astro.url.pathname.split("/")[2] : undefined}>
       {project && <LabNavigation />}
       <slot />
+      {project && <ExampleEditor />}
     </main>
     <Footer />
     <style is:global>

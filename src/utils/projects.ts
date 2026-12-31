@@ -1,4 +1,5 @@
 import { webmcpExperiments } from './webmcp-core'
+import { collections, workshops } from './workshops'
 
 const groups = [
   [
@@ -28,9 +29,13 @@ const groups = [
     'Creative tools',
     ['guitar', 'pitch', 'tone', 'tabs', 'photos', 'wine', 'viewfinder'],
   ],
+  ...collections.map(
+    ({ group, labs }) => [group, labs.map((lab) => lab.id)] as const,
+  ),
 ] as const
 
 const names: Record<string, string> = {
+  ...Object.fromEntries(workshops.map(({ id, name }) => [id, name])),
   tone: 'Tone print',
   pitch: 'Pitch tracker',
   photos: 'Contact sheet',
