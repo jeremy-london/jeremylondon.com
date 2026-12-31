@@ -1,0 +1,139 @@
+---
+import Layout from '@layouts/Layout.astro'
+import {neighbors,linePath,fret} from '@utils/sketches'
+---
+<Layout title="Workbench | Jeremy London" desc="A snowboard line, a guitar string and a little classifier. Move the sliders to try my working sketches.">
+ <article class="drafts">
+  <header>
+    <h1>Workbench<span>.</span></h1>
+    <p>I usually understand an idea faster once I can mess with it. Here are three little sketches I’d rather hand you than explain on a whiteboard.</p>
+    <a href="/now">What I’m working on now</a>
+  </header>
+  <section>
+   <svg viewBox="0 0 340 240" aria-label="A winding orange track runs between two stands of pine trees" role="img">
+    <rect width="340" height="240" fill="#b6e0df"/>
+    <path fill="#fff8e1" d="M0 0H340V118L258 74L233 115L113 61L76 85L0 56Z"/>
+    {Array.from({length:22},(_,i)=>
+      <g transform={'translate('+(i%2===0?12+i%5*4:328-i%5*4)+' '+(10+Math.floor(i/2)*22)+')'}>
+       <path d="M0 -15L-9 0H-4L-13 12H13L4 0H9Z" fill="#195048"/>
+       <path d="M0 -15L-7 -3L0 -6L7 -3Z" fill="white"/>
+      </g>)}
+    <polyline data-line fill="none" stroke="#ce4510" stroke-width="4" points={linePath(4).join(' ')}/>
+    <g data-rider transform="translate(170 14)">
+     <rect width="28" height="8" rx="4" x="-14" fill="#141827"/>
+     <path fill="#ff6e20" stroke="#141827" stroke-width="2" d="M-5 2V-7H-10V-12H10V-7H5V2Z"/>
+     <rect x="-6" y="-16" width="12" height="8" rx="3" fill="#171728"/>
+     <path stroke="#ffcb39" stroke-width="3" d="M-4 -12H4"/>
+    </g>
+   </svg>
+   <div>
+    <h2>First tracks</h2>
+    <p>Same stretch of snow, different line. I’m using a sine wave that gets wider on the way down. Add turns and watch how much farther the board travels.</p>
+    <label>Turns <input type="range" min="2" max="7" value="4" data-turns/></label>
+    <output data-distance></output>
+    <button type="button" data-ride>Ride the line</button>
+    <a href="/lab/motion">Predict the next turn</a>
+   </div>
+  </section>
+  <section>
+    <svg viewBox="0 0 340 240" aria-label="Low E string on a guitar neck with a highlighted vibrating section" role="img">
+     <rect width="340" height="240" fill="#ff8741"/>
+     <path d="M0 42H340V198H0Z" fill="#38232b"/>
+     {Array.from({length:22},(_,i)=><rect x={18+304*(1-fret(i).length)} y="42" width={i?1:4} height="156" fill="#fff8df"/>)}
+     {[3,5,7,9,12,15,17,19,21].map(i=><circle cx={18+304*(1-fret(i-.5).length)} cy="120" r="4" fill="#fff3d1"/>)}
+     {[60,83,106,129,152,175].map(y=><path d={'M18 '+y+'H322'} stroke="#b28b77" stroke-width="2"/>)}
+     <path data-string stroke="#ffd448" stroke-width="5" fill="none" d="M18 175H322"/>
+     <circle data-stop cx="18" cy="175" r="8" fill="#f8692b" stroke="#fff" stroke-width="2"/>
+    </svg>
+    <div>
+     <h2>Half a string</h2>
+     <p>Start on the open low E. Move up twelve frets and the pitch doubles. The spacing gets tighter because each fret takes the same fraction off the remaining length.</p>
+     <label>Fret <input type="range" min="0" max="21" value="0" data-fret/></label>
+     <output data-frequency></output>
+     <a href="/lab/guitar">Hear it on the guitar</a>
+    </div>
+  </section>
+  <section>
+   <svg viewBox="0 0 340 240" aria-label="The closest sample is a square. Two circles sit just beyond it." role="img">
+    <defs><pattern id="squares" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#94babb" stroke-width=".5"/></pattern></defs>
+    <rect width="340" height="240" fill="#fff7df"/>
+    <rect width="340" height="240" fill="url(#squares)"/>
+    <circle cx="170" cy="120" fill="#e383331e" stroke="#2d2225" stroke-dasharray="4 3" r="22" data-radius/>
+    {neighbors.map(p=><g data-voter transform={'translate('+p.x+' '+p.y+')'}>
+     {p.board?<rect width="13" height="13" x="-6" y="-6" fill="#dc5615" stroke="#20161b"/>:<circle fill="#318989" r="7" stroke="#20161b"/>}
+    </g>)}
+    <path d="M164 120h12M170 114v12" stroke="#1f1416" stroke-width="3"/>
+   </svg>
+   <div>
+    <h2>Ask around</h2>
+    <p>Say I’m tagging a photo at the cross. Squares are snowboard shots. Circles are camera gear. Nearby dots represent similar pictures in this made-up map. How many neighbors should get a vote?</p>
+    <label>Neighbors <input type="range" min="1" max="7" step="2" value="1" data-votes/></label>
+    <output data-decision></output>
+    <a href="/photography">Try the darkroom</a>
+   </div>
+  </section>
+ </article>
+</Layout>
+<style>
+.drafts{max-width:72rem;margin:auto;color:var(--notebook-ink);padding:clamp(2rem,6vw,6rem) var(--notebook-gutter);font:1.1rem/1.55 var(--font-sans)}
+h1,h2{font:400 clamp(2.7rem,11vw,9rem)/1.08 Anton,sans-serif;transform:skew(-5deg);text-transform:uppercase;letter-spacing:-.04em;margin-bottom:1rem}
+h2{font-size:clamp(2.2rem,5vw,4rem)}
+h1 span{color:#ff711e}
+header{margin-bottom:2rem}
+p{max-width:48ch}
+section{display:grid;align-items:center;grid-template-columns:1.2fr 1fr;gap:clamp(1.5rem,5vw,4rem);padding:clamp(2rem,5vw,4rem) 0;border-top:1px solid var(--notebook-rule)}
+svg{width:100%;rotate:-1.5deg;box-shadow:var(--surface-shadow);border:.55rem solid #fff7df}
+section:nth-child(odd) svg{rotate:1.5deg;order:2}
+label{display:flex;gap:1rem;align-items:center;margin-top:1rem;font-weight:bold}
+input{min-width:0;flex:1;height:44px;accent-color:var(--notebook-blue)}
+output{display:block;font:600 .9rem/1.6 var(--font-mono);margin-bottom:.6rem}
+a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.24em;font-weight:600;color:var(--notebook-blue-ink)}
+button{border-radius:4rem;background:#ff843d;color:#24170c;min-height:44px;font-weight:650;padding:.6em 1.2em;cursor:pointer;margin:.4rem .8rem .4rem 0}
+[data-radius]{transition:r .24s}
+@media(max-width:720px){section{grid-template-columns:minmax(0,1fr)}section:nth-child(odd) svg{order:0}}
+</style>
+<script>
+ import {linePath,neighbors,fret,vote} from '@utils/sketches'
+ const get=<T extends Element=HTMLElement>(name:string)=>document.querySelector<T>('.drafts [data-'+name+']')!
+ const turns=get<HTMLInputElement>('turns'),line=get<SVGPolylineElement>('line')
+ let ride=0
+ const rider=get('rider')
+ function trace(){
+   cancelAnimationFrame(ride)
+   rider.setAttribute('transform','translate(170 14)')
+   line.setAttribute('points',linePath(turns.valueAsNumber).join(' '))
+   get('distance').textContent=turns.value+' turns / '+(line.getTotalLength()/212).toFixed(2)+' times the straight line'
+ }
+ turns.oninput=trace
+ trace()
+ get('ride').onclick=()=>{
+   trace()
+   const start=performance.now(),length=line.getTotalLength()
+   function tick(now:number){
+    const fraction=Math.min(1,Math.max(0,(now-start)/3200))
+    const point=line.getPointAtLength(length*fraction)
+    rider.setAttribute('transform','translate('+point.x+' '+point.y+')')
+    if(fraction<1)ride=requestAnimationFrame(tick)
+   }
+   ride=requestAnimationFrame(tick)
+ }
+ const pick=get<HTMLInputElement>('fret')
+ function tune(){
+   const {length,hz}=fret(pick.valueAsNumber)
+   const x=322-304*length
+   get('stop').setAttribute('cx',String(x))
+   get('string').setAttribute('d','M'+x+' 175H322')
+   get('frequency').textContent='Fret '+pick.value+' / '+hz.toFixed(2)+' Hz / '+Math.round(length*100)+'% length'
+ }
+ pick.oninput=tune
+ tune()
+ const votes=get<HTMLInputElement>('votes')
+ function classify(){
+  const k=votes.valueAsNumber
+  get('radius').setAttribute('r',String(neighbors[k-1].r+3))
+  document.querySelectorAll('.drafts [data-voter]').forEach((el,i)=>el.setAttribute('opacity',i<k?'1':'.38'))
+  get('decision').textContent=k+(k===1?' vote / ':' votes / ')+vote(k)
+ }
+ votes.oninput=classify
+ classify()
+</script>

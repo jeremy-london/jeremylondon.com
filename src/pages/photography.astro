@@ -22,6 +22,9 @@ const first=frames[0]
         <div class="paper">
           <div class="view" data-ridge={!!first.sky?'yes':'no'} style={`--sky:linear-gradient(${first.sky});--pan:${first.position}`}>
             <img src={first.url} alt={first.alt} width="1600" height="1067" fetchpriority="high" />
+            <canvas data-unedited aria-hidden="true" hidden></canvas>
+            <canvas data-rendered aria-hidden="true" hidden></canvas>
+            <i data-divider hidden aria-hidden="true"></i>
           </div>
           <div class="caption" aria-live="polite"><strong>{first.title}</strong><span>{first.season}</span></div>
         </div>
@@ -37,15 +40,26 @@ const first=frames[0]
           <button type="button" aria-label="Next frame" data-next>→</button>
         </div>
         <p class="warning" role="status"></p>
+        <label class="compare">Before / after
+          <input type="range" min="0" max="100" value="0" data-split aria-label="Before and after" />
+        </label>
       </div>
       <section>
-        <p class="details">{first.settings}</p>
-        <p class="note">{first.note}</p>
         <h2>Print recipes</h2>
         <div class="choices">
           {['Original','Amber','Silver','Cool'].map((name,i)=><button type="button" aria-pressed={i===0?'true':'false'} data-umami-event="photo-recipe">{name}</button>)}
         </div>
         <p class="recipe">Straight from the frame. Choose a look to compare.</p>
+        <div class="knobs">
+          <label>Exposure <output data-level>0.0 EV</output><input type="range" aria-label="Exposure" data-exposure min="-2" max="2" step=".1" value="0"/></label>
+          <label>Grain <output data-texture>0</output><input type="range" aria-label="Grain" data-grain min="0" max="80" value="0"/></label>
+        </div>
+        <button type="button" data-export disabled>Download print</button>
+        <button type="button" data-reset>Reset edits</button>
+        <p class="recipe-help">Move the Before / after slider right to see more of the original. The JPEG keeps your full edit without camera metadata. Local photos export up to 1280 px.</p>
+        <p role="status" data-print-message></p>
+        <p class="details">{first.settings}</p>
+        <p class="note">{first.note}</p>
         <div class="local">
           <input type="file" multiple hidden accept="image/jpeg,image/png,image/webp" />
           <button type="button" data-import>Add photos</button>
@@ -54,6 +68,7 @@ const first=frames[0]
           <p class="report" role="status"></p>
         </div>
         <a href="/lab/viewfinder">Frame a Winter Park postcard</a>
+        <p><a href="/workbench">More sketches on my workbench</a></p>
       </section>
     </div>
     <noscript>Enable JavaScript to browse the frames and try the print recipes.</noscript>
@@ -79,12 +94,31 @@ const first=frames[0]
   .caption,.strip{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
   .caption{padding:.7rem .25rem 0;flex-wrap:wrap}
   .caption span,.details{font:600 .78rem/1.6 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;overflow-wrap:anywhere}
-  .strip{margin-top:1.5rem;padding:.8rem .4rem;background:#1a1719;color:#fff6e7;position:relative}
+  .view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#211a19;pointer-events:none}
+  [data-divider]{position:absolute;top:0;bottom:0;width:2px;background:white;box-shadow:0 0 3px #161212;pointer-events:none}
+  .compare,.knobs label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 .75rem;min-width:0;font-weight:600}
+  .knobs{margin:1rem 0}
+  @media(min-width:375px) and (max-width:849px){
+    .knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+    .knobs label{gap:0 .25rem;font-size:.93rem}
+    .bench{gap:.55rem}
+    .choices{margin-top:.6rem}
+    .choices button{padding-inline:.65rem}
+  }
+  .knobs input{grid-column:1/-1}
+  .knobs output{text-align:right;font:600 .87rem var(--font-mono)}
+  .darkroom input[type=range]{min-width:0;width:100%;height:44px;accent-color:var(--notebook-blue);cursor:ew-resize}
+  .darkroom :is(input,button):focus-visible{outline:3px solid var(--notebook-blue);outline-offset:2px}
+  [data-export]{background:#ff802b;color:#191014;margin:.25rem .3rem .25rem 0}
+  .recipe-help{font-size:.9rem;color:var(--notebook-muted);margin:.65rem 0 1.4rem}
+  [data-print-message]:not(:empty){margin-bottom:1rem}
+  @media(min-width:850px) and (min-height:780px){.viewer{position:sticky;top:1.5rem}}
+  .strip{margin-top:1.25rem;padding:.8rem .4rem;background:#1a1719;color:#fff6e7;position:relative}
   .strip:before,.strip:after{content:'';position:absolute;height:5px;inset-inline:.4rem;top:3px;background:repeating-linear-gradient(90deg,#d9ba89 0 7px,transparent 7px 14px)}
   .strip:after{bottom:3px;top:auto}
   button{font-weight:600;cursor:pointer;border-radius:4rem;border:1px solid var(--notebook-rule);min-height:44px;min-width:44px;padding:.45rem .95rem}
   button:disabled{opacity:.55;cursor:wait}
-  button[hidden]{display:none}
+  .darkroom [hidden]{display:none}
   button:hover{border-color:currentColor}
   .strip button{padding:0;border:none;font-size:1.3rem}
   .strip button:hover{background:#ffffff25}
@@ -106,6 +140,7 @@ const first=frames[0]
 </style>
 <script>
   import { cameraSettings } from '@utils/gallery'
+  import {makePrint, printPixels} from '@utils/print-film'
   type Frame = {
     season:string; title:string; alt:string; note:string; settings:string
     sky?:string; position?:string; url:string; thumb:string
@@ -121,10 +156,12 @@ const first=frames[0]
   const warning=find('.warning')
   const stamp=()=>window.dispatchEvent(new CustomEvent('village-stamp',{detail:'photo'}))
   let current=0
-  photo.onerror=()=>{warning.textContent='This frame didn’t load. Tap its thumbnail to retry.'}
-  photo.onload=()=>{warning.textContent=''}
+  const download=find<HTMLButtonElement>('[data-export]')
+  photo.onerror=()=>{download.disabled=true;warning.textContent='This frame didn’t load. Tap its thumbnail to retry.'}
+  photo.onload=()=>{warning.textContent='';download.disabled=false;schedule()}
   if(photo.complete && !photo.naturalWidth)warning.textContent='Tap a thumbnail to retry the preview.'
   function show(index:number,award=true){
+    clearPreview()
     current=(index+frames.length)%frames.length
     const frame=frames[current]
     buttons.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===current)))
@@ -135,6 +172,7 @@ const first=frames[0]
     view.style.setProperty('--pan',frame.position??'50%')
     photo.alt=frame.alt
     photo.src=frame.url
+    if(photo.complete&&photo.naturalWidth){download.disabled=false;schedule()}
     warning.textContent=photo.complete?'':'Loading frame…'
     photo.animate?.([{opacity:.4},{opacity:1}],{duration:250})
     find('.caption strong').textContent=frame.title
@@ -168,17 +206,116 @@ const first=frames[0]
   }
   const choices=root.querySelectorAll<HTMLButtonElement>('.choices button')
   const looks=[
-    ['none','Straight from the frame. Choose a look to compare.'],
-    ['sepia(.32) saturate(1.28) contrast(1.08)','Amber / 32% sepia, 28% more saturation and 8% more contrast.'],
-    ['grayscale(1) contrast(1.28)','Silver / Remove all color, then raise contrast by 28%.'],
-    ['hue-rotate(12deg) saturate(.74) brightness(1.08)','Cool / Rotate hue by 12°, cut saturation by 26% and lift brightness by 8%.'],
+    'Straight from the frame. Choose a look to compare.',
+    'Amber / Warm highlights and richer color.',
+    'Silver / Black and white with 28% more contrast.',
+    'Cool / Blue shadows and 26% less saturation.',
   ]
-  choices.forEach((button,i)=>button.onclick=()=>{
-    choices.forEach((option,j)=>option.setAttribute('aria-pressed',String(i===j)))
-    view.style.filter=looks[i][0]
-    find('.recipe').textContent=looks[i][1]
-    stamp()
-  })
+  const raw=find<HTMLCanvasElement>('[data-unedited]')
+  const edited=find<HTMLCanvasElement>('[data-rendered]')
+  const divider=find('[data-divider]')
+  const split=find<HTMLInputElement>('[data-split]')
+  const grain=find<HTMLInputElement>('[data-grain]')
+  const exposure=find<HTMLInputElement>('[data-exposure]')
+  const message=find('[data-print-message]')
+  let recipe=0,pending=0,revision=0
+  function clearPreview(){
+    revision++
+    cancelAnimationFrame(pending)
+    pending=0
+    raw.width=edited.width=0
+    raw.hidden=edited.hidden=divider.hidden=true
+    download.disabled=true
+    message.textContent=''
+  }
+  function compare(){
+    const percent=split.valueAsNumber
+    edited.style.clipPath='inset(0 0 0 '+percent+'%)'
+    divider.style.left=percent+'%'
+    divider.hidden=edited.hidden||percent===0||percent===100
+    split.setAttribute('aria-valuetext',percent+'% original, '+(100-percent)+'% edited')
+  }
+  function apply(ctx:CanvasRenderingContext2D){
+    const pixels=ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height)
+    printPixels(pixels.data,recipe,exposure.valueAsNumber,grain.valueAsNumber)
+    ctx.putImageData(pixels,0,0)
+  }
+  function render(){
+    pending=0
+    if(!photo.complete||!photo.naturalWidth)return
+    if(!recipe&&!grain.valueAsNumber&&!exposure.valueAsNumber){
+      raw.hidden=edited.hidden=divider.hidden=true
+      return
+    }
+    try{
+      if(!raw.width){
+        const base=makePrint(photo,frames[current],720)
+        raw.width=edited.width=base.width
+        raw.height=edited.height=base.height
+        raw.getContext('2d')!.drawImage(base,0,0)
+        base.width=0
+      }
+      const ctx=edited.getContext('2d',{willReadFrequently:true})!
+      ctx.drawImage(raw,0,0)
+      apply(ctx)
+      raw.hidden=edited.hidden=false
+      compare()
+    }catch{
+      message.textContent='Could not preview the edit. Reset and choose another frame.'
+    }
+  }
+  function schedule(){
+    if(!pending)pending=requestAnimationFrame(render)
+  }
+  function adjust(){
+    find('[data-level]').textContent=exposure.valueAsNumber.toFixed(1)+' EV'
+    find('[data-texture]').textContent=grain.value
+    if(split.value==='100')split.value='0'
+    compare()
+    schedule()
+  }
+  function choose(index:number){
+    recipe=index
+    choices.forEach((option,j)=>option.setAttribute('aria-pressed',String(index===j)))
+    find('.recipe').textContent=looks[index]
+    adjust()
+  }
+  choices.forEach((button,i)=>button.onclick=()=>{choose(i);stamp()})
+  split.oninput=compare
+  grain.oninput=exposure.oninput=adjust
+  find('[data-reset]').onclick=()=>{
+    grain.value=exposure.value=split.value='0'
+    message.textContent=''
+    choose(0)
+  }
+  download.disabled=!photo.naturalWidth
+  raw.width=0
+  compare()
+  download.onclick=async()=>{
+    const token=revision
+    download.disabled=true
+    message.textContent='Preparing the print…'
+    let canvas:HTMLCanvasElement|undefined
+    try{
+      canvas=makePrint(photo,frames[current],1440)
+      apply(canvas.getContext('2d')!)
+      const target=canvas
+      const blob=await new Promise<Blob|null>(resolve=>target.toBlob(resolve,'image/jpeg',.94))
+      if(token!==revision)return
+      if(!blob)throw Error()
+      const link=document.createElement('a')
+      link.href=URL.createObjectURL(blob)
+      link.download='print-'+(current+1)+'.jpg'
+      link.click()
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+      message.textContent='JPEG ready. '+target.width+' × '+target.height+' px.'
+    }catch{
+      if(token===revision)message.textContent='Could not export this frame. Try a smaller photo.'
+    }finally{
+      if(canvas)canvas.width=0
+      if(token===revision)download.disabled=false
+    }
+  }
 
   const picker=find<HTMLInputElement>('input[type=file]')
   const add=find<HTMLButtonElement>('[data-import]')
