@@ -144,6 +144,8 @@ body.site-body .site-main select:not([multiple]):not([size]):disabled { opacity:
     display: flex;
     align-items: center;
     gap: .6rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
     min-height: 44px;
     padding: .55rem .75rem;
     border-radius: .4rem;
@@ -232,6 +234,13 @@ body.site-body [data-combobox-toggle] {
     justify-content: space-between;
     white-space: nowrap;
     overflow: hidden;
+  }
+  /* Let full example sentences wrap without displacing the picker icon. */
+  body.site-body .site-main :is(#requests, [data-experiment] select):not([multiple]):not([size]) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    block-size: auto;
+    padding-block: .65rem;
   }
   select::picker-icon { margin: 0 0 0 auto; align-self: center; }
 }

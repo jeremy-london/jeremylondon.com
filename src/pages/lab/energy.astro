@@ -24,7 +24,7 @@ const sliders=[['Target °F',64,74,68],['Outdoor baseline °F',5,50,35],['Standa
     <h2>02 / Plan the evening</h2>
     <p>Start at 68°F. The outdoor forecast swings around your baseline. Peak rates run from 5 to 9 pm. Move a slider to compare all 4,096 possible on/off schedules for a 3 kW heater.</p>
     <form>
-      {sliders.map(([label,min,max,value])=><label>{label} <output>{value}</output><input type="range" min={min} max={max} value={value}/></label>)}
+      {sliders.map(([label,min,max,value],i)=><label for={'energy-'+i}>{label} <output>{value}</output><input type="range" id={'energy-'+i} min={min} max={max} value={value}/></label>)}
       <p>Can the heater keep up during a cold snap? Try a flat rate to remove the incentive to preheat.</p>
       <label>Weather and price scenario<select>{cabinCases.map(({label,values})=><option value={values.join(',')}>{label}</option>)}</select></label>
       <button type="button" data-case>Load sample examples</button>

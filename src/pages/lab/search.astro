@@ -24,8 +24,8 @@ const samples = [
     </section>
     <section>
       <h2>02 / Thin the results</h2>
-      <label>Duplicate cutoff <output>0.80</output>
-      <input type="range" min="0" max="100" value="80" step="1" aria-valuetext="0.80"/></label>
+      <label for="duplicate">Duplicate cutoff <output>0.80</output>
+      <input type="range" id="duplicate" min="0" max="100" value="80" step="1" aria-valuetext="0.80"/></label>
       <p>A higher score means two examples seem more alike. The search checks each new result against those already kept. Lower the cutoff to see which distinct ideas disappear.</p>
       <div id="ranked"></div>
       <details>

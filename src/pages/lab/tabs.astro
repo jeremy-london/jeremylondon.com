@@ -102,7 +102,8 @@ const drills=Array.from({length:20},(_,i)=>{
     panel.hidden=false
     slider.max=String(tab.length)
     select(keep?Math.min(slider.valueAsNumber-1,tab.length-1):result.peak)
-    status.textContent='Trained on '+(21+examples.length)+' example moves and '+ratings.length+' of your ratings. '+result.steps.filter(s=>s.flags.length).length+' attacks flagged.'
+    const flagged=result.steps.filter(s=>s.flags.length).length
+    status.textContent='Trained on '+(21+examples.length)+' example moves and '+ratings.length+' of your ratings. '+flagged+(flagged===1?' attack':' attacks')+' flagged.'
     report('complete')
    }catch(error){
     panel.hidden=true

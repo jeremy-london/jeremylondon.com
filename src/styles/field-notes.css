@@ -707,7 +707,8 @@ body.site-body {
 }
 
 /* Cross-document transitions keep camera and microphone lifetimes tied to the page. */
-@view-transition { navigation: auto; }
+  .site-main.project { animation: develop .24s ease-out; }
+  @keyframes develop { from { opacity: .65 } }
   ::view-transition-old(root) { animation: launch .48s ease both; }
   ::view-transition-new(root) { animation: aperture .56s cubic-bezier(.24,.78,.15,1) both; }
   @keyframes launch { to {transform:scale(.92);opacity:.25} }

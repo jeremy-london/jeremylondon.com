@@ -18,10 +18,10 @@ const demo=lab.run(lab.data,lab.query,lab.value)
         </div>}
         <label>{lab.dataLabel}<textarea data-examples rows="6" maxlength="4000" spellcheck="false" required>{lab.data}</textarea></label>
         <label>Try an example
-          <select><option value="">Choose a scenario</option>{lab.samples?.map((sample,i)=><option value={sample}>{i+1}. {sample}</option>)}</select>
+          <select id="scenario"><option value="">Choose a scenario</option>{lab.samples?.map((sample,i)=><option value={sample}>{i+1}. {sample}</option>)}</select>
         </label>
         <label>{lab.queryLabel}<textarea rows="2" maxlength="600" required>{lab.query}</textarea></label>
-        <label>{lab.knob}<output for="knob">{lab.value}</output>
+        <label for="knob">{lab.knob}<output for="knob">{lab.value}</output>
           <input id="knob" type="range" min={lab.min} max={lab.max} step={lab.step} value={lab.value}/>
         </label>
         <div class="actions"><button class="ink-button" type="submit" disabled>{lab.action}</button><button class="ink-link" type="reset">Reset example</button></div>
@@ -29,8 +29,10 @@ const demo=lab.run(lab.data,lab.query,lab.value)
       </form>
       <section class="result" aria-label="Output">
         <div class="screen">
-          <div class="readout"><svg width="32" height="24" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><path d="M7 0h2v3h5v2h2v5h-2v2H2v-2H0V5h2V3h5z"/><path fill="#19171c" d="M3 5h10v5H3z"/><path d="M5 6h2v2H5zm4 0h2v2H9z"/></svg><span role="status">Example output</span></div>
+          <span class="announcement" role="status"></span>
+          <div class="readout"><svg width="32" height="24" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><path d="M7 0h2v3h5v2h2v5h-2v2H2v-2H0V5h2V3h5z"/><path fill="#19171c" d="M3 5h10v5H3z"/><path d="M5 6h2v2H5zm4 0h2v2H9z"/></svg><span data-run>Example output</span></div>
           <h2>{demo.headline}</h2>
+          <a href="#scenario" data-edit>Edit inputs</a>
           <p>{demo.detail}</p>
           <ul>{demo.items.map(item=><li><span>{item.label}</span><i style={'--level:'+item.score}></i></li>)}</ul>
         </div>
@@ -51,9 +53,15 @@ const demo=lab.run(lab.data,lab.query,lab.value)
   const form=studio.querySelector('form')!
   const [examples,probe]=form.querySelectorAll('textarea')
   const knob=form.querySelector('input')!
-  const status=studio.querySelector('[role=status]')!
+  const status=studio.querySelector('[data-run]')!
   const message=form.querySelector('[role=alert]')!
   const result=studio.querySelector<HTMLElement>('.screen')!
+  const announcement=studio.querySelector('[role=status]')!
+  studio.querySelector<HTMLAnchorElement>('[data-edit]')!.onclick=event=>{
+    event.preventDefault()
+    presets.focus({preventScroll:true})
+    presets.scrollIntoView({block:'center'})
+  }
   let runs=0
   function display(reset=false, preview?:ReturnType<typeof lab.run>){
     message.textContent=''
@@ -75,7 +83,8 @@ const demo=lab.run(lab.data,lab.query,lab.value)
         row.textContent=line
         return row
       }))
-      status.textContent=reset?'Example output':'Run '+(++runs)+' - '+out.headline
+      status.textContent=reset?'Example output':'Run '+(++runs)
+      announcement.textContent=status.textContent+' - '+out.headline
       if(!reset)progress('complete')
     }catch(error){
       message.textContent=error instanceof Error?error.message:'Check your examples and try again.'
@@ -113,7 +122,10 @@ const demo=lab.run(lab.data,lab.query,lab.value)
   form.oninput=()=>{
     form.querySelector('output')!.value=knob.value
     message.textContent=''
-    status.textContent='Inputs changed - Run again'
+    if(status.textContent!=='Inputs changed - Run again'){
+      status.textContent='Inputs changed - Run again'
+      announcement.textContent=status.textContent
+    }
   }
   form.onsubmit=event=>{
     event.preventDefault()
@@ -157,5 +169,7 @@ ol :global(li){margin-bottom:.5rem;padding-left:.35rem}
 ol :global(li)::marker{font-family:var(--font-mono);color:var(--notebook-blue-ink)}
 aside{margin:2rem 0 1rem;padding:1.4rem 0;border-block:1px dashed var(--notebook-rule);display:flex;gap:1rem}
 aside strong{flex:none;color:var(--notebook-blue-ink)}
-@media(max-width:780px){.bench{grid-template-columns:100%}aside{display:block}}
+.announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-edit]{display:none}
+@media(max-width:780px){[data-edit]{display:inline-flex;align-items:center;min-height:44px;color:#ff975a;text-decoration:underline;text-underline-offset:.25em}.bench{grid-template-columns:100%}aside{display:block}}
 </style>

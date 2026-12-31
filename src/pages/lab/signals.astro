@@ -29,7 +29,7 @@ import {batch,urls,urlScore,flags,archiveCases,addressCases} from '@utils/signal
     </div>
     <div class="controls">
       <label>Trees <select><option>1</option><option>8</option><option selected>64</option></select></label>
-      <label>Review threshold <output>0.60</output><input type="range" min="40" max="90" value="60"/></label>
+      <label for="threshold">Review threshold <output>0.60</output><input type="range" id="threshold" min="40" max="90" value="60"/></label>
     </div>
     <p>Orange bars marked + go to review. Compare minutes 6 and 18. One moved many small files. The other transferred far more data. Try just one tree. Does your queue change?</p>
     <details><summary>How does the forest work?</summary>
@@ -39,7 +39,7 @@ import {batch,urls,urlScore,flags,archiveCases,addressCases} from '@utils/signal
   <section>
     <h2>02 / Sort a phishing queue</h2>
     <p>Here we have labels. The original naïve Bayes classifier learned from 20 fictional phishing examples and 20 ordinary ones. It checks for digits, hyphens and a few words like “urgent”. It never visits an address.</p>
-    <label>Flag at or above <output>50%</output><input type="range" min="0" max="100" value="50"/></label>
+    <label for="flag">Flag at or above <output>50%</output><input type="range" id="flag" min="0" max="100" value="50"/></label>
     <p role="status"></p>
     <ul>
       {urls.map(([url,label])=><li data-score={urlScore(url)} data-truth={label}>

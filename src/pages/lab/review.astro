@@ -39,7 +39,7 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
     <div class="desk">
       <div>
         <label>Example change<select id="scenario">{scenarios.map(([name,...values])=><option value={values.join(',')}>{name}</option>)}<option value="">Custom change</option></select></label>
-        {controls.map(([title,min,max,value])=><label>{title}<output>{value}</output><input type="range" min={min} max={max} value={value}/></label>)}
+        {controls.map(([title,min,max,value],i)=><label for={'review-'+i}>{title}<output>{value}</output><input type="range" id={'review-'+i} min={min} max={max} value={value}/></label>)}
         <div class="buttons"><button data-preset="1,8,2">Small patch</button><button data-preset="24,800,316">Large feature</button></div>
       </div>
       <div class="readout">
@@ -60,7 +60,7 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
   <section>
     <h2>02 / Set a review budget</h2>
     <p>The last {holdout.length} examples stayed out of the neighbor pool. See how many repeat edits the model finds. Try keeping the queue below ten changes. What slips past?</p>
-    <label>Queue if at least this many neighbors had a repeat edit<output>5</output><input type="range" min="1" max="11" value="5"/></label>
+    <label for="votes">Queue if at least this many neighbors had a repeat edit<output>5</output><input type="range" id="votes" min="1" max="11" value="5"/></label>
     <div role="status" class="audit"></div>
     <ol aria-label="Results from oldest to newest">{holdout.map(()=><li></li>)}</ol>
     <p>+ caught　× missed　? false alarm　- correct skip</p>

@@ -231,6 +231,8 @@ const siteName = 'Jeremy London'
         />
       )
     }
+    {/* Snapshot transitions intercept early clicks. Fade the live project instead. */}
+    {!project && <style is:inline>@view-transition { navigation: auto; }</style>}
   </head>
   <body class="site-body">
     {Astro.url.pathname !== "/" && <Navbar />}

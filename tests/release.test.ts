@@ -75,3 +75,24 @@ it('reserves cabins for the home page', () => {
   expect(read('components/alpine-title.astro')).not.toContain('<Cabin')
   expect(read('components/summit.astro')).toContain('<Cabin')
 })
+
+it('associates sliders with their labels when an output comes first', () => {
+  for (const page of [
+    '[experiment]',
+    'energy',
+    'signals',
+    'review',
+    'search',
+    'guitar',
+  ]) {
+    const source = read(`pages/lab/${page}.astro`)
+    for (const [, attrs, body] of source.matchAll(
+      /<label([^>]*)>([\s\S]*?)<\/label>/g,
+    )) {
+      if (!/<output[^>]*>[\s\S]*?<input type="range"/.test(body)) continue
+      const target = attrs.match(/for=(\S+)/)?.[1]
+      expect(target, page).toBeTruthy()
+      expect(body, page).toContain(`id=${target}`)
+    }
+  }
+})

@@ -128,7 +128,7 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
    get('#tally').textContent=titles.map((s,i)=>s+' '+counts[i]).join(' - ')+' - Unmarked '+labels.filter(v=>v<0).length
    train.disabled=counts.some(n=>n<3)
    get('.key').textContent=frames.classList.contains('map')?'Visual neighbors - use arrows to reach overlapping frames':'Select a frame - numbers follow loading order'
-   report.textContent=fit?fit.correct+'/2 held out - ★ test frames. Scores favor '+titles[1]+'. Select a frame to inspect it.':''
+   report.textContent=fit?fit.correct+'/2 held out - ★ test frames. Higher scores mean '+titles[1]+'. Select a frame to inspect it.':train.disabled?'Mark at least three frames on each side.':'Select Train on picks to score the roll.'
    if(fit)report.textContent+=' Frame '+(active+1)+' → '+(fit.scores[active]*100).toFixed(1)+'%.'
    frames.querySelectorAll('button').forEach((button,i)=>{
      const label=titles[labels[i]]??(fit?Math.round(fit.scores[i]*100)+'%':'-')
@@ -284,7 +284,7 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
      }
      if(urls.length<8)throw Error('Too few readable images.')
      editor.hidden=clear.hidden=false
-     status.textContent=!files?'Sample roll ready. Select Train on picks to score the unmarked shots.':urls.length+' frames ready.'+(count===urls.length?'':(' Skipped '+(count-urls.length)+' unsupported, unreadable or oversized files (25 MB limit).'))
+     status.textContent=!files?'Sample roll ready. The two tasks have separate labels.':urls.length+' frames ready.'+(count===urls.length?'':(' Skipped '+(count-urls.length)+' unsupported, unreadable or oversized files (25 MB limit).'))
      paint()
    }catch{
      reset()
