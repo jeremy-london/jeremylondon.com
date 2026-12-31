@@ -57,7 +57,7 @@ details[data-practice] :focus-visible{outline:3px solid var(--notebook-blue-ink)
      progress('start')
      try{
        const guess=practice(card.dataset.practice!,bank.value,query.value)
-       status.textContent='Prediction · '+guess+'. Trained on '+bank.value.split(/\r?\n/).filter(s=>s.trim()).length+' examples.'
+       status.textContent='Prediction - '+guess+'. Trained on '+bank.value.split(/\r?\n/).filter(s=>s.trim()).length+' examples.'
        progress('complete')
      }catch(error){
        status.textContent=error instanceof Error?error.message:'Check your readings.'

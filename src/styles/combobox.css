@@ -225,7 +225,9 @@ body.site-body [data-combobox-toggle] {
 }
 @supports (appearance: base-select) and selector(select::picker(select)) {
   body.site-body .site-main select:not([multiple]):not([size]) {
-    display: inline-flex;
+    /* A local display:block puts the picker icon on a second line. */
+    display: inline-flex !important;
+    flex-flow: row nowrap;
     align-items: center;
     justify-content: space-between;
     white-space: nowrap;

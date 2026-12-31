@@ -67,7 +67,7 @@ const samples = [
   'Basil and bitter almond',
 ]
 ---
-<Layout title="Après · Wine notes | Jeremy London" desc="Describe a glass and find the closest match among 20 fictional tasting notes.">
+<Layout title="Après - Wine notes | Jeremy London" desc="Describe a glass and find the closest match among 20 fictional tasting notes.">
   <article class="cellar">
     <a href="/lab">Model lab</a>
     <div class="flight">
@@ -98,7 +98,7 @@ const samples = [
           <label for="tasting">Your tasting note</label>
           <textarea id="tasting" maxlength="240" rows="3">{samples[0]}</textarea>
           <div class="chips">{samples.slice(0,3).map((sample,i)=><button type="button" data-example={sample}>{['Earthy','Toasty','Floral'][i]}</button>)}</div>
-          <label for="budget">Maximum bottle price · <output id="price">$46</output></label>
+          <label for="budget">Maximum bottle price - <output id="price">$46</output></label>
           <input id="budget" type="range" min="18" max="46" value="46" />
           <button type="submit" disabled>Match my note</button>
         </form>
@@ -124,7 +124,7 @@ const samples = [
       <h2>The flight</h2>
       <p>Cosine similarity ranges from −1 to 1. A higher score means the two descriptions point in a more similar direction. It can be low even for the closest match.</p>
       <ol>
-        {flight.map(([grape,note],i)=><li data-price={menu[i][0]} data-meal={menu[i][1]}><div><small>#{i+1} · ${menu[i][0]}</small><strong>{grape}</strong><p>{note}</p><p>Pair with {menu[i][1].toLowerCase()}.</p></div><output>-</output></li>)}
+        {flight.map(([grape,note],i)=><li data-price={menu[i][0]} data-meal={menu[i][1]}><div><small>#{i+1} - ${menu[i][0]}</small><strong>{grape}</strong><p>{note}</p><p>Pair with {menu[i][1].toLowerCase()}.</p></div><output>-</output></li>)}
       </ol>
     </section>
     <details>
@@ -271,7 +271,7 @@ const samples = [
     if(!winner||!embed)return
     const name=winner.row.querySelector('strong')!.textContent!
     bottle.textContent=name
-    status.textContent='Closest note - '+name+' · '+winner.score.toFixed(3)+' · $'+winner.row.dataset.price+'. Try it with '+winner.row.dataset.meal!.toLowerCase()+'.'
+    status.textContent='Closest note - '+name+' - '+winner.score.toFixed(3)+' - $'+winner.row.dataset.price+'. Try it with '+winner.row.dataset.meal!.toLowerCase()+'.'
     const words=field.value.trim().split(/\s+/)
     let drop=0,key=''
     const encode=embed

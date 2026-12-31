@@ -51,7 +51,7 @@ const examples = [
   ],
 ]
 ---
-<Layout title="Lift dispatch · Text classification | Jeremy London" desc="Teach a model to send guest messages to the right desk. Compare two model sizes in your browser.">
+<Layout title="Lift dispatch - Text classification | Jeremy London" desc="Teach a model to send guest messages to the right desk. Compare two model sizes in your browser.">
   <article class="dispatch">
     <header>
       <a href="/lab">Model lab</a>
@@ -65,7 +65,7 @@ const examples = [
       <h2>01 / Build your inbox</h2>
       <p>Try the starter set or rename both desks and paste your own messages. Use one example per line, 3-100 per desk. The last line of each batch stays out of training so you can check the result.</p>
       <div class="groups">
-        <label>Text model<select data-table><option value="blink">Standard · 8 MB</option><option value="potion">Compact · 2 MB</option></select></label>
+        <label>Text model<select data-table><option value="blink">Standard - 8 MB</option><option value="potion">Compact - 2 MB</option></select></label>
         <label>Training mode<select data-adapt><option value="head">Sort only</option><option value="adapter">Adjust clues too</option></select></label>
       </div>
       <p>Use the same messages with both model sizes. Choose “Adjust clues too” to let the model change how much attention it gives to different clues when choosing a desk.</p>
@@ -165,7 +165,7 @@ const examples = [
     guess.disabled=true
     correct.hidden=true
     batches.forEach(batch=>batch.dispatchEvent(new Event('examples-updated')))
-    batches.forEach((batch,i)=>counts[i].textContent='· '+batch.value.split('\n').filter(s=>s.trim()).length+' lines')
+    batches.forEach((batch,i)=>counts[i].textContent='- '+batch.value.split('\n').filter(s=>s.trim()).length+' lines')
     result.textContent='Train the model first.'
     status.textContent='Ready to train.'
     tests.textContent='Train to see the predictions for the two unseen messages.'
@@ -207,10 +207,10 @@ const examples = [
         const predicted=Number(score(model!,group[group.length-1])>=.5)
         hits+=Number(predicted===i)
         const line=document.createElement('p')
-        line.textContent='“'+groups[i].at(-1)+'” • Expected '+desks[i]+' → '+desks[predicted]+(predicted===i?' ✓':' ✗')
+        line.textContent='“'+groups[i].at(-1)+'” - Expected '+desks[i]+' → '+desks[predicted]+(predicted===i?' ✓':' ✗')
         tests.append(line)
       })
-      status.textContent=(model.weights.length===64?'Compact':'Standard')+(adapt.value==='adapter'?' · adjusted clues':'')+' · Trained on '+(groups[0].length+groups[1].length-2)+' messages. '+hits+' of 2 checks passed.'
+      status.textContent=(model.weights.length===64?'Compact':'Standard')+(adapt.value==='adapter'?' - adjusted clues':'')+' - Trained on '+(groups[0].length+groups[1].length-2)+' messages. '+hits+' of 2 checks passed.'
       guess.disabled=false
       result.textContent='Try a message below.'
     }catch(e){if(session===generation){labProgress('error');status.textContent=error(e)}}
@@ -229,7 +229,7 @@ const examples = [
         for(let j=i*step;j<(i+1)*step;j++)value+=vec[j]*model!.scale[j]
         bar.style.setProperty('--h',Math.min(100,5+Math.abs(value)*400)+'%')
       })
-      result.textContent=names()[winner]+' · '+(100*Math.max(prob,1-prob)).toFixed(1)+'% model score'
+      result.textContent=names()[winner]+' - '+(100*Math.max(prob,1-prob)).toFixed(1)+'% model score'
       correct.hidden=false
       add.forEach((button,i)=>button.textContent=names()[i])
     }catch(e){result.textContent=error(e)}

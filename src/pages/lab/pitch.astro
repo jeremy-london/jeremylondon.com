@@ -3,7 +3,7 @@ import Bench from '@components/audio-bench.astro'
 const tuning=[64,59,55,50,45,40]
 ---
 <Bench title="Pitch tracker" desc="Play one guitar note at a time. Watch the possible finger positions light up, then save your own performance as MIDI.">
-  <small>Standard tuning · frets 0-12 · A4 = 440 Hz</small>
+  <small>Standard tuning - frets 0-12 - A4 = 440 Hz</small>
   <output aria-live="off">Ready</output>
   <p data-reading>Try the silent 110 Hz test before you turn on the microphone.</p>
   <div class="board" aria-hidden="true">
@@ -46,14 +46,14 @@ const tuning=[64,59,55,50,45,40]
  function show(p:ReturnType<typeof detectPitch>){
    const key=p?Math.round(p.midi):-1
    root.querySelector('output')!.textContent=p?note(key):'Listening'
-   find('reading').textContent=p?p.hz.toFixed(1)+' Hz · '+Math.round((p.midi-key)*100)+' cents from the nearest note':'Play one clear note.'
+   find('reading').textContent=p?p.hz.toFixed(1)+' Hz - '+Math.round((p.midi-key)*100)+' cents from the nearest note':'Play one clear note.'
    for(const cell of keys)cell.classList.toggle('lit',Number(cell.dataset.key)===key)
    const places=[64,59,55,50,45,40].flatMap((k,i)=>key>=k&&key<=k+12?['string '+(i+1)+' / fret '+(key-k)]:[])
-   find('positions').textContent=p?places.join(' · ')||'Outside the displayed frets.':'Waiting for a steady pitch.'
+   find('positions').textContent=p?places.join(' - ')||'Outside the displayed frets.':'Waiting for a steady pitch.'
  }
  function history(){
    find('count').textContent=take.notes.length+' notes'
-   find('history').textContent=take.notes.slice(-16).map(n=>note(n.key)).join(' · ')
+   find('history').textContent=take.notes.slice(-16).map(n=>note(n.key)).join(' - ')
  }
  function finish(message='Stopped.'){
    generation++
@@ -69,7 +69,7 @@ const tuning=[64,59,55,50,45,40]
  demo.onclick=()=>{
    const hz=Number(root.querySelector<HTMLSelectElement>('[data-frequency]')!.value)
    show(detectPitch(Float32Array.from({length:8192},(_,i)=>.2*Math.sin(2*Math.PI*hz*i/48000)),48000))
-   status.textContent=hz.toFixed(1)+' Hz · This silent test is excluded from MIDI.'
+   status.textContent=hz.toFixed(1)+' Hz - This silent test is excluded from MIDI.'
  }
  start.onclick=async()=>{
    const id=++generation
@@ -84,7 +84,7 @@ const tuning=[64,59,55,50,45,40]
      history()
      const data=new Float32Array(analyser.fftSize)
      const began=performance.now()
-     status.textContent='Recording notes locally · two-minute limit. Stop to save MIDI.'
+     status.textContent='Recording notes locally - two-minute limit. Stop to save MIDI.'
      timer=window.setInterval(()=>{
        const time=performance.now()-began
        if(time>=120000){finish('Two-minute recording complete.');return}

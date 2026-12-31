@@ -7,7 +7,7 @@ export function getStaticPaths(){
 const {lab,group}=Astro.props
 const demo=lab.run(lab.data,lab.query,lab.value)
 ---
-<Layout title={lab.name+' · Model lab | Jeremy London'} desc={lab.title}>
+<Layout title={lab.name+' - Model lab | Jeremy London'} desc={lab.title}>
   <article class="studio" data-experiment={lab.id}>
     <header><h1>{lab.name}<span>.</span></h1><p>{lab.lesson}</p></header>
     <div class="bench">
@@ -35,7 +35,7 @@ const demo=lab.run(lab.data,lab.query,lab.value)
       </section>
     </div>
     <aside><strong>Try this</strong><p>{lab.challenge}</p></aside>
-    <footer>{group} · Runs in this tab. No connected devices or outside services.</footer>
+    <footer>{group} - Runs in this tab. No connected devices or outside services.</footer>
   </article>
 </Layout>
 <script>
@@ -70,7 +70,7 @@ const demo=lab.run(lab.data,lab.query,lab.value)
         row.textContent=line
         return row
       }))
-      status.textContent=reset?'Example output':'Run '+(++runs)+' · '+out.headline
+      status.textContent=reset?'Example output':'Run '+(++runs)+' - '+out.headline
       if(!reset)progress('complete')
     }catch(error){
       message.textContent=error instanceof Error?error.message:'Check your examples and try again.'
@@ -86,7 +86,7 @@ const demo=lab.run(lab.data,lab.query,lab.value)
   form.oninput=()=>{
     form.querySelector('output')!.value=knob.value
     message.textContent=''
-    status.textContent='Inputs changed · Run again'
+    status.textContent='Inputs changed - Run again'
   }
   form.onsubmit=event=>{
     event.preventDefault()

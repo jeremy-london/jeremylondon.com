@@ -2,7 +2,7 @@
 import Layout from '@layouts/Layout.astro'
 import {batch,urls,urlScore,flags} from '@utils/signals'
 ---
-<Layout title="Odd signals · Jeremy London" desc="Explore an isolation forest and a small phishing classifier using fictional data.">
+<Layout title="Odd signals - Jeremy London" desc="Explore an isolation forest and a small phishing classifier using fictional data.">
 <article class="signals">
   <a href="/lab">Model lab</a>
   <h1>Odd signals<span>.</span></h1>
@@ -32,7 +32,7 @@ import {batch,urls,urlScore,flags} from '@utils/signals'
     <p role="status"></p>
     <ul>
       {urls.map(([url,label])=><li data-score={urlScore(url)} data-truth={label}>
-        <div><code>{url}</code><small>{flags(url).map((f,i)=>f?['Hyphen','Digits','Keyword'][i]:'').filter(Boolean).join(' · ')||'No matching features'}</small></div>
+        <div><code>{url}</code><small>{flags(url).map((f,i)=>f?['Hyphen','Digits','Keyword'][i]:'').filter(Boolean).join(' - ')||'No matching features'}</small></div>
         <b>{(urlScore(url)*100).toFixed(1)}%</b><strong></strong>
       </li>)}
     </ul>
@@ -91,7 +91,7 @@ import {batch,urls,urlScore,flags} from '@utils/signals'
      b.tabIndex=i===selected?0:-1
    })
    const [files,mb]=batch[selected]
-   queue.textContent='Minute '+(selected+1)+' · '+files+' files · '+mb+' MB · Score '+scores[selected].toFixed(3)+' / '+n+' of 32 sent to review'
+   queue.textContent='Minute '+(selected+1)+' - '+files+' files - '+mb+' MB - Score '+scores[selected].toFixed(3)+' / '+n+' of 32 sent to review'
  }
  function fit(){scores=batch.map(forest(Number(trees.value)));render()}
  trees.onchange=fit
@@ -118,7 +118,7 @@ import {batch,urls,urlScore,flags} from '@utils/signals'
      if(!truth&&flag)extra++
      row.querySelector('strong')!.textContent=truth?(flag?'Caught':'Missed'):(flag?'False alarm':'Correct pass')
    })
-   review.textContent=misses+' missed phishing examples · '+extra+' false alarms'
+   review.textContent=misses+' missed phishing examples - '+extra+' false alarms'
  }
  cutoff.oninput=classify
  fit()

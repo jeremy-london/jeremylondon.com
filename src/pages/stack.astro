@@ -12,12 +12,12 @@ const layers=[
 ]
 ---
 <Layout title="How I built this site | Jeremy London" desc="Inside the site, from static Astro pages to neural networks running in your browser.">
-  <AlpineTitle title="Site stack" />
+  <AlpineTitle scene="stack" title="Site stack" />
   <article class="stack">
     <section>
       <div>
         <h2>Where does the<br/>model run<span>?</span></h2>
-        <p>On the same device you’re reading this on. I wanted to make my site a place where you could take a model apart, train it and see where it breaks.</p>
+        <p>Right here in your browser. I wanted you to be able to mess with the training data, make a perfectly good model worse and figure out why.</p>
         <p>The neural playground tries WebGPU first, then WebAssembly on the CPU. You can also choose plain JavaScript.</p>
       </div>
       <aside>
@@ -43,7 +43,8 @@ const layers=[
 </Layout>
 <style>
 .stack{max-width:80rem;margin:auto;padding:1rem 6vw 4rem}
-.stack section{display:grid;grid-template-columns:1fr 1fr;gap:5vw;padding-block:clamp(2rem,5vw,5rem);border-bottom:1px solid var(--notebook-rule)}
+.stack section{display:grid;grid-template-columns:1fr 1fr;gap:5vw;padding-block:clamp(2rem,5vw,5rem)}
+.stack section + section{border-top:1px solid var(--notebook-rule)}
 h2{font:400 clamp(2.5rem,5.25vw,5.7rem)/1.04 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.028em;transform:skew(-5deg);transform-origin:top left;align-self:start}
 h2 span{color:var(--orange)}
 h3{font-weight:700;font-size:clamp(1.25rem,2vw,1.8rem);letter-spacing:-.04em}

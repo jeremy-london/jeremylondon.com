@@ -89,7 +89,7 @@ export function mountRange() {
           ? `${index + 1} of ${articles.length} matches`
           : ''
     label.textContent = link
-      ? [`Post ${number}`, date, matches].filter(Boolean).join(' · ')
+      ? [`Post ${number}`, date, matches].filter(Boolean).join(' - ')
       : '0 posts'
     if (link) feature.href = link.href
     else feature.removeAttribute('href')
@@ -257,7 +257,7 @@ export function mountRange() {
       if (!node || !link) return
       const margin = Math.min(144, canvas.clientWidth / 2)
       canvas.dataset.over = String(stop)
-      peek.textContent = `#${numbers[index]} · ${link.textContent?.trim() ?? ''}`
+      peek.textContent = `#${numbers[index]} - ${link.textContent?.trim() ?? ''}`
       peek.style.left = `${Math.max(margin, Math.min(canvas.clientWidth - margin, node.x))}px`
       peek.style.top = `${node.y - 26}px`
       peek.hidden = false

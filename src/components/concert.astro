@@ -100,7 +100,7 @@ const colors = ['#ff722d','#ffbd4c','#ff94a7','#bd99ff','#62e0e0','#b8ee88']
     lamps[index].classList.add('lit')
     button.dataset.played=''
     const count=gig.querySelectorAll('.lit').length
-    score.value=button.querySelector('strong')!.textContent+' · '+(count===6?'Full house!':count+' / 6 lights')
+    score.value=button.querySelector('strong')!.textContent+' - '+(count===6?'Full house!':count+' / 6 lights')
     button.querySelector('i')!.animate([0,5,-4,3,-2,0].map(y=>({transform:'translateY('+y+'px)'})),{duration:260})
     gig.querySelector('.solo')!.animate([{transform:'translateY(-4px)'},{transform:'translateY(0)'}],{duration:230,easing:'steps(3)'})
     try{

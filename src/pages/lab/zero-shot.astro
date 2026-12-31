@@ -2,7 +2,7 @@
 import Layout from '@layouts/Layout.astro'
 import {packs} from '@utils/decision-labs'
 ---
-<Layout title="First impressions · Zero-shot classification | Jeremy London" desc="Sort requests by describing each topic. Rewrite label descriptions and watch the decision change.">
+<Layout title="First impressions - Zero-shot classification | Jeremy London" desc="Sort requests by describing each topic. Rewrite label descriptions and watch the decision change.">
 <article id="zero">
   <a href="/lab">Model lab</a>
   <h1>First impressions<span>.</span></h1>
@@ -98,7 +98,7 @@ i{transition:left .25s}
        marks[i].style.display='block'
        marks[i].style.left=(score+1)*50+'%'
      })
-     verdict.textContent=(result.winner===null?'Pass · weak match or close tie':'Topic 0'+(result.winner+1)+' wins')+' · lead '+result.margin.toFixed(3)
+     verdict.textContent=(result.winner===null?'Pass - weak match or close tie':'Topic 0'+(result.winner+1)+' wins')+' - lead '+result.margin.toFixed(3)
      status.textContent='Live comparison is on. Edit any description and watch the scores change.'
      if(!done){progress('complete');done=true}
    }catch(error){

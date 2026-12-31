@@ -179,7 +179,7 @@ import {soundBands} from '@utils/sound-learning'
         busy=true
         started=performance.now()
         recording=index
-        report(index===3?'Make a sound now…':'Go! '+names()[index]+' · '+(requested-remaining+1)+' of '+requested)
+        report(index===3?'Make a sound now…':'Go! '+names()[index]+' - '+(requested-remaining+1)+' of '+requested)
         update()
       }
       function finish(){
@@ -193,7 +193,7 @@ import {soundBands} from '@utils/sound-learning'
           const matches=classify(model,features)
           const best=matches[0]
           report((matches[1].distance-best.distance<.09||best.distance>.7?'Uncertain. Closest sound - ':'My guess - ')+names()[best.index])
-          ranks.textContent=matches.map(m=>names()[m.index]+' · distance '+m.distance.toFixed(2)).join('\n')
+          ranks.textContent=matches.map(m=>names()[m.index]+' - distance '+m.distance.toFixed(2)).join('\n')
         }else{
           const validTake=features&&duplicateClass(tracks.map(t=>t.samples),features)===-1
           if(features&&validTake){
@@ -205,7 +205,7 @@ import {soundBands} from '@utils/sound-learning'
           if(validTake)invalidate()
           const feedback=validTake?'Saved. ':features?'Duplicate skipped. ':'Too quiet. Move closer. '
           if(remaining){
-            report(feedback+'Rest until Go! · '+remaining+' left')
+            report(feedback+'Rest until Go! - '+remaining+' left')
             nextTake=window.setTimeout(()=>capture(index),1000)
           }else{
             const message=feedback+accepted+' of '+requested+' saved for '+names()[index]+'.'

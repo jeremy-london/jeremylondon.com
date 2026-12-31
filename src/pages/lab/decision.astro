@@ -2,7 +2,7 @@
 import Layout from '@layouts/Layout.astro'
 import {cases,scenarios} from '@utils/tamev'
 ---
-<Layout title="Decision desk · Jeremy London" desc="See how a model chooses an answer, answers yes or no with Noul, or rates a review.">
+<Layout title="Decision desk - Jeremy London" desc="See how a model chooses an answer, answers yes or no with Noul, or rates a review.">
 <article class="decision">
   <h1>Decision desk<span>.</span></h1>
   <p>Give the model a question and a few possible answers. Try the same question with one detail changed. Does it still pick the same answer?</p>
@@ -121,13 +121,13 @@ ol{list-style:none;padding:0}
    if(!probabilities.length)return
    const mode=cases[active].mode
    const answer=decision(mode,probabilities)
-   status.textContent=typeof answer==='boolean'?(answer?'Yes · true':'No · false'):mode==='score'?answer.toFixed(2)+' / 5':labels[answer]
+   status.textContent=typeof answer==='boolean'?(answer?'Yes - true':'No - false'):mode==='score'?answer.toFixed(2)+' / 5':labels[answer]
    chart.replaceChildren(...labels.map((label,i)=>{
      const row=document.createElement('li')
      const number=document.createElement('b')
      number.textContent=(100*probabilities[i]).toFixed(1)+'%'
      row.style.setProperty('--p',number.textContent)
-     row.append(mode==='score'?(i+1)+' · '+label:label,number)
+     row.append(mode==='score'?(i+1)+' - '+label:label,number)
      return row
    }))
  }

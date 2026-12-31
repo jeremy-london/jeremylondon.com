@@ -400,9 +400,9 @@ export const vocabLabs: Workshop[] = [
       const peak = Math.max(...groups.map((g) => g.length))
       return {
         headline: `${history.length} shared joins`,
-        detail: groups.map((g) => g.map(visible).join(' | ')).join(' · '),
+        detail: groups.map((g) => g.map(visible).join(' | ')).join(' - '),
         items: groups.map((g, i) => ({
-          label: `${lines[i]} · ${g.length} tokens / ${new TextEncoder().encode(lines[i]).length} bytes`,
+          label: `${lines[i]} - ${g.length} tokens / ${new TextEncoder().encode(lines[i]).length} bytes`,
           score: g.length / peak,
         })),
         trace: [
@@ -613,7 +613,7 @@ export const vocabLabs: Workshop[] = [
         text.push(model.words[next])
       }
       return {
-        headline: `10 draws · ${model.words.length} possible tokens`,
+        headline: `10 draws - ${model.words.length} possible tokens`,
         detail: text.join(' '),
         items: model.words
           .map((label, i) => ({ label, score: first.chances[i] }))

@@ -4,7 +4,7 @@ import {learn} from '@utils/energy'
 const model=learn()
 const sliders=[['Target °F',64,74,68],['Outdoor baseline °F',5,50,35],['Standard ¢/kWh',5,40,10],['Peak ¢/kWh',40,90,45]]
 ---
-<Layout title="Warm front · Jeremy London" desc="Learn a cabin’s heating response from simulated hours and compare twelve-hour heating schedules.">
+<Layout title="Warm front - Jeremy London" desc="Learn a cabin’s heating response from simulated hours and compare twelve-hour heating schedules.">
 <article class="heat">
   <a href="/lab">Model lab</a>
   <h1>Warm front<span>.</span></h1>
@@ -85,7 +85,7 @@ const sliders=[['Target °F',64,74,68],['Outdoor baseline °F',5,50,35],['Standa
    const [target,outside,standard,peak]=ranges.map(r=>r.valueAsNumber)
    form.querySelectorAll('output').forEach((o,i)=>o.value=ranges[i].value)
    const {best,base}=plan(target,outside,standard,peak)
-   root.querySelector('[role=status]')!.textContent='Planned '+money(best.cost)+' · Reactive '+money(base.cost)+' · '+(best.penalty>0?'No schedule fits the band. Best total deviation '+best.penalty.toFixed(2)+' °F·h.':'Plan stays within the band at every hour end.')
+   root.querySelector('[role=status]')!.textContent='Planned '+money(best.cost)+' - Reactive '+money(base.cost)+' - '+(best.penalty>0?'No schedule fits the band. Best total deviation '+best.penalty.toFixed(2)+' °F-h.':'Plan stays within the band at every hour end.')
    const max=Math.ceil(Math.max(...best.temps,...base.temps,target+2))+1
    const min=Math.floor(Math.min(...best.temps,...base.temps,target-2))-1
    const y=(v:number)=>18+181*(max-v)/(max-min)

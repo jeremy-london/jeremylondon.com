@@ -100,5 +100,5 @@ export function validationSummary(groups: number[][][], labels: string[]) {
     result.correct === result.total
       ? 'Try a new setting.'
       : `Add more variety to ${labels[weak]}.`
-  return `Held-out check · ${result.correct}/${result.total} correct on the last ${result.total / groups.length} per label. ${tip} Final model uses all examples.`
+  return `Held-out check - ${result.correct}/${result.total} correct on the last ${result.total / groups.length} per label. ${tip} Final model uses all examples.`
 }

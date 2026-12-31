@@ -43,7 +43,7 @@ function median(xs: number[]) {
 function timeline(xs: number[], unit: string) {
   const peak = Math.max(...xs, 0.001)
   return xs.map((x, i) => ({
-    label: `${i + 1} · ${x} ${unit}`,
+    label: `${i + 1} - ${x} ${unit}`,
     score: x / peak,
   }))
 }
@@ -136,7 +136,7 @@ export const homeLabs: Workshop[] = [
       const p = weights[0] / (weights[0] + weights[1])
       return {
         headline:
-          p >= value / 100 ? 'Occupied · keep lights on' : 'Empty · dim lights',
+          p >= value / 100 ? 'Occupied - keep lights on' : 'Empty - dim lights',
         detail: `The model estimates ${(p * 100).toFixed(1)}% occupancy. The simulated light needs ${value}% to stay on.`,
         items: [
           { label: 'Occupied', score: p },
@@ -620,7 +620,7 @@ coffee kitchen`.split('\n'),
       })).sort((a, b) => b.score - a.score)
       const tied = items[0].score === items[1]?.score
       return {
-        headline: tied ? 'Tie · ask first' : `Suggest ${items[0].label}`,
+        headline: tied ? 'Tie - ask first' : `Suggest ${items[0].label}`,
         detail: `Found ${total} transitions after “${now.slice(-depth).join(' ')}”. These are suggestions only.`,
         items: items.slice(0, 8),
         trace: [

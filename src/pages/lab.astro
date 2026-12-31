@@ -7,7 +7,7 @@ import ProjectDirectory from '@components/project-directory.astro'
 ---
 
 <Layout title="Model lab | Jeremy London" desc="Train a model in your browser. Explore tokenizers, AI safety, home automation, photography and sound.">
-  <AlpineTitle title="Model lab" />
+  <AlpineTitle scene="lab" title="Model lab" />
   <Carousel />
   <SkiSchool />
   <ProjectDirectory />
@@ -16,10 +16,10 @@ import ProjectDirectory from '@components/project-directory.astro'
       <h2>First time here?</h2>
       <details class="lab-example" open>
         <summary>What am I teaching it?</summary>
-        <p>Start with two labels, like “mug” and “empty desk.” Take a few pictures of each from different angles. Training connects the patterns in those pictures with your labels. Try a new picture and see which label wins.</p>
+        <p>Grab a mug. Take a few photos of your desk with the mug and a few without it. Label the two sets “mug” and “empty desk.” Train the model, then hold up a different mug. Does it count?</p>
       </details>
       <details class="lab-example"><summary>How can I tell what it learned?</summary>
-        <p>Put the mug on the other side of the desk. If the prediction changes, your model may be using position as a shortcut. Show it both labels on both sides, train again, and repeat the test with a fresh photo.</p>
+        <p>Move the original mug to the other side of the desk. If the prediction changes, your model may be using position as a shortcut. Show it both labels on both sides, train again, and repeat the test with a fresh photo.</p>
       </details>
       <details class="lab-example"><summary>Why does it pick a label when nothing’s there?</summary>
         <p>A classifier can only choose among the labels it knows. Include everyday background noise or an empty frame as a class. Aim for roughly equal numbers of examples per label.</p>

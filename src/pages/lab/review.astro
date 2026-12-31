@@ -25,12 +25,12 @@ const scenarios = [
 ]
 const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines removed',0,2000,40]]
 ---
-<Layout title="Second pass · Jeremy London" desc="Explore change size and review priorities with a nearest-neighbor model trained on numeric summaries from this site’s Git history.">
+<Layout title="Second pass - Jeremy London" desc="Explore change size and review priorities with a nearest-neighbor model trained on numeric summaries from this site’s Git history.">
 <article class="review">
   <a href="/lab">Model lab</a>
   <h1>Second pass<span>.</span></h1>
-  <p>If you only had time for a few extra reviews, which changes would you pick? I pulled the numbers from this site’s Git history to try a simple prediction.</p>
-  <p><strong>The question</strong> is whether the very next commit edits at least one of the same files. A repeat edit might be a correction, a planned follow-up or another blog post. It tells us little about code quality.</p>
+  <p>Which would you read twice, a thousand lines of generated data or a five-line change to a login form? I used this site’s Git history to see how far you can get with the numbers alone.</p>
+  <p>The model guesses whether the next commit touches any of the same files. That could be a bug fix. It could also be me changing my mind about a headline.</p>
   <section>
     <h2>01 / Sketch a change</h2>
     <p>Adjust the size of a proposed commit. Compare a small patch with a larger feature. The model looks for the eleven closest changes among {training.length} earlier examples.</p>
@@ -61,7 +61,7 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
     <label>Queue if at least this many neighbors had a repeat edit<output>5</output><input type="range" min="1" max="11" value="5"/></label>
     <div role="status" class="audit"></div>
     <ol aria-label="Results from oldest to newest">{holdout.map(()=><li></li>)}</ol>
-    <p>+ caught　× missed　? false alarm　· correct skip</p>
+    <p>+ caught　× missed　? false alarm　- correct skip</p>
     <p>Each square represents one commit in chronological order. Compare mistakes with a baseline that never queues anything. A model can make fewer mistakes overall while still missing changes you care about.</p>
     <details>
       <summary>Where did the labels come from?</summary>
@@ -91,7 +91,7 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
   button,summary,input{cursor:pointer}
   output{float:right;padding-inline:.5rem}
   input{display:block;width:100%;height:44px;accent-color:var(--notebook-blue)}
-  #scenario{display:block;width:100%;min-width:0;margin:.45rem 0 1rem}
+  #scenario{width:100%;min-width:0;margin:.45rem 0 1rem}
   .desk>div{min-width:0}
   .buttons{display:flex;flex-wrap:wrap;gap:.5rem}
   button,summary{min-height:44px}
@@ -125,11 +125,11 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
       return row
     }))
     const {results,flagged,hits,misses,falseAlarms}=analysis(cut)
-    audit.textContent=flagged+' queued · '+hits+' of '+(hits+misses)+' repeat edits caught · '+misses+' missed · '+falseAlarms+' false alarms. '+(misses+falseAlarms)+' mistakes vs. '+(hits+misses)+' for always skipping.'
+    audit.textContent=flagged+' queued - '+hits+' of '+(hits+misses)+' repeat edits caught - '+misses+' missed - '+falseAlarms+' false alarms. '+(misses+falseAlarms)+' mistakes vs. '+(hits+misses)+' for always skipping.'
     root.querySelectorAll('li').forEach((square,i)=>{
       const {votes,truth,flag}=results[i]
       square.toggleAttribute('data-flag',flag)
-      square.textContent=flag?(truth?'+':'?'):(truth?'×':'·')
+      square.textContent=flag?(truth?'+':'?'):(truth?'×':'-')
       square.title='Change '+(i+1)+', '+votes+' votes, '+(flag?(truth?'caught':'false alarm'):(truth?'missed':'correct skip'))
       square.setAttribute('aria-label',square.title)
     })

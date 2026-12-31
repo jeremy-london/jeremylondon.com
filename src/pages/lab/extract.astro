@@ -1,13 +1,13 @@
 ---
 import Layout from '@layouts/Layout.astro'
-const example = `Planning notes · 2026-12-30
+const example = `Planning notes - 2026-12-30
 TODO: Review the model evaluation
 - [ ] Check the data contract
 Reference: https://example.com/evals
 Owner: team@example.com`
 const tasks=['Pack snowboard boots','Check the amp cables','Label the film scans','Review contact sheets','Tune the guitar','Test the hallway sensor','Compare model output','Print the trail map','Clean the camera lens','Sort the wine notes','Replace the broken string','Update the forecast','Reserve a rehearsal room','Check battery levels','Export the sample set','Count false alarms','Review the release checklist','Back up the photo library','Check the sound levels']
 const notes=[example,...tasks.map((task,i)=>[
-  task+' · 2026-11-'+String(i+1).padStart(2,'0'),
+  task+' - 2026-11-'+String(i+1).padStart(2,'0'),
   (i%2?'TODO: ':'- [ ] ')+task,
   ...(i%3?['Reference: https://example.com/notes/'+(i+1)]:[]),
   ...(i%4?['Owner: '+['team','studio','home'][i%3]+'@example.com']:[])
@@ -21,7 +21,7 @@ const notes=[example,...tasks.map((task,i)=>[
       <p>Turn notes into structured JSON using explicit patterns for links, email addresses, ISO dates and open tasks. The text stays in this browser.</p>
     </header>
     <section class="extractor" data-extractor>
-      <label>Try a note <select style="display:block;margin:.5rem 0 1rem">{notes.map(note=><option value={note}>{note.split(' · ')[0]}</option>)}</select></label>
+      <label>Try a note <select style="margin:.5rem 0 1rem">{notes.map(note=><option value={note}>{note.split(' - ')[0]}</option>)}</select></label>
       <div class="extractor__columns">
         <label>Source text
           <textarea data-extract-input maxlength="20000" rows="10">{example}</textarea>

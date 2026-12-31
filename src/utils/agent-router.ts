@@ -117,11 +117,11 @@ export function fitRouter(lines: string[], embed: (s: string) => Float32Array) {
       const best = bottles
         .map((b) => ({ ...b, value: dot(b.x, vector) }))
         .sort((a, b) => b.value - a.value)[0]
-      result = `${best.name} · ${best.note}. Closest of four fictional notes.`
+      result = `${best.name} - ${best.note}. Closest of four fictional notes.`
     } else if (choice === 1) {
       result = /\bdrop\s*d\b/i.test(query)
-        ? 'Drop D · D2 A2 D3 G3 B3 E4, low to high.'
-        : 'Standard · E2 A2 D3 G3 B3 E4, low to high. Ask for drop D to lower the sixth string.'
+        ? 'Drop D - D2 A2 D3 G3 B3 E4, low to high.'
+        : 'Standard - E2 A2 D3 G3 B3 E4, low to high. Ask for drop D to lower the sixth string.'
     } else if (choice === 2) {
       const match = query.match(/(?:^|\s)([1-9]\d{0,4})\s*px\/s\b/i)
       result = match

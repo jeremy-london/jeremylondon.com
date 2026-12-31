@@ -10,7 +10,7 @@ const chapters = [
     industry: 'Cybersecurity',
     employers: [['Keeper Security', 'https://www.keepersecurity.com/']],
     role: 'Director of Engineering, AI & Threat Analytics',
-    body: 'I built and led a 15-person AI and threat analytics engineering team. We built gateways that controlled how applications called AI models and tested changes before they reached products used by 30 million people.',
+    body: 'I built and led a team of 15 engineers working on AI and threat analytics. We built the gateways that handled model calls and tested changes before they reached products used by 30 million people.',
   },
   {
     industry: 'Machine learning startup',
@@ -35,27 +35,23 @@ const chapters = [
 ---
 
 <Layout title="About Jeremy London" desc="Engineering leadership, AI systems, security and reliability.">
-  <AlpineTitle scene="photo" title="About me" />
+  <AlpineTitle scene="about" title="About me" />
   <div class="about-notebook">
     <header class="about-notebook__intro">
       <div>
-        <p class="print-contact">Jeremy London · jeremy.c.london@gmail.com · jeremylondon.com</p>
+        <p class="print-contact">Jeremy London - jeremy.c.london@gmail.com - jeremylondon.com</p>
         <h2>I’m Jeremy.</h2>
-        <p class="about-notebook__lead">I’m an engineering leader and builder working across AI platforms, distributed systems, security and reliability.</p>
+        <p class="about-notebook__lead">I lead engineering teams. I still like getting my hands on the code, especially when a model does something nobody expected.</p>
         <p>I’ve worked on everything from military communications to software for the factory floor. These days I spend a lot of time thinking about what an AI agent should be allowed to do and how to tell when it gets something wrong.</p>
-        <p>I put a few things I love in <a href="/#village" style="white-space:nowrap;text-decoration:underline;text-underline-offset:.2em">London Village</a>. Follow the snowboard run to find my Ricoh GR III, wine notes and a stage where you can play guitar.</p>
-        <a class="ink-link" href="/contact">Get in touch</a> · <a class="ink-link" href="/stack">How I built this site</a>
+        <p>I snuck a few of my favorite things into <a href="/#village" style="white-space:nowrap;text-decoration:underline;text-underline-offset:.2em">London Village</a>. Follow the snowboard run to find my Ricoh GR III, wine notes and a stage where you can play guitar.</p>
+        <a class="ink-link" href="/contact">Get in touch</a> - <a class="ink-link" href="/stack">How I built this site</a>
       </div>
       <figure class="about-portrait">
         <Image src={jeremyImg} alt="Jeremy London" width={360} height={360} />
       </figure>
     </header>
     <section class="notebook-section" id="experience">
-      <div class="notebook-section__heading"><h2>Experience</h2>
-        <button hidden type="button" id="resume" data-umami-event="resume-print">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6z"/></svg>
-          Print résumé
-        </button></div>
+      <div class="notebook-section__heading"><h2>Experience</h2></div>
       <div class="about-chapters">
         {chapters.map((chapter) => (
           <article>
@@ -72,16 +68,8 @@ const chapters = [
     <Workbench />
   </div>
 </Layout>
-<script>
-  const printButton = document.getElementById('resume')!
-  printButton.hidden = false
-  printButton.addEventListener('click', () => window.print())
-</script>
 <style>
   .print-contact {display:none}
-  #resume:not([hidden]) {display:inline-flex;align-items:center;gap:.6rem;padding:.8rem 1.2rem;background:var(--orange);color:var(--print);border-radius:3rem;font-weight:650;cursor:pointer;transition:transform .2s}
-  #resume:hover {transform:rotate(-3deg)}
-  .notebook-section__heading {flex-wrap:wrap;gap:1rem}
   .about-chapters article:last-child {border-bottom:0;padding-bottom:0}
   .about-chapters .section-note {font-size:.7rem}
   .about-chapters h3 a {display:block;width:fit-content;font-size:clamp(1.4rem,2vw,2rem);line-height:1.12;letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere}
@@ -92,7 +80,7 @@ const chapters = [
   @media print {
     :global(body:has(.about-notebook)), .about-notebook :global(*) {color:black!important;background:white!important;animation:none!important;transform:none!important}
     :global(body:has(.about-notebook) > :not(main)), :global(.trailhead), .about-portrait,
-    .about-notebook__intro :is(h2,a,p:last-of-type), .about-chapters span, #resume:not([hidden]) {display:none}
+    .about-notebook__intro :is(h2,a,p:last-of-type), .about-chapters span {display:none}
     .about-notebook, .about-notebook__intro, .notebook-section, .notebook-section__heading {display:block;padding:0;margin:0;border:0;font-size:10pt}
     .about-notebook__intro > div {font-size:0}
     .about-notebook__intro > div > p:not(.section-note), .about-chapters article > p {font:10pt/1.35 sans-serif;margin:4pt 0;max-width:none}

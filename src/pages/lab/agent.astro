@@ -3,7 +3,7 @@ import Layout from '@layouts/Layout.astro'
 import { tools, examples } from '@utils/agent-router'
 const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter speed for a camera at 500 px/s','Weather tomorrow']
 ---
-<Layout title="Switchboard · Local agent | Jeremy London" desc="Teach a model to pick a tool for each request and ask for more detail when it’s unsure.">
+<Layout title="Switchboard - Local agent | Jeremy London" desc="Teach a model to pick a tool for each request and ask for more detail when it’s unsure.">
 <article class="switchboard">
   <header>
     <a href="/lab">Model lab</a>
@@ -101,7 +101,7 @@ details{margin-top:2rem}
      row.querySelector('output')!.textContent=score?.toFixed(3)??'-'
      row.querySelector('i')!.style.width=Math.max(0,score??0)*100+'%'
    })
-   get('.threshold').textContent=(decision?'Lead '+decision.gap.toFixed(3)+'. ':'')+'Minimum score 0.30 · minimum lead 0.08.'
+   get('.threshold').textContent=(decision?'Lead '+decision.gap.toFixed(3)+'. ':'')+'Minimum score 0.30 - minimum lead 0.08.'
    get('.receipt strong').textContent=decision?name(decision.choice):'Waiting'
    get('.receipt p').textContent=decision?.result??'Train with a request to see the result.'
  }
@@ -137,7 +137,7 @@ details{margin-top:2rem}
      summary.textContent=tests.filter(v=>v.prediction===v.expected).length+' / '+tests.length+' held-out requests routed correctly.'
      get('ul').replaceChildren(...tests.map(v=>{
        const li=document.createElement('li')
-       li.textContent=(v.prediction===v.expected?'✓ ':'Miss · ')+v.query+' → '+name(v.prediction)+(v.prediction!==v.expected?' (expected '+name(v.expected)+')':'')
+       li.textContent=(v.prediction===v.expected?'✓ ':'Miss - ')+v.query+' → '+name(v.prediction)+(v.prediction!==v.expected?' (expected '+name(v.expected)+')':'')
        return li
      }))
      status.textContent='Ready. Edit the request to route it live.'

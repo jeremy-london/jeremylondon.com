@@ -2,7 +2,7 @@
 import Layout from '@layouts/Layout.astro'
 const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
 ---
-<Layout title="First chair · Time series forecasting | Jeremy London" desc="Forecast the next seven days at a mountain resort and test two models on a simulated winter.">
+<Layout title="First chair - Time series forecasting | Jeremy London" desc="Forecast the next seven days at a mountain resort and test two models on a simulated winter.">
   <div class="winter">
     <div class="station">
       <header>
@@ -60,7 +60,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
         <div class="commentary" aria-live="polite" aria-atomic="true">
           <p data-reading></p>
           <div data-score hidden>
-            <p class="tag">Mean absolute error · visitors per day</p>
+            <p class="tag">Mean absolute error - visitors per day</p>
             <div class="metrics">
               <p>Repeat <b class="repeat" data-r></b></p>
               <p>Trend <b class="trend" data-t></b></p>
@@ -116,7 +116,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
   </div>
 </Layout>
 <style>
-  .winter {background:#111011;color:#fff6ee;--sun:#ff893c;--dim:#d1c4b9;border-block:1px solid #3c3130}
+  .winter {background:#111011;color:#fff6ee;--sun:#ff893c;--dim:#d1c4b9}
   .station {margin:auto;max-width:84rem;padding:1.2rem clamp(1.15rem,5vw,5rem) 5rem}
   header {position:relative;padding-bottom:2rem;isolation:isolate}
   .poster {position:absolute;right:0;bottom:5%;width:44%;z-index:-1}
@@ -204,7 +204,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
     const n=Number(history.value)*7
     day.replaceChildren(...Array.from({length:n},(_,i)=>{
       const j=end-1-i
-      return new Option('Week '+(Math.floor(j/7)+1)+' · '+dates[j%7]+' · '+series[j],String(j))
+      return new Option('Week '+(Math.floor(j/7)+1)+' - '+dates[j%7]+' - '+series[j],String(j))
     }))
     day.selectedIndex=1
     loadCount()

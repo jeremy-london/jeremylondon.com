@@ -78,7 +78,7 @@ it('chooses a shorter path even when a cycle and a detour are listed first', () 
   const graph =
     'crop | raw | square\nundo | square | raw\nexport | square | print\ndirect | raw | print'
   expect(run('planner', 'raw > print', 4, graph).trace).toContain(
-    'direct · raw → print',
+    'direct - raw → print',
   )
 })
 it('keeps the budget comparison in whole numbers and accepts free routes', () => {

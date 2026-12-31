@@ -2,7 +2,7 @@
 import Layout from '@layouts/Layout.astro'
 import {records} from '@utils/decision-labs'
 ---
-<Layout title="Black ink · Redaction lab | Jeremy London" desc="Move the threshold on a small logistic classifier and measure the cost of missed contact details and unnecessary redactions.">
+<Layout title="Black ink - Redaction lab | Jeremy London" desc="Move the threshold on a small logistic classifier and measure the cost of missed contact details and unnecessary redactions.">
 <article id="ink">
   <a href="/lab">Model lab</a>
   <h1>Black <span>ink.</span></h1>
@@ -40,7 +40,7 @@ import {records} from '@utils/decision-labs'
   </div>
   <details>
     <summary>Why does a rental number get flagged?</summary>
-    <p>A logistic regression model trains locally on 40 separate fictional messages. It looks for five cues, including the word “my”, contact terms, a question mark and the placeholder [demo]. Here [demo] and •••• stand in for omitted values. The audit labels tell us whether the value represents personal contact information.</p>
+    <p>A logistic regression model trains locally on 40 separate fictional messages. It looks for five cues, including the word “my”, contact terms, a question mark and the placeholder [demo]. Here [demo] and ---- stand in for omitted values. The audit labels tell us whether the value represents personal contact information.</p>
     <p>The rental number and a phone number have identical cues. No cutoff can separate them. Changing the examples or features could help. The fitted scores are uncalibrated, and this tiny batch cannot establish real-world safety.</p>
     <p>Precision measures how many hidden lines actually contained contact details. Recall measures how many contact lines were hidden. The lowest cost button compares all 101 integer cutoffs on this batch, choosing the highest in a tie. Test a chosen cutoff on fresh data before drawing conclusions.</p>
     <p>This is a visual simulation. The page retains every fictional message. Never use this demo to remove real private information.</p>
@@ -92,8 +92,8 @@ li[data-mask] span{background:repeating-linear-gradient(-45deg,#201a19 0 6px,#36
    cut.value=String(limit)
    penalty.value=cost+' pt'
    root.querySelector('strong')!.textContent=result.cost+' points'
-   counts.textContent=result.missed+' missed · '+result.extra+' unnecessary · '+result.hits+' caught'
-   metrics.textContent='Precision '+(result.precision===null?'undefined (none hidden)':Math.round(100*result.precision)+'%')+' · Recall '+Math.round(100*result.recall)+'%'
+   counts.textContent=result.missed+' missed - '+result.extra+' unnecessary - '+result.hits+' caught'
+   metrics.textContent='Precision '+(result.precision===null?'undefined (none hidden)':Math.round(100*result.precision)+'%')+' - Recall '+Math.round(100*result.recall)+'%'
    rows.forEach((row,i)=>{
      const {score,sensitive}=records[i]
      const hide=score>=limit

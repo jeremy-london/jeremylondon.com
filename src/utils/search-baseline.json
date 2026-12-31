@@ -3,114 +3,114 @@
   "cutoff": 0.8,
   "ranked": [
     {
-      "text": "photos.ts · find images with similar lighting",
-      "score": 0.688231
+      "text": "photos.ts - find images with similar lighting",
+      "score": 0.69072
     },
     {
-      "text": "photos.ts · group similar images by color",
-      "score": 0.662703
+      "text": "photos.ts - group similar images by color",
+      "score": 0.673451
     },
     {
-      "text": "photos.ts · group similar images by colour",
-      "score": 0.652039
+      "text": "photos.ts - group similar images by colour",
+      "score": 0.658786
     },
     {
-      "text": "search.ts · retrieve visually similar frames",
-      "score": 0.605892
+      "text": "search.ts - retrieve visually similar frames",
+      "score": 0.608181
     },
     {
-      "text": "index.ts · find near duplicate pictures",
-      "score": 0.542351
+      "text": "index.ts - find near duplicate pictures",
+      "score": 0.546106
     },
     {
-      "text": "gallery.ts · find related photographs",
-      "score": 0.50386
+      "text": "gallery.ts - find related photographs",
+      "score": 0.509805
     },
     {
-      "text": "gallery.ts · group photos by dominant colors",
-      "score": 0.497202
+      "text": "gallery.ts - group photos by dominant colors",
+      "score": 0.500779
     },
     {
-      "text": "photos.ts · resize a preview image",
-      "score": 0.452336
+      "text": "photos.ts - resize a preview image",
+      "score": 0.455478
     },
     {
-      "text": "search.ts · sort matches by similarity",
-      "score": 0.430291
+      "text": "search.ts - sort matches by similarity",
+      "score": 0.435227
     },
     {
-      "text": "photos.ts · compare image embeddings",
-      "score": 0.384694
+      "text": "photos.ts - compare image embeddings",
+      "score": 0.394868
     },
     {
-      "text": "photos.ts · rank photos by composition",
-      "score": 0.379498
+      "text": "photos.ts - rank photos by composition",
+      "score": 0.379979
     },
     {
-      "text": "sound.ts · compare similar audio samples",
-      "score": 0.368032
+      "text": "sound.ts - compare similar audio samples",
+      "score": 0.371777
     },
     {
-      "text": "cache.ts · store recent photo results",
-      "score": 0.350363
+      "text": "cache.ts - store recent photo results",
+      "score": 0.350854
     },
     {
-      "text": "index.ts · remove duplicate images",
-      "score": 0.345821
+      "text": "index.ts - remove duplicate images",
+      "score": 0.350527
     },
     {
-      "text": "camera.ts · capture a single frame",
-      "score": 0.183518
+      "text": "camera.ts - capture a single frame",
+      "score": 0.181695
     },
     {
-      "text": "labels.ts · group notes by language",
-      "score": 0.168977
+      "text": "labels.ts - group notes by language",
+      "score": 0.174428
     },
     {
-      "text": "tokens.ts · count repeated words",
-      "score": 0.128738
+      "text": "tokens.ts - count repeated words",
+      "score": 0.134078
     },
     {
-      "text": "audio.ts · identify duplicate recordings",
-      "score": 0.123027
+      "text": "audio.ts - identify duplicate recordings",
+      "score": 0.12277
     },
     {
-      "text": "network.ts · normalize the input",
-      "score": 0.068909
+      "text": "network.ts - normalize the input",
+      "score": 0.071058
     },
     {
-      "text": "camera.ts · stop the webcam stream",
-      "score": -0.035492
+      "text": "camera.ts - stop the webcam stream",
+      "score": -0.035659
     },
     {
-      "text": "camera.ts · request webcam permission",
-      "score": -0.04911
+      "text": "camera.ts - request webcam permission",
+      "score": -0.048881
     }
   ],
   "kept": [
-    "photos.ts · find images with similar lighting",
-    "search.ts · retrieve visually similar frames",
-    "index.ts · find near duplicate pictures",
-    "gallery.ts · group photos by dominant colors",
-    "photos.ts · resize a preview image",
-    "search.ts · sort matches by similarity",
-    "photos.ts · compare image embeddings",
-    "photos.ts · rank photos by composition",
-    "sound.ts · compare similar audio samples",
-    "cache.ts · store recent photo results",
-    "index.ts · remove duplicate images",
-    "camera.ts · capture a single frame",
-    "labels.ts · group notes by language",
-    "tokens.ts · count repeated words",
-    "audio.ts · identify duplicate recordings",
-    "network.ts · normalize the input",
-    "camera.ts · stop the webcam stream",
-    "camera.ts · request webcam permission"
+    "photos.ts - find images with similar lighting",
+    "search.ts - retrieve visually similar frames",
+    "index.ts - find near duplicate pictures",
+    "gallery.ts - group photos by dominant colors",
+    "photos.ts - resize a preview image",
+    "search.ts - sort matches by similarity",
+    "photos.ts - compare image embeddings",
+    "photos.ts - rank photos by composition",
+    "sound.ts - compare similar audio samples",
+    "cache.ts - store recent photo results",
+    "index.ts - remove duplicate images",
+    "camera.ts - capture a single frame",
+    "labels.ts - group notes by language",
+    "tokens.ts - count repeated words",
+    "audio.ts - identify duplicate recordings",
+    "network.ts - normalize the input",
+    "camera.ts - stop the webcam stream",
+    "camera.ts - request webcam permission"
   ],
   "removed": [
-    "photos.ts · group similar images by color",
-    "photos.ts · group similar images by colour",
-    "gallery.ts · find related photographs"
+    "photos.ts - group similar images by color",
+    "photos.ts - group similar images by colour",
+    "gallery.ts - find related photographs"
   ],
   "semhash": "0.6.1",
   "vicinity": "0.5.0"

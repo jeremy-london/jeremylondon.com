@@ -21,7 +21,7 @@ I take my guitar to the studio.
 I pack my camera for the trip.
 I take my camera to the studio.`
 ---
-<Layout title="Next token · Jeremy London" desc="Train a tiny language model with a single causal attention head in your browser.">
+<Layout title="Next token - Jeremy London" desc="Train a tiny language model with a single causal attention head in your browser.">
   <article class="tokens">
     <a href="/lab">Model lab</a>
     <header>
@@ -57,7 +57,7 @@ I take my camera to the studio.`
           <p>Each row replays the visible text up to that token. Brighter cells carry more weight. Dashes hide future tokens. Pick a row to inspect what the model would predict there.</p>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable attention heatmap">
             <table>
-              <caption>Read across each row · weights sum to 100% before rounding</caption>
+              <caption>Read across each row - weights sum to 100% before rounding</caption>
               <thead></thead>
               <tbody></tbody>
             </table>
@@ -145,7 +145,7 @@ I take my camera to the studio.`
     model=undefined
     plot.hidden=controls.disabled=true
     const tokens=tokenize(notes.value)
-    root.querySelector('#count')!.textContent=tokens.length+' tokens · '+new Set(tokens).size+' distinct'
+    root.querySelector('#count')!.textContent=tokens.length+' tokens - '+new Set(tokens).size+' distinct'
     result.textContent='Press Train model to start.'
     message.textContent=''
   }
@@ -173,10 +173,10 @@ I take my camera to the studio.`
     function inspect(i:number){
       selected=i
       const {attention,chances}=rows[i]
-      bars('#attention',attention.map((p,j)=>({token:(j+1)+' · '+recent[j],p})))
+      bars('#attention',attention.map((p,j)=>({token:(j+1)+' - '+recent[j],p})))
       const ranking=words.map((token,j)=>({token,p:chances[j]})).sort((a,b)=>b.p-a.p)
       bars('#chances',ranking.slice(0,Number(topK.value)))
-      root.querySelector('#inspect')!.textContent='Row '+(i+1)+' · After “'+recent.slice(0,i+1).join(' ')+'” the top choice is “'+ranking[0].token+'” ('+(ranking[0].p*100).toFixed(1)+'%).'
+      root.querySelector('#inspect')!.textContent='Row '+(i+1)+' - After “'+recent.slice(0,i+1).join(' ')+'” the top choice is “'+ranking[0].token+'” ('+(ranking[0].p*100).toFixed(1)+'%).'
       buttons.forEach((button,j)=>{
         button.setAttribute('aria-pressed',String(i===j))
         button.closest('tr')!.classList.toggle('selected',i===j)
@@ -190,7 +190,7 @@ I take my camera to the studio.`
       const th=document.createElement('th')
       th.scope='row'
       const button=document.createElement('button')
-      button.textContent=(i+1)+' · '+recent[i]
+      button.textContent=(i+1)+' - '+recent[i]
       button.onclick=()=>inspect(i)
       button.onkeydown=(e)=>{
         if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return
@@ -244,7 +244,7 @@ I take my camera to the studio.`
       labProgress('start')
       model=fitTokens(notes.value)
       labProgress('complete')
-      result.textContent='80 passes · '+2*model.words.length**2+' parameters · Training loss '+model.initial.toFixed(3)+' → '+model.loss.toFixed(3)+' nats per token.'
+      result.textContent='80 passes - '+2*model.words.length**2+' parameters - Training loss '+model.initial.toFixed(3)+' → '+model.loss.toFixed(3)+' nats per token.'
       controls.disabled=false
       count=0
       seed=prompt.value=tokenize(notes.value).slice(0,3).join(' ')

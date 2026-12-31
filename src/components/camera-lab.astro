@@ -56,7 +56,7 @@
           <button type="button" data-capture-b disabled>Capture B</button>
           <button type="button" data-clear disabled>Clear examples</button>
         </div>
-        <p data-pose-count>A 0 · B 0</p>
+        <p data-pose-count>A 0 - B 0</p>
         <div class="camera-results">
           <div><span>Pose class</span><strong data-pose-result>-</strong></div>
           <div><span>120 ms forecast error</span><strong data-pose-error>-</strong></div>
@@ -257,7 +257,7 @@
       if(calibrate.disabled!==disabled)calibrate.disabled=disabled
       if(lamp.dataset.desk===state)return
       lamp.dataset.desk=state
-      message.textContent={idle:'Waiting for calibration',present:'On · at desk',shifted:'Amber · position changed',away:'Off · no visible pose'}[state]
+      message.textContent={idle:'Waiting for calibration',present:'On - at desk',shifted:'Amber - position changed',away:'Off - no visible pose'}[state]
     }
     calibrate.onclick=()=>{
       const now=performance.now()
@@ -266,7 +266,7 @@
     }
     const clearExamples = () => {
       examples = { A: [], B: [] }
-      count.textContent = 'A 0 · B 0'
+      count.textContent = 'A 0 - B 0'
       poseResult.textContent = '-'
       poseError.textContent = '-'
     }
@@ -383,7 +383,7 @@
     const showCategories = (categories: { displayName?: string; categoryName: string; score: number }[]) => {
       imageResults.replaceChildren(...categories.slice(0, 3).map(category => {
         const li = document.createElement('li')
-        li.textContent = `${category.displayName || category.categoryName} · ${Math.round(category.score * 100)}%`
+        li.textContent = `${category.displayName || category.categoryName} - ${Math.round(category.score * 100)}%`
         return li
       }))
     }
@@ -451,7 +451,7 @@
       if (!features) { status.textContent = 'Move into view before capturing a pose.'; return }
       if (examples[label].length >= 50) { status.textContent = 'This class has 50 examples. Clear examples to start over.'; return }
       examples[label].push(features)
-      count.textContent = `A ${examples.A.length} · B ${examples.B.length}`
+      count.textContent = `A ${examples.A.length} - B ${examples.B.length}`
       clear.disabled = false
       status.textContent = `Captured pose ${label}.`
     }

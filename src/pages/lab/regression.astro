@@ -2,7 +2,7 @@
 import Layout from '@layouts/Layout.astro'
 import {runs,validation} from '@utils/regression'
 ---
-<Layout title="Glide Lab · Regression | Jeremy London" desc="Fit a line or a curve to snowboard runs, test on unseen examples and explore extrapolation.">
+<Layout title="Glide Lab - Regression | Jeremy London" desc="Fit a line or a curve to snowboard runs, test on unseen examples and explore extrapolation.">
   <article class="glide">
     <header>
       <a href="/lab">Model lab</a>
@@ -80,7 +80,7 @@ import {runs,validation} from '@utils/regression'
       <summary>What does training do?</summary>
       <p>The line fits a + bx. The curve adds cx². Both choose coefficients that minimize the sum of squared errors on the training runs. Squaring makes a large miss particularly expensive. A point at an extreme speed also has more leverage over the fit.</p>
       <p>For comparison, mean absolute error (MAE) averages the size of each miss in metres. These {validation.length} validation runs help choose a model. Once you use them to tune it, you’d need fresh runs for a final test.</p>
-      <p>Held-out runs {validation.map(([x,y])=>x+' km/h → '+y+' m').join(' · ')}.</p>
+      <p>Held-out runs {validation.map(([x,y])=>x+' km/h → '+y+' m').join(' - ')}.</p>
       <p>Real snow, slope and technique vary. These invented runs illustrate model behavior and cannot predict safe stopping distances.</p>
     </details>
     <a href="/lab/forecast">Next / Forecast a week</a>
@@ -201,7 +201,7 @@ import {runs,validation} from '@utils/regression'
   function include(i:number,keep:boolean){
     if(keep)excluded.delete(i)
     else excluded.add(i)
-    run.options[i].text=samples[i][0]+' km/h'+(keep?'':' · excluded')
+    run.options[i].text=samples[i][0]+' km/h'+(keep?'':' - excluded')
   }
   toggle.onclick=()=>{
     include(run.selectedIndex,excluded.has(run.selectedIndex))

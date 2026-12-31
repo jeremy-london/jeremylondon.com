@@ -1,7 +1,7 @@
 ---
 import Layout from '@layouts/Layout.astro'
 ---
-<Layout title="Morning rush · Classification | Jeremy London" desc="Train a snowboard rental classifier, change its decision threshold and see how many busy days it catches.">
+<Layout title="Morning rush - Classification | Jeremy London" desc="Train a snowboard rental classifier, change its decision threshold and see how many busy days it catches.">
   <article class="rush">
     <header>
       <a href="/lab">Model lab</a>
@@ -194,7 +194,7 @@ import Layout from '@layouts/Layout.astro'
     preview()
   }
   function refresh(index:number,message=''){
-    row.replaceChildren(...training.map((day,i)=>new Option((i+1)+' · '+day.bookings+' bookings · '+day.snow+' cm · '+(day.rush?'Busy':'Quiet'),String(i))))
+    row.replaceChildren(...training.map((day,i)=>new Option((i+1)+' - '+day.bookings+' bookings - '+day.snow+' cm - '+(day.rush?'Busy':'Quiet'),String(i))))
     row.selectedIndex=Math.min(index,training.length-1)
     remove.disabled=training.length<=20
     add.disabled=training.length>=300

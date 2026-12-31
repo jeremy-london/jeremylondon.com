@@ -1,6 +1,5 @@
 ---
-import Cabin from './cabin.astro'
-interface Props { title: string; scene?: "photo" | "mail" }
+interface Props { title: string; scene: "about" | "stack" | "lab" | "mail" }
 const {title,scene}=Astro.props
 ---
 <header class="trailhead">
@@ -9,34 +8,93 @@ const {title,scene}=Astro.props
   </div>
   <div class="trail-range" aria-hidden="true"></div>
   <div class="trail-sun" aria-hidden="true"></div>
-  {scene ? <div class="souvenir" aria-hidden="true">
-    {scene==='photo' ? (
-      <svg class="snapshot" viewBox="0 0 184 122" fill="#18151d">
-        <g class="print">
-          <path fill="#fff6dd" d="M89 4h75v85H89z"/>
-          <path fill="#6eb9cd" d="M94 9h65v62H94z"/>
-          <circle cx="138" cy="27" r="11" fill="#ffb03a"/>
-          <path d="m94 59 19-33 13 21 12-9 21 19v14H94z" fill="#243757"/>
-          <path d="m100 48 13-22 13 21-11-8-3 4-3-5z" fill="#fff9df"/>
-          <path d="M94 59q26-10 65 3v9H94Z" fill="#ff6927"/>
-          <path stroke="#423538" stroke-width="2" d="m139 81 5-6-1 6 10-6-4 5h7"/>
+  <div class="souvenir" aria-hidden="true">
+    {scene==='about' && (
+      <svg viewBox="0 0 208 126" fill="#1a1622" shape-rendering="crispEdges">
+        <!-- A board propped behind the desk, with two bindings and a mountain sticker. -->
+        <g transform="rotate(13 166 60)">
+          <path d="M154 5h17v4h5v98h-5v5h-17v-5h-5V9h5z"/>
+          <path fill="#66d8d1" d="M155 9h15v4h2v91h-19V13h2z"/>
+          <path d="M153 28l7-9 4 6 4-4 4 7v5h-19z"/>
+          <path fill="#fff6dd" d="M153 40h19v4h-19zm0 43h19v4h-19z"/>
+          {[44,76].map(y=><g transform={'translate(151 '+y+')'}>
+            <path d="M0 0h22v13H0z"/><path fill="#ff7433" d="M4 3h14v6H4z"/>
+          </g>)}
         </g>
-        <g class="camera" shape-rendering="crispEdges">
-          <path fill="none" stroke="#1b1619" stroke-width="4" d="M25 62C-6 67 4 102 38 99"/>
-          <path d="M18 45h9v-6h15v6h12v-3h27v3h27v5h4v50h-4v4H24v-4h-6Z"/>
-          <path fill="#434250" d="M22 50h85v8H22zm0 12h22v33H22z"/>
-          <path fill="#272631" d="M22 64h18v29H22z"/>
-          <path fill="#ff6923" d="M25 50h15v6H25zm-8 16h7v8h-7z"/>
-          <path fill="#fff4db" d="M87 51h14v5H87zM27 44h15v2H27z"/>
-          <circle cx="70" cy="76" r="24" fill="#131117" stroke="#646371" stroke-width="3"/>
-          <circle cx="70" cy="76" r="18" fill="#303540" stroke="#080912" stroke-width="3"/>
-          <circle cx="70" cy="76" r="13" fill="#111625"/>
-          <path fill="#8cdfd5" d="M61 69h7v6h-7zm8 6h3v3h-3z"/>
-          <path fill="#fe8551" d="M76 81h3v3h-3z"/>
+        <path d="M10 102h188v9H10zm11 9h8v10h-8zm158 0h8v10h-8z"/>
+        <path d="M13 103h182v4H13z" fill="#dc8c52"/>
+        <g transform="rotate(-13 46 74)">
+          <path d="M39 10h11v17h-2v40h5v-6h7v13h-3v7h5v5h3v11h-5v5H32v-5h-5V83h5v-9h-3V59h7v6h5V27h-2z"/>
+          <path fill="#ff6625" d="M33 67h5v4h14v-3h4v6h-3v9h5v6h3v6h-5v3H35v-3h-4v-9h5V75h-3z"/>
+          <path fill="#fff4d8" d="M41 67h10v8h-3v5h5v5h-8v6h-7V76h3z"/>
+          <path fill="#eba058" d="M42 13h5v11h-5zm2 14h2v48h-2z"/>
+          {[32,39,46,53,60,78,85].map(y=><path fill="#764632" d={'M41 '+y+'h8v2h-8z'}/>)}
+          <path d="M36 12h4v3h-4zm0 6h4v3h-4zm0 6h4v3h-4z"/>
         </g>
-        <path class="glint" fill="#fff8df" d="m27 13 3 16 12 3-12 3-3 15-3-15-12-3 12-3Z"/>
+        <g class="notes" fill="#ffce55" stroke="#211924" stroke-width="1.5">
+          <path d="M54 19l19-5v17h-8v-6h5v-6l-13 4v12h-8v-6h5z"/>
+        </g>
+        <path d="M72 43h71v4h4v48h6v6H62v-6h6V47h4z"/>
+        <path fill="#a7a7b6" d="M72 47h71v47H72zM66 96h83v3H66z"/>
+        <path d="M75 50h65v41H75z"/>
+        <path fill="#71e9b8" d="M81 57h19v4H81zm6 8h29v3H87zm0 7h14v3H87zm-6 8h8v3h-8z"/>
+        <path fill="#ff8445" d="M104 57h27v4h-27zm1 15h21v3h-21z"/>
+        <path class="cursor" fill="#fff4d8" d="M93 78h5v7h-5z"/>
+        <path d="M116 77h8v-4h12v4h17v25h-37z"/>
+        <path fill="#575260" d="M119 80h31v5h-31z"/>
+        <circle cx="137" cy="90" r="10" stroke="#aba6b7" stroke-width="2"/>
+        <path fill="#82e5df" d="M132 85h5v5h-5zm7 7h2v2h-2z"/>
+        <path class="glint" fill="#fff9df" d="m124 52 3 12 11 3-11 3-3 12-3-12-11-3 11-3Z"/>
+        <path stroke="#231822" stroke-width="3" fill="#fff2db" d="M168 68h17v15h-4v4h-3v12h5v2h-13v-2h5V87h-3v-4h-4z"/>
+        <path fill="#9c2152" d="M170 74h13v7h-4v3h-5v-3h-4z"/>
       </svg>
-    ) : (
+    )}
+    {scene==='stack' && (
+      <svg viewBox="0 0 208 126" fill="#171622" stroke-linejoin="round">
+        {[-1,1].map(sign=><g transform={'translate(104 0) scale('+sign+' 1)'}>
+          {[0,1,2].map(i=><g transform={'translate(0 '+i*16+')'}>
+            <path d="M31 72h29l19-19h18" fill="none" stroke="#151526" stroke-width="6"/>
+            <path class="packet" d="M31 72h29l19-19h18" fill="none" stroke="#6effd0" stroke-width="3"/>
+            <path d="M93 48h10v10H93z"/><path fill="#ff803a" d="M96 51h4v4h-4z"/>
+          </g>)}
+        </g>)}
+        {[0,1,2].map(i=><g transform={'translate(0 '+(85-i*24)+')'}>
+          <g class="layer" style={'--lift:'+(-i*5)+'px'}>
+            <path stroke="#171622" stroke-width="4" d="M45 0l59-23 59 23v10l-59 23-59-23z"/>
+            <path fill="#4b4365" d="M47 1l57 22v7L47 8z"/>
+            <path fill={['#67ded1','#ffbd52','#ff6727'][i]} stroke="#171622" stroke-width="3" d="M45 0l59-23 59 23-59 23z"/>
+            <path fill="#171622" d="M71 0l33-13 33 13-33 13z"/>
+            <path fill="#ffeacb" d="M88 0l16-6 16 6-16 6z"/>
+            {[0,1,2].map(n=><path class="led" fill="#8fffcc" style={'animation-delay:'+(-.35*n-i)+'s'} d={'M'+(113+n*8)+' '+(22-n*3)+'h4v4h-4z'}/>)}
+          </g>
+        </g>)}
+      </svg>
+    )}
+    {scene==='lab' && (
+      <svg viewBox="0 0 208 126" fill="#181523">
+        <!-- Three samples pass through a hidden layer and light up the output. -->
+        {[25,62,99].map(y=>[16,48,80,112].map(z=>
+          <path class="edge" d={`M21 ${y}L82 ${z} 143 62`} stroke="#221c2b" stroke-width="3" fill="none"/>
+        ))}
+        {[25,62,99].map((y,i)=><g transform={'translate(21 '+y+')'}>
+          <path class="input-pulse" style={'animation-delay:'+(-i*2)+'s'} fill={['#ff772d','#88e2d7','#ffcf58'][i]} stroke="#181523" stroke-width="4" d="M-13-13h26v26h-26z"/>
+          <path d={['M-7 6L0-7 7 6z','M-5-5H5V5H-5z','M-7-2h5v-5h4v5h5v4H2v5h-4V2h-5z'][i]}/>
+        </g>)}
+        {[16,48,80,112].map((y,i)=><g transform={'translate(82 '+y+')'}>
+          <circle r="10" fill="#fff4db" stroke="#181523" stroke-width="4"/>
+          <circle r="5" class="neuron" style={'animation-delay:'+(-i*.5)+'s'} fill="#ed5e20"/>
+        </g>)}
+        <g class="bot" shape-rendering="crispEdges">
+          <path d="M158 21h6v17h-6zM135 32h52v6h7v9h7v22h-7v15h-9v6h-48v-6h-8V69h-7V47h7v-9h6z"/>
+          <path fill="#ff7526" d="M138 37h46v6h5v36h-8v6h-40v-6h-7V43h4z"/>
+          <path d="M139 46h45v25h-45z"/>
+          <path class="eyes" fill="#92f6da" d="M146 51h7v13h-7zm23 0h7v13h-7z"/>
+          <path fill="#fff4d2" d="M155 76h12v4h-12z"/>
+          <path class="beacon" d="M155 12h12v12h-12z" stroke="#181523" stroke-width="4" fill="#ffcb52"/>
+        </g>
+      </svg>
+    )}
+    {scene==='mail' && (
       <svg class="airmail" viewBox="0 0 280 145" fill="none">
         <path class="postmark" d="M-10 122Q86 124 126 68C163 15 82 24 96 76Q114 134 236 42" stroke="#fff6df" stroke-dasharray="6 7" stroke-linecap="round" stroke-width="2.5"/>
         <g class="plane" stroke="#231d28" stroke-width="3" stroke-linejoin="round">
@@ -47,22 +105,32 @@ const {title,scene}=Astro.props
         <path class="heart" fill="#ff641b" stroke="#241724" stroke-width="2" d="M53 33h10v5h6v-5h10v5h5v12h-5v5h-5v5h-5v5h-6v-5h-5v-5h-5v-5h-5V38h5z"/>
       </svg>
     )}
-  </div> : <div class="trail-wire" aria-hidden="true"><i><Cabin index={title.length%3}/></i></div>}
+  </div>
 </header>
 
 <style>
 .souvenir{position:absolute;width:min(34%,55vh,32rem);right:7%;bottom:6%;height:86%;display:grid;place-items:center;pointer-events:none}
 .souvenir svg{width:100%;max-height:100%;overflow:visible;filter:drop-shadow(0 6px 0 #20182644)}
-.souvenir .snapshot{width:76%}
-.souvenir g,.glint,.heart{transform-box:fill-box;transform-origin:center}
-.camera{animation:focus 6s ease-in-out infinite}
-.print{animation:develop 6s ease-in-out infinite}
+.souvenir g,.glint,.heart,.eyes,.input-pulse{transform-box:fill-box;transform-origin:center}
+.notes{animation:notes 3s ease-out infinite}
+.cursor,.led{animation:blink 1.2s steps(2) infinite}
+.packet{animation:route 1.8s linear infinite reverse;stroke-dasharray:10 94}
+.layer{animation:lift 4s ease-in-out infinite}
+.bot{animation:float-bot 4s ease-in-out infinite}
+.eyes{animation:wink 4s infinite}
+.beacon,.neuron{animation:activate 2s ease-in-out infinite}
+.input-pulse{animation:input-pulse 6s ease-in-out infinite}
+@keyframes notes{0%{opacity:0;transform:translate(-5px,16px)}20%,70%{opacity:1}100%{opacity:0;transform:translate(15px,-10px) rotate(12deg)}}
+@keyframes blink{50%{opacity:.15}}
+@keyframes lift{50%{transform:translateY(var(--lift))}}
+@keyframes float-bot{50%{transform:translateY(7px)}}
+@keyframes wink{0%,44%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.13)}}
+@keyframes activate{0%,100%{fill:#ff6321}40%,58%{fill:#65ebca}}
+@keyframes input-pulse{0%,26%,100%{transform:scale(1)}12%{transform:scale(1.18)}}
 .glint{animation:spark 6s ease-in-out infinite}
 .plane{animation:glide 5s ease-in-out infinite}
 .heart{animation:send 5s ease-in-out infinite}
 .postmark{animation:route 5s linear infinite}
-@keyframes focus{0%,100%{transform:translateY(4px) rotate(-9deg)}32%,43%{transform:translateY(-4px) rotate(-2deg)}38%{transform:translateY(0) rotate(-4deg)}}
-@keyframes develop{0%,29%,100%{transform:translate(-57px,23px) rotate(-12deg) scale(.54);opacity:0}40%{opacity:1}52%{transform:translate(5px,-4px) rotate(15deg)}64%,87%{transform:translateY(3px) rotate(9deg);opacity:1}}
 @keyframes spark{0%,30%,44%,100%{transform:scale(0)}36%{transform:scale(1.4) rotate(40deg)}}
 @keyframes glide{0%,100%{transform:translate(-8px,6px) rotate(4deg)}50%{transform:translate(9px,-5px) rotate(-6deg)}}
 @keyframes route{to{stroke-dashoffset:-104}}

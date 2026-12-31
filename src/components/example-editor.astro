@@ -14,7 +14,7 @@
  let current:HTMLTextAreaElement
  let draft:string[]=[]
  const getLines=(s:string)=>s.split(/\r?\n/).filter(line=>line.trim())
- const report=()=>{note.textContent=draft.length+' rows · '+draft.join('\n').length+' / '+current.maxLength+' characters'}
+ const report=()=>{note.textContent=draft.length+' rows - '+draft.join('\n').length+' / '+current.maxLength+' characters'}
  function paint(focus?:number,action=0){
    rows.replaceChildren(...draft.map((line,index)=>{
      const row=document.createElement('div')

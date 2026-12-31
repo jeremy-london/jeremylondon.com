@@ -1,7 +1,7 @@
 ---
 import Layout from '@layouts/Layout.astro'
 ---
-<Layout title="Viewfinder · Winter Park | Jeremy London" desc="Frame an illustrated Winter Park and save a local postcard.">
+<Layout title="Viewfinder - Winter Park | Jeremy London" desc="Frame an illustrated Winter Park and save a local postcard.">
   <article class="finder">
     <a href="/#village">London Village</a>
     <h1>Viewfinder<span>.</span></h1>
@@ -159,7 +159,7 @@ import Layout from '@layouts/Layout.astro'
     ink.fillStyle='#171416'
     ink.font='15px monospace'
     ink.textAlign='right'
-    ink.fillText('USGS 3DEP · MAPZEN TERRAIN TILES',1460,976)
+    ink.fillText('USGS 3DEP - MAPZEN TERRAIN TILES',1460,976)
     print.toBlob(blob=>{
       if(!blob){status.textContent='PNG unavailable. Please retry.';return}
       const link=document.createElement('a')
@@ -184,7 +184,7 @@ import Layout from '@layouts/Layout.astro'
       if(image!==peak)return
       controls.disabled=false
       draw()
-      status.textContent='1500 × 1000 px · Rendered locally'
+      status.textContent='1500 × 1000 px - Rendered locally'
     }
     image.onerror=()=>{
       if(image===peak)status.textContent='Couldn’t load the ridge. Change seasons or reload to retry.'

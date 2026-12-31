@@ -76,7 +76,7 @@ import { width, height } from '@utils/orbit-game'
       }
       const turn=(value:string,source:string)=>{
         if(value!=='left'&&value!=='right'&&value!=='up'&&value!=='down')return
-        input.textContent=source+' · '+value
+        input.textContent=source+' - '+value
         queued=value
       }
       play.onclick=()=>{

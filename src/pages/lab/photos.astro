@@ -1,7 +1,7 @@
 ---
 import Layout from '@layouts/Layout.astro'
 ---
-<Layout title="Contact sheet · Photo lab | Jeremy London" desc="Teach a local photo classifier your editing preferences and explore a t-SNE map of a small roll of images.">
+<Layout title="Contact sheet - Photo lab | Jeremy London" desc="Teach a local photo classifier your editing preferences and explore a t-SNE map of a small roll of images.">
 <article id="roll">
   <a href="/lab">Model lab</a>
   <header><h1>Contact sheet<span>.</span></h1>
@@ -125,13 +125,13 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
    get('[data-mark="0"]').textContent=titles[0]
    preview.src=urls[active]
    get('.nav strong').textContent=(active+1)+' / '+urls.length
-   get('#tally').textContent=titles.map((s,i)=>s+' '+counts[i]).join(' · ')+' · Unmarked '+labels.filter(v=>v<0).length
+   get('#tally').textContent=titles.map((s,i)=>s+' '+counts[i]).join(' - ')+' - Unmarked '+labels.filter(v=>v<0).length
    train.disabled=counts.some(n=>n<3)
-   get('.key').textContent=frames.classList.contains('map')?'Visual neighbors · use arrows to reach overlapping frames':'Select a frame · numbers follow loading order'
-   report.textContent=fit?fit.correct+'/2 held out · ★ test frames. Scores favor '+titles[1]+'. Select a frame to inspect it.':''
+   get('.key').textContent=frames.classList.contains('map')?'Visual neighbors - use arrows to reach overlapping frames':'Select a frame - numbers follow loading order'
+   report.textContent=fit?fit.correct+'/2 held out - ★ test frames. Scores favor '+titles[1]+'. Select a frame to inspect it.':''
    if(fit)report.textContent+=' Frame '+(active+1)+' → '+(fit.scores[active]*100).toFixed(1)+'%.'
    frames.querySelectorAll('button').forEach((button,i)=>{
-     const label=titles[labels[i]]??(fit?Math.round(fit.scores[i]*100)+'%':'·')
+     const label=titles[labels[i]]??(fit?Math.round(fit.scores[i]*100)+'%':'-')
      button.querySelector('span')!.textContent=(i+1)+' '+label+(fit?.held.includes(i)?'★':'')
      button.tabIndex=i===active?0:-1
      button.setAttribute('aria-pressed',String(i===active))
@@ -161,7 +161,7 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
    const picks=fit.scores.map((score,i)=>({score,i})).filter(p=>marks[task.selectedIndex][p.i]<0).sort((a,b)=>b.score-a.score).slice(0,3)
    for(const item of picks){
      const button=document.createElement('button')
-     button.textContent='#'+(item.i+1)+' · '+Math.round(item.score*100)+'%'
+     button.textContent='#'+(item.i+1)+' - '+Math.round(item.score*100)+'%'
      button.onclick=()=>{active=item.i;paint()}
      list.append(button)
    }

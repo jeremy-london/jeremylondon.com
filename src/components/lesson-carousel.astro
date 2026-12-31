@@ -136,7 +136,7 @@ const lessons=projects.map(({id,name,group,title,url},i)=>{
     launch.href=tapes[index].href
     launch.dataset.umamiEventProject=tapes[index].dataset.umamiEventProject
     launch.textContent='Start '+tapes[index].querySelector('strong')?.textContent
-    caption.textContent=(index+1)+' / '+tapes.length+' · '+tapes[index].querySelector('strong')?.textContent+' - '+tapes[index].dataset.description
+    caption.textContent=(index+1)+' / '+tapes.length+' - '+tapes[index].querySelector('strong')?.textContent+' - '+tapes[index].dataset.description
   }
   rack.classList.add('ready')
   switches.hidden=false

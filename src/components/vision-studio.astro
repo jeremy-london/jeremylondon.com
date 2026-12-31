@@ -29,7 +29,7 @@ const lessons = [
     <div>
       <h3>01 / Frame your subject</h3>
       <div class="view">
-        <span data-empty>Camera off · No photo selected</span>
+        <span data-empty>Camera off - No photo selected</span>
         <video muted playsinline hidden></video>
         <canvas width="480" height="480" data-photo hidden aria-label="Selected photo cropped to the center"></canvas>
         <span class="brackets" aria-hidden="true"></span>
@@ -218,7 +218,7 @@ const lessons = [
       position.max=String(n)
       position.disabled=n===1
       const index=position.valueAsNumber
-      const description=names[i]+' · '+index+' of '+n
+      const description=names[i]+' - '+index+' of '+n
       find('[data-index]').textContent=index+' of '+n
       position.setAttribute('aria-valuetext',description)
       frame.setAttribute('aria-label',description)
@@ -240,7 +240,7 @@ const lessons = [
         return
       }
       const from=group.value,to=target.value
-      const options=(allowed:(i:number)=>boolean)=>names.flatMap((name,i)=>allowed(i)?[new Option(name+' · '+samples[i].length,String(i))]:[])
+      const options=(allowed:(i:number)=>boolean)=>names.flatMap((name,i)=>allowed(i)?[new Option(name+' - '+samples[i].length,String(i))]:[])
       group.replaceChildren(...options(i=>!!samples[i].length))
       if(from&&samples[Number(from)]?.length)group.value=from
       target.replaceChildren(...options(i=>i!==Number(group.value)&&samples[i].length<limit))
@@ -271,7 +271,7 @@ const lessons = [
       const least=counts.indexOf(Math.min(...counts))
       const largest=Math.max(...counts)
       const tip=largest>2*counts[least]?' Balance the set with more '+names[least]+' examples.':''
-      find('[data-balance]').textContent=largest?counts.reduce((a,b)=>a+b,0)+' saved · Up to 100 per label.'+tip:''
+      find('[data-balance]').textContent=largest?counts.reduce((a,b)=>a+b,0)+' saved - Up to 100 per label.'+tip:''
       train.disabled=busy||samples.some(group=>group.length<2)||!!model
       reset.disabled=busy||!samples.some(group=>group.length)
       browse.disabled=busy||starting
@@ -283,7 +283,7 @@ const lessons = [
         const [capture,files,undo]=row.querySelectorAll('button')
         files.disabled=busy||starting||samples[i].length>=limit
         files.setAttribute('aria-label','Import photos for '+names[i])
-        capture.textContent=(lesson.id==='custom'?'Add':names[i])+' · '+samples[i].length
+        capture.textContent=(lesson.id==='custom'?'Add':names[i])+' - '+samples[i].length
         capture.setAttribute('aria-label','Add to '+names[i]+', '+samples[i].length+' collected')
         capture.disabled=busy||(!live()&&photo.hidden)||samples[i].length>=limit
         undo.disabled=busy||!samples[i].length

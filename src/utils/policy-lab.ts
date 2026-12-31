@@ -395,7 +395,7 @@ Alpine | 20 | 95`,
           ? `Spend ${allowed[0].cost} credits. Bars compare test scores. No request is sent.`
           : 'Shorten the prompt or increase the budget.',
         items: routes.map((r) => ({
-          label: `${r.name} · ${r.cost} credits${r.cost > value ? ' · over' : ''}`,
+          label: `${r.name} - ${r.cost} credits${r.cost > value ? ' - over' : ''}`,
           score: r.score,
         })),
         trace: [
@@ -512,7 +512,7 @@ deliver | 2 | label,pack,publish`,
         headline: `${total} minutes`,
         detail: `Saved ${serial - total} minutes compared with a single worker. Each bar ends when its task finishes.`,
         items: [...finished].map(([name, end]) => ({
-          label: `${name} · ${end - (names.get(name)?.time ?? 0)} to ${end} min`,
+          label: `${name} - ${end - (names.get(name)?.time ?? 0)} to ${end} min`,
           score: end / total,
         })),
         trace: [
@@ -595,7 +595,7 @@ Save | note | notebook`,
         if (path.length >= value) continue
         for (const [tool, input, output] of edges) {
           if (input === state && !paths.has(output))
-            paths.set(output, [...path, `${tool} · ${input} → ${output}`])
+            paths.set(output, [...path, `${tool} - ${input} → ${output}`])
         }
       }
       const plan = paths.get(goal)
@@ -720,7 +720,7 @@ A contact sheet made the best frame easier to find.`,
           kept.map((r) => `[${r.id}] ${r.text}`).join(' ') ||
           'Try a term that appears in the notebook.',
         items: ranked.map((r) => ({
-          label: `Line ${r.id} · ${r.raw.toFixed(2)}`,
+          label: `Line ${r.id} - ${r.raw.toFixed(2)}`,
           score: r.raw / (ranked[0].raw || 1),
         })),
         trace: [

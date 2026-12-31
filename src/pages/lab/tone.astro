@@ -21,7 +21,7 @@ import Bench from '@components/audio-bench.astro'
   <small data-score>One clip gives a starting point. Use two per label to test on separate clips.</small>
   <output aria-live="off">Ready</output>
   <canvas width="600" height="120" aria-label="Scrolling spectrogram, with higher frequencies at the top and recent frames on the right"></canvas>
-  <small>40 Mel bands · brighter means more energy</small>
+  <small>40 Mel bands - brighter means more energy</small>
   <p data-event></p>
   <Practice kind="tone" />
   <Fragment slot="lesson">
@@ -158,7 +158,7 @@ import Bench from '@components/audio-bench.astro'
          output.textContent=guess>=0?name(guess):features?'Unsure':'Quiet'
          run=guess===previous?run+1:1
          previous=guess
-         if(mode.value==='home'&&run===2&&guess>=0)button('event').textContent='Last local preview · '+name(guess)+' · '+new Date().toLocaleTimeString()
+         if(mode.value==='home'&&run===2&&guess>=0)button('event').textContent='Last local preview - '+name(guess)+' - '+new Date().toLocaleTimeString()
        }
      }
      if(index>=0&&elapsed>=10){

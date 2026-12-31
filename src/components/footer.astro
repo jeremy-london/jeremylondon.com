@@ -10,10 +10,10 @@ const links = [
 
 <footer class="site-footer">
   <div class="site-footer__inner">
-    <div><strong>Jeremy London</strong><a class="love" href="https://youtu.be/Bz2-49q6DOI?t=2&mode=theatre" target="_blank" rel="noopener noreferrer" data-umami-event="made-with-love">Built in Denver <span aria-hidden="true">♥</span></a></div>
+    <small>© {new Date().getFullYear()} Jeremy London</small>
+    <a class="love" href="https://youtu.be/Bz2-49q6DOI?t=2&mode=theatre" target="_blank" rel="noopener noreferrer" data-umami-event="made-with-love">Built in Denver <span aria-hidden="true">♥</span></a>
     <nav aria-label="Footer navigation">
       {links.map(({ label, href }) => <a href={href}>{label}{href.startsWith('https://') && <span aria-hidden="true">↗</span>}</a>)}
     </nav>
-    <small>© {new Date().getFullYear()} Jeremy London</small>
   </div>
 </footer>

@@ -22,11 +22,13 @@ it('preserves guitar tab columns inside the vertically resizable editor', () => 
   )
 })
 
-it('shows balanced project destinations without a directory tooltip', () => {
+it('keeps arrow-only project controls accessible with destination previews', () => {
   const bar = read('components/lab-navigation.astro')
   expect(bar).not.toContain('Browse and search all')
-  expect(bar).not.toMatch(/\.previous em\s*\{display:none/)
-  expect(bar).not.toMatch(/\.next em\s*\{display:none/)
+  expect(bar).not.toContain('<em>')
+  expect(bar).toContain('project: ')
+  expect(bar).toContain('<strong>{item.name}</strong>')
+  expect(bar).not.toContain('text-decoration:underline')
 })
 it('keeps the narrow menu chevron independent of text baselines', () => {
   expect(read('components/navbar.astro')).not.toContain('⌄')
@@ -35,7 +37,7 @@ it('keeps the narrow menu chevron independent of text baselines', () => {
   )
 })
 
-it('links all five employers and keeps a printable profile', () => {
+it('links all five employers without a print action', () => {
   const about = read('pages/about.astro')
   for (const name of [
     'Keeper Security',
@@ -47,7 +49,7 @@ it('links all five employers and keeps a printable profile', () => {
     expect(about).toContain(name)
   }
   expect(about).toContain('@media print')
-  expect(about).toContain('window.print()')
+  expect(about).not.toContain('window.print()')
 })
 
 it('keeps the recurring location label in the footer', () => {
@@ -61,4 +63,15 @@ it('keeps the recurring location label in the footer', () => {
     expect(read(`${file}.astro`)).not.toContain('Denver')
   }
   expect(read('components/footer.astro')).toContain('Built in Denver')
+})
+
+it('keeps custom select labels on one line with their icons', () => {
+  expect(read('pages/lab/review.astro')).not.toMatch(
+    /#scenario\s*\{[^}]*display:block/,
+  )
+  expect(read('styles/combobox.css')).toMatch(/display: inline-flex !important/)
+})
+it('reserves cabins for the home page', () => {
+  expect(read('components/alpine-title.astro')).not.toContain('<Cabin')
+  expect(read('components/summit.astro')).toContain('<Cabin')
 })

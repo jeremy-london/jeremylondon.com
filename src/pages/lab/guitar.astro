@@ -3,7 +3,7 @@ import Layout from '@layouts/Layout.astro'
 import LivePattern from '@components/live-pattern.astro'
 const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
 ---
-<Layout title="Six strings · Jeremy London" desc="Pluck a virtual guitar string, move up the neck and see how the waveform changes.">
+<Layout title="Six strings - Jeremy London" desc="Pluck a virtual guitar string, move up the neck and see how the waveform changes.">
   <article class="strings">
     <a class="lab-back" href="/lab">All experiments</a>
     <header>
@@ -18,7 +18,7 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
             <path d="M0 56h480M120 0v112M240 0v112M360 0v112" stroke="#ffdcc944" stroke-dasharray="3 4"/>
             <path data-wave stroke="#ff813d" stroke-width="2" />
           </svg>
-          <figcaption>24 ms of vibration · <span data-cycles></span></figcaption>
+          <figcaption>24 ms of vibration - <span data-cycles></span></figcaption>
         </figure>
       </div>
       <div class="neck" role="group" aria-label="Fretboard. Use arrow keys to move, Enter or Space to play.">
@@ -33,9 +33,9 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
           </div>)}
         </div>
       </div>
-      <small>Thin E at the top · scroll sideways for higher frets</small>
+      <small>Thin E at the top - scroll sideways for higher frets</small>
       <div class="controls">
-        <label>Fret <output data-fret>0 · open</output>
+        <label>Fret <output data-fret>0 - open</output>
           <input type="range" min="0" max="12" value="0" step="1" />
         </label>
         <button data-octave>12th fret</button>
@@ -148,7 +148,7 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
   function redraw(){
     const {fret,hz,name}=pitch()
     for(const [selector,value] of Object.entries({
-      note:name,frequency:hz.toFixed(2)+' Hz',fret:fret?String(fret):'0 · open',cycles:(hz*.024).toFixed(2)+' cycles',
+      note:name,frequency:hz.toFixed(2)+' Hz',fret:fret?String(fret):'0 - open',cycles:(hz*.024).toFixed(2)+' cycles',
     }))root.querySelector('[data-'+selector+']')!.textContent=value
     slider.setAttribute('aria-valuetext',fret?'Fret '+fret:'Open string')
     play.textContent='Pluck '+name
@@ -185,7 +185,7 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
       source=node
       node.start()
       stop.disabled=false
-      status.textContent=name+' · '+hz.toFixed(2)+' Hz. Ready to place on the lead or bass track.'
+      status.textContent=name+' - '+hz.toFixed(2)+' Hz. Ready to place on the lead or bass track.'
       wires[string].querySelector('span')?.animate([0,4,-3,2,-1,0].map(y=>({transform:'translateY('+y+'px)'})),{duration:320})
     }catch{status.textContent='Audio unavailable. You can still explore pitch with the fret slider and waveform.'}
   }

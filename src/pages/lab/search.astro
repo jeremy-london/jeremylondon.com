@@ -2,14 +2,14 @@
 import Layout from '@layouts/Layout.astro'
 import baseline from '@utils/search-baseline.json'
 const samples = [
- ['find similar images', 'photos.ts · group similar images by color\nphotos.ts · group similar images by colour\ncamera.ts · request webcam permission\nphotos.ts · rank photos by composition\nsound.ts · compare similar audio samples\nnetwork.ts · normalize the input\nindex.ts · find near duplicate pictures\ngallery.ts · group photos by dominant colors\nsearch.ts · retrieve visually similar frames\ncamera.ts · stop the webcam stream\naudio.ts · identify duplicate recordings\ntokens.ts · count repeated words\nphotos.ts · compare image embeddings\nphotos.ts · resize a preview image\ncache.ts · store recent photo results\nsearch.ts · sort matches by similarity\nindex.ts · remove duplicate images\ncamera.ts · capture a single frame\nlabels.ts · group notes by language\ngallery.ts · find related photographs\nphotos.ts · find images with similar lighting'],
+ ['find similar images', 'photos.ts - group similar images by color\nphotos.ts - group similar images by colour\ncamera.ts - request webcam permission\nphotos.ts - rank photos by composition\nsound.ts - compare similar audio samples\nnetwork.ts - normalize the input\nindex.ts - find near duplicate pictures\ngallery.ts - group photos by dominant colors\nsearch.ts - retrieve visually similar frames\ncamera.ts - stop the webcam stream\naudio.ts - identify duplicate recordings\ntokens.ts - count repeated words\nphotos.ts - compare image embeddings\nphotos.ts - resize a preview image\ncache.ts - store recent photo results\nsearch.ts - sort matches by similarity\nindex.ts - remove duplicate images\ncamera.ts - capture a single frame\nlabels.ts - group notes by language\ngallery.ts - find related photographs\nphotos.ts - find images with similar lighting'],
  ['quiet electric guitar', 'Clean electric guitar with no effects\nClean electric guitar without effects\nA quiet street in Denver\nHeavy distortion on a guitar\nA soft fingerpicked chord\nA humming amplifier\nSoft clean chords on electric guitar\nQuiet fingerstyle acoustic guitar\nElectric guitar through a fuzz pedal\nGuitar amp humming in an empty room\nA clean Strat with light reverb\nA clean Strat with subtle reverb\nElectric bass played with a pick\nMuted strings and a quiet click\nStreet noise from outside the studio\nLoud electric guitar solo\nSolo piano at low volume\nA gentle electric guitar arpeggio\nAcoustic strings ringing out\nGuitar riff with a delay pedal\nA quiet electric guitar chord'],
 ]
 ---
-<Layout title="Near misses · Jeremy London" desc="Compare two search models and see which results they treat as repeats.">
+<Layout title="Near misses - Jeremy London" desc="Compare two search models and see which results they treat as repeats.">
 <article class="bench">
   <h1>Near misses<span>.</span></h1>
-  <p>I want a search result to earn its place. How many ways can a codebase say the same thing before you stop reading?</p>
+  <p>If the first three hits say the same thing, I’d rather see what came in fourth. Try changing how similar two results have to be before one gets dropped.</p>
   <form>
     <section>
       <h2>01 / Pick a collection</h2>
@@ -28,7 +28,7 @@ const samples = [
       <details>
         <summary>Check against Python</summary>
         <p>I ran the original code notes through the compact model in Python. Try “{baseline.query}” at {baseline.cutoff.toFixed(2)} and compare the results. This list stays fixed when you edit.</p>
-        <ol>{baseline.ranked.map(({text,score})=><li>{score.toFixed(3)} · {text}{baseline.removed.includes(text)?' · removed':''}</li>)}</ol>
+        <ol>{baseline.ranked.map(({text,score})=><li>{score.toFixed(3)} - {text}{baseline.removed.includes(text)?' - removed':''}</li>)}</ol>
       </details>
     </section>
   </form>
@@ -89,7 +89,7 @@ fit.onclick=()=>{
  bar.style.animationDelay=i*25+'ms'
  return bar
  }))
- held.textContent=run.words+' words · Error '+run.loss[0].toFixed(3)+' → '+run.loss[24].toFixed(3)+'. '+(run.similarity===null?'No shared words. Add a term from the last line to the training set.':'Last line similarity to the standard model: '+run.similarity.toFixed(3)+'. Try swapping the final two lines.')
+ held.textContent=run.words+' words - Error '+run.loss[0].toFixed(3)+' → '+run.loss[24].toFixed(3)+'. '+(run.similarity===null?'No shared words. Add a term from the last line to the training set.':'Last line similarity to the standard model: '+run.similarity.toFixed(3)+'. Try swapping the final two lines.')
  progress('complete')
  }catch(error){held.textContent=error instanceof Error?error.message:'Check the collection.';progress('error')}
 }
@@ -114,12 +114,12 @@ function draw(){
  encoders.forEach((embed,i)=>{
    const rows=neighborhood(lines,query.value,embed,Number(slider.value))
    const heading=document.createElement('h3')
-   heading.textContent=(i?'Compact model':'Standard model')+' · '+rows.filter(row=>!row.duplicate).length+' kept'
+   heading.textContent=(i?'Compact model':'Standard model')+' - '+rows.filter(row=>!row.duplicate).length+' kept'
    const list=document.createElement('ol')
    rows.forEach(({score,text,duplicate},i)=>{
      const item=document.createElement('li')
      item.style.setProperty('--score',Math.max(0,score*100)+'%')
-     item.textContent='#'+(i+1)+' · '+score.toFixed(3)+' · '+text+(duplicate?' ↳ overlaps #'+duplicate:'')
+     item.textContent='#'+(i+1)+' - '+score.toFixed(3)+' - '+text+(duplicate?' ↳ overlaps #'+duplicate:'')
      list.append(item)
    })
    ranked.append(heading,list)

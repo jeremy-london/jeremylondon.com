@@ -74,7 +74,7 @@
 .reader-sidebar { display: none; }
 .reader-mobile-toc {
   margin-bottom: 1.6rem;
-  border-block: 1px solid var(--reader-line);
+  border-bottom: 1px solid var(--reader-line);
 }
 .reader-mobile-toc summary {
   display: flex;
@@ -195,7 +195,6 @@
   display: block;
   padding: 1rem 0;
   color: var(--reader-ink);
-  border-bottom: 1px solid var(--reader-line);
 }
 .reader-post-link:hover, .reader-post-link:hover span { color: var(--reader-accent); }
 .reader-related h2 {

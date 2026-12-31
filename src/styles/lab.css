@@ -87,5 +87,4 @@ body.site-body .site-main.project :is(#ink,#zero,#roll) button:not(.frames butto
   body.site-body .site-main :is(.ski-bottom div a,.arcade .launch,.home header a){font-size:.84rem}
   .site-main.project .trail-nav{gap:.45rem;padding-inline:3.5vw}
   .site-main.project .trail-nav a{font-size:.82rem}
-  .site-main.project .trail-nav .previous{padding-inline:.65rem}
 }

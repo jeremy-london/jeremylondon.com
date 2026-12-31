@@ -4,7 +4,7 @@
     <label>Training set
       <select data-dataset>
         <option value="line">Diagonal split</option>
-        <option value="shutter">Ricoh · freeze motion</option>
+        <option value="shutter">Ricoh - freeze motion</option>
         <option value="xor">Crossed quadrants</option>
         <option value="rings">Inner and outer rings</option>
       </select>
@@ -14,10 +14,10 @@
     </label>
     <label>Training engine
       <select data-engine>
-        <option value="auto">Auto · WebGPU first</option>
-        <option value="webgpu">ONNX · WebGPU</option>
-        <option value="wasm">ONNX · CPU (WASM)</option>
-        <option value="js">JavaScript · CPU</option>
+        <option value="auto">Auto - WebGPU first</option>
+        <option value="webgpu">ONNX - WebGPU</option>
+        <option value="wasm">ONNX - CPU (WASM)</option>
+        <option value="js">JavaScript - CPU</option>
       </select>
     </label>
     <div class="training-lab__actions">
@@ -96,7 +96,7 @@
       <legend>Add a labeled sample</legend>
       <div class="training-lab__sample-controls">
         <label>Class
-          <select data-class><option value="0">Orange · 0</option><option value="1">Teal · 1</option></select>
+          <select data-class><option value="0">Orange - 0</option><option value="1">Teal - 1</option></select>
         </label>
         <label>x <input data-sample-x type="number" min="-1" max="1" step=".01" value="0" /></label>
         <label>y <input data-sample-y type="number" min="-1" max="1" step=".01" value="0" /></label>
@@ -121,7 +121,7 @@
         <legend data-current></legend>
         <div class="training-lab__sample-controls">
           <label>Class
-            <select data-edit-label><option value="0">Orange · 0</option><option value="1">Teal · 1</option></select>
+            <select data-edit-label><option value="0">Orange - 0</option><option value="1">Teal - 1</option></select>
           </label>
           <label>x <input data-edit-x type="number" min="-1" max="1" step="any" required /></label>
           <label>y <input data-edit-y type="number" min="-1" max="1" step="any" required /></label>
@@ -294,12 +294,12 @@
       find<HTMLElement>('[data-shutter-value]').textContent = shutterText
       speed.setAttribute('aria-valuetext', speedText)
       shutter.setAttribute('aria-valuetext', shutterText)
-      find<HTMLElement>('[data-shot]').textContent = 'Motion: ' + distance.toFixed(2) + ' px (' + (distance <= 1 ? 'frozen' : 'blurred') + '). ' + (epoch ? 'Model: ' + (probability >= .5 ? 'frozen' : 'blurred') + ' · ' + Math.round(probability * 100) + '% probability of a frozen shot.' : 'Train to compare the prediction.')
+      find<HTMLElement>('[data-shot]').textContent = 'Motion: ' + distance.toFixed(2) + ' px (' + (distance <= 1 ? 'frozen' : 'blurred') + '). ' + (epoch ? 'Model: ' + (probability >= .5 ? 'frozen' : 'blurred') + ' - ' + Math.round(probability * 100) + '% probability of a frozen shot.' : 'Train to compare the prediction.')
     }
     const configureTask = () => {
       camera.hidden = dataset.value !== 'shutter'
-      label.options[0].text = camera.hidden ? 'Orange · 0' : 'Blurred · 0'
-      label.options[1].text = camera.hidden ? 'Teal · 1' : 'Frozen · 1'
+      label.options[0].text = camera.hidden ? 'Orange - 0' : 'Blurred - 0'
+      label.options[1].text = camera.hidden ? 'Teal - 1' : 'Frozen - 1'
       updateShot()
     }
 
@@ -506,7 +506,7 @@
           if(epoch===0) milestone('start')
           const active = trainer.provider
           const fallback = active !== (engine.value === 'auto' ? 'webgpu' : engine.value)
-          const message = (fallback ? 'Fallback active · ' : '') + names[active] + ' · All updates stay on this device.'
+          const message = (fallback ? 'Fallback active - ' : '') + names[active] + ' - All updates stay on this device.'
           if (confirmed !== message) engineStatus.textContent = confirmed = message
         } catch {
           if(token !== generation) return
@@ -554,7 +554,7 @@
         const n=start+i, item=samples[n]
         button.hidden=!item
         button.setAttribute('aria-pressed',String(index===n))
-        if(item)button.textContent='#'+(n+1)+' · '+(item.label?'Teal 1':'Orange 0')+'\nx '+item.x.toFixed(3)+' · y '+item.y.toFixed(3)
+        if(item)button.textContent='#'+(n+1)+' - '+(item.label?'Teal 1':'Orange 0')+'\nx '+item.x.toFixed(3)+' - y '+item.y.toFixed(3)
       })
       probe.max=String(samples.length)
       probe.value=String(selected+1)
