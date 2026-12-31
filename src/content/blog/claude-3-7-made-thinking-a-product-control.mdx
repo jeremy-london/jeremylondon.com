@@ -8,11 +8,11 @@ author: "jeremy-london"
 tags: ["claude", "reasoning", "latency"]
 ---
 
-Claude 3.7 Sonnet made reasoning feel less like a hidden model trait and more like a product control.
+I’d wait an extra ten seconds for help with an intermittent test failure. I’d get annoyed waiting that long to fix a typo.
 
-The important change was not only that the model could be more capable. Anthropic exposed a hybrid path: answer quickly or spend a defined amount of time on extended thinking. Once that choice is visible, the product has to own it.
+Claude 3.7 Sonnet gave developers a choice between a quick answer and an explicit budget for extended thinking.
 
-Extra reasoning should have a reason. A difficult debugging task, a multi-file change, or a high-consequence comparison may justify the delay. A sentence rewrite or known-field extraction usually does not.
+A difficult debugging task, a multi-file change, or a high-consequence comparison may justify the delay. A sentence rewrite or known-field extraction usually does not.
 
 A basic route can be enough to start:
 
@@ -60,4 +60,4 @@ That is more useful than a global "think harder" switch because it records where
 
 Reasoning controls have failure modes too. The model can overwork an easy task, produce a plan larger than the change, or use additional thought to defend a bad assumption. Longer thinking is not a substitute for tests, retrieval quality, policy checks, or approval.
 
-Claude 3.7 made the tradeoff visible. The product now has to decide when carefulness earns its latency, how much budget it gets, and what evidence proves the extra reasoning helped.
+I’d run the same debugging tasks at two budgets and count how often the extra wait turns a failing test green.

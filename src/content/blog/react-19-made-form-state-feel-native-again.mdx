@@ -1,6 +1,6 @@
 ---
-title: "React 19 made form state feel native again"
-excerpt: "React 19 stabilized a set of APIs that made async UI feel less like plumbing and more like application code."
+title: "Who owns the pending state in a React 19 form?"
+excerpt: "How to keep a pending button, a validation error and an optimistic update in sync with the server."
 publishDate: "2024-12-10T13:00:00Z"
 category: "web-engineering"
 draft: false
@@ -8,9 +8,9 @@ author: "jeremy-london"
 tags: ["react", "forms", "frontend"]
 ---
 
-React 19 made form state feel native again.
+After someone submits a form, who owns the pending state?
 
-Forms are a small surface with an outsized amount of state: submission, pending work, validation, permissions, conflicts, optimistic updates, rollback, and reset behavior. Before these APIs, each component tended to rebuild some version of that machinery.
+Before React 19, it was easy to end up wiring together a pending flag, a validation result and a reset handler in every form. The awkward part was keeping them in sync when a submission failed.
 
 ## put the action at the boundary
 
@@ -45,5 +45,3 @@ Validation, permissions, conflicts, and stale data are normal server responses. 
 ## optimism needs a rejection path
 
 `useOptimistic` helps when an interface should respond before the server finishes. It also creates a promise that the rest of the UI has to keep. If the server rejects the action, the design needs to specify what rolls back, what remains editable, and how the user learns what happened.
-
-React 19 did not make forms automatic. It gave the asynchronous parts a shape that fits inside the component model. The result is less state-machine glue around the ordinary states users already expect to see.

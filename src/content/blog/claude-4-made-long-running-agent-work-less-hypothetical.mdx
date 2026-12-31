@@ -8,13 +8,11 @@ author: "jeremy-london"
 tags: ["claude", "coding agents", "review"]
 ---
 
-Claude 4 made long-running agent work feel less hypothetical.
+If Claude 4 can keep working for hours, I want to know what would make it stop after five minutes.
 
-The important consequence was not that every agent should run for hours. It was that sustained work became plausible enough for supervision to need a design. A capable agent can inspect files, revise a plan, run checks, and keep going. It can also accumulate a wrong assumption while looking productive.
+An agent can inspect files, revise its plan and run checks while holding onto a bad assumption from the very first step.
 
-That is a different problem from supervising a chat answer.
-
-A plan for long-running work should create stopping points rather than one giant to-do list:
+I’d put the stopping points directly in the plan.
 
 ~~~text
 inspect failure and identify likely files
@@ -76,5 +74,3 @@ out of scope:
 ~~~
 
 Verification should be selected before edits. The check may be a focused test, Markdown validation, screenshot pass, or permission review depending on the work. Choosing it afterward encourages the agent to search for any green result instead of the right evidence.
-
-Long-running should mean resumable and inspectable, not unsupervised. Claude 4 made that distinction more urgent because the model was capable enough to keep going. The plan is what tells the system where it is allowed to stop.

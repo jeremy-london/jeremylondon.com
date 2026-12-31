@@ -8,7 +8,7 @@ author: "jeremy-london"
 tags: ["tool calling", "agents", "schemas"]
 ---
 
-A model can propose an action. The application decides whether it is valid, authorized, scoped, idempotent, useful, and reviewable.
+A model asks to create a ticket. The first thing I’d check is whose workspace the ticket will land in.
 
 Tool names should express narrow authority. rename_document is easier to reason about than manage_document. delete_generated_artifact is clearer than deleteFile. A narrow schema gives both the model and reviewer less room to improvise.
 
@@ -56,5 +56,3 @@ type ToolResult<T> =
 ~~~
 
 Approval should attach to a concrete action, target, old value, new value, and recovery path. Logs should keep the validated arguments, actor, scope, policy decision, idempotency key, version, result, retries, and approval.
-
-Language proposes. Code constrains. Tools act. Results provide evidence. That is the contract.

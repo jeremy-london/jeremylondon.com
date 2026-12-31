@@ -1,6 +1,6 @@
 ---
 title: "When an AI assistant moves onto the desktop"
-excerpt: "By July 2026, the agent conversation had moved from chat help toward long-running work across apps and files."
+excerpt: "A desktop assistant can see the file and the failed test. It needs permission to change one and rerun the other."
 publishDate: "2026-07-12T11:00:00Z"
 category: "agent-workflows"
 draft: false
@@ -8,11 +8,9 @@ author: "jeremy-london"
 tags: ["chatgpt work", "desktop agents", "workflow"]
 ---
 
-ChatGPT Work makes the chat tab feel like an increasingly narrow container.
+If I have the file open in an editor and the failing test in a terminal, why am I pasting both into ChatGPT Work?
 
-Once an assistant can work across files, browser state, applications, and prior runs, it is no longer just answering beside the task. It is participating in the task. That is useful precisely because the context is close to where the work happens.
-
-It is also where the permission problem becomes real.
+An assistant that can read those windows saves me the copy and paste. Now I need a way to tell it which window I meant, what it can change and when to stop.
 
 A desktop agent needs a structured run, not only a transcript. I want to know the request, the visible context, the allowed resources, proposed actions, approvals, verification, and final evidence. A run object can be paused, inspected, resumed, or handed to another person. A transcript mostly records that something happened.
 
@@ -84,4 +82,4 @@ Task completion alone is too thin a metric for desktop agents. I would watch app
 
 The work is already spread across the desktop: files, browser tabs, terminal output, local servers, screenshots, and half-finished drafts. Keeping the agent trapped in a chat window forces the user to ferry context by hand.
 
-Removing that friction is the easy part. Making the access bounded, the approvals meaningful, the verification independent, and the receipt readable is the product.
+I’d like to be able to close the chat and still see exactly which files changed and how to check the result.

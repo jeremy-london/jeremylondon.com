@@ -8,9 +8,9 @@ author: "jeremy-london"
 tags: ["google", "gemini-1.5", "long-context"]
 ---
 
-[Gemini 1.5 Pro](https://blog.google/innovation-and-ai/products/google-gemini-next-generation-model-february-2024/) made long context feel like a product primitive instead of a footnote.
+With [Gemini 1.5 Pro](https://blog.google/innovation-and-ai/products/google-gemini-next-generation-model-february-2024/), I’d try keeping two versions of a refund policy side by side in the prompt.
 
-That does not mean every request should include every document. Retrieval still decides what is relevant and permitted. The difference is that useful source material does not have to be compressed immediately into a summary that may discard the one clause that matters.
+Retrieval still has to find the right sections and check who can read them. Keeping the full text means a summary can’t accidentally drop the exception that decides the refund.
 
 For a policy comparison, the workflow can stay explicit:
 
@@ -45,5 +45,3 @@ The input manifest is part of the evidence:
 That record shows whether the model saw the right sources and whether the comparison was fair. It also preserves source shape: a policy section, contract clause, and changelog entry are not interchangeable.
 
 A short context window can omit the controlling clause before reasoning begins. A large one can keep the evidence available even when the answer is wrong, which makes the failure easier to inspect.
-
-That was the practical shift. Long context stopped sounding like an experiment and started looking like a system component.

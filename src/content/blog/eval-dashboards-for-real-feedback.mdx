@@ -1,6 +1,6 @@
 ---
 title: "Eval dashboards for real feedback"
-excerpt: "An eval dashboard turns model examples into a clearer view of quality, regressions, latency, and cost."
+excerpt: "Start with the examples that went from passing to failing, even when the average score improved."
 publishDate: "2026-03-10T16:00:00Z"
 category: "advance-deep-learning"
 draft: false
@@ -8,9 +8,9 @@ author: "jeremy-london"
 tags: ["evals", "dashboards", "model quality"]
 ---
 
-An eval dashboard should make it harder to argue from vibes.
+The dashboard says 91.4%. Which cases just started failing?
 
-A top-line score is useful for scanning. It is not enough for deciding whether a change improved the product. A card showing 91.4% should lead quickly to the suite, case count, model and prompt versions, changed slices, and examples that flipped.
+I want to click that number and see the suite, the case count, the model and prompt versions, and the examples whose results changed.
 
 The underlying row needs enough context to debug:
 
@@ -66,5 +66,3 @@ Quality, latency, and cost belong in the same view. A one-point quality gain tha
 Grader disagreement is evidence, not noise. Show grader type and version, rubric version, human overrides, repeated-judge variance for sampled cases, and examples where graders disagree. If reviewers cannot agree on whether a case passed, the expected behavior may need clarification before the prompt needs another revision.
 
 The dashboard is useful when it ends with a next action: open the examples, assign the failure cluster, inspect the route, revise the rubric, or promote the candidate with a watch list.
-
-The point is not to declare that the model is better. It is to show better where, worse where, cheaper for which route, and more brittle under which inputs.

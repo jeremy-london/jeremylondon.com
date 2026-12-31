@@ -1,6 +1,6 @@
 ---
 title: "Figma Dev Mode changed handoff expectations"
-excerpt: "Figma Dev Mode made handoff feel less like a screenshot exchange and more like an inspectable workflow."
+excerpt: "What I’d want to know before turning a Figma frame into a responsive screen."
 publishDate: "2023-07-06T10:00:00Z"
 category: "product-engineering"
 draft: false
@@ -8,9 +8,9 @@ author: "jeremy-london"
 tags: ["figma", "handoff", "product engineering"]
 ---
 
-Figma Dev Mode moved handoff from screenshot exchange toward inspection.
+Before I build a screen from Figma, I want to know what happens to the table when the viewport gets narrower than its first three columns.
 
-A ready frame is not only a finished visual. It should give another person enough context to build: states, responsive behavior, component sources, tokens, copy, loading, errors, and the choices that still need product or engineering judgment.
+Dev Mode lets me inspect the frame. I still need to know which components to reuse, what the loading and error states look like and which decisions are mine to make.
 
 A useful frame can answer:
 
@@ -49,5 +49,3 @@ implementation impact: update component and tests
 Annotations should explain behavior that inspection cannot infer: title wrapping, required fields, confirmation, empty states, validation, breakpoints, permission states, and data-dependent layout.
 
 Engineers still need to bring codebase constraints into the conversation. A production primitive may not support the exact variant. A table may need a different responsive strategy. Those divergences are fine when they are intentional and visible.
-
-The better handoff is an inspectable artifact with enough structure, state, and provenance to build the right thing and notice when it changes.

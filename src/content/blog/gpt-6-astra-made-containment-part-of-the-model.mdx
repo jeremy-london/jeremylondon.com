@@ -1,6 +1,6 @@
 ---
 title: "Setting limits on long-running AI tasks"
-excerpt: "A frontier agent that can run longer and use more tools changes the release question from how smart it is to what keeps its mistakes bounded."
+excerpt: "A plan for catching a coding agent’s mistakes while the changes are still easy to undo."
 publishDate: "2026-09-04T14:00:00Z"
 category: "model-watch"
 draft: false
@@ -8,9 +8,9 @@ author: "jeremy-london"
 tags: ["openai", "gpt-6", "astra", "agents", "ai safety"]
 ---
 
-GPT-6 Astra is easy to describe as a stronger model. The more consequential description is a stronger participant in a workflow.
+Suppose GPT-6 Astra picks the wrong file in the first minute of an hour-long task.
 
-A long-running agent has time to compound a small error. It can select the wrong file, build a plan around that mistake, call tools that reinforce it, and return a polished result that is hard to unwind. Better reasoning does not remove that pattern. It gives the pattern more time and more tools.
+Every later step can look reasonable. The plan fits that file, the tools confirm what’s in it, and the tests may even pass. You still have to undo an hour of work.
 
 I would treat an Astra task as a bounded run:
 
@@ -49,4 +49,4 @@ verification: tests passed, migration not run
 remaining: human review of schema change
 ~~~
 
-Astra may be better at long-running agent work. That makes run design more important. The release question is whether the system can keep unfinished, mis-scoped, or dangerous work from becoming an invisible side effect.
+In this example the tests passed and the migration never ran. I want both facts visible before anyone decides the change is ready.

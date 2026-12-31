@@ -8,7 +8,7 @@ author: "jeremy-london"
 tags: ["model routing", "systems", "latency"]
 ---
 
-Model routing is not a model picker. It is a control plane.
+Before I ask which model would give the best answer, I want to rule out the ones that can’t see the data.
 
 A refund summary, a CI failure, and a high-risk policy check are different product paths. They may need different context, latency, logging, approval, and fallback behavior.
 
@@ -31,5 +31,3 @@ type RouteDecision = {
 When a result is bad, that record helps separate misclassification, policy violation, route failure, and fallback failure.
 
 Fallbacks need human-readable behavior. A cheap route should not retry forever. A high-risk route should not silently degrade into an unsafe one. If the system cannot recover cleanly, it should stop and say what remains.
-
-The useful analogy is a load balancer: inspect the request, apply constraints, record the decision, and move on. Model routing needs the same discipline.

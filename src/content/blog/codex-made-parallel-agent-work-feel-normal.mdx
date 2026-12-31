@@ -8,9 +8,7 @@ author: "jeremy-london"
 tags: ["codex", "software agents", "openai"]
 ---
 
-Codex made parallel agent work feel like a normal engineering move.
-
-The useful change was not merely that a model could write code. Multiple runs could live in separate sandboxes instead of one overloaded thread. The user starts to act less like someone chatting with one assistant and more like someone dispatching bounded jobs.
+Two Codex runs can work in separate sandboxes and still edit the same test. I’d decide who owns the test file before starting either job.
 
 A single thread is a poor container for unrelated work. It accumulates stale context, keeps side quests alive, and forces one stream of supervision. Engineering is already parallel: a test runs while a fix is investigated, documentation moves while a bug is isolated, and a speculative branch can be discarded without damaging the main task.
 
@@ -39,6 +37,4 @@ Parallel work moves the bottleneck to review. That is fine, but the product has 
 
 Overlap can be useful when it is intentional. One run can make the minimal fix while another traces the deeper cause or writes a test. Label the experiment and keep speculative work away from the mainline until it is reviewed.
 
-The merge step is the truth. A local pass can still conflict with another accepted diff, stale a documentation change, or rely on a different dependency state. Final checks belong on the combined result.
-
-Codex made parallel agent work feel normal because it matched software's existing shape: bounded jobs, isolated workspaces, diffs, review, and an integration check.
+Run the final checks after merging. Two changes can pass separately and still disagree about a dependency, a file format or even what the documentation promises.

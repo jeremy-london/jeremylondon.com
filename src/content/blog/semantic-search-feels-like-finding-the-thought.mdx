@@ -8,9 +8,9 @@ author: "jeremy-london"
 tags: ["semantic search", "embeddings", "knowledge systems"]
 ---
 
-Semantic search follows the shape of an idea rather than its exact words. That is the useful part. The production work is everything around the vector.
+A search for “outage” might turn up a report titled “Service interruption.” Should the person who searched be able to read it?
 
-Meaning is not permission. A nearest neighbor should not be visible before access filtering. Keep scope with the retrieval record:
+Check access before showing the result. Here’s the scope I’d store with the retrieval record.
 
 ~~~json
 {
@@ -54,4 +54,4 @@ Evals need relevance and permission cases: paraphrases, old terminology, exact i
 
 Indexes drift when content, permissions, chunking, models, or metadata change. Track reindex reasons and make pending, failed, and old-index traffic visible.
 
-Semantic search can find thought-shaped things. It becomes trustworthy when meaning, scope, freshness, and deletion are first-class behavior.
+A useful test is to revoke access to that report and repeat the same search. Does the title disappear too?

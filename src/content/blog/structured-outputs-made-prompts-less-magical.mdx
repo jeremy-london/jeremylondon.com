@@ -1,6 +1,6 @@
 ---
-title: "Structured Outputs made prompts less magical"
-excerpt: "Structured Outputs moved a common integration problem out of prompt superstition and into schema work."
+title: "How many times do I have to ask for JSON?"
+excerpt: "Structured Outputs can enforce the shape of a response. You still have to check the values."
 publishDate: "2024-08-12T11:00:00Z"
 category: "deep-learning-principals"
 draft: false
@@ -8,7 +8,7 @@ author: "jeremy-london"
 tags: ["structured outputs", "schemas", "openai"]
 ---
 
-Structured Outputs moved a common integration problem from prompt superstition into schema work.
+Somewhere around the second prompt asking a model to fix the JSON from the first prompt, I start wishing I could just hand it a schema.
 
 Before constrained output, teams asked for JSON, added examples, parsed the answer, and repaired the failures with another prompt. It worked often enough to ship and failed often enough to become infrastructure.
 

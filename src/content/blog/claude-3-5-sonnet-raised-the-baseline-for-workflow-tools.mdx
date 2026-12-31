@@ -8,13 +8,11 @@ author: "jeremy-london"
 tags: ["claude", "agents", "workflow"]
 ---
 
-Claude 3.5 Sonnet made weak workflow design easier to see.
+A working preview from Claude 3.5 Sonnet leaves me with the part I care about most. I still have to get that component into the app.
 
-Earlier AI tools could often be useful while still leaving room for a familiar explanation: the model missed the surrounding constraint. That explanation became less satisfying when the model got faster, better at coding and instruction following, and more capable with visual inputs. Anthropic's Artifacts also gave generated work a surface outside the chat transcript.
+Anthropic’s Artifacts gave the component a preview outside the chat. That took care of one step.
 
-That moved the product question.
-
-A model can produce plausible code. Can the tool give that code a project context, a diff, a test path, and a review loop?
+I still want to see the change against the actual project, run its tests and leave a diff someone can review.
 
 ## Output needs a place to live
 
@@ -63,4 +61,4 @@ The baseline moved in a practical way. Capable models made surrounding product c
 - no way to compare attempts
 - no clean handoff from generated output to owned code
 
-Claude 3.5 Sonnet mattered because it reduced the excuse that the model alone was the workflow. Once the model could do more of the work, the tool had to take responsibility for the rest.
+Telling the model to “follow the project conventions” won’t help if the tool never shows it the project.

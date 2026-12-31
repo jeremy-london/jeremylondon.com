@@ -1,6 +1,6 @@
 ---
 title: "Forms deserve the boring states"
-excerpt: "The quality of a form shows up in loading, empty, invalid, and submitted states more than in the first screenshot."
+excerpt: "A few ways to test whether a form protects the work someone has already put into it."
 publishDate: "2025-04-05T10:00:00Z"
 category: "web-engineering"
 draft: false
@@ -8,12 +8,10 @@ author: "jeremy-london"
 tags: ["forms", "frontend", "ux"]
 ---
 
-The empty state is only the opening scene.
+Try editing one field in a saved draft, closing the tab and coming back. Which value do you expect to see?
 
 A real form moves through empty, dirty, invalid, waiting, failed, saved, restored, and permission-blocked states. Those labels do not need to appear in the interface, but the implementation needs to account for them.
 
 Empty should provide enough context to start. Dirty should protect work if the page changes or the tab closes. Invalid should identify the field and the correction. Pending should keep the request alive without allowing the same intent to fire repeatedly. Success should describe what happened, especially if a background job or side effect started.
 
 Recovery exposes the quality of the design. Can a user fix one field without redoing the rest? Can they distinguish a timeout from a successful submission? Can they return to a draft? Can they recover from a partial save?
-
-A form that survives those questions is doing product work. A form that only survives the screenshot is still a mockup.

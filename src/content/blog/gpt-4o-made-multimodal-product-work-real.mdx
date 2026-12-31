@@ -8,9 +8,9 @@ author: "jeremy-london"
 tags: ["gpt-4o", "multimodal", "product"]
 ---
 
-[GPT-4o](https://openai.com/index/hello-gpt-4o/) made text, vision, and audio feel like one product surface rather than a chain of conversions.
+If [GPT-4o](https://openai.com/index/hello-gpt-4o/) points to a broken button, can the next person open the screenshot and see the exact button it meant?
 
-That changes the product contract. The application has to know what was captured, what the model saw, and how a reviewer can locate the evidence later.
+For a screenshot I’d keep the region. For a recording I’d keep the timestamp. Both need a link back to the original capture.
 
 A request can keep those anchors explicit:
 
@@ -29,5 +29,3 @@ A request can keep those anchors explicit:
 If the UI cannot point to the exact crop, timestamp, or text source, the model may have done the perception work while the product lost the evidence.
 
 Multimodal input should be treated as a record rather than a blob. Keep asset IDs, regions, timestamps, model version, and review links next to the result. When a user reports a miss, the system should be able to distinguish "the model did not see it" from "the application dropped the anchor afterward."
-
-That is the practical shift GPT-4o represented. Multimodal stopped being a demo category and became ordinary workflow plumbing.

@@ -1,6 +1,6 @@
 ---
-title: "Figma Dev Mode made components easier to inspect"
-excerpt: "Dev Mode made design-system drift easier to see because the design file became more inspectable by developers."
+title: "Six buttons in Figma, nine in production"
+excerpt: "Comparing a Figma component with its implementation can uncover missing variants, states and accessibility guidance."
 publishDate: "2024-02-07T10:00:00Z"
 category: "design-systems"
 draft: false
@@ -8,11 +8,9 @@ author: "jeremy-london"
 tags: ["figma", "components", "design systems"]
 ---
 
-Dev Mode changed the handoff conversation in a useful way: it made the gap between a component's appearance and its implementation easier to point at.
+The Figma button has six variants. The production button has nine. Where did the other three come from?
 
-That gap is usually quiet. A Figma button has six variants; the production button has nine. The file names one spacing variable; the app uses a different set of values. Nobody has made an obviously bad decision. The system has simply accumulated exceptions.
-
-Inspection turns those exceptions into visible questions.
+Dev Mode makes it easier to compare what the designer picked with what the component actually accepts. The same check works for spacing variables and the values the app renders.
 
 ## The component is the contract
 
@@ -87,4 +85,4 @@ Useful checks are unglamorous:
 - screenshots that differ from component examples
 - accessibility states documented in code but missing from design guidance
 
-Dev Mode did not align the system by itself. It made the mismatches easier to inspect. Accountability starts when the team treats those mismatches as maintenance work instead of as normal handoff noise.
+I’d start with one mismatch and find a screen that uses it. That usually gives the designer and the engineer something specific to decide together.

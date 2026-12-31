@@ -8,9 +8,9 @@ author: "jeremy-london"
 tags: ["anthropic", "openai", "claude-4", "gpt-5", "agents"]
 ---
 
-Claude 4 and GPT-5 pushed agent work into a less glamorous category: maintenance.
+An agent running Claude 4 or GPT-5 gets interrupted halfway through a change. What does the next run need to know?
 
-That is a sign the technology became operational enough to own. A short answer can disappear into a transcript. A long-running agent accumulates state: files inspected, edits made, commands run, checks skipped, assumptions carried, and approvals granted.
+I’d want the list of files it inspected, the edits it made, the commands it ran and the checks it skipped. I’d also want to know which assumptions it made and which actions someone actually approved.
 
 If that state exists only in the conversation, interruption is expensive. The next run reconstructs the work from memory and guesses.
 
@@ -70,5 +70,3 @@ A plausible completion message can conceal a broken repository.
 Approvals need maintenance too. "Allow file edit" is weak when the agent can restructure a directory. The prompt should name the target, show the command or diff, identify the account in use, explain what happens after approval, and describe recovery.
 
 When a model is retired or replaced, treat it like an operational migration: map affected workflows, run local evals, compare cost and latency, inspect changed failure modes, update prompts and tools, review approval copy, and monitor the first production runs.
-
-The model is one dependency in an agent system. The route, prompts, tools, verifier, approvals, run ledger, and cost controls all shape the result. Once agents do real work, keeping that loop healthy becomes part of the product.

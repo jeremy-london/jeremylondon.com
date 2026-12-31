@@ -8,13 +8,13 @@ author: "jeremy-london"
 tags: ["anthropic", "claude-3", "model-watch"]
 ---
 
-Claude 3 made the model picker feel like architecture instead of branding.
+I wouldn’t ask someone trying to summarize a document to choose between Haiku, Sonnet and Opus.
 
-The useful distinction was practical: Haiku for quick and cheap work, Sonnet for a broad default, Opus for harder or more ambiguous tasks. The names mattered less than the fact that the tiers had different operating costs and different jobs.
+With Claude 3, I’d start with Sonnet for everyday work, use Haiku for quick, inexpensive jobs and try Opus on the ambiguous ones.
 
-That makes model selection a product decision. Users experience latency, quality, price, and reliability. A menu with three vague adjectives is theater. A menu whose options change those outcomes needs routing behind it.
+The application can make that choice and explain it in terms people care about, like how long the summary will take and what it will cost.
 
-I would route on task shape rather than one global "best model" setting:
+Here’s how I’d split up the work.
 
 ~~~text
 cheap:
@@ -66,5 +66,3 @@ used: Sonnet
 reason: balanced route for a user-facing summary
 fallback: stronger model if review fails
 ~~~
-
-Claude 3 mattered because its lineup mapped to recognizable work. The durable lesson is to make those tradeoffs explicit and test them against the tasks the product actually serves.

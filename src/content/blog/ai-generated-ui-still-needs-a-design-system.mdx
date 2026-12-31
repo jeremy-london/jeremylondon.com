@@ -1,6 +1,6 @@
 ---
 title: "AI-generated UI still needs a design system"
-excerpt: "AI can generate interface pieces quickly, which makes design-system boundaries more important rather than less."
+excerpt: "Try the page at phone width with a long name, an empty table and a request that fails."
 publishDate: "2026-05-06T09:00:00Z"
 category: "design-systems"
 draft: false
@@ -8,13 +8,11 @@ author: "jeremy-london"
 tags: ["ai ui", "design systems", "quality"]
 ---
 
-The default state is the least interesting thing to inspect in an AI-generated interface.
+Give the dropdown a long label and shrink the window. Is the little arrow still next to the text, or did it wind up on a line of its own?
 
-It will usually look good. The model has enough examples of polished screens to make a convincing screenshot. The harder question is whether the screen still makes sense when the data is missing, the request fails, the name is too long, or the user is not allowed to do the obvious thing.
+I learn more about a generated interface in that minute than I do from the screenshot.
 
-That is where the design system earns its keep.
-
-I want the system to define more than colors and components. It should carry product decisions:
+Here are a few decisions I’d like to make once and reuse:
 
 - tables instead of cards for dense comparison
 - a named object in destructive confirmation
@@ -23,9 +21,9 @@ I want the system to define more than colors and components. It should carry pro
 - a predictable keyboard path
 - product nouns instead of vague copy such as "manage" and "explore"
 
-Those rules give a generator a smaller target. "Make it modern" is an invitation to invent. "Use the existing table, toolbar, dialog, and form patterns; include loading, empty, error, disabled, and permission states" is a constraint the product can review.
+For example, if I ask for a delete dialog, the name of the thing I’m about to delete belongs in the dialog. I shouldn’t have to remember to put that in every prompt.
 
-The states are where I look first:
+Here’s the list I’d keep next to the preview:
 
 ~~~text
 loading
@@ -40,10 +38,6 @@ keyboard focus
 destructive confirmation
 ~~~
 
-A generated screen that handles only the happy path is not a finished screen. It is a screenshot with a missing product.
+Try deleting the last row with the keyboard. Where did focus land? Now make the request fail. Can you tell whether the row is gone?
 
-I also review the interface interactively. Tab through it. Resize it. Fill it with long names. Remove every record. Simulate a failed request. Trigger the dangerous action. Check whether the user can tell what happened and how to recover.
-
-AI is useful here because it can produce a first pass quickly. The design system makes that speed less random, and the review makes the result accountable.
-
-The faster the interface can be generated, the more expensive an unreviewed pattern becomes. Every prompt is a potential fork in the product. Keep the forks inside rules the team can see.
+If I have to refresh the page to find out, I’ve got another state to design.

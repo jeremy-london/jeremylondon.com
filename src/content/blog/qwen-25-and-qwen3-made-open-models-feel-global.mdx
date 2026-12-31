@@ -8,9 +8,9 @@ author: "jeremy-london"
 tags: ["qwen", "alibaba", "open weights"]
 ---
 
-The interesting thing about Qwen 2.5 and Qwen3 was not a single leaderboard result. It was the shape of the release.
+I’d like to run a small classifier locally and send the harder requests to a larger reasoning model. I’d prefer to compare both jobs within one family.
 
-The family covered small models, larger models, coding variants, long-context work, reasoning modes, and multimodal siblings. That is a closer match for production architecture than the idea of one model answering every request. Real systems need a menu.
+Qwen 2.5 and Qwen3 offered enough sizes and variants to make that question worth testing, especially for multilingual applications.
 
 ## a family is an architecture primitive
 
@@ -42,5 +42,3 @@ The useful abstraction is not “this model thinks.” It is “this task gets m
 ## open weights move the evaluation boundary
 
 Open weights bring choice, but they also expose more variables: quantization, serving runtime, context length, prompt format, hardware, and routing. A strong general result does not tell you how the model behaves on your documents, in your latency envelope, or under your deployment constraints.
-
-That is what changed for me in the Qwen releases. The open-model map became broader, more multilingual, and more practical for teams that want to choose where inference happens.

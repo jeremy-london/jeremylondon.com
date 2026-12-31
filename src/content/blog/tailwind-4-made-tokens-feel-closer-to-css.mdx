@@ -1,6 +1,6 @@
 ---
-title: "Tailwind 4 made tokens feel closer to CSS"
-excerpt: "Tailwind v4 puts more token work in CSS, which makes the cleanup feel less like translation and more like editing the real thing."
+title: "Do we need two names for the same color?"
+excerpt: "Two colors can share a hex value today and need to change independently tomorrow."
 publishDate: "2025-01-30T12:00:00Z"
 category: "design-systems"
 draft: false
@@ -8,11 +8,9 @@ author: "jeremy-london"
 tags: ["tailwind", "tokens", "css"]
 ---
 
-Tailwind v4 puts more of the token system in the place where tokens eventually have to work: CSS.
+Two color tokens have the same hex value. Can I safely delete one?
 
-That does not make token maintenance automatic. It does make bad names and duplicated decisions easier to see. A theme can be read alongside the cascade instead of being treated as a separate translation layer.
-
-Tokens are promises about reuse. The cleanup question is whether the promise is still true.
+Tailwind v4 puts the theme next to the CSS that uses it. I’d start there and trace where both names appear.
 
 ## a name creates a maintenance obligation
 
@@ -115,4 +113,4 @@ The names survive the mode switch. That is a good test for whether they describe
 
 A useful token cleanup is quiet. It removes dead names, merges values that are genuinely the same, returns one-off choices to components, and adds semantic names only where the product repeats a decision.
 
-Tailwind v4 makes this work feel closer to editing CSS because more of the token layer is visible there. The practical gain is not novelty. It is that the browser's final vocabulary is closer to the source vocabulary, so drift has fewer places to hide.
+If one color belongs to an error message and the other to a brand mark, I’d keep both names. I might want to change only one tomorrow.

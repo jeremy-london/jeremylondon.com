@@ -1,6 +1,6 @@
 ---
 title: "Authorization is where apps get personal"
-excerpt: "Authentication says who showed up. Authorization decides whether the app respects what belongs to them."
+excerpt: "Check access when you fetch a document, when you search for it and when you read it from a cache."
 publishDate: "2024-10-24T11:00:00Z"
 category: "security-trust"
 draft: false
@@ -8,7 +8,7 @@ author: "jeremy-london"
 tags: ["security", "authz", "ownership"]
 ---
 
-Authentication says who arrived. Authorization decides which world they can touch.
+A user can sign in successfully and still have no business reading the document they just requested.
 
 The boundary belongs close to the object:
 
@@ -55,4 +55,4 @@ expired agent grant cannot write a file
 removed user cannot retrieve an old embedding result
 ~~~
 
-Authentication makes a session. Authorization gives that session a boundary. Keep the rule in the data access path, carry it into derived stores, record delegation, and test the person who should be kept out.
+I’d run those checks against the search index and the cache too. Revoking access to the original document only solves part of the problem.

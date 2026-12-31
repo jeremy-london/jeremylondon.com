@@ -1,6 +1,6 @@
 ---
-title: "DuckDB made local analytics feel normal"
-excerpt: "DuckDB 1.0 made it easier to treat local analytical work as real engineering instead of a notebook side quest."
+title: "Query a folder of CSV and Parquet files with DuckDB"
+excerpt: "A SQL query over a directory of CSV and Parquet files can answer a lot of questions before you need a warehouse."
 publishDate: "2024-06-12T10:00:00Z"
 category: "data-engineering"
 draft: false
@@ -60,5 +60,3 @@ FROM runs;
 AI work produces many useful file-shaped datasets: eval cases, agent traces, tool calls, retrieval experiments, and human review queues. A local loop can capture append-only records, query them while the question is forming, save useful SQL, and promote only recurring metrics into shared infrastructure.
 
 DuckDB does not replace a warehouse. Shared access, access control, scheduled jobs, large datasets, and concurrent writes eventually justify one. It delays that decision until the evidence exists.
-
-The folder is the workspace. The query is the record. The result is something another engineer can explain.

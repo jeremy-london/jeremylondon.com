@@ -1,6 +1,6 @@
 ---
 title: "The falling cost of open reasoning models"
-excerpt: "The 2025 Chinese open-weight wave changed the cost story around reasoning, coding, and agentic model work."
+excerpt: "DeepSeek, Kimi and MiniMax gave teams more options for running code review and reasoning on their own hardware."
 publishDate: "2025-07-15T14:00:00Z"
 category: "model-watch"
 draft: false
@@ -8,9 +8,9 @@ author: "jeremy-london"
 tags: ["deepseek", "kimi", "minimax", "reasoning models"]
 ---
 
-The 2025 open-weight wave changed the shape of the reasoning budget.
+Paying for a hosted reasoning call on every pull request adds up. Code review is one place I’d try an open model first.
 
-DeepSeek-R1, Kimi, and MiniMax pushed on different parts of the stack, but the combined result was clear: reasoning no longer had to live only inside the most expensive hosted request. Teams could place it in routing, verification, code review, eval generation, or a local fallback.
+The 2025 releases from DeepSeek, Kimi and MiniMax gave teams another option. They could try running a model themselves for code review, routing, verification or generating evaluation cases.
 
 DeepSeek-R1 stood out because the release format was inspectable. The training description, model family, and smaller distilled variants made it easier to compare size, task scope, and deployment options. A reasoning model that can grade an eval suite or review a patch is a different component from one reserved for a premium final answer.
 
@@ -38,5 +38,3 @@ The best use of a cheaper reasoning model may be an internal step rather than th
 The model does not need to be globally best. It needs to be good enough for one bounded job at a cost the system can sustain.
 
 Cheap reasoning creates its own trap: using it everywhere because it is available. Local evals should show what baseline it beats, which slices fail, whether more thinking helps, where it overthinks, and when it should escalate.
-
-The open-weight shift made the architecture less binary. One model can route, another can reason, another can handle private work, and a stronger path can remain available for the difficult cases. Reasoning became something you can place inside the stack.

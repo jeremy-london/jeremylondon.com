@@ -1,6 +1,6 @@
 ---
-title: "MTPLX made local LLM speed feel like a product feature"
-excerpt: "MTPLX is a native Apple Silicon runtime for local models that makes speed, exactness, and API compatibility part of the same workflow."
+title: "Running local models on Apple Silicon with MTPLX"
+excerpt: "I want to know how fast the first token arrives, what happens to the output and whether my existing client still works."
 publishDate: "2026-09-05"
 category: "developer-tools"
 draft: false
@@ -8,7 +8,7 @@ author: "jeremy-london"
 tags: ["mtplx", "local ai", "apple silicon", "mlx", "coding agents"]
 ---
 
-I have been using [MTPLX](https://mtplx.com/) because it makes local inference feel like a development route rather than a hardware experiment.
+I’ve been using [MTPLX](https://mtplx.com/) on Apple Silicon. Speed got my attention. What I wanted to know next was whether I could keep using the same client.
 
 The native Apple Silicon app and CLI use multi-token prediction, draft several tokens, verify them in a batched forward pass, and retain tokens that preserve the target distribution. The interesting claim is not simply "local, but faster." It is faster without quietly changing the model's output behavior.
 

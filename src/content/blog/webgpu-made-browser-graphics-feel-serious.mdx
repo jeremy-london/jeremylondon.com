@@ -1,6 +1,6 @@
 ---
-title: "WebGPU made browser graphics feel serious"
-excerpt: "WebGPU made the browser a practical place to learn modern GPU-shaped thinking."
+title: "What happens before WebGPU draws anything?"
+excerpt: "Follow a request from the browser to a graphics adapter, a device and a command queue."
 publishDate: "2023-05-18T10:00:00Z"
 category: "creative-coding"
 draft: false
@@ -8,7 +8,7 @@ author: "jeremy-london"
 tags: ["webgpu", "graphics", "creative coding"]
 ---
 
-Chrome 113 shipping WebGPU made the browser a credible place to learn GPU-shaped thinking.
+I like how much work WebGPU makes you do before you can draw anything. You get to see what the browser asks the GPU for.
 
 The API is explicit about adapters, devices, buffers, pipelines, shaders, command encoders, and resource setup:
 
@@ -59,6 +59,4 @@ if (!navigator.gpu) {
 }
 ~~~
 
-That fallback is an honest product decision, not a failure.
-
-WebGPU made heavier experiments practical in a browser: particle fields, procedural textures, simulations, and visual explanations beside prose and controls. It made browser graphics feel serious by exposing serious concepts.
+For a particle simulation, I’d make the static preview a frame where you can actually see the pattern. An empty canvas tells me absolutely nothing about what I missed.

@@ -1,6 +1,6 @@
 ---
-title: "Tailwind 4 made CSS configuration feel like CSS"
-excerpt: "Tailwind v4 moved more of the system into CSS itself, which made the theme layer easier to read in the browser's language."
+title: "Where did that Tailwind 4 button color come from?"
+excerpt: "Trace a color from the button in your browser back to its theme declaration."
 publishDate: "2025-01-29T12:00:00Z"
 category: "web-engineering"
 draft: false
@@ -8,11 +8,11 @@ author: "jeremy-london"
 tags: ["tailwind", "css", "frontend"]
 ---
 
-Tailwind v4 changes where a styling decision is legible.
+I can usually find the color of a button in DevTools in a few seconds. Figuring out where to change it takes longer.
 
-In an older project, I might need to look in three places to answer a simple question: where did this color come from? A JavaScript config names the theme value, a class name consumes it, and the browser eventually resolves the result through the cascade. The system works, but the explanation is split across tool vocabulary and browser vocabulary.
+In an older Tailwind project I’d follow the class name back to a JavaScript config, then open the browser to see which rule won.
 
-More of that explanation now fits in CSS.
+In Tailwind v4 more of that trail fits in one CSS file.
 
 ~~~css
 @import "tailwindcss";
@@ -85,5 +85,3 @@ The primitive says what the value is. The semantic names say why the product use
 The strongest case for this direction is ordinary maintenance.
 
 A developer can follow a token from its definition to the generated utility and into the rendered element. A reviewer can see a hardcoded border color or shadow as a decision instead of treating it as unexplained implementation detail. A designer can read more of the visual system without first translating it out of a build tool's config format.
-
-Tailwind v4 does not make styling simple. It makes more of the styling system readable in the language the browser actually computes. That is a modest change with a practical payoff: fewer places to search before deciding whether a value belongs in the system at all.

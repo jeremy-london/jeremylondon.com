@@ -1,6 +1,6 @@
 ---
 title: "Feature flags are product memory"
-excerpt: "Flags are rollout switches, but they also record uncertainty, ownership, and the path back."
+excerpt: "A rollout needs someone who can decide when to delete the old path."
 publishDate: "2024-01-17T12:00:00Z"
 category: "product-engineering"
 draft: false
@@ -8,9 +8,9 @@ author: "jeremy-london"
 tags: ["feature flags", "release", "product"]
 ---
 
-A feature flag is a decision that has not settled yet.
+A feature flag at 100% rollout still leaves two paths through the code.
 
-It says the team wants a way back, needs a staged rollout, or is still comparing paths. That makes flags a kind of product memory. Memory becomes debt when nobody can explain why it exists.
+Sometimes the team needs the old path for rollback. Sometimes nobody remembers whether it’s safe to delete. I’d like to tell those cases apart without digging through months of pull requests.
 
 Names should describe the uncertainty rather than the color of the switch:
 
@@ -58,6 +58,4 @@ AI flags make rollback harder. A new model route may already have generated cont
 }
 ~~~
 
-A flag is not complete at 100 percent rollout. The old path should be removed or deliberately retained, tests should stop covering dead branches, and dashboards should stop splitting traffic on a switch that no longer moves.
-
-Flags are useful because they remember uncertainty. They stay useful when somebody retires the memory after the decision lands.
+At full rollout, decide whether the old path still earns its keep. If you remove it, clean up the tests and dashboards that still assume traffic can go either way.

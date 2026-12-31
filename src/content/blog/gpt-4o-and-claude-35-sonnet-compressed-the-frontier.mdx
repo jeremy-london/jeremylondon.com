@@ -1,6 +1,6 @@
 ---
 title: "What changed for AI products in mid-2024"
-excerpt: "The May and June 2024 launches made frontier quality feel faster, cheaper, more visual, and harder to rank with one benchmark."
+excerpt: "Comparing GPT-4o and Claude 3.5 Sonnet on the jobs an app actually needs to do."
 publishDate: "2024-06-22T14:00:00Z"
 category: "model-watch"
 draft: false
@@ -8,11 +8,11 @@ author: "jeremy-london"
 tags: ["openai", "anthropic", "gpt-4o", "claude-3.5-sonnet"]
 ---
 
-GPT-4o and Claude 3.5 Sonnet made frontier capability feel closer to ordinary product work.
+I’d test support triage, screenshot review and code changes separately. A fast answer to a ticket tells me very little about the quality of a patch.
 
-The important comparison was not which model won. Latency, price, visual input, and coding behavior all became routing choices. "Best model" stopped being a sufficient product description.
+When comparing GPT-4o and Claude 3.5 Sonnet, I’d time each job separately and check the cost and quality of the result.
 
-The routes looked more useful:
+These are the jobs I’d separate.
 
 | route | needs | reason |
 | --- | --- | --- |
@@ -24,5 +24,3 @@ The routes looked more useful:
 A model does not need to be globally strongest to be the right route. It needs to be fast enough, affordable enough, and reliable on the task slice that matters.
 
 That changes evals too. Measure patch quality, screenshot reasoning, tool stability, latency, cost, and recoverability. A model that scores lower on a broad benchmark may still be the better product route if it handles the important slice and fails in a way the application can recover from.
-
-The frontier compressed because the middle became good enough to ship. That raised the standard around the model: route by job, verify the output, and optimize the workflow rather than the trophy.
