@@ -5,7 +5,7 @@ description: Assists in writing high-quality content by conducting research, add
 
 # Content Research Writer
 
-This skill acts as your writing partner, helping you research, outline, draft, and refine content while maintaining your unique voice and style.
+For Jeremy’s site, apply editorial-voice first. Ask what detail is worth sharing. Keep a short personal note short. Verify technical claims from primary sources and use Jeremy’s own notes for lived experience.
 
 ## When to Use This Skill
 

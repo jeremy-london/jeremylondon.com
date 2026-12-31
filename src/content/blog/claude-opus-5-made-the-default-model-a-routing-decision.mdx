@@ -8,19 +8,13 @@ author: "jeremy-london"
 tags: ["anthropic", "claude-opus-5", "model-routing", "agents"]
 ---
 
-Claude Opus 5 is the kind of launch that makes the word "best" less useful.
+I’d happily pay more for a first pass if it saved me a second code review. The tricky part is figuring out which changes will need one.
 
-The [model table](https://platform.claude.com/docs/en/about-claude/models/overview) says the important part plainly: Opus 5 is aimed at complex agentic coding and enterprise work, with a 1M-token context window, 128k max output, adaptive thinking, and $5 / $25 per million input and output tokens. It is not priced like a toy. It is also not priced like the one model you only call when everything else has failed.
+At launch, the [model table](https://platform.claude.com/docs/en/models/overview) listed $5 per million input tokens and $25 per million output tokens for Opus 5. I’d compare the cost of getting a change through review, including every retry.
 
-That is the interesting shape. Opus 5 looks less like a trophy model and more like a default candidate for serious agent loops.
+## when I’d spend more up front
 
-## the default got more expensive to define
-
-Most teams still talk about model choice as a ladder. Fast model, normal model, strong model, emergency model.
-
-Opus 5 makes that ladder feel too blunt. The question is not whether it is strong. The question is whether it should sit at the first serious branch in the router.
-
-For a coding agent, that branch is not "hard prompt." It is a mix of signals:
+A one-line change to a shared default can break more things than a hundred lines of new tests. These are the clues I’d give a router.
 
 - the task touches multiple files
 - the repo has unfamiliar conventions

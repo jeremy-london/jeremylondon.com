@@ -28,7 +28,7 @@ bad:
 
 Keep stdout parseable when another tool needs it. Keep diagnostics on stderr. Give the same failure the same exit code. If structured output exists, keep its shape stable across releases.
 
-Failure messages are part of the interface too. "Permission denied" may be technically accurate. "Permission denied while reading secrets.json; use --scope repo or move the file under the workspace" gives the next action.
+Failure messages are part of the interface too. "Permission denied" may be technically accurate. "Permission denied while reading secrets.json; use `--scope repo` or move the file under the workspace" gives the next action.
 
 Progress output should also have a stable mode. A human-readable stream can show phases. A JSON mode can expose records such as:
 

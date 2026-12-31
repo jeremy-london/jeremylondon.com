@@ -7,11 +7,15 @@ targets: ["*"]
 
 # Design System
 
-Default AI UI is gray, centered, and timid. Don't ship that.
+## Jeremy’s personal site
 
-- **Type** - one distinctive display face + one clean body face. Real scale (e.g. 12/14/16/20/28/40), not everything 16px.
-- **Color** - one strong accent, a real neutral ramp, intentional contrast. No 5 competing brand colors.
-- **Space** - a spacing scale (4/8/12/16/24/32...). Generous whitespace. Align to a grid.
-- **Motion** - purposeful only: feedback on action, transitions on state. No decorative bounce.
-- **Hierarchy** - one clear focal point per screen. Size, weight, and space do the work, not borders everywhere.
-  Before done: would a senior designer ship this, or does it look like a default Tailwind template? If the latter, push the contrast and the type.
+Start with what someone came to do. Put Jeremy’s name, work and interests first on the home page. Let the village reward exploration. Keep Writing, Model lab, About and Contact reachable from plain navigation even if the artwork fails.
+
+- Reuse the field-notes styles, type variables and shared controls. Set short display titles in condensed Anton with the existing tilt. Use the sans face for reading and monospace for code or measurements. Skip numbered page badges.
+- Pair warm paper and ink with orange actions. Match the Denver day or night and seasonal palette. Check focus rings, links and form errors in both modes. Pixel art, imperfect edges and subtle grain belong around the content.
+- Give each view one main action. Use pill buttons, aligned labels and a visible selected state in the shared combobox. Reserve navigation arrows for external destinations. Keep keyboard order logical and native editing keys intact.
+- Check at 320 CSS pixels, wide desktop and increased text size. Let labels wrap, keep editable single lines scrollable and ellipsize clipped values. Bound textarea heights and allow only vertical resizing.
+- Animate scene transitions and give immediate feedback. Stop expensive work offscreen, avoid layout reads inside drawing loops and leave scrolling under visitor control.
+- Name lessons by what visitors do. Describe the input, show an example, explain training or prediction, then suggest one thing to change. Explain Noul as a yes or no decision. Keep implementation names in source and credits.
+- Load models on demand. Test WebGPU, CPU via WebAssembly and the available fallback or recovery path. Keep samples local. Check the analytics event list in DESIGN.md before changing a journey.
+- Before shipping, check keyboard and touch, both themes, long inputs, direct project links, loading and failure states. Build and audit links. Measure actual bytes or timings before describing a performance gain.

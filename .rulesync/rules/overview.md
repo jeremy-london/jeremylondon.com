@@ -7,7 +7,7 @@ globs: ["**/*"]
 
 # Project Overview
 
-This repo is Jeremy London's personal website, blog, and agent-workflow sandbox. The site is an Astro static app with MDX posts and a small number of React islands for interactive writing and demos.
+Jeremy London’s personal site brings together his work, writing, photography and browser-based model lab. Astro builds static pages with MDX, interactive islands and local inference. Use the design-system and editorial-voice skills for the site’s visual language and writing.
 
 ## Product Shape
 
@@ -17,7 +17,7 @@ This repo is Jeremy London's personal website, blog, and agent-workflow sandbox.
 - `src/styles/` contains global styling.
 - `public/` contains static assets.
 
-Keep site changes focused and editorially quiet. Copy should sound like Jeremy in a technical conversation: direct, specific, and not promotional.
+Keep site changes focused and editorially quiet. Write in Jeremy’s own voice. A photo, a guitar idea, a bottle of wine or a day snowboarding in Colorado deserves as much room as engineering, leadership, security or machine learning. Use plain hyphens in published copy.
 
 Active blog posts must not be future-dated. When adding or editing an active post, set `publishDate` to today or an earlier date; if the intended publish date is in the future, keep `draft: true` until that date.
 
@@ -46,6 +46,7 @@ Loopkit is the repo's cross-agent workflow layer. `/spec` writes the goal contra
 - `pnpm check` runs the configured project checks.
 - `pnpm astro check` runs Astro type/content checks.
 - `pnpm markdown:check` runs rumdl against Markdown and MDX, including `.rulesync`.
+- `python3 scripts/audit-links.py` checks local links and fragments after a build.
 - `pnpm rulesync` regenerates tool-specific agent files from `.rulesync`.
 
 ## Conventions

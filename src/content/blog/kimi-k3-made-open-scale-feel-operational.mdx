@@ -8,21 +8,13 @@ author: "jeremy-london"
 tags: ["kimi", "moonshot", "kimi-k3", "open-weights", "agents"]
 ---
 
-Kimi K3 is easy to misread if you stop at the parameter count.
+Before I’d move a coding agent off a hosted API, I’d run two long requests at once. How long does the second person wait for the first token?
 
-The [Kimi K3 technical post](https://www.kimi.com/ja/blog/kimi-k3) describes a 2.8T-parameter MoE model with native vision, a 1M-token context window, Kimi Delta Attention, and full weights following the product launch. The [Kimi Code notes](https://www.kimi.com/code/docs/en/kimi-code/whats-new.html) date the model release to July 16 and make the same point from the product side: K3 is built for long-horizon programming, knowledge work, and agentic use.
+The [technical post](https://www.kimi.com/en/blog/kimi-k3) describes a 2.8T-parameter mixture of experts with native vision and a million tokens of context. The [release notes](https://www.kimi.com/code/docs/en/kimi-code/whats-new.html) put the launch on July 16.
 
-That is the headline. The more useful story is what happens when open scale stops being a research artifact and starts becoming an operational option.
+## what I’d test before switching
 
-## open does not mean easy
-
-Open weights change the evaluation surface. They do not remove the work.
-
-Kimi says K3 activates 16 of 896 experts and recommends serious supernode configurations for efficient serving. That is not a weekend deployment for most teams. The model may be open, but the operating envelope still belongs to people who can think clearly about accelerators, prefill cache, batching, latency, and failure modes.
-
-This is where the open-model conversation often gets sloppy. "Can we run it?" is not the same as "can we run it well enough to replace a managed route?"
-
-The real checklist is more plain:
+K3 activates 16 of 896 experts. That helps with the compute per token. You still need room for the weights and each request’s cache. Here’s what I’d want to know before taking that on.
 
 - can we serve the context length users expect?
 - can we keep latency inside the product budget?

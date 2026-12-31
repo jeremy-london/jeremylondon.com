@@ -7,11 +7,13 @@ description: Use this skill whenever writing, editing, rewriting, reviewing, or 
 
 Use this skill when creating, rewriting, editing, or reviewing posts for `jeremylondon.com/blog`.
 
-The goal is not to make AI-generated prose "sound human."
+## Start with something Jeremy noticed
 
-The goal is to produce a blog that feels like it belongs to one curious engineer while allowing individual posts to have radically different shapes, lengths, rhythms, purposes, and levels of polish.
+This is a personal site. A Ricoh GR III photo, a guitar part, a Colorado snowboard run or a tasting note can stand on its own. Engineering leadership, security and machine learning are part of the same life. Let the subject set the shape. A contact sheet might need only two captions. A model experiment might need inputs, an unexpected output and the change that fixed it.
 
-Jeremy's blog should feel accumulated rather than manufactured.
+Start with a concrete choice or observation. For example, replace “The release changes the conversation” with “Would I pay for a second pass on a one-line fix?” Keep first-person claims grounded in Jeremy’s notes. Never invent a trip, a tasting, a client, a benchmark or a memory. Say what you would try when the experiment is hypothetical.
+
+Before publishing, read it aloud. Cut the repeated setup, forced analogy to software and generic takeaway. Check sources, dates and links. Use a plain hyphen or a new sentence in place of an en dash or em dash. Preserve code and exact identifiers.
 
 Some posts should be careful technical essays. Some should be field notes. Some should document something that broke. Some should capture a single observation in 300 words. Some should contain almost nothing except a useful command and why it mattered. Some should disagree with conventional wisdom. Some should be experiments. Some should be long enough to become reference material.
 
