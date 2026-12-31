@@ -1,0 +1,44 @@
+<figure class="retrieval">
+ <figcaption><strong>What makes the cut?</strong> Three sample matches for “Can I get my money back?” Slide the minimum similarity up, then limit the search to published policies.</figcaption>
+ <label>Minimum similarity <output>0.75</output>
+  <input type="range" min="60" max="100" value="75" step="1" />
+ </label>
+ <button type="button" aria-pressed="false">Published policies only</button>
+ {[[96,'Internal support ticket'],[88,'Current refund policy'],[74,'Cancellation policy']].map(([score,name],index)=>
+  <div data-match={score} data-public={index!==0?'yes':'no'}><span>{name}</span><b>{Number(score)/100}</b><i style={'width:'+score+'%'}></i></div>)}
+ <p role="status"></p>
+ <a href="/lab/search" data-umami-event="lab-browse" data-umami-event-source="article">Try this with your own text</a>
+</figure>
+<style>
+.retrieval{background:var(--notebook-paper);border:1px dashed var(--notebook-muted);padding:clamp(1rem,4vw,2rem);margin:2rem auto;color:var(--notebook-ink);font:1rem/1.5 var(--font-sans)}
+.retrieval figcaption{color:inherit;font-size:1rem;text-align:left}
+.retrieval label{display:block;margin-top:1rem;font-weight:650}
+.retrieval input{width:100%;min-height:44px;accent-color:#c44a08}
+.retrieval button{cursor:pointer;background:none;color:inherit;border:1px solid;border-radius:2rem;padding:.55rem 1rem;min-height:44px}
+.retrieval button[aria-pressed=true]{color:#1d120d;background:#ff843b}
+.retrieval button[aria-pressed=true]:before{content:"✓ "}
+.retrieval div{margin-top:1rem;display:grid;grid-template-columns:1fr auto;gap:.2rem}
+.retrieval i{grid-column:1/-1;background:#ff7934;height:8px;transition:transform .2s;transform-origin:left}
+.retrieval [data-out] i{transform:scaleX(0)}
+.retrieval [data-out] span{text-decoration:line-through}
+</style>
+<script>
+ for(const figure of document.querySelectorAll('.retrieval')){
+  const slider=figure.querySelector('input')!
+  const toggle=figure.querySelector('button')!
+  const update=()=>{
+   const restricted=toggle.getAttribute('aria-pressed')==='true'
+   figure.querySelector('output')!.textContent=(slider.valueAsNumber/100).toFixed(2)
+   let first=''
+   for(const row of figure.querySelectorAll<HTMLElement>('[data-match]')){
+    const allowed=(!restricted||row.dataset.public==='yes')&&Number(row.dataset.match)>=slider.valueAsNumber
+    row.toggleAttribute('data-out',!allowed)
+    if(allowed&&!first)first=row.querySelector('span')!.textContent||''
+   }
+   figure.querySelector('p')!.textContent=first?first+' ranks first. '+(restricted?'The public filter removes the ticket before ranking.':'Similarity alone puts an internal ticket ahead of the policy.'):'No match. Ask a follow-up instead of guessing.'
+  }
+  slider.oninput=update
+  toggle.onclick=()=>{toggle.setAttribute('aria-pressed',String(toggle.getAttribute('aria-pressed')!=='true'));update()}
+  update()
+ }
+</script>

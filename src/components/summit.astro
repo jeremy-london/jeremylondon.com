@@ -1,4 +1,5 @@
 ---
+import Report from './mountain-report.astro'
 import MountainTown from './mountain-town.astro'
 import Concert from './concert.astro'
 import Cabin from './cabin.astro'
@@ -25,7 +26,7 @@ import Navigation from './navigation.astro'
       <div class="terrain"></div>
     </div>
     <div class="lift">
-      {['Photography','Guitar','Text lab'].map((name,i)=><a class="cabin" href={['/lab/viewfinder','/lab/guitar','/lab/text'][i]} aria-label={name} style={'--delay:-'+(6+i*12)+'s'}><Cabin index={i} /></a>)}
+      {['Photography','Guitar','Text lab'].map((name,i)=><a class="cabin" href={['/photography','/lab/guitar','/lab/text'][i]} aria-label={name} style={'--delay:-'+(6+i*12)+'s'}><Cabin index={i} /></a>)}
     </div>
     <div class="run" aria-hidden="true">
       <span class="trail-pin peak-pin">Parsenn Bowl</span>
@@ -47,6 +48,7 @@ import Navigation from './navigation.astro'
       <div class="town-sign">
         <p>Colorado - <time></time></p>
         <h2>London Village</h2>
+        <Report />
       </div>
       <div class="street">
         <MountainTown />
@@ -54,6 +56,7 @@ import Navigation from './navigation.astro'
       </div>
       <nav class="town-exits" aria-label="Leave the village">
         <a href="#summit">Summit</a>
+        <a href="/passport" data-umami-event="passport-open">Passport</a>
         <a href="#projects" data-umami-event="lab-browse" data-umami-event-source="village">Model lab</a>
       </nav>
     </div>

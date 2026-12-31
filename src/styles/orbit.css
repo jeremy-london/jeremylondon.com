@@ -220,3 +220,9 @@
   .ski-bar .site-menu nav{box-shadow:var(--surface-shadow)}
   .poster .ski-bar :focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
 }
+@media(max-width:380px){.town-exits{gap:4px}.town-exits a{padding-inline:.68em}}
+.poster .disc{opacity:var(--cloud,1);transition:opacity .9s}
+.poster[style*="--cloud"] .ridge{filter:brightness(calc(.65 + .35 * var(--cloud,1)))}
+
+.town-sign{z-index:1}
+@media(max-width:600px) and (max-height:740px){.town-sign{top:10%}.town-sign h2{font-size:5.2svh}.town-sign p{margin-bottom:.5svh}}

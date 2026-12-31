@@ -120,4 +120,8 @@ Use ordered events in Umami funnels on jeremylondon.com. Check the referring pat
 
 In Umami, create one funnel report per sequence with Event steps in the listed order. For visitors arriving directly, start at the view event. Compare the same date range and segment by device and referrer. Open events identify the clicked surface. View events group the immediately referring section or site into a short source label. Direct includes missing referrers. Use the acquisition report for the original traffic source. A visitor can explore multiple projects in a session, so check project properties before attributing completion to one lesson.
 
+- Local checkpoints follow `lab-view` → `lab-engage` → `lab-save` → `lab-reopen`. Download clicks trigger `lab-export`. Only the lesson ID is sent.
+- Village visits follow `village-enter` → `passport-open` → `passport-visit`. A visit records the destination, never the stamps already collected. Use `season-event` for seasonal links.
+- Compare `article-view` → `article-end` → `offline-save` against lab saves by section. The offline event only fires after a successful cache write.
+
 The tracker runs in production, respects Do Not Track and excludes searches and fragments. Never attach inputs, samples, sensor data, filenames, predictions or message text to analytics.

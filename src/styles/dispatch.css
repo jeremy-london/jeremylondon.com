@@ -1,0 +1,12 @@
+.dispatch{max-width:68rem;margin:auto;padding:clamp(2rem,6vw,7rem) var(--notebook-gutter);color:var(--notebook-ink);line-height:1.65;font-size:clamp(1rem,1.4vw,1.22rem)}
+.dispatch h1,.dispatch h2{font:400 clamp(3.35rem,10vw,8rem)/1.04 Anton,sans-serif;letter-spacing:-.035em;text-transform:uppercase;transform:skew(-6deg);margin:.4rem 0 1.8rem}
+.dispatch h2{font-size:clamp(2rem,4.5vw,3.5rem);margin-bottom:1rem}
+.dispatch header{position:relative;isolation:isolate}
+.dispatch header>p,.dispatch small{font:600 .8rem var(--font-mono);text-transform:uppercase;letter-spacing:.09em;color:var(--notebook-blue-ink)}
+.dispatch p{margin-bottom:1rem;max-width:58ch}
+.dispatch section{display:grid;grid-template-columns:1fr 1.55fr;gap:2rem;border-top:1px solid var(--notebook-rule);padding-block:clamp(2rem,5vw,4rem)}
+.dispatch a{color:var(--notebook-blue-ink);text-decoration:underline;text-underline-offset:.25em;font-weight:650;display:inline-block;padding:.55rem 0}
+.dispatch header svg{width:26%;position:absolute;right:0;bottom:0;z-index:-1}
+.dispatch .pulse{stroke-dasharray:5 10;animation:signal 6s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-150}}
+@media(max-width:670px){.dispatch section{display:block}.dispatch header svg{width:23%}.dispatch h1{font-size:10vw}}

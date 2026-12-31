@@ -1,5 +1,7 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content'
+import Evaluation from '@components/evaluation-figure.astro'
+import Retrieval from '@components/retrieval-figure.astro'
 import Authorcard from '@components/author-card.astro'
 import type { Author } from '@data/authors'
 import { authors } from '@data/authors'
@@ -145,6 +147,8 @@ const relatedPosts = latestPosts
       <article class="reader-article" data-reading-article>
         <div data-reading-content class="reader-content prose prose-base w-full max-w-none dark:prose-invert">
           <Content />
+          {post.id==='evals-are-the-feedback-loop' && <Evaluation />}
+          {['embeddings-as-a-map-of-meaning','vector-search-needed-product-questions-in-2023','vector-databases-and-memory'].includes(post.id) && <Retrieval />}
 
         </div>
         <nav class="reader-tags" aria-label="Article topics">

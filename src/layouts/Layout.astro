@@ -1,4 +1,5 @@
 ---
+import OfflinePack from '@components/offline-pack.astro'
 import Footer from '@components/footer.astro'
 import ExampleEditor from '@components/example-editor.astro'
 import LabNavigation from '@components/lab-navigation.astro'
@@ -170,6 +171,8 @@ const siteName = 'Jeremy London'
       data-website-id="76b886eb-f3ac-40ff-8dff-f9c46bb085b6"></script>}
     <script>
       import {milestone,track,projectId,entrySource} from '@utils/analytics'
+      import {startPassport} from '@utils/passport'
+      startPassport()
       const source=entrySource(document.referrer,location.origin)
       const contact=document.querySelector('[data-contact-form]')
       if(contact){
@@ -206,6 +209,7 @@ const siteName = 'Jeremy London'
           const observer=new IntersectionObserver(entries=>{
             if(entries.some(entry=>entry.isIntersecting)){
               track('article-end',{source})
+              window.dispatchEvent(new CustomEvent('village-stamp',{detail:'article:'+location.pathname.replace(/\/$/,'')}))
               observer.disconnect()
             }
           })
@@ -247,6 +251,7 @@ const siteName = 'Jeremy London'
       {project && <LabNavigation />}
       <slot />
       {project && <ExampleEditor />}
+    {(project || type === "article") && <OfflinePack />}
     </main>
     <Footer />
     <style is:global>

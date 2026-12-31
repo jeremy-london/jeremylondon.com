@@ -1,0 +1,37 @@
+---
+import Layout from '@layouts/Layout.astro'
+import Mark from '@components/dispatch-mark.astro'
+import '@styles/dispatch.css'
+---
+<Layout title="Engineering case studies | Jeremy London" desc="Three decisions you can inspect on this site, from model training to agent permissions and audio playback.">
+ <article class="dispatch">
+  <header><p>Engineering notes</p><h1>Case studies</h1><Mark/></header>
+  <p>I’ve led a 15-person AI and threat analytics team and helped take a machine learning startup from prototype to production. Here are three problems I can walk you through using code I can actually show you.</p>
+  <a href="/about">My background</a>
+  <section>
+   <h2>Training on a phone</h2>
+   <div><small>Machine learning</small>
+    <p>If I send your drawing to a server, I can run a much bigger model. I also have to explain where your data went. For a lesson on decision boundaries I can get away with 97 weights and biases.</p>
+    <p>The browser runs a training step, hands the updated parameters back to JavaScript and paints the new boundary. I try the GPU first. If that fails, the same graph can run on the CPU. For a network this small, moving data can cost more than doing the math.</p>
+    <p>Try the same curved split twice. Compare the fresh test points with the dots the network saw during training. That gap matters more to me than a perfect score on the drawing.</p>
+    <a href="/lab/train">Inspect the network</a></div>
+  </section>
+  <section>
+   <h2>A smaller job for the agent</h2>
+   <div><small>Security and tooling</small>
+    <p>Suppose you ask an agent to find a post I wrote about context windows. What would it need? A list of public posts, a search tool and a way to give you the link.</p>
+    <p>That’s why I like starting with a read-only interface over a static index. A search result can contain an instruction. It still can’t grant the search tool permission to edit a file or publish a draft.</p>
+    <p>The test I’d hand to a team is to ask for a draft by its exact title. Check the response and the index itself. Filtering the screen after the browser downloads a private document is too late.</p>
+    <a href="/blog/a-blog-search-tool-can-stay-read-only">Read the search design</a></div>
+  </section>
+  <section>
+   <h2>The silent concert</h2>
+   <div><small>Debugging on iPhone</small>
+    <p>The stage lit up. The beat counter moved. My phone made absolutely no sound.</p>
+    <p>I’d let the animation get ahead of the audio. Now the first tap requests a media playback session where supported and waits for the audio context to run. If startup stalls, you can retry. The guitar and loop desk share the session so muting one doesn’t reset the other.</p>
+    <p>There’s still a limit to what I can test in code. A running audio clock tells me the browser started processing samples. I had to listen on the phone to know the fix worked.</p>
+    <a href="/lab/guitar">Play a note over a loop</a></div>
+  </section>
+  <a href="/contact" data-umami-event="contact-open" data-umami-event-source="work">Talk through a problem with me</a>
+ </article>
+</Layout>

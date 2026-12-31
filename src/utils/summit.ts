@@ -26,6 +26,7 @@ export function animateSummit() {
   const ramp = poster.parentElement
   if (!ramp) return
   const town = poster.querySelector<HTMLElement>('.village')
+  const bill = poster.querySelector<HTMLElement>('.bill')
   const enter = poster.querySelector<HTMLElement>('.enter-town')
   const exits = poster.querySelector<HTMLElement>('.town-exits')
   const intro = poster.querySelector<HTMLElement>('.ski-bottom')
@@ -72,6 +73,7 @@ export function animateSummit() {
     if (town.hasAttribute('data-open') !== open)
       town.toggleAttribute('data-open', open)
     town.inert = exits.inert = !open
+    if (bill) bill.inert = !open
     if (entering && open && travelling) focusShop()
     enter.hidden = open
     intro.inert = travelling && progress > 0.28
@@ -101,12 +103,17 @@ export function animateSummit() {
     const angle = Math.atan2(future.x - point.x, future.y - point.y)
     kid.style.transform = `translate(${(point.x * runWidth) / 1000}px,${(point.y * runHeight) / 600}px) translate(-50%,-92%) rotate(${angle * 0.25}rad) scaleX(${angle < 0 ? -1 : 1})`
   }
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection
+  const modest = connection?.saveData || navigator.hardwareConcurrency <= 4
   const render = (now: number) => {
-    if (now - last >= 32) {
+    if (now - last >= (modest ? 48 : 32)) {
       const dt = Math.min(60, now - last) / 1000
       last = now
       ctx.clearRect(0, 0, width, height)
-      const season = document.documentElement.dataset.season
+      const snowy = poster.hasAttribute('data-snow')
+      const season = snowy ? 'winter' : document.documentElement.dataset.season
       const summer = season === 'summer'
       ctx.fillStyle = summer
         ? '#fff59b'
@@ -115,7 +122,10 @@ export function animateSummit() {
           : season === 'spring'
             ? '#ffdbdc'
             : '#fff'
-      const count = Math.min(flakes.length, Math.round(width / 8))
+      const count = Math.min(
+        modest ? 55 : flakes.length,
+        Math.round(width / (snowy ? 4 : 8)),
+      )
       for (let i = 0; i < count; i++) {
         const flake = flakes[i]
         const z = flake.depth

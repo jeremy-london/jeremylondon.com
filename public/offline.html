@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Offline pack | Jeremy London</title>
+<style>
+body{background:#fff5e6;color:#211b19;font:1.1rem/1.5 system-ui;margin:8vh auto;padding:0 6vw;max-width:40rem}
+h1{font-size:clamp(2.5rem,9vw,6rem);line-height:.95;letter-spacing:-.07em;transform:skew(-6deg);text-transform:uppercase;margin:.5em 0}
+a{color:inherit;display:inline-block;padding:.6rem 0;text-underline-offset:.25em;text-decoration-color:#ff681d}
+button{background:#ff802f;border:none;border-radius:2em;padding:.8em 1em;color:#181619;font:inherit;cursor:pointer}
+@media(prefers-color-scheme:dark){body{background:#201b20;color:#fff1dc}}
+</style>
+<main><a href="/">Jeremy London</a><h1>Offline pack</h1>
+<p>On a train or up the mountain? Open a saved page below. While online, use “Keep offline” at the end of a <a href="/blog">post</a> or <a href="/lab">lab</a>. Run a lab before saving to include the model files it has loaded.</p>
+<p>To install, use Add to Home Screen in your browser’s share or install menu. Save pages inside the installed app if it has its own storage.</p>
+<p role="status">Checking this browser…</p><ul></ul>
+<button hidden>Clear offline pack</button>
+<script>
+const note=document.querySelector('[role=status]')
+const button=document.querySelector('button')
+async function list(){
+ try{
+ const pack=await caches.open('jl-pack-v1')
+ const routes=(await pack.keys()).map(r=>new URL(r.url).pathname).filter(path=>/^\/(blog|lab)\/[\w-]+$/.test(path))
+ for(const path of routes){
+  const link=document.createElement('a')
+  link.href=path
+  link.textContent=path.slice(1).replace('/',' / ').replaceAll('-',' ')
+  document.querySelector('ul').appendChild(document.createElement('li')).appendChild(link)
+ }
+ note.textContent=routes.length?'Saved on this device':'Your pack is empty.'
+ button.hidden=!routes.length
+ }catch{note.textContent='Offline storage is unavailable in this browser.'}
+}
+button.onclick=async()=>{
+ if(confirm('Remove all downloaded pages and assets? Your passport and lab saves will stay.')){
+ try{await caches.delete('jl-pack-v1');document.querySelector('ul').replaceChildren();await list()}
+ catch{note.textContent='Could not clear this pack. Try clearing site data in the browser.'}
+ }
+}
+list()
+</script></main></html>

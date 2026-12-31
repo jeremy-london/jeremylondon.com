@@ -54,9 +54,18 @@ export function entrySource(referrer: string, origin: string) {
     if (url.origin === origin) {
       const section = url.pathname.split('/')[1]
       if (!section) return 'home'
-      return ['lab', 'blog', 'about', 'contact', 'rss', 'stack'].includes(
-        section,
-      )
+      return [
+        'lab',
+        'blog',
+        'about',
+        'contact',
+        'rss',
+        'stack',
+        'work',
+        'now',
+        'photography',
+        'passport',
+      ].includes(section)
         ? section
         : 'internal'
     }

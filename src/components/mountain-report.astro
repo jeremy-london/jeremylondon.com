@@ -1,0 +1,79 @@
+---
+const events=[
+ ['winter','Fox tracks','/passport#grove'],
+ ['spring','Photo walk','/photography'],
+ ['summer','Porch sessions','/lab/guitar'],
+ ['fall','Harvest tasting','/lab/wine'],
+]
+---
+<div class="bill">
+ {events.map(([season,event,path])=><a href={path} class={season} data-umami-event="season-event" data-umami-event-season={season}>
+   <svg width="22" height="22" viewBox="0 0 22 22" fill="#261a21" aria-hidden="true" shape-rendering="crispEdges">
+    {season==='winter'&&<><path d="M1 2h4v3h12V2h4v13h-5v4H6v-4H1z"/><path fill="#fff5d8" d="M3 9h5v5h6V9h5v5h-4v3H7v-3H3z"/><path d="M6 9h2v3H6zM14 9h2v3h-2zM9 13h4v2H9z"/></>}
+    {season==='spring'&&<><path d="M1 6h6V3h8v3h6v13H1z"/><circle cx="11" cy="12" r="5" fill="#ffedd6"/><circle cx="11" cy="12" r="3"/></>}
+    {season==='summer'&&<path d="M6 6h4V4h6V2h5v14h-2v2h-5v-2h-2v-3h2v-2h4V7h-5v2H9v10H7v2H2v-2H0v-3h2v-2h4z"/>}
+    {season==='fall'&&<><path d="M5 2h12v10h-2v2h-3v4h5v2H5v-2h5v-4H7v-2H5z"/><path fill="#fff5d8" d="M7 4h8v4H7z"/></>}
+   </svg>{event}</a>)}
+ <button type="button" title="Get Winter Park conditions from Open-Meteo">Mountain weather</button>
+ <a class="report" hidden href="https://open-meteo.com/" rel="noreferrer" target="_blank"></a>
+ <span role="status" class="sr-only"></span>
+</div>
+<style>
+.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.bill svg{margin-right:.45em;animation:bob 3.5s steps(3) infinite}
+:global(.rest) .bill svg,.bill[inert] svg{animation-play-state:paused}
+@keyframes bob{0%,70%,100%{translate:0 0}80%{translate:0 -3px;rotate:8deg}90%{rotate:-6deg}}
+.bill{display:flex;justify-content:center;align-items:center;gap:.4rem;margin:.6rem auto 0;font:bold clamp(.74rem,1.2vw,.95rem) var(--font-mono);flex-wrap:wrap}
+.bill a,.bill button{display:none;align-items:center;min-height:44px;padding:0 .85em;background:#ff8a45;color:#251915;border:0;border-radius:4rem;cursor:pointer;text-decoration:none;font:inherit}
+:global([data-season=winter]) .bill .winter,:global([data-season=spring]) .bill .spring,:global([data-season=summer]) .bill .summer,:global([data-season=fall]) .bill .fall,.bill .report:not([hidden]),.bill button:not([hidden]){display:inline-flex}
+.bill:not([inert])>*{pointer-events:auto}
+.bill .report,.bill button{background:#20191b;color:#fff8ea}
+.bill :is(a,button):is(:hover,:focus-visible){outline:2px solid white;outline-offset:2px}
+@media(max-width:375px){.bill{font-size:.68rem}.bill svg{width:17px}.bill a,.bill button{padding-inline:.6em}}
+@media(max-height:550px){.bill{margin-top:.2rem;font-size:.7rem}}
+</style>
+<script>
+ const bill=document.querySelector('.bill')!
+ const button=bill.querySelector('button')!
+ const report=bill.querySelector<HTMLAnchorElement>('.report')!
+ const status=bill.querySelector('span')!
+ const key='jl:winter-park'
+ function show({time,temp,snow,cloud}:{time:number,temp:number,snow:number,cloud:number}){
+  if(![time,temp,snow,cloud].every(Number.isFinite)||Math.abs(Date.now()-time)>1800000)return false
+  report.textContent=Math.round(temp)+'°F / '+(snow>0?'Snow':cloud>60?'Cloudy':cloud>20?'Mixed':'Clear')+' ↗'
+  report.title='Winter Park, CO - Open-Meteo'
+  status.textContent='Winter Park via Open-Meteo. '+report.textContent
+  button.hidden=true
+  report.hidden=false
+  const poster=document.querySelector<HTMLElement>('.poster')!
+  poster.style.setProperty('--cloud',String(1-cloud*.006))
+  poster.toggleAttribute('data-snow',snow>0)
+  setTimeout(()=>{
+   button.hidden=false
+   report.hidden=true
+   poster.style.removeProperty('--cloud')
+   poster.removeAttribute('data-snow')
+  },1800000-(Date.now()-time))
+  return true
+ }
+ try{show(JSON.parse(sessionStorage.getItem(key)||'{}'))}catch{}
+ button.onclick=async()=>{
+  button.disabled=true
+  button.textContent='Checking…'
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),6000)
+  try{
+   const response=await fetch('https://api.open-meteo.com/v1/forecast?latitude=39.89&longitude=-105.76&current=temperature_2m,snowfall,cloud_cover&temperature_unit=fahrenheit',{signal:controller.signal,referrerPolicy:'no-referrer'})
+   if(!response.ok)throw Error()
+   const {current}=await response.json()
+   const data={time:Date.now(),temp:current.temperature_2m,snow:current.snowfall,cloud:current.cloud_cover}
+   if(!show(data))throw Error()
+   button.textContent='Mountain weather'
+   report.focus({preventScroll:true})
+   try{sessionStorage.setItem(key,JSON.stringify(data))}catch{}
+  }catch{
+   status.textContent='Mountain report unavailable.'
+   button.textContent='Retry weather'
+  }finally{clearTimeout(timer);button.disabled=false}
+ }
+</script>

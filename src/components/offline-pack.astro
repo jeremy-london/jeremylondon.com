@@ -1,0 +1,54 @@
+<aside class="pack">
+ <button hidden type="button">Keep offline</button>
+ <a href="/offline.html">Offline pack</a>
+ <span role="status"></span>
+</aside>
+<style>
+.pack{display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap;color:var(--notebook-ink);padding:1rem;margin:1rem auto 2rem;max-width:40rem}
+.pack button{padding:.6em 1em;background:#ff823c;border:0;border-radius:3rem;color:#1b1311;min-height:44px;font-weight:650;cursor:pointer}
+.pack a{color:inherit;text-decoration:underline;text-underline-offset:.25em}
+.pack span:not(:empty){flex-basis:100%;text-align:center;font-size:.9rem}
+</style>
+<script>
+ import {track} from '@utils/analytics'
+ const button=document.querySelector<HTMLButtonElement>('.pack button')
+ if(button&&import.meta.env.PROD&&'serviceWorker' in navigator&&'caches' in window){
+  const note=button.parentElement!.querySelector('span')!
+  const route=location.pathname.replace(/\/$/,'')
+  const lab=route.startsWith('/lab/')
+  if(lab)note.textContent='Run the experiment first to pack its loaded model files. This may store tens of MB. Save your examples separately.'
+  button.hidden=false
+  button.onclick=async()=>{
+   button.disabled=true
+   note.textContent='Packing this page and its loaded files…'
+   try{
+    const reg=await navigator.serviceWorker.register('/sw.js')
+    if(!reg.active)await navigator.serviceWorker.ready
+    const cache=await caches.open('jl-pack-v1')
+    const assets=new Set(['/offline.html'])
+    for(const entry of performance.getEntriesByType('resource')){
+     const url=new URL(entry.name,location.href)
+     if(url.origin===location.origin&&!url.search&&/^\/(?:_astro|peak|ml)\//.test(url.pathname))assets.add(url.pathname)
+    }
+    const queue=[...assets]
+    async function save(path:string){
+     const response=await fetch(path===route?route+'/':path,{credentials:'omit'})
+     if(!response.ok||new URL(response.url).origin!==location.origin)throw Error()
+     // Navigation requests cannot reuse a redirected response on Pages.
+     await cache.put(path,response.redirected?new Response(response.body,{headers:response.headers}):response)
+    }
+    async function worker(){
+     for(let file=queue.pop();file;file=queue.pop()){
+      if(file==='/offline.html'||!file.startsWith('/_astro/')||!(await cache.match(file)))await save(file)
+     }
+    }
+    await Promise.all([worker(),worker(),worker()])
+    await save(route)
+    note.textContent=lab?'Page saved. Run the experiment and update the pack to include any newly loaded local models. External services need a connection.':'Saved for offline reading. External media still needs a connection.'
+    button.textContent='Update offline copy'
+    track('offline-save',{section:lab?'lab':'blog'})
+   }catch{note.textContent='Could not save this page. Check your connection and available storage, then try again.'}
+   finally{button.disabled=false}
+  }
+ }
+</script>

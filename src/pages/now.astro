@@ -1,0 +1,30 @@
+---
+import Layout from '@layouts/Layout.astro'
+import Mark from '@components/dispatch-mark.astro'
+import '@styles/dispatch.css'
+---
+<Layout title="Now | Jeremy London" desc="What I’m tinkering with this winter, from guitar sounds to tiny models and a pocket camera.">
+ <article class="dispatch">
+  <header><p>December 2026</p><h1>Right now</h1><Mark/></header>
+  <section><h2>On the desk</h2><div>
+   <p>I’m trying to make a neural network small enough that you can watch every single weight change on your phone. The fun part is giving it lousy examples on purpose.</p>
+   <p>My favorite test for a training demo is pretty simple. Can you break it, fix it, and explain what you changed?</p>
+   <a href="/lab/train">Move a few points around</a>
+  </div></section>
+  <section><h2>In my pocket</h2><div>
+   <p>A Ricoh GR III. I like the constraint of a fixed lens. The zoom is me walking a little farther, which is fine until I’m standing in snowboard boots.</p>
+   <p>I put together a little contact sheet for comparing crops and color. Bring a couple shots of the same scene and see which one you’d print.</p>
+   <a href="/photography">Open the contact sheet</a>
+  </div></section>
+  <section><h2>After hours</h2><div>
+   <p>I got a whole band playing in a tiny mountain town, then found out my iPhone was putting on a very convincing silent show.</p>
+   <p>The sound works now. If you have a guitar handy, play the fifth fret on the low E and then the open A. Same pitch, different sound. That’s where I’d start with the audio experiments.</p>
+   <a href="/lab/pitch">Try the pitch tracker</a>
+  </div></section>
+  <section><h2>At the table</h2><div>
+   <p>How much does “cherry” narrow down a red wine? Try it in the cellar, then add “dried” and “tobacco”. I’m curious which words do the heavy lifting.</p>
+   <a href="/lab/wine">Compare tasting notes</a>
+  </div></section>
+  <a href="/work">Read my engineering notes</a>
+ </article>
+</Layout>

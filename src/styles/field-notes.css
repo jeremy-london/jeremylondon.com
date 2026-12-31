@@ -779,3 +779,9 @@ body.site-body .site-main textarea[wrap="off"] {
   .site-footer nav a { font-size: clamp(.75rem, 2.7vw, .92rem); }
   .site-footer small, .site-footer .love { font-size: clamp(.68rem, 2.7vw, .83rem); }
 }
+
+.site-footer nav { flex-wrap: wrap; column-gap: clamp(.7rem,1.4vw,1.5rem); row-gap: 0; }
+@media(max-width: 650px) {
+  .site-footer nav { display:grid; grid-template-columns:repeat(4,1fr); gap:0; }
+  .site-footer nav a { justify-content:center; text-align:center; }
+}
