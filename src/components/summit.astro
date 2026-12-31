@@ -1,4 +1,5 @@
 ---
+import SnowBoard from './snow-board.astro'
 import Report from './mountain-report.astro'
 import MountainTown from './mountain-town.astro'
 import Concert from './concert.astro'
@@ -68,6 +69,7 @@ import Navigation from './navigation.astro'
   <span id="village" aria-hidden="true"></span>
 </header>
 <Concert />
+<SnowBoard />
 <script>
   import { animateSummit } from '../utils/summit'
   animateSummit()

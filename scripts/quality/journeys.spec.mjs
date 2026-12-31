@@ -1,15 +1,33 @@
 import { expect, test } from '@playwright/test'
 const host='http://127.0.0.1:4783'
 
-test('village controls take taps after zooming',async({page})=>{
- await page.route('https://api.open-meteo.com/**',route=>route.fulfill({json:{current:{temperature_2m:21,cloud_cover:86,snowfall:1}}}))
+test('village controls take taps after zooming',async({page},info)=>{
+ let calls=0
+ await page.route('**/snow-report/conditions.json',route=>{
+  calls++
+  if(calls===1)return route.fulfill({status:503})
+  return route.fulfill({json:{time:Date.now()/1000,rows:[71,3,2,51,0,95,45,1].map((code,id)=>({id,temp:21+id,cloud:86,code,snow:id===2?null:3.4,wind:9+id}))}})
+ })
  await page.goto(host+'/')
  await page.getByRole('link',{name:'Explore town',exact:true}).click()
  await expect(page.locator('.bill')).not.toHaveAttribute('inert','')
  await expect(page.locator('.bill a[data-umami-event]:visible')).toHaveCount(1)
- await page.getByRole('button',{name:'Mountain weather'}).click()
- await expect(page.locator('.report')).toContainText('21°F')
- await expect(page.getByRole('link',{name:/Colorado snow reports/})).toHaveAttribute('href','https://www.coloradoski.com/snow-report/')
+ const snow=page.getByRole('button',{name:'Snow report'})
+ await snow.click()
+ const board=page.getByRole('dialog',{name:/Colorado snow/i})
+ await expect(board).toContainText('No recent readings')
+ await board.getByRole('button',{name:'Try again'}).click()
+ await expect(board).toContainText('21°F')
+ await expect(board).toContainText('3.4 in')
+ await expect(board).toContainText('Some readings unavailable')
+ await expect(board.getByRole('link',{name:/Colorado resort reports/})).toHaveAttribute('href','https://www.coloradoski.com/snow-report/')
+ expect(await board.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
+ await page.screenshot({path:info.outputPath('snow.png'),scale:'css'})
+ await page.keyboard.press('Escape')
+ await expect(snow).toBeFocused()
+ await snow.click()
+ await board.getByRole('button',{name:'Close snow report'}).click()
+ expect(calls).toBe(2)
  await page.locator('.town-exits').getByText('Passport').click()
  await page.getByRole('button',{name:'Look behind tree 5'}).click()
  await expect(page.locator('[data-award] b')).toHaveText('Side hit')

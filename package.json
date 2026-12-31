@@ -13,9 +13,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check": "biome check && rumdl check .",
-    "quality:static": "cmp .rulesync/workflows/quality.yml .github/workflows/quality.yml && python3 -B scripts/test_budgets.py && python3 scripts/budgets.py && python3 scripts/audit-links.py",
+    "quality:static": "cmp .rulesync/workflows/quality.yml .github/workflows/quality.yml && cmp .rulesync/workflows/snow.yml .github/workflows/snow.yml && python3 -B scripts/test_budgets.py && python3 scripts/budgets.py && python3 scripts/audit-links.py",
     "quality:browser": "playwright test --config=scripts/quality/playwright.config.mjs",
-    "rulesync": "npx -y rulesync generate && cp .rulesync/workflows/quality.yml .github/workflows/quality.yml"
+    "rulesync": "npx -y rulesync generate && cp .rulesync/workflows/*.yml .github/workflows/"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",

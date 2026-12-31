@@ -1,0 +1,35 @@
+# Source: .rulesync/workflows/snow.yml. Regenerate with pnpm rulesync.
+name: Colorado snow board
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency: snow-report
+
+jobs:
+  snapshot:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Publish one small snapshot without rebuilding Pages
+        run: |
+          node scripts/snow.mjs > "$RUNNER_TEMP/conditions.json"
+          if git ls-remote --exit-code origin refs/heads/snow-report; then
+            git fetch --depth=1 origin refs/heads/snow-report
+            git switch -c snow-report FETCH_HEAD
+          else
+            git switch --orphan snow-report
+          fi
+          cp "$RUNNER_TEMP/conditions.json" conditions.json
+          git add conditions.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh Colorado mountain conditions"
+          git push origin HEAD:refs/heads/snow-report

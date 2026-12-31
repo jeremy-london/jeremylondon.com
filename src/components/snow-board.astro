@@ -1,0 +1,169 @@
+---
+import { mountains } from '@utils/snow'
+---
+<dialog id="snow-board" aria-labelledby="snow-title">
+ <header>
+  <h2 id="snow-title">Colorado snow<span>.</span></h2>
+  <form method="dialog"><button aria-label="Close snow report">×</button></form>
+ </header>
+ <div class="sheet">
+  <p class="stamp" role="status"></p>
+  <table aria-label="Mountain conditions and estimated snowfall">
+   <thead><tr><th scope="col">Mountain</th><th scope="col">Now</th><th scope="col">Wind</th><th scope="col">24h snow</th></tr></thead>
+   <tbody>
+   {mountains.map(([name])=><tr>
+    <th scope="row">
+     <div class="place">
+      <svg viewBox="0 0 32 32" width="36" height="36" shape-rendering="crispEdges" aria-hidden="true">
+       <path fill="#1c3451" d="M0 0h32v32H0z"/>
+       <g class="sun" fill="#ffbd39"><path d="M11 4h10v3h3v10h-3v3H11v-3H8V7h3z"/><path fill="#202439" d="M12 9h2v3h-2zm6 0h2v3h-2zm-4 5h4v2h-4z"/></g>
+       <path class="moon" fill="#fff1b6" d="M17 3h-6v3H8v3H6v7h3v3h10v-2h3v-4h-7v-3h-2V6h4z"/>
+       <g class="cloud"><path fill="#ccddef" d="M4 9h5V6h4V3h8v3h3v3h4v7H4z"/><path fill="#20304b" d="M11 9h2v3h-2zm8 0h2v3h-2z"/></g>
+       <path fill="#588794" d="M0 25h4v-4h4v-3h3v4h4v4h6v-5h5v4h6v7H0z"/>
+       <path fill="#fff8eb" d="M4 21h4v-3h3v4h4v3h-5v-2H7v2H4zm17 0h5v4h-5z"/>
+       <path class="flakes" fill="white" d="M2 12h2v2H2zm14 4h2v2h-2zm11-3h2v2h-2zM7 24h2v2H7zm15-1h2v2h-2z"/>
+       <path class="bolt" fill="#ffc43c" d="M15 12h6l-5 6h4l-8 10 2-7h-4z"/>
+      </svg>
+      <span>{name}<small></small></span>
+     </div>
+    </th>
+    <td></td><td></td><td></td>
+   </tr>)}
+   </tbody>
+  </table>
+  <button class="retry" hidden>Try again</button>
+  <p class="credit">Snowfall over the last 24 full hours. These are <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo ↗</a> model estimates. The snow stake at the lift can tell a different story.</p>
+  <a class="resorts" href="https://www.coloradoski.com/snow-report/" target="_blank" rel="noreferrer">Colorado resort reports ↗</a>
+ </div>
+</dialog>
+<style>
+dialog{margin:auto;width:min(35rem,96vw);max-width:none;max-height:92dvh;overscroll-behavior:contain;padding:0;border:none;border-radius:18px;background:var(--notebook-paper);color:var(--notebook-ink);font:500 1rem/1.35 Inter,sans-serif}
+dialog::backdrop{background:#090f20bf}
+:global(html:has(#snow-board[open])){overflow:hidden}
+header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:.4rem;background:var(--notebook-paper);padding:1rem 4% .55rem}
+h2{font:400 clamp(1.8rem,9vw,3.5rem)/1.1 Anton,sans-serif;transform:skew(-5deg);text-transform:uppercase}
+h2 span{color:#ff6724}
+button{cursor:pointer;background:#ff8136;color:#211713;min-height:44px;min-width:44px;border-radius:30px;font:500 1.8rem/1 Inter,sans-serif}
+.sheet{padding:0 4% .8rem}
+.stamp,.credit{font-size:.84rem;color:var(--notebook-muted)}
+table{border-collapse:collapse;table-layout:fixed;width:100%;margin:.65rem 0;font-size:clamp(.75rem,3vw,.96rem);text-align:right;font-variant-numeric:tabular-nums}
+thead{color:var(--notebook-muted);font-size:.83em}
+th:first-child{text-align:left;width:43%}
+th:last-child{width:21%}
+td,th{padding:.42rem 0;overflow-wrap:anywhere}
+tbody tr{border-top:1px dashed var(--notebook-rule)}
+td:last-child{color:var(--notebook-blue-ink);font-weight:800}
+.place{display:flex;align-items:center;gap:clamp(4px,1vw,10px)}
+.place svg{flex:none;width:clamp(26px,8vw,36px);height:auto;border-radius:6px}
+small{display:block;color:var(--notebook-muted);font-weight:500}
+.retry{padding:0 1em;font-size:.95rem;margin:.8rem 0}
+a{color:var(--notebook-blue-ink);text-underline-offset:.2em}
+.resorts{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:700}
+.moon,.cloud,.bolt,.flakes,tr[data-sky] .sun{display:none}
+tr[data-sky=Clear] .sun,tr[data-sky=Fair] .sun,tr[data-sky="Partly cloudy"] .sun{display:block}
+:global([data-theme=dark]) tr[data-sky] .sun{display:none}
+:global([data-theme=dark]) tr:is([data-sky=Clear],[data-sky=Fair],[data-sky="Partly cloudy"]) .moon{display:block}
+tr[data-sky]:not([data-sky=Clear]) .cloud{display:block;animation:drift 4s steps(4) infinite alternate}
+tr:is([data-sky=Fair],[data-sky="Partly cloudy"]) .cloud{translate:7px 7px}
+tr:is([data-sky=Snow],[data-sky=Ice],[data-sky=Rain]) .flakes{display:block;animation:fall 1.3s steps(5) infinite}
+tr[data-sky=Rain] .flakes{fill:#6ad5ff}
+tr[data-sky=Storm] .bolt{display:block}
+table[aria-busy=true] tbody{opacity:.4}
+@keyframes drift{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+@keyframes fall{to{transform:translateY(10px)}}
+</style>
+<script>
+ import {mountains,readBoard,sky} from '@utils/snow'
+ const board=document.querySelector<HTMLDialogElement>('#snow-board')!
+ const open=document.querySelector<HTMLButtonElement>('[aria-controls=snow-board]')!
+ const table=board.querySelector('table')!
+ const status=board.querySelector('.stamp')!
+ const retry=board.querySelector<HTMLButtonElement>('.retry')!
+ const poster=document.querySelector<HTMLElement>('.poster')!
+ const key='jl:colorado-snow'
+ const url='https://raw.githubusercontent.com/jeremy-london/jeremylondon.com/refs/heads/snow-report/conditions.json'
+ const denver=new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
+ let last:ReturnType<typeof readBoard>=null
+ let expiry=0
+ let timer=0
+ let loading=false
+ function weather(data:NonNullable<typeof last>){
+  const park=data.rows.find(r=>r.id===0)
+  const remaining=data.time*1000+7200000-Date.now()
+  if(!park||remaining<=0)return
+  clearTimeout(expiry)
+  poster.style.setProperty('--cloud',String(1-park.cloud*.006))
+  poster.toggleAttribute('data-snow',sky(park.code)==='Snow')
+  expiry=window.setTimeout(()=>{
+   poster.style.removeProperty('--cloud')
+   poster.removeAttribute('data-snow')
+  },remaining)
+ }
+ function show(data:NonNullable<typeof last>,offline=false){
+  const stale=Date.now()/1000-data.time>7200
+  weather(data)
+  table.hidden=false
+  table.setAttribute('aria-busy','false')
+  retry.hidden=!offline&&!stale
+  const partial=data.rows.length<mountains.length||data.rows.some(r=>r.snow===null)
+  status.textContent=(offline?'Saved report. ':stale?'Update delayed. ':'Updated hourly. ')+denver.format(data.time*1000)+(partial?' Some readings unavailable.':'')
+  for(const [id,tr] of Array.from(table.tBodies[0].rows).entries()){
+   const r=data.rows.find(r=>r.id===id)
+   tr.hidden=!r
+   if(!r)continue
+   tr.dataset.sky=sky(r.code)
+   tr.querySelector('small')!.textContent=tr.dataset.sky
+   tr.cells[1].textContent=Math.round(r.temp)+'°F'
+   tr.cells[2].textContent=Math.round(r.wind)+' mph'
+   tr.cells[3].textContent=r.snow===null?'N/A':r.snow===0?'0 in':r.snow<.1?'<0.1 in':r.snow.toFixed(1)+' in'
+  }
+ }
+ try{
+  last=readBoard(JSON.parse(localStorage.getItem(key)||'null'))
+  if(last)weather(last)
+  else localStorage.removeItem(key)
+ }catch{}
+ async function refresh(force=false){
+  if(loading)return
+  const cached=readBoard(last)
+  if(cached&&!force&&Date.now()/1000-cached.time<3600)return show(cached)
+  loading=true
+  retry.disabled=true
+  if(cached)show(cached)
+  else{
+   table.hidden=false
+   table.setAttribute('aria-busy','true')
+   status.textContent='Checking the mountains…'
+  }
+  try{
+   const response=await fetch(url,{signal:AbortSignal.timeout(8000),referrerPolicy:'no-referrer'})
+   if(!response.ok)throw Error()
+   const data=readBoard(await response.json())
+   if(!data||(cached&&data.time<cached.time))throw Error()
+   show(data)
+   last=data
+   try{localStorage.setItem(key,JSON.stringify(data))}catch{}
+  }catch{
+   if(cached)show(cached,true)
+   else{
+    table.hidden=true
+    retry.hidden=false
+    status.textContent='No recent readings. Try again or check the resort reports below.'
+   }
+  }finally{
+   loading=false
+   retry.disabled=false
+  }
+ }
+ retry.onclick=()=>refresh(true)
+ open.onclick=()=>{
+  open.focus({preventScroll:true})
+  board.showModal()
+  refresh()
+  timer=window.setInterval(()=>{if(!document.hidden)refresh()},3600000)
+ }
+ board.onclose=()=>clearInterval(timer)
+ document.addEventListener('visibilitychange',()=>{
+  if(board.open&&!document.hidden)refresh()
+ })
+</script>
