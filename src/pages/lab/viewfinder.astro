@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 ---
 <Layout title="Viewfinder - Winter Park | Jeremy London" desc="Frame an illustrated Winter Park and save a local postcard.">
@@ -29,6 +30,7 @@ import Layout from '@layouts/Layout.astro'
         <noscript>Enable JavaScript to compose a postcard.</noscript>
       </form>
     </div>
+    <ProjectFiles>Keep the crop, sky, season, exposure and grid. Opening a postcard leaves the rest of the site’s season alone.</ProjectFiles>
   </article>
 </Layout>
 <style>
@@ -61,6 +63,8 @@ import Layout from '@layouts/Layout.astro'
   @media(max-height:690px),(min-width:560px){.finder figure{position:static}}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {finderSetup} from '@utils/creative-project'
   const root=document.querySelector<HTMLElement>('.finder')!
   const canvas=root.querySelector('canvas')!
   const ctx=canvas.getContext('2d')!
@@ -170,8 +174,7 @@ import Layout from '@layouts/Layout.astro'
       status.textContent='PNG ready. The grid stays out of the print.'
     })
   }
-  function changeSeason(){
-    const active=document.documentElement.dataset.season
+  function changeSeason(active=document.documentElement.dataset.season){
     season=active==='spring'||active==='summer'||active==='fall'?active:'winter'
     const image=new Image()
     peak=image
@@ -193,6 +196,15 @@ import Layout from '@layouts/Layout.astro'
   }
   new MutationObserver(autoLight).observe(document.documentElement,{attributeFilter:['data-theme']})
   autoLight()
-  window.addEventListener('season-change',changeSeason)
+  window.addEventListener('season-change',()=>changeSeason())
   changeSeason()
+ const guide=form.querySelector<HTMLInputElement>('[type=checkbox]')!
+ projectFiles(root,'viewfinder',()=>({sky:Array.from(looks).findIndex(input=>input.checked),season,zoom:zoom.valueAsNumber,pan:pan.valueAsNumber,light:light.valueAsNumber,grid:guide.checked}),finderSetup,state=>{
+   looks[state.sky].checked=true
+   zoom.valueAsNumber=state.zoom
+   pan.valueAsNumber=state.pan
+   light.valueAsNumber=state.light
+   guide.checked=state.grid
+   changeSeason(state.season)
+ })
 </script>

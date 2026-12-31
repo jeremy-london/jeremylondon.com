@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Bench from '@components/audio-bench.astro'
 import {movementCount} from '@utils/tab-effort'
 const exercise = ['e|---------8---|','B|---------3---|','G|-----5-------|','D|---5---------|','A|-5-----------|','E|-------------|'].join('\n')
@@ -23,7 +24,8 @@ const drills=Array.from({length:20},(_,i)=>{
     <button data-back hidden>Restore my exercise</button>
     <button class="hot" data-fit>Train &amp; score</button>
   </div>
-  <p role="status">Load a string-skipping drill and example ratings from a player who finds large fret shifts hard. Your own ratings stay in place. Your tab stays in this page.</p>
+  <p role="status">Load a string-skipping drill and example ratings from a player who finds large fret shifts hard. Your own ratings stay in place. Only explicit saves keep your tab.</p>
+  <Fragment slot="practice"><ProjectFiles>Keep the current tab, tempo, ratings and any exercise behind the sample drill. Train again after opening.</ProjectFiles></Fragment>
   <section hidden>
     <small>02 / Peak difficulty - out of 100</small>
     <output></output>
@@ -45,7 +47,7 @@ const drills=Array.from({length:20},(_,i)=>{
   </section>
   <Fragment slot="lesson">
     <section><h2>One move at a time</h2><p>Compare 96 and 144 BPM. A four-fret reach stays wide at either tempo. Three successive attacks on adjacent strings moving in one direction suggest a possible sweep. The tab alone can’t tell how you picked them.</p><p>Use standard six-line ASCII blocks, with optional string names and frets 0-24. Remove lyrics, bends, slides, muted notes and other symbols. Start each line with a bar after the string name.</p></section>
-    <section><h2>How the score works</h2><p>A three-class logistic model starts with {movementCount} illustrative movement examples. It learns from fret span, change in lowest fretted position, fretted note count, attacks per second, adjacent crossings and how many strings you skip. Your ratings add training examples until you clear them or leave.</p><p>The model weights easy, moderate and hard by 0, 50 and 100. The highest estimated effort sets the passage score. Flags use separate rules. Treat this as a practice aid, not a validated playing grade.</p><a href="/lab/pitch">Track a single pitch</a></section>
+    <section><h2>How the score works</h2><p>A three-class logistic model starts with {movementCount} illustrative movement examples. It learns from fret span, change in lowest fretted position, fretted note count, attacks per second, adjacent crossings and how many strings you skip. Your ratings add training examples until you clear them or leave without saving.</p><p>The model weights easy, moderate and hard by 0, 50 and 100. The highest estimated effort sets the passage score. Flags use separate rules. Treat this as a practice aid, not a validated playing grade.</p><a href="/lab/pitch">Track a single pitch</a></section>
   </Fragment>
 </Bench>
 <style>
@@ -55,6 +57,8 @@ const drills=Array.from({length:20},(_,i)=>{
  [data-flags]{color:#ffbd86}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {tabsSetup} from '@utils/creative-project'
  import {shiftRatings,movementCount} from '@utils/tab-effort'
  import {parseTab,estimate,fitEffort} from '@utils/tab-effort'
  const root=document.querySelector('.console')!
@@ -156,4 +160,16 @@ const drills=Array.from({length:20},(_,i)=>{
     run(true)
    }
  }
+ projectFiles(root.closest<HTMLElement>('.audio-bench')!,'tabs',()=>({tab:text.value,bpm:bpm.valueAsNumber,division:Number(division.value),drill:drill.selectedIndex,ratings,challenge:examples.length>0,prior:saved??null}),tabsSetup,state=>{
+   text.value=state.tab
+   division.value=String(state.division)
+   drill.selectedIndex=state.drill
+   bpm.valueAsNumber=state.bpm
+   ratings.splice(0,ratings.length,...state.ratings)
+   examples=state.challenge?shiftRatings:[]
+   saved=state.prior??undefined
+   back.hidden=!saved
+   panel.hidden=true
+   status.textContent='Restored '+ratings.length+' personal ratings'+(state.challenge?' and the example ratings':'')+'. Train again to score this tab.'
+ })
 </script>

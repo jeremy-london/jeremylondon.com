@@ -15,6 +15,7 @@ import {projects, sections} from '@utils/projects'
   </header>
   <div class="filters" role="group" aria-label="Project category">
     {['All',...sections].map((group,i)=><button aria-pressed={i===0?'true':'false'}>{group}</button>)}
+    <button type="button" data-saved aria-pressed="false">Saved</button>
   </div>
   <div class="results">
     <p role="status">{projects.length} projects</p>
@@ -24,7 +25,7 @@ import {projects, sections} from '@utils/projects'
     {projects.map(({id,name,group,title,url},i)=>
       <a href={url} data-category={group} data-umami-event="lab-open" data-umami-event-project={id} data-umami-event-source="directory">
         <small>{String(i+1).padStart(2,'0')}</small>
-        <strong>{name}</strong><span>{title}</span>
+        <strong>{name}<em hidden></em></strong><span>{title}</span>
       </a>)}
   </div>
 </section>
@@ -47,6 +48,7 @@ button{border:1px solid var(--notebook-rule);padding:.5rem .95rem;min-height:44p
 button[aria-pressed=true]{background:var(--orange);color:#161315;border-color:transparent;font-weight:650}
 .results{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;min-height:44px}
 .reset{font-weight:600;text-decoration:underline;text-underline-offset:.25em;border:0;color:var(--notebook-blue-ink)}
+em:not([hidden]){display:inline-block;margin-left:.65rem;border:1px dashed currentColor;rotate:-3deg;border-radius:.25rem;padding:.25rem .4rem;font:650 .72rem var(--font-mono);color:var(--notebook-blue-ink);vertical-align:middle;letter-spacing:.03em;text-transform:uppercase}
 .entries{margin-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:0 3rem}
 .entries a:not([hidden]){display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:baseline;border-top:1px solid var(--notebook-rule);padding:1rem 0;color:inherit;text-decoration:none}
 strong{font-size:clamp(1.1rem,2vw,1.7rem);line-height:1.15;letter-spacing:-.04em}
@@ -73,6 +75,27 @@ a:is(:hover,:focus-visible) strong{text-decoration:underline;text-decoration-col
    category=Math.max(0,filters.findIndex(button=>button.textContent===saved?.category))
    if(typeof saved?.query==='string')input.value=saved.query.slice(0,120)
  }catch{/* Search remains usable when storage is blocked. */}
+ const aliases:Record<string,string[]>={camera:['pose'],tone:['tone','household'],sound:['sound']}
+ const savedFilter=section.querySelector<HTMLButtonElement>('[data-saved]')!
+ function refreshSaved(){
+  const keys=new Set<string>()
+  try{
+   for(let index=0;index<localStorage.length;index++){
+    const key=localStorage.key(index)
+    if(key?.startsWith('london-lab:'))keys.add(key.slice('london-lab:'.length))
+   }
+  }catch{}
+  for(const item of items){
+    const id=item.dataset.umamiEventProject!
+    const has=keys.has(id)||aliases[id]?.some(alias=>keys.has('practice-'+alias))
+    const label=item.querySelector('em')!
+    label.hidden=!has
+    label.textContent=has?'Saved':''
+  }
+  update()
+ }
+ window.addEventListener('pageshow',refreshSaved)
+ window.addEventListener('storage',refreshSaved)
  function update(){
    reset.hidden=!category&&!input.value
    try{
@@ -86,14 +109,14 @@ a:is(:hover,:focus-visible) strong{text-decoration:underline;text-decoration-col
    for(const item of items){
      const group=item.dataset.category
      const words=[item.textContent,group,item.dataset.umamiEventProject,synonyms[item.dataset.umamiEventProject!]].join(' ').toLowerCase()
-     item.hidden=Boolean((category && group!==filters[category].textContent)||!terms.every(term=>words.includes(term)))
+     item.hidden=Boolean((category && (filters[category]===savedFilter ? item.querySelector('em')!.hidden : group!==filters[category].textContent))||!terms.every(term=>words.includes(term)))
      if(!item.hidden)count++
    }
-   section.querySelector('[role=status]')!.textContent=count?count+(count===1?' project':' projects'):'No matches. Clear the search or choose All.'
+   section.querySelector('[role=status]')!.textContent=count?count+(count===1?' project':' projects'):filters[category]===savedFilter&&!terms[0]?'No saves in this browser yet. Choose All, open a lesson and select Save here.':'No matches. Clear the search or choose All.'
  }
  reset.onclick=()=>{category=0;input.value='';update();input.focus()}
  input.oninput=update
- update()
+ refreshSaved()
  filters.forEach((button,index)=>{
    button.onclick=()=>{category=index;update()}
    button.onkeydown=event=>{

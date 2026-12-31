@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Bench from '@components/audio-bench.astro'
 const tuning=[64,59,55,50,45,40]
 ---
@@ -19,6 +20,7 @@ const tuning=[64,59,55,50,45,40]
   <p role="status">Your mic stays off until you record. A new recording replaces the last take.</p>
   <div class="row"><button data-save disabled>Download MIDI</button><button data-clear disabled>Clear take</button><small data-count>0 notes</small></div>
   <p data-history></p>
+  <Fragment slot="practice"><ProjectFiles>Keep the silent test setting and detected MIDI notes. No audio is saved.</ProjectFiles></Fragment>
   <Fragment slot="lesson">
     <section><h2>One pitch, two places</h2><p>Try open A, then fret 5 on the low E string. Both produce about 110 Hz. Pitch alone can’t tell where your finger was, so the board lights every matching position in its first octave.</p><a href="/lab/guitar">Try the virtual guitar</a></section>
     <section><h2>Where notes begin</h2><p>This monophonic detector compares the waveform to delayed copies. A strong repeating match gives the pitch. A stable pitch change, a pause or a jump in volume can mark a new attack. Chords, distortion, slides and fast picking can confuse it.</p><p>MIDI stores estimated note timing and rounded pitches at a fixed velocity. Raw audio stays in the browser and isn’t saved.</p><a href="/lab/tone">Compare pedal chains</a></section>
@@ -33,8 +35,10 @@ const tuning=[64,59,55,50,45,40]
  .board b.lit:before{content:'';width:min(75%,1rem);aspect-ratio:1;border-radius:50%;background:#ff7623;box-shadow:0 0 0 2px #fff7d4,0 0 14px #ff7623}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {pitchSetup} from '@utils/creative-project'
  import {detectPitch,observe,track,microphone,sequence} from '@utils/audio-labs'
- const root=document.querySelector('.audio-bench')!
+ const root=document.querySelector<HTMLElement>('.audio-bench')!
  const find=(name:string)=>root.querySelector<HTMLButtonElement>('[data-'+name+']')!
  const start=find('start'),stop=find('stop'),demo=find('demo'),save=find('save'),clear=find('clear')
  const status=root.querySelector('[role=status]')!
@@ -45,7 +49,7 @@ const tuning=[64,59,55,50,45,40]
  const note=(k:number)=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][k%12]+(Math.floor(k/12)-1)
  function show(p:ReturnType<typeof detectPitch>){
    const key=p?Math.round(p.midi):-1
-   root.querySelector('output')!.textContent=p?note(key):'Listening'
+   root.querySelector('.console output')!.textContent=p?note(key):'Listening'
    find('reading').textContent=p?p.hz.toFixed(1)+' Hz - '+Math.round((p.midi-key)*100)+' cents from the nearest note':'Play one clear note.'
    for(const cell of keys)cell.classList.toggle('lit',Number(cell.dataset.key)===key)
    const places=[64,59,55,50,45,40].flatMap((k,i)=>key>=k&&key<=k+12?['string '+(i+1)+' / fret '+(key-k)]:[])
@@ -63,7 +67,7 @@ const tuning=[64,59,55,50,45,40]
    start.disabled=demo.disabled=false
    save.disabled=clear.disabled=!take.notes.length
    status.textContent=message
-   if(root.querySelector('output')!.textContent==='Listening')root.querySelector('output')!.textContent='Stopped'
+   if(root.querySelector('.console output')!.textContent==='Listening')root.querySelector('.console output')!.textContent='Stopped'
    history()
  }
  demo.onclick=()=>{
@@ -108,4 +112,16 @@ const tuning=[64,59,55,50,45,40]
  }
  window.addEventListener('pagehide',()=>finish())
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!stop.disabled)finish('Recording stopped when this page was hidden.')})
+ const frequency=root.querySelector<HTMLSelectElement>('[data-frequency]')!
+ projectFiles(root,'pitch',()=>({frequency:frequency.selectedIndex,notes:take.notes}),pitchSetup,state=>{
+   take=track()
+   take.notes=state.notes
+   finish(take.notes.length?'Restored your take. The microphone is off.':'Restored the silent test setting. This save has no recorded notes.')
+   frequency.selectedIndex=state.frequency
+   frequency.dispatchEvent(new Event('change',{bubbles:true}))
+   show(null)
+   root.querySelector('.console output')!.textContent='Ready'
+   find('reading').textContent='Run a silent test or start a new take.'
+   find('positions').textContent='Open strings are in column 0. The thinnest string is at the top.'
+ })
 </script>

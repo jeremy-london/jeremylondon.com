@@ -1,9 +1,10 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import {cabinCases} from '@utils/model-challenges'
 import {learn} from '@utils/energy'
 const model=learn()
-const sliders=[['Target °F',64,74,68],['Outdoor baseline °F',5,50,35],['Standard ¢/kWh',5,40,10],['Peak ¢/kWh',40,90,45]]
+import {energyControls as sliders} from '@utils/lesson-state'
 ---
 <Layout title="Warm front - Jeremy London" desc="Learn a cabin’s heating response from simulated hours and compare twelve-hour heating schedules.">
 <article class="heat">
@@ -30,6 +31,7 @@ const sliders=[['Target °F',64,74,68],['Outdoor baseline °F',5,50,35],['Standa
       <button type="button" data-case>Load sample examples</button>
       <button type="reset">Restore forecast</button>
     </form>
+    <ProjectFiles>Keep your target, outdoor temperature, rates and selected scenario.</ProjectFiles>
     <div class="screen">
       <p role="status"></p>
       <svg viewBox="0 0 600 240" role="img" aria-label="Hourly indoor temperatures. Exact readings are in the table below.">
@@ -83,8 +85,10 @@ const sliders=[['Target °F',64,74,68],['Outdoor baseline °F',5,50,35],['Standa
   @media(max-width:570px){form{grid-template-columns:1fr;gap:.25rem}}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {energyState} from '@utils/lesson-state'
  import {plan} from '@utils/energy'
- const root=document.querySelector('.heat')!
+ const root=document.querySelector<HTMLElement>('.heat')!
  const form=root.querySelector('form')!
  const ranges=Array.from(form.querySelectorAll('input'))
  const money=(c:number)=>'$'+(c/100).toFixed(2)
@@ -92,7 +96,7 @@ const sliders=[['Target °F',64,74,68],['Outdoor baseline °F',5,50,35],['Standa
    const [target,outside,standard,peak]=ranges.map(r=>r.valueAsNumber)
    form.querySelectorAll('output').forEach((o,i)=>o.value=ranges[i].value)
    const {best,base}=plan(target,outside,standard,peak)
-   root.querySelector('[role=status]')!.textContent='Planned '+money(best.cost)+' - Reactive '+money(base.cost)+' - '+(best.penalty>0?'No schedule fits the band. Best total deviation '+best.penalty.toFixed(2)+' °F-h.':'Plan stays within the band at every hour end.')
+   root.querySelector('.screen [role=status]')!.textContent='Planned '+money(best.cost)+' - Reactive '+money(base.cost)+' - '+(best.penalty>0?'No schedule fits the band. Best total deviation '+best.penalty.toFixed(2)+' °F-h.':'Plan stays within the band at every hour end.')
    const max=Math.ceil(Math.max(...best.temps,...base.temps,target+2))+1
    const min=Math.floor(Math.min(...best.temps,...base.temps,target-2))-1
    const y=(v:number)=>18+181*(max-v)/(max-min)
@@ -117,6 +121,13 @@ const sliders=[['Target °F',64,74,68],['Outdoor baseline °F',5,50,35],['Standa
    ranges.forEach((range,i)=>range.value=values[i])
    render()
  }
+ const preset=form.querySelector('select')!
+ projectFiles(root,'energy',()=>({preset:preset.value,values:ranges.map(r=>r.valueAsNumber)}),energyState,state=>{
+   preset.value=state.preset
+   preset.dispatchEvent(new Event('change',{bubbles:true}))
+   ranges.forEach((range,i)=>range.valueAsNumber=state.values[i])
+   render()
+ })
  form.oninput=render
  form.onreset=()=>requestAnimationFrame(render)
  render()

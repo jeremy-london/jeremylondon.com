@@ -1,4 +1,5 @@
 ---
+import LabFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import { tools, examples } from '@utils/agent-router'
 const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter speed for a camera at 500 px/s','Weather tomorrow']
@@ -10,6 +11,7 @@ const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter 
     <h1>Switchboard<span>.</span></h1>
     <p>One question, three tools. Train a tiny agent to choose between my wine notes, guitar tunings and camera calculator.</p>
   </header>
+  <LabFiles>Keep the request and all three example sets. Train again after opening.</LabFiles>
   <div class="bench">
     <form>
       <label for="request">01 / Send a request</label>
@@ -18,7 +20,7 @@ const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter 
         {['Wine','Guitar','Camera','Curveball'].map((name,i)=><button type="button" data-query={prompts[i]}>{name}</button>)}
       </div>
       <button class="start" type="submit">Train &amp; run</button>
-      <p role="status">The first run downloads a 7.7 MB text model. Your text stays in this tab.</p>
+      <p role="status">The first run downloads a 7.7 MB text model. Your text stays in this browser.</p>
     </form>
     <section class="console" aria-label="Decision trace">
       <h2>02 / Signal path</h2>
@@ -82,6 +84,8 @@ details{margin-top:2rem}
 @media(max-width:800px){.bench,.banks{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {agentSetup} from '@utils/language-saves'
   import {progress as labProgress} from '@utils/analytics'
  import {agentPractice} from '@utils/language-practice'
  import {extendLines} from '@utils/workshop'
@@ -139,7 +143,9 @@ details{margin-top:2rem}
  }
  restore.onclick=()=>fillBanks(banks.map(b=>b.defaultValue),request.defaultValue)
  request.oninput=preview
+ let revision=0
  async function run(){
+   const id=revision
    const buttons=app.querySelectorAll<HTMLButtonElement>('.start,.fit,[data-practice],[data-restore]')
    for(const button of buttons)button.disabled=true
    try{
@@ -150,8 +156,10 @@ details{margin-top:2rem}
        if(!vocab.ok||!file.ok)throw Error('Model unavailable. Check your connection and retry.')
        embed=encoder(await vocab.text(),new Uint8Array(await file.arrayBuffer()))
      }
+     if(id!==revision)return
      model=fitRouter(banks.map(b=>b.value),embed)
      labProgress('complete')
+     window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
      const tests=model.validation
      summary.textContent=tests.filter(v=>v.prediction===v.expected).length+' / '+tests.length+' held-out requests routed correctly.'
      get('ul').replaceChildren(...tests.map(v=>{
@@ -162,6 +170,7 @@ details{margin-top:2rem}
      status.textContent='Ready. Edit the request to route it live.'
      preview()
    }catch(error){
+     if(id!==revision)return
      labProgress('error')
      reset()
      summary.textContent=status.textContent=(error instanceof Error?error.message:'Could not train.')+' Edit or retry.'
@@ -169,4 +178,11 @@ details{margin-top:2rem}
  }
  get('form').onsubmit=e=>{e.preventDefault();void run()}
  get('.fit').onclick=()=>void run()
+
+ projectFiles(app,'agent',()=>({
+   request:request.value,banks:banks.map(bank=>bank.value)
+ }),agentSetup,saved=>{
+   revision++
+   fillBanks(saved.banks,saved.request)
+ })
 </script>

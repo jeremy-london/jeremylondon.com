@@ -1,4 +1,5 @@
 ---
+import LabFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 const starter = `I pack my camera for the walk.
 I pack my snowboard for the mountain.
@@ -29,12 +30,13 @@ I take my camera to the studio.`
       <h1>Next token<span>.</span></h1>
       <p>What comes after “I pack my”? Train a tiny language model on a few lines of text. Then watch it write one token at a time.</p>
     </header>
+    <LabFiles>Keep the notebook, prompt, generated text and sampling settings. Train again to rebuild the model and resume.</LabFiles>
     <section>
       <h2>01 / Train on a tiny notebook</h2>
       <label for="notes">Training text</label>
       <textarea id="notes" rows="6" maxlength="2000" spellcheck="false">{starter}</textarea>
       <p id="count"></p>
-      <p>Each word or punctuation mark is a token. Case is ignored. Use 8-240 tokens with 2-64 distinct tokens. Everything stays in this tab.</p>
+      <p>Each word or punctuation mark is a token. Case is ignored. Use 8-240 tokens with 2-64 distinct tokens. Everything stays in this browser.</p>
       <div class="actions"><button type="button" id="practice" disabled>Load sample examples</button><button id="fit">Train model</button><button id="reset">Reset example</button></div>
       <p role="status" id="result">Press Train model to start.</p>
       <noscript>Enable JavaScript for local training.</noscript>
@@ -127,6 +129,8 @@ I take my camera to the studio.`
   .plot :global(li){display:flex;justify-content:space-between;gap:.6rem;overflow-wrap:anywhere;border-bottom:1px solid #655c68;padding:.5rem;background:linear-gradient(90deg,#73361e var(--pct),transparent var(--pct));font:500 .92rem/1.4 var(--font-mono)}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {tokensSetup} from '@utils/language-saves'
   import {progress as labProgress} from '@utils/analytics'
   import {extendLines} from '@utils/workshop'
   import {packingPractice} from '@utils/language-practice'
@@ -143,7 +147,9 @@ I take my camera to the studio.`
   let model: ReturnType<typeof fitTokens>|undefined
   let seed=''
   let count=0
+  let resume=false
   function invalidate(){
+    resume=false
     model=undefined
     plot.hidden=controls.disabled=true
     const tokens=tokenize(notes.value)
@@ -259,11 +265,15 @@ I take my camera to the studio.`
       labProgress('start')
       model=fitTokens(notes.value)
       labProgress('complete')
+      window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
       result.textContent='80 passes - '+2*model.words.length**2+' parameters - Training loss '+model.initial.toFixed(3)+' → '+model.loss.toFixed(3)+' nats per token.'
       controls.disabled=false
-      count=0
-      seed=prompt.value=tokenize(notes.value).slice(0,3).join(' ')
-      draw()
+      if(!resume){
+        count=0
+        seed=prompt.value=tokenize(notes.value).slice(0,3).join(' ')
+      }
+      draw(resume)
+      resume=false
     }catch(error){labProgress('error');invalidate();result.textContent=(error as Error).message}
   }
   prompt.oninput=()=>{seed=prompt.value;count=0;draw()}
@@ -293,4 +303,22 @@ I take my camera to the studio.`
     draw()
   }
   invalidate()
+
+  projectFiles(root,'tokens',()=>({
+    notes:notes.value,prompt:prompt.value,seed,count,
+    temperature:temp.valueAsNumber,topK:Number(topK.value),selected,trained:!!model||resume
+  }),tokensSetup,saved=>{
+    notes.value=saved.notes
+    notes.dispatchEvent(new Event('examples-loaded'))
+    invalidate()
+    seed=saved.seed
+    count=saved.count
+    selected=saved.selected
+    temp.valueAsNumber=saved.temperature
+    topK.value=String(saved.topK)
+    prompt.value=saved.prompt
+    resume=saved.trained
+    draw()
+    result.textContent=resume?'Press Train model to resume from the saved prompt.':'Press Train model to start.'
+  })
 </script>

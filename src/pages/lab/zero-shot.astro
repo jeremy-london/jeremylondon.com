@@ -1,4 +1,5 @@
 ---
+import LabFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import {packs} from '@utils/decision-labs'
 ---
@@ -7,6 +8,7 @@ import {packs} from '@utils/decision-labs'
   <a href="/lab">Model lab</a>
   <h1>First impressions<span>.</span></h1>
   <p>Can a model sort requests without a single labeled example? Give each topic a description. The text model checks which description best matches your request.</p>
+  <LabFiles>Keep the topic set, descriptions and request. Press Compare to see the scores again.</LabFiles>
   <form>
     <fieldset>
       <legend>01 / Choose a set</legend>
@@ -17,7 +19,7 @@ import {packs} from '@utils/decision-labs'
       <textarea id="message" maxlength="240" rows="3" required>{packs[0].query}</textarea>
       <button type="button" id="wild">Try an unrelated request</button>
       <button type="submit">Compare</button>
-      <p role="status">The first run downloads a 7.7 MB text model. Use English and leave out personal details. Text stays in your tab.</p>
+      <p role="status">The first run downloads a 7.7 MB text model. Use English and leave out personal details. Text stays in your browser.</p>
     </fieldset>
     <section>
       <h2>03 / Edit the labels</h2>
@@ -72,6 +74,8 @@ i{transition:left .25s}
 @media(max-width:760px){form{grid-template-columns:1fr}}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {zeroSetup} from '@utils/language-saves'
  import {encoder} from '@utils/blink'
  import {matchTopic,packs,progress} from '@utils/decision-labs'
  const form=document.querySelector<HTMLFormElement>('#zero form')!
@@ -83,14 +87,14 @@ i{transition:left .25s}
  const scores=form.querySelectorAll('output')
  const marks=form.querySelectorAll('i')
  let embed:ReturnType<typeof encoder>|undefined
- let started=false,done=false
+ let started=false,done=false,live=false,revision=0
  function clear(){
    for(const score of scores)score.value='-'
    for(const mark of marks)mark.style.display='none'
    verdict.textContent='Compare to see the closest topic.'
  }
  function render(){
-   if(!embed)return
+   if(!embed||!live)return
    try{
      const result=matchTopic(embed,message.value,topics.map(t=>t.value))
      result.scores.forEach((score,i)=>{
@@ -109,18 +113,20 @@ i{transition:left .25s}
  const requests=form.querySelector<HTMLSelectElement>('#requests')!
  requests.onchange=()=>{message.value=requests.value;render();if(!message.value)message.focus()}
  message.addEventListener('input',()=>{requests.value=''})
- sets.forEach((button,index)=>button.onclick=()=>{
+ function choose(index:number){
    requests.replaceChildren(...packs[index].requests.map(q=>new Option(q,q)),new Option('Custom request',''))
-   sets.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+   sets.forEach(b=>b.setAttribute('aria-pressed',String(b===sets[index])))
    message.value=packs[index].query
    topics.forEach((t,i)=>t.value=packs[index].labels[i])
    render()
- })
+ }
+ sets.forEach((button,index)=>button.onclick=()=>choose(index))
  sets[0].setAttribute('aria-pressed','true')
  form.querySelector<HTMLButtonElement>('#wild')!.onclick=()=>{requests.value='';message.value='Penguins in Antarctica';render()}
  form.oninput=render
  form.onsubmit=async e=>{
    e.preventDefault()
+   const id=revision
    if(!started){progress('start');started=true}
    button.disabled=true
    try{
@@ -130,10 +136,28 @@ i{transition:left .25s}
        if(!vocab.ok||!file.ok)throw Error()
        embed=encoder(await vocab.text(),new Uint8Array(await file.arrayBuffer()))
      }
+     if(revision!==id)return
+     live=true
      render()
    }catch{
+     if(revision!==id)return
      progress('error')
      status.textContent='Could not load the text model. Check your connection and press Compare again.'
    }finally{button.disabled=false}
  }
+
+ projectFiles(form.closest('article')!,'zero-shot',()=>({
+   pack:Array.from(sets).findIndex(b=>b.getAttribute('aria-pressed')==='true'),
+   message:message.value,topics:topics.map(t=>t.value)
+ }),zeroSetup(packs.length),saved=>{
+   revision++
+   started=done=false
+   live=false
+   choose(saved.pack)
+   message.value=saved.message
+   requests.value=packs[saved.pack].requests.includes(saved.message)?saved.message:''
+   topics.forEach((topic,i)=>topic.value=saved.topics[i])
+   clear()
+   status.textContent='Press Compare to score the restored request.'
+ })
 </script>

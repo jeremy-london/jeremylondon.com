@@ -136,7 +136,7 @@ export function projectFiles<T>(
   id: string,
   read: () => T,
   validate: (state: unknown) => T,
-  apply: (state: T) => void,
+  apply: (state: T) => void | Promise<void>,
 ) {
   function get<E extends Element>(parent: HTMLElement, selector: string) {
     const el = parent.querySelector<E>(selector)
@@ -172,7 +172,7 @@ export function projectFiles<T>(
         ? reason.message
         : 'Storage unavailable. Try downloading a copy instead.'
   }
-  function load(text: string) {
+  async function load(text: string) {
     const state = validate(decode(id, text))
     if (
       !window.confirm(
@@ -180,7 +180,8 @@ export function projectFiles<T>(
       )
     )
       return
-    apply(state)
+    note.textContent = 'Opening project…'
+    await apply(state)
     track('lab-reopen', { project: id })
     note.textContent = 'Project opened.'
   }
@@ -200,11 +201,11 @@ export function projectFiles<T>(
       error(e)
     }
   }
-  saved.onclick = () => {
+  saved.onclick = async () => {
     try {
       const text = localStorage.getItem(key)
       if (!text) return refresh()
-      load(text)
+      await load(text)
     } catch (e) {
       error(e)
     }
@@ -244,7 +245,7 @@ export function projectFiles<T>(
       if (file.size > limit || !file.name.toLowerCase().endsWith('.json'))
         throw Error('Choose a lab JSON file up to 400 KB.')
       note.textContent = 'Reading project…'
-      load(await file.text())
+      await load(await file.text())
       if (note.textContent === 'Reading project…') refresh()
     } catch (e) {
       error(e)
@@ -256,6 +257,7 @@ export function projectFiles<T>(
   window.addEventListener('storage', (event) => {
     if (!event.key || event.key === key) refresh()
   })
+  panel.dataset.projectFiles = id
   panel.hidden = false
 }
 

@@ -1,4 +1,5 @@
 ---
+import LabFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import {training,holdout} from '@utils/review'
 const scenarios = [
@@ -31,6 +32,7 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
   <h1>Second pass<span>.</span></h1>
   <p>Which would you read twice, a thousand lines of generated data or a five-line change to a login form? I used this site’s Git history to see how far you can get with the numbers alone.</p>
   <p>The model guesses whether the next commit touches any of the same files. That could be a bug fix. It could also be me changing my mind about a headline.</p>
+  <LabFiles>Keep the training history, change size and queue threshold.</LabFiles>
   <section>
     <h2>01 / Sketch a change</h2>
     <p>Adjust the size of a proposed commit. Compare a small patch with a larger feature. The model looks for the eleven closest changes among <span data-count>{training.length}</span> earlier examples.</p>
@@ -109,9 +111,11 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
   @media(max-width:670px){.desk{grid-template-columns:1fr}ol{grid-template-columns:repeat(8,1fr)}}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {reviewSetup} from '@utils/language-saves'
   import {estimate,analysis,training,closeCalls} from '@utils/review'
-  const root=document.querySelector('.review')!
-  const inputs=Array.from(root.querySelectorAll('input'))
+  const root=document.querySelector<HTMLElement>('.review')!
+  const inputs=Array.from(root.querySelectorAll<HTMLInputElement>('input[type=range]'))
   const votes=root.querySelector('b')!
   const verdict=root.querySelector('.readout p')!
   const audit=root.querySelector('.audit')!
@@ -130,7 +134,7 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
   restore.onclick=()=>changePool(training)
   function draw(){
     const [files,added,removed,cut]=inputs.map(i=>i.valueAsNumber)
-    root.querySelectorAll('output').forEach((o,i)=>o.value=inputs[i].value)
+    root.querySelectorAll<HTMLOutputElement>('label output').forEach((o,i)=>o.value=inputs[i].value)
     const prediction=estimate([files,added,removed],pool)
     votes.textContent=prediction.votes+' / 11'
     verdict.textContent='neighbors had a repeat edit. '+(prediction.votes>=cut?'Queue for review.':'Below the review threshold.')
@@ -164,4 +168,15 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
     }
   })
   draw()
+
+  projectFiles(root,'review',()=>({
+    files:inputs[0].valueAsNumber,added:inputs[1].valueAsNumber,removed:inputs[2].valueAsNumber,
+    cut:inputs[3].valueAsNumber,challenge:pool===closeCalls,custom:scenario.value===''
+  }),reviewSetup,saved=>{
+    const sizes=[saved.files,saved.added,saved.removed]
+    const preset=sizes.join(',')
+    scenario.value=!saved.custom&&Array.from(scenario.options).some(option=>option.value===preset)?preset:''
+    inputs.forEach((input,i)=>input.valueAsNumber=i<3?sizes[i]:saved.cut)
+    changePool(saved.challenge?closeCalls:training)
+  })
 </script>

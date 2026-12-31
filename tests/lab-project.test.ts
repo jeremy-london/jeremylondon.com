@@ -125,12 +125,13 @@ it('round trips the rental, text and sensor lesson settings without permission o
   }
 })
 
-it('never auto-saves, can reopen and delete, and keeps open work on invalid imports', () => {
+it('never auto-saves, can reopen and delete, and keeps open work on invalid imports', async () => {
   const elements = new Map<
     string,
     { onclick?: () => void; textContent?: string }
   >()
   const panel = {
+    dataset: {},
     addEventListener: vi.fn(),
     querySelector: (key: string) => {
       const el = {}
@@ -170,12 +171,12 @@ it('never auto-saves, can reopen and delete, and keeps open work on invalid impo
     expect(stored).toEqual(encode('pose', state))
     state.bank = 'unsaved'
     confirm.mockReturnValueOnce(false)
-    click('open')
+    await click('open')
     expect(state.bank).toEqual('unsaved')
-    click('open')
+    await click('open')
     expect(state.bank).toEqual('one')
     stored = encode('pose', { bank: 1 })
-    click('open')
+    await click('open')
     expect(state.bank).toEqual('one')
     expect(elements.get('output')?.textContent).toMatch(/does not fit/)
     click('remove')

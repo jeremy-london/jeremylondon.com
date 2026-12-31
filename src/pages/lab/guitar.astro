@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import LivePattern from '@components/live-pattern.astro'
 const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
@@ -46,6 +47,7 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
       <noscript>Enable JavaScript to play the strings.</noscript>
     </section>
     <LivePattern heading="h2" />
+    <ProjectFiles>Keep the selected fret and string, both banks of steps, the mix and any unapplied code. Opening a project stops playback.</ProjectFiles>
     <div class="lesson">
       <section>
         <h2>Half the length, twice the pitch.</h2>
@@ -110,11 +112,14 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
   }
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {guitarSetup} from '@utils/creative-project'
+  import {desks} from '@utils/loop-desks'
   import {instrument} from '@utils/playback'
   const root=document.querySelector<HTMLElement>('.strings')!
   const wires=Array.from(root.querySelectorAll<HTMLElement>('.wire')).reverse()
   const cells=Array.from(root.querySelectorAll<HTMLButtonElement>('.cell'))
-  const slider=root.querySelector('input')!
+  const slider=root.querySelector<HTMLInputElement>('#fret-position')!
   const octave=root.querySelector<HTMLButtonElement>('[data-octave]')!
   const play=root.querySelector<HTMLButtonElement>('[data-play]')!
   const stop=root.querySelector<HTMLButtonElement>('[data-stop]')!
@@ -230,4 +235,17 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
   document.addEventListener('visibilitychange',()=>{if(document.hidden)mute()})
   window.addEventListener('pagehide',()=>mute())
   redraw()
+  const desk=root.querySelector<HTMLElement>('.loops')!
+  function loops(){
+    const controller=desks.get(desk)
+    if(!controller)throw Error('The loop desk is still loading. Try again in a moment.')
+    return controller
+  }
+  projectFiles(root,'guitar',()=>({string,fret:slider.valueAsNumber,loop:loops().read()}),guitarSetup,state=>{
+    loops().apply(state.loop)
+    string=state.string
+    slider.valueAsNumber=state.fret
+    slider.dispatchEvent(new Event('input'))
+    status.textContent='Fret and loop restored. Pluck a note or play the loop when ready.'
+  })
 </script>

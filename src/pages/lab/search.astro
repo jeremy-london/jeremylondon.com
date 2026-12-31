@@ -1,4 +1,5 @@
 ---
+import LabFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import {searchPractice} from '@utils/language-practice'
 import baseline from '@utils/search-baseline.json'
@@ -11,6 +12,7 @@ const samples = [
 <article class="bench">
   <h1>Near misses<span>.</span></h1>
   <p>If the first three hits say the same thing, I’d rather see what came in fourth. Try changing how similar two results have to be before one gets dropped.</p>
+  <LabFiles>Keep the query, collection and duplicate cutoff. Compare again to rebuild the rankings.</LabFiles>
   <form>
     <section>
       <h2>01 / Pick a collection</h2>
@@ -20,7 +22,7 @@ const samples = [
       <label>Query<input required maxlength="140" value={samples[0][0]} /></label>
       <label>One example per line<textarea rows="8" required maxlength="4000">{samples[0][1]}</textarea></label>
       <button type="submit">Compare both models</button>
-      <p role="status">Loads about 10 MB once. Your text stays in this tab.</p>
+      <p role="status">Loads about 10 MB once. Your text stays in this browser.</p>
     </section>
     <section>
       <h2>02 / Thin the results</h2>
@@ -72,6 +74,8 @@ input,textarea{display:block;width:100%;border-bottom:1px solid;margin-top:.5rem
 @media(max-width:760px){form{grid-template-columns:1fr}}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {searchSetup} from '@utils/language-saves'
 import {encoder} from '@utils/blink'
 import {neighborhood,distill} from '@utils/neighborhood'
 import {progress} from '@utils/analytics'
@@ -94,6 +98,7 @@ fit.onclick=()=>{
  }))
  held.textContent=run.words+' words - Error '+run.loss[0].toFixed(3)+' → '+run.loss[24].toFixed(3)+'. '+(run.similarity===null?'No shared words. Add a term from the last line to the training set.':'Last line similarity to the standard model: '+run.similarity.toFixed(3)+'. Try swapping the final two lines.')
  progress('complete')
+ window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
  }catch(error){held.textContent=error instanceof Error?error.message:'Check the collection.';progress('error')}
 }
 function clearResults(){
@@ -136,7 +141,9 @@ slider.oninput=()=>{
  form.querySelector('output')!.value=cutoff
  if(ranked.childElementCount)draw()
 }
+let revision=0
 form.onsubmit=async e=>{
+ const id=revision
  e.preventDefault()
  submit.disabled=true
  progress('start')
@@ -147,9 +154,22 @@ form.onsubmit=async e=>{
  if(!v.ok||!w.ok)throw Error('Model unavailable. Check your connection and retry.')
  return encoder(await v.text(),new Uint8Array(await w.arrayBuffer()))
  }))
+ if(id!==revision)return
  draw()
  progress('complete')
- }catch(err){ranked.replaceChildren();status.textContent=err instanceof Error?err.message:'Try again.';progress('error')}
+ }catch(err){if(id!==revision)return;ranked.replaceChildren();status.textContent=err instanceof Error?err.message:'Try again.';progress('error')}
  finally{submit.disabled=false}
 }
+
+projectFiles(form.closest('article')!,'search',()=>({
+ query:query.value,notes:notes.value,cut:slider.valueAsNumber
+}),searchSetup,saved=>{
+ revision++
+ clearResults()
+ query.value=saved.query
+ notes.value=saved.notes
+ notes.dispatchEvent(new Event('examples-loaded'))
+ slider.valueAsNumber=saved.cut
+ slider.dispatchEvent(new Event('input'))
+})
 </script>

@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 ---
 <Layout title="Contact sheet - Photo lab | Jeremy London" desc="Teach a local photo classifier your editing preferences and explore a t-SNE map of a small roll of images.">
@@ -22,6 +23,7 @@ import Layout from '@layouts/Layout.astro'
       <p role="status">A new roll replaces the current labels.</p>
     </div>
   </section>
+  <ProjectFiles>Save both sets of picks, your current frame and map view. Sample rolls reopen automatically. For personal rolls, the file contains fingerprints to match your photos, never images or filenames. Choose the same photos in the same order before opening your save.</ProjectFiles>
   <section class="editor" hidden>
     <div class="actions">
       <h2>02 / Make your picks</h2>
@@ -94,6 +96,11 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
 @media(max-width:820px){.loader,.workspace{grid-template-columns:minmax(0,1fr);gap:.75rem}.frames{max-height:48svh}.frames.map{max-height:none}.preview{height:24svh}.viewer button{padding:.55rem .72rem}}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {photoSetup} from '@utils/creative-project'
+ type Roll=ReturnType<typeof photoSetup>
+ const ids:string[]=[]
+
  import {features,trainPhotos,tsne,cropSettings,thumbnailVector} from '@utils/photo-lab'
  import type {ImageClassifier} from '@mediapipe/tasks-vision'
  const app=document.querySelector<HTMLElement>('#roll')!
@@ -190,7 +197,7 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
    frames.replaceChildren()
    frames.classList.remove('map')
    toggle.setAttribute('aria-pressed','false')
-   urls.length=vectors.length=marks[0].length=marks[1].length=0
+   ids.length=urls.length=vectors.length=marks[0].length=marks[1].length=0
    preview.removeAttribute('src')
    fit=undefined
    active=0
@@ -215,7 +222,7 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
    button.onclick=()=>{active=i;paint()}
    frames.append(button)
  }
- async function load(files?:File[]){
+ async function load(files?:File[],restore?:Roll){
    if(files&&(files.length<8||files.length>50)){
      status.textContent='Choose between 8 and 50 images in one batch.'
      return
@@ -266,6 +273,11 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
            ctx.drawImage(image,0,0,canvas.width,canvas.height)
          }catch{continue}
          finally{URL.revokeObjectURL(image.src);image.removeAttribute('src')}
+         // Only fingerprint accepted files, one at a time, to keep memory bounded.
+         try{
+           const digest=await crypto.subtle.digest('SHA-256',await source.arrayBuffer())
+           ids.push(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join(''))
+         }catch{ids.push('')}
        }else{
          const image=samples[i%4]
          const crop=cropSettings(i,image.naturalWidth,image.naturalHeight)
@@ -286,17 +298,41 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
      if(urls.length<8)throw Error('Too few readable images.')
      editor.hidden=clear.hidden=false
      status.textContent=!files?'Sample roll ready. The two tasks have separate labels.':urls.length+' frames ready.'+(count===urls.length?'':(' Skipped '+(count-urls.length)+' unsupported, unreadable or oversized files (25 MB limit).'))
-     paint()
+     if(restore)restoreRoll(restore)
+     else paint()
    }catch{
      reset()
      status.textContent='Could not load the roll. Check your connection and try the sample roll or at least eight readable images under 25 MB each.'
      progress('error')
+     if(restore)throw Error('The sample roll did not load. Reconnect and try again.')
    }finally{
      classifier?.close()
      meter.hidden=true
      demo.disabled=file.disabled=false
    }
  }
+ function restoreRoll(state:Roll){
+   fit=undefined
+   active=state.active
+   task.selectedIndex=state.mode
+   marks[0]=state.marks[0]
+   marks[1]=state.marks[1]
+   if(frames.classList.contains('map')!==state.map)toggle.click()
+   else paint()
+   status.textContent='Picks restored. Train again to update predictions.'
+ }
+ projectFiles(app,'photos',()=>{
+   if(demo.disabled||!urls.length)throw Error('Finish loading a roll before saving.')
+   if(ids.includes(''))throw Error('This browser could not identify your photos. Try again in a secure tab or save a sample roll.')
+   return {mode:task.selectedIndex,active,marks,ids,map:frames.classList.contains('map')}
+ },photoSetup,state=>{
+   if(demo.disabled)throw Error('Finish loading the current roll before opening a project.')
+   if(state.ids.length){
+     if(state.ids.length!==ids.length||state.ids.some((id,i)=>id!==ids[i]))throw Error('Choose the same '+state.ids.length+' photos in the same order, then open this project again.')
+     restoreRoll(state)
+   }else if(!ids.length&&urls.length===48)restoreRoll(state)
+   else return load(undefined,state)
+ })
  demo.onclick=()=>load()
  file.onchange=()=>{
    const files=Array.from(file.files??[])

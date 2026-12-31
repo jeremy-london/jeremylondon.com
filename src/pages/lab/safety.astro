@@ -1,4 +1,5 @@
 ---
+import LabFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import {records,contactCases} from '@utils/decision-labs'
 ---
@@ -7,6 +8,7 @@ import {records,contactCases} from '@utils/decision-labs'
   <a href="/lab">Model lab</a>
   <h1>Black <span>ink.</span></h1>
   <p>A support team wants to hide personal contact details before sharing messages. How many harmless lines would you black out to catch one more private one?</p>
+  <LabFiles>Keep the training set, redaction threshold, miss cost and visibility of the fictional messages.</LabFiles>
   <div>
     <button class="ink-button" type="button" data-load aria-controls="challenge" aria-expanded="false">Load sample examples</button>
     <div id="challenge" hidden>
@@ -87,10 +89,12 @@ li[data-mask] span{background:repeating-linear-gradient(-45deg,#201a19 0 6px,#36
 @media(max-width:819px){.desk{grid-template-columns:1fr}}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {safetySetup} from '@utils/language-saves'
  import {audit,records,trainRedaction,progress} from '@utils/decision-labs'
  const root=document.querySelector<HTMLElement>('#ink')!
- const [threshold,weight,reveal]=root.querySelectorAll('input')
- const [cut,penalty]=root.querySelectorAll('output')
+ const [threshold,weight,reveal]=root.querySelectorAll<HTMLInputElement>('.desk input')
+ const [cut,penalty]=root.querySelectorAll<HTMLOutputElement>('.desk output')
  const [counts,metrics]=root.querySelectorAll('.readout p')
  const rows=root.querySelectorAll('li')
  const hint=root.querySelector<HTMLElement>('#hint')!
@@ -140,11 +144,14 @@ li[data-mask] span{background:repeating-linear-gradient(-45deg,#201a19 0 6px,#36
    load.setAttribute('aria-expanded',String(!panel.hidden))
    load.textContent=panel.hidden?'Load sample examples':'Hide sample examples'
  }
- root.querySelector<HTMLButtonElement>('[data-train]')!.onclick=()=>retrain(true)
+ root.querySelector<HTMLButtonElement>('[data-train]')!.onclick=()=>{
+   retrain(true)
+   window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
+ }
  root.querySelector<HTMLButtonElement>('[data-original]')!.onclick=()=>retrain(false)
 
- function retrain(challenge:boolean){
-   start()
+ function retrain(challenge:boolean,track=true){
+   if(track)start()
    active=challenge?trainRedaction(true):records
    rows.forEach((row,i)=>{
      const {text,score,sensitive}=active[i]
@@ -155,4 +162,15 @@ li[data-mask] span{background:repeating-linear-gradient(-45deg,#201a19 0 6px,#36
    hint.textContent=''
    update()
  }
+
+ projectFiles(root,'safety',()=>({
+   threshold:threshold.valueAsNumber,cost:weight.valueAsNumber,reveal:reveal.checked,
+   challenge:active!==records,expanded:load.getAttribute('aria-expanded')==='true'
+ }),safetySetup,saved=>{
+   threshold.valueAsNumber=saved.threshold
+   weight.valueAsNumber=saved.cost
+   reveal.checked=saved.reveal
+   if(saved.expanded!==(load.getAttribute('aria-expanded')==='true'))load.click()
+   retrain(saved.challenge,false)
+ })
 </script>

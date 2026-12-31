@@ -7,7 +7,7 @@
     </svg>
     Save or open a project
   </summary>
-  <p><slot /> Save one copy in this browser or download a JSON file to open in this lesson on another device. Files include your examples. Keep private data out.</p>
+  <p><slot /> Save one copy in this browser or download a JSON file to open in this lesson on another device. Files can include examples. Keep private data out.</p>
   <div>
     <button type="button" data-file-save>Save here</button>
     <button type="button" data-file-open disabled>Open save</button>
@@ -32,6 +32,6 @@
   div button{flex:auto;min-height:44px;border-radius:2rem;font:650 .94rem/1.2 var(--font-sans);padding:.65rem .85rem;border:1px solid var(--notebook-rule);cursor:pointer;color:inherit}
   div button:hover:enabled{border-color:currentColor}
   button:disabled{opacity:.55;cursor:default}
-  button[data-file-save]{color:#19171c;background:var(--orange)}
+  details[data-project-files] button[data-file-save]{color:#19171c!important;background:#ff853e!important;border-color:transparent}
   :focus-visible{outline:3px solid var(--notebook-blue-ink);outline-offset:2px}
 </style>

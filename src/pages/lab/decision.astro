@@ -1,4 +1,5 @@
 ---
+import LabFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import {cases,scenarios} from '@utils/tamev'
 ---
@@ -6,6 +7,7 @@ import {cases,scenarios} from '@utils/tamev'
 <article class="decision">
   <h1>Decision desk<span>.</span></h1>
   <p>Give the model a question and a few possible answers. Try the same question with one detail changed. Does it still pick the same answer?</p>
+  <LabFiles>Keep the decision type, scenario, question and edited choices. Run the model again to score them.</LabFiles>
   <form>
     <div class="picks" role="group" aria-label="Decision project">
       {cases.map((c,i)=><button type="button" data-case aria-pressed={i===0}>{c.title}</button>)}
@@ -31,7 +33,7 @@ import {cases,scenarios} from '@utils/tamev'
       </section>
     </div>
     <div class="load">
-      <p>First run downloads about 15 MB of model data and 14 MB of ONNX runtime from this site. The model runs on your CPU. Your text stays in this tab.</p>
+      <p>First run downloads about 15 MB of model data and 14 MB of ONNX runtime from this site. The model runs on your CPU. Your text stays in this browser.</p>
       <button type="submit">Load and run model</button>
     </div>
     <noscript>Enable JavaScript to run the local model.</noscript>
@@ -73,6 +75,8 @@ ol{list-style:none;padding:0}
 @media(max-width:740px){.desk{grid-template-columns:1fr}.picks{gap:.35rem}.load button{width:100%}}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {decisionSetup} from '@utils/language-saves'
  import {progress} from '@utils/analytics'
  import {cases,scenarios,decision,loadTamev} from '@utils/tamev'
  const form=document.querySelector<HTMLFormElement>('.decision form')!
@@ -165,4 +169,15 @@ ol{list-style:none;padding:0}
    }
  }
  choose(0)
+
+ projectFiles(form.closest('article')!,'decision',()=>({
+   mode:active,preset:preset.selectedIndex,state:state.value,question:question.value,options:options.value
+ }),decisionSetup(scenarios.map(group=>group.length)),saved=>{
+   choose(saved.mode)
+   preset.selectedIndex=saved.preset
+   restore()
+   state.value=saved.state
+   question.value=saved.question
+   options.value=saved.options
+ })
 </script>

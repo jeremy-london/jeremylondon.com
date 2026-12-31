@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from './lab-project-files.astro'
 import Practice from '@components/simulated-samples.astro'
 ---
 <section class="camera-lab" data-camera-lab aria-labelledby="camera-lab-heading">
@@ -8,6 +9,9 @@ import Practice from '@components/simulated-samples.astro'
   </header>
   <Practice kind="pose" />
 
+  <div data-live-files>
+    <ProjectFiles>Keep the experiment and normalized body coordinates for poses A and B. Save before stopping the camera. Images and desk calibration stay out of the file.</ProjectFiles>
+  </div>
   <div class="camera-console">
     <div class="camera-stage">
       <div class="camera-stage__empty" data-camera-empty>
@@ -80,7 +84,7 @@ import Practice from '@components/simulated-samples.astro'
       </div>
     </div>
   </div>
-  <p class="camera-privacy">Frames and pose examples are processed in this browser and are never uploaded. Examples are cleared when you stop the camera. The outline forecast uses constant velocity. The latent predictor learns from successive pose embeddings in this session.</p>
+  <p class="camera-privacy">Frames and pose examples are processed in this browser and are never uploaded. Stopping clears the active examples. A project you save stays available. The outline forecast uses constant velocity. The latent predictor learns from successive pose embeddings in this session.</p>
   <noscript><p>JavaScript is required for the camera studio.</p></noscript>
 </section>
 
@@ -206,6 +210,8 @@ import Practice from '@components/simulated-samples.astro'
 </style>
 
 <script>
+  import {projectFiles} from '@utils/lab-project'
+  import {poseSetup} from '@utils/sensor-files'
   import {DeskPreview} from '@utils/desk-preview'
   import { classifyPose, forecastPose, LatentPosePredictor, poseFeatures, type Landmark, type PoseClass } from '@utils/pose-learning'
   import type { ImageClassifier, PoseLandmarker } from '@mediapipe/tasks-vision'
@@ -512,6 +518,15 @@ import Practice from '@components/simulated-samples.astro'
         URL.revokeObjectURL(url)
         if (session === fileGeneration) imageFile.value = ''
       }
+    })
+    projectFiles(find<HTMLElement>('[data-live-files]'),'camera',()=>({mode:mode.value,...examples}),poseSetup,state=>{
+      release()
+      mode.value=state.mode
+      mode.dispatchEvent(new Event('change'))
+      examples={A:state.A,B:state.B}
+      count.textContent='A '+state.A.length+' - B '+state.B.length
+      clear.disabled=!state.A.length&&!state.B.length
+      status.textContent='Project restored. Start the camera when you’re ready.'
     })
     startButton.addEventListener('click', start)
     stopButton.addEventListener('click', () => { release(); status.textContent = 'Camera stopped. Examples cleared.' })

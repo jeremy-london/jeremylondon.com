@@ -1,4 +1,5 @@
 ---
+import LabFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import {batch,urls,urlScore,flags,archiveCases,addressCases} from '@utils/signals'
 ---
@@ -7,6 +8,7 @@ import {batch,urls,urlScore,flags,archiveCases,addressCases} from '@utils/signal
   <a href="/lab">Model lab</a>
   <h1>Odd signals<span>.</span></h1>
   <p>What deserves a second look? Try two ways to prioritize a review queue. All activity and addresses are fictional. Nothing here opens a link or reads your network.</p>
+  <LabFiles>Keep the example set, tree count, selected minute and both cutoffs.</LabFiles>
   <div>
     <button class="ink-button" type="button" data-load aria-controls="challenge" aria-expanded="false">Load sample examples</button>
     <div id="challenge" hidden>
@@ -82,10 +84,12 @@ import {batch,urls,urlScore,flags,archiveCases,addressCases} from '@utils/signal
   @media(max-width:435px){.bars{grid-template-columns:repeat(4,1fr)}.bars button{height:4rem}}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {signalsSetup} from '@utils/language-saves'
  import {batch,forest,urlScore,urls} from '@utils/signals'
- const root=document.querySelector('.signals')!
- const [threshold,cutoff]=root.querySelectorAll('input')
- const [value,percent]=root.querySelectorAll('output')
+ const root=document.querySelector<HTMLElement>('.signals')!
+ const [threshold,cutoff]=root.querySelectorAll<HTMLInputElement>('input[type=range]')
+ const [value,percent]=root.querySelectorAll<HTMLOutputElement>('label output')
  const [queue,review]=root.querySelectorAll<HTMLElement>('[role=status]')
  const trees=root.querySelector('select')!
  const bars=Array.from(root.querySelectorAll<HTMLButtonElement>('.bars button'))
@@ -147,7 +151,10 @@ import {batch,urls,urlScore,flags,archiveCases,addressCases} from '@utils/signal
    load.setAttribute('aria-expanded',String(!panel.hidden))
    load.textContent=panel.hidden?'Load sample examples':'Hide sample examples'
  }
- root.querySelector<HTMLButtonElement>('[data-train]')!.onclick=()=>retrain(true)
+ root.querySelector<HTMLButtonElement>('[data-train]')!.onclick=()=>{
+   retrain(true)
+   window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
+ }
  root.querySelector<HTMLButtonElement>('[data-original]')!.onclick=()=>retrain(false)
 
  function retrain(challenge:boolean){
@@ -161,4 +168,16 @@ import {batch,urls,urlScore,flags,archiveCases,addressCases} from '@utils/signal
    classify()
    mode.textContent=challenge?'Trained on 152 minutes and 60 addresses. Compare the same 32 minutes and 20 test addresses below.':original
  }
+
+ projectFiles(root,'signals',()=>({
+   trees:Number(trees.value),threshold:threshold.valueAsNumber,cutoff:cutoff.valueAsNumber,
+   selected,challenge:extended,expanded:load.getAttribute('aria-expanded')==='true'
+ }),signalsSetup(bars.length),saved=>{
+   trees.value=String(saved.trees)
+   threshold.valueAsNumber=saved.threshold
+   cutoff.valueAsNumber=saved.cutoff
+   selected=saved.selected
+   if(saved.expanded!==(load.getAttribute('aria-expanded')==='true'))load.click()
+   retrain(saved.challenge)
+ })
 </script>

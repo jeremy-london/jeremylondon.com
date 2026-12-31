@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import {labelCases} from '@utils/wine-map'
 import Layout from '@layouts/Layout.astro'
 const flight = [
@@ -107,11 +108,12 @@ const samples = [
           <input id="budget" type="range" min="18" max="46" value="46" />
           <button type="submit" disabled>Match my note</button>
         </form>
-        <p class="fine">About 8 MB on first use. The same local English model powers <a href="/lab/text">Lift dispatch</a>. Your note stays in this tab.</p>
+        <p class="fine">About 8 MB on first use. The same local English model powers <a href="/lab/text">Lift dispatch</a>. Your note stays on this device unless you share a file.</p>
         <p role="status"></p>
         <p data-effect></p>
       </div>
     </div>
+    <ProjectFiles>Keep your tasting note, budget, viewing angles and label text. The photo stays out of the file.</ProjectFiles>
     <section class="map" hidden>
       <h2>Taste in 3D</h2>
       <p>Drag to turn the flight. The orange point is your note. Numbers match the bottles below. Move the budget slider to take bottles out of the running.</p>
@@ -216,6 +218,8 @@ const samples = [
   #scan input{display:block;max-width:100%;padding-block:.6rem;min-height:44px}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {wineSetup} from '@utils/creative-project'
   import {progress as labProgress} from '@utils/analytics'
   import {encoder} from '@utils/blink'
   import {parseLabel} from '@utils/wine-map'
@@ -417,4 +421,19 @@ const samples = [
       }
     }
   }
+  projectFiles(scope,'wine',()=>({note:field.value,label:labelText.value,budget:budget.valueAsNumber,turn:angles[0].valueAsNumber,tilt:angles[1].valueAsNumber}),wineSetup,state=>{
+    if(button.disabled||labelText.disabled)throw Error('Wait for the current match or scan to finish before opening a project.')
+    clear()
+    drag=undefined
+    field.value=state.note
+    labelText.value=state.label
+    budget.valueAsNumber=state.budget
+    angles[0].valueAsNumber=state.turn
+    angles[1].valueAsNumber=state.tilt
+    flavor.value=Array.from(flavor.options).some(opt=>opt.value===state.note)?state.note:''
+    update()
+    read()
+    status.textContent='Match your note to rebuild the aroma map.'
+    notice.textContent='Restored the label text. No photo was saved.'
+  })
 </script>

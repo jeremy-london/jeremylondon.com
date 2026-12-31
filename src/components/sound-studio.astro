@@ -1,6 +1,10 @@
 ---
+import ProjectFiles from './lab-project-files.astro'
 import {soundBands} from '@utils/sound-learning'
 ---
+<div data-sound-files>
+  <ProjectFiles>Keep your sound labels, round size and a frequency summary of each completed take. The file has no recordings. Opening it leaves the microphone off.</ProjectFiles>
+</div>
 <signal-studio>
   <div class="intro">
     <div>
@@ -15,7 +19,7 @@ import {soundBands} from '@utils/sound-learning'
     <div class="scope">
       <div class="meter" aria-hidden="true">{Array.from({length:soundBands*3},()=> <i></i>)}</div>
       <div class="labels"><small>Low</small><small>Frequency</small><small>High</small></div>
-      <p data-status role="status">Mic off. Audio stays in this tab. Only sound features are kept until you clear or leave.</p>
+      <p data-status role="status">Mic off. Audio stays in this tab. Save the sound features to use them again later.</p>
     </div>
   </div>
   <hr />
@@ -94,6 +98,8 @@ import {soundBands} from '@utils/sound-learning'
 
 </style>
 <script>
+  import {projectFiles} from '@utils/lab-project'
+  import {soundSetup} from '@utils/sensor-files'
   import {resumeAudio} from '@utils/playback'
   import {progress as labProgress} from '@utils/analytics'
   import {duplicateClass,validationSummary} from '@utils/sample-clusters'
@@ -295,6 +301,24 @@ import {soundBands} from '@utils/sound-learning'
         track.undo.onclick=()=>{track.samples.pop();invalidate()}
         track.clear.onclick=()=>{track.samples=[];invalidate()}
       })
+      projectFiles(document.querySelector<HTMLElement>('[data-sound-files]')!,'sound',
+        ()=>({names:names(),round:round.value,groups:tracks.map(t=>t.samples),trained:!!model.length}),
+        soundSetup,state=>{
+          off('Project restored. Mic off.')
+          round.value=state.round
+          tracks.forEach((track,i)=>{
+            track.label.value=state.names[i]
+            track.samples=state.groups[i]
+          })
+          get('h2').textContent='Teach three sounds.'
+          invalidate()
+          if(state.trained){
+            model=train(state.groups)
+            check.textContent=validationSummary(state.groups,state.names)
+            result.textContent='Model restored. Enable the microphone to test a sound.'
+            update()
+          }
+        })
       fit.onclick=()=>{
         labProgress('start')
         check.textContent=validationSummary(tracks.map(t=>t.samples),names())

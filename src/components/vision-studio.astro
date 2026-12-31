@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from './lab-project-files.astro'
 const lessons = [
   {id:'banana',title:'Banameter',labels:['Green','Yellow','Spotted'],setup:'Find bananas at three stages, or use photos of them. Fill the square with the peel. Keep the light and background the same for all three.',tryIt:'Try another banana under the same light, then change the light. This estimates peel appearance, so a yellow mug can fool it.'},
   {id:'custom',title:'Your own images',labels:['Mug','Book'],setup:'Pick two objects and edit the labels below. Hold each in the center at the same distance. Include a few angles of each on the same background.',tryIt:'Test on a new view of each object. Then show an empty frame. The model only knows your two labels and may pick one anyway.'},
@@ -8,6 +9,11 @@ const lessons = [
   {id:'finger',title:'Finger controller',labels:['Up','Right','Down','Left'],setup:'Point one index finger against a plain contrasting wall. Center your knuckle and aim at each edge of the preview. Keep other fingers curled and your face out of frame.',tryIt:'Test slowly and check the predicted direction before playing below. If moving your arm changes the label, collect extra examples with your hand slightly offset.'},
 ]
 ---
+<div data-drawing-files>
+  {lessons.map(l=><div data-save-lesson={l.id} hidden>
+    <ProjectFiles>Keep your {l.title} labels, burst size and edited practice drawings. A trained drawing model rebuilds on open. Camera shots, uploaded photos and models trained on them stay out of saves because the model can contain recognizable images.</ProjectFiles>
+  </div>)}
+</div>
 <section class="vs" aria-labelledby="vs-title" data-lessons={JSON.stringify(lessons)}>
   <header>
     <h2 id="vs-title">Teach with images</h2>
@@ -149,6 +155,8 @@ const lessons = [
 </style>
 
 <script>
+  import {projectFiles} from '@utils/lab-project'
+  import {drawingSelection,drawingSetup} from '@utils/sensor-files'
   import {sampleFrame,sampleVector} from '@utils/example-images'
   import {progress as labProgress} from '@utils/analytics'
   import { duplicateClass, validationSummary } from '@utils/sample-clusters'
@@ -158,6 +166,7 @@ const lessons = [
     const root=element
     const lessons=JSON.parse(root.dataset.lessons!) as {id:string,title:string,labels:string[],setup:string,tryIt:string}[]
     const find=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!
+    const filePanels=document.querySelectorAll<HTMLElement>('[data-drawing-files] [data-save-lesson]')
     const game=document.getElementById('game')
     const select=find<HTMLSelectElement>('select')
     const video=find<HTMLVideoElement>('video')
@@ -189,6 +198,12 @@ const lessons = [
     grid.width=grid.height=32
     const ctx=grid.getContext('2d',{willReadFrequently:true})!
     let lesson=lessons[0]
+    const drawingIds=new WeakMap<number[],number>()
+    function drawing(index:number){
+      const row=sampleVector(lesson.id,sampleFrame(lesson.id,Math.floor(index/24),index%24))
+      drawingIds.set(row,index)
+      return row
+    }
     let samples:number[][][]=[]
     let names:string[]=[]
     let model:number[][][]|null=null
@@ -290,8 +305,9 @@ const lessons = [
       const counts=samples.map(group=>group.length)
       const least=counts.indexOf(Math.min(...counts))
       const largest=Math.max(...counts)
+      const privateOnly=samples.some(group=>group.some(row=>!drawingIds.has(row)))
       const tip=largest>2*counts[least]?' Balance the set with more '+names[least]+' examples.':''
-      find('[data-balance]').textContent=largest?counts.reduce((a,b)=>a+b,0)+' saved - Up to 100 per label.'+tip:''
+      find('[data-balance]').textContent=largest?counts.reduce((a,b)=>a+b,0)+' collected - Up to 100 per label.'+tip+(privateOnly?' Personal images and this model stay in this tab. Project saves keep settings and practice drawings only.':''):''
       train.disabled=busy||samples.some(group=>group.length<2)||!!model
       reset.disabled=busy||!samples.some(group=>group.length)
       browse.disabled=busy||starting
@@ -404,6 +420,7 @@ const lessons = [
       review.open=false
       lesson=lessons.find(l=>l.id===id)??lessons[0]
       select.value=lesson.id
+      for(const panel of filePanels)panel.hidden=panel.dataset.saveLesson!==lesson.id
       previous=-1
       root.classList.toggle('gaze',lesson.id==='gaze')
       find('[data-setup]').textContent=lesson.setup
@@ -439,6 +456,29 @@ const lessons = [
       })
       invalidate()
     }
+    for(const panel of filePanels){
+      const targetLesson=lessons.find(l=>l.id===panel.dataset.saveLesson)!
+      projectFiles(panel,targetLesson.id,()=>({
+        names,burst:burstSize.value,...drawingSelection(samples,drawingIds,!!model)
+      }),state=>drawingSetup(state,targetLesson.id,targetLesson.labels),state=>{
+        if(lesson!==targetLesson)throw Error('Return to the original lesson before importing.')
+        loadLesson(lesson.id)
+        burstSize.value=state.burst
+        names=state.names
+        rows.querySelectorAll('input').forEach((input,i)=>{input.value=names[i]})
+        samples=state.groups.map(group=>group.map(drawing))
+        demo=samples.some(group=>group.length>0)
+        trial=0
+        invalidate()
+        if(state.trained){
+          model=trainImages(samples)
+          check.textContent=validationSummary(samples,names)
+          prediction.textContent='Ready for a fresh drawing'
+          status.textContent='Model restored. Try a fresh drawing or choose a photo.'
+          update()
+        }
+      })
+    }
     select.onchange=()=>{
       const url=new URL(location.href)
       url.searchParams.set('lesson',select.value)
@@ -472,7 +512,7 @@ const lessons = [
       trial=0
       names=[...lesson.labels]
       rows.querySelectorAll('input').forEach((input,i)=>{input.value=names[i]})
-      samples=names.map((_,kind)=>Array.from({length:24},(_,i)=>sampleVector(lesson.id,sampleFrame(lesson.id,kind,i))))
+      samples=names.map((_,kind)=>Array.from({length:24},(_,i)=>drawing(kind*24+i)))
       drawDemo(0,0)
       invalidate()
       answer.textContent=status.textContent=names.length*24+' drawings loaded. Train on drawings, then test a fresh view.'

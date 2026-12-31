@@ -1,4 +1,5 @@
 ---
+import LabFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 const example = `Planning notes - 2026-12-30
 TODO: Review the model evaluation
@@ -21,6 +22,7 @@ const notes=[example,...tasks.map((task,i)=>[
       <p>Turn notes into structured JSON using explicit patterns for links, email addresses, ISO dates and open tasks. This is a rule-based baseline. Try a valid leap day and a made-up one. The text stays in this browser.</p>
     </header>
     <section class="extractor" data-extractor>
+      <LabFiles>Keep the selected example and your edited note. Use fictional contact details.</LabFiles>
       <label>Try a note <select style="margin:.5rem 0 1rem">{notes.map(note=><option value={note}>{note.split(' - ')[0]}</option>)}</select></label>
       <div class="extractor__columns">
         <label>Source text
@@ -42,6 +44,8 @@ const notes=[example,...tasks.map((task,i)=>[
   </div>
 </Layout>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {extractSetup} from '@utils/language-saves'
   import { extractNotes, extractionLimit } from '@utils/text-extraction'
   const root = document.querySelector<HTMLElement>('[data-extractor]')
   if (root) {
@@ -72,6 +76,15 @@ const notes=[example,...tasks.map((task,i)=>[
       catch { status.textContent = 'Could not copy JSON.' }
     })
     extract()
+
+    projectFiles(root,'extract',()=>({
+      note:input.value,preset:picker.selectedIndex
+    }),extractSetup(picker.options.length),saved=>{
+      picker.selectedIndex=saved.preset
+      input.value=saved.note
+      result=''
+      input.dispatchEvent(new Event('input'))
+    })
     const context = (document as Document & { modelContext?: { registerTool: (tool: unknown, options: { signal: AbortSignal }) => unknown } }).modelContext
       ?? (navigator as Navigator & { modelContext?: { registerTool: (tool: unknown, options: { signal: AbortSignal }) => unknown } }).modelContext
     if (window.isSecureContext && context?.registerTool) {

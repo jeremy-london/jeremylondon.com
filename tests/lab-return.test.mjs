@@ -8,22 +8,26 @@ const code = stripTypeScriptTypes(
     .split('<script>')[1]
     .split('</script>')[0],
 )
-function visit(sessionStorage) {
+function visit(sessionStorage,keys=[]) {
   const input = { value: '', focus() {} }
-  const filters = ['All', 'Home automation', 'Sight & sound'].map(
+  const filters = ['All', 'Home automation', 'Sight & sound', 'Saved'].map(
     (textContent) => ({ textContent, setAttribute() {} }),
   )
   const items = ['lights', 'pose'].map((id, i) => ({
     textContent: id,
+    label:{},
+    querySelector(){return this.label},
     dataset: { category: filters[i + 1].textContent, umamiEventProject: id },
   }))
   const reset = {}
   const section = {
-    querySelector: (s) => ({ input: input, '.reset': reset })[s] ?? {},
+    querySelector: (s) => ({ input: input, '.reset': reset,'[data-saved]':filters.at(-1) })[s] ?? {},
     querySelectorAll: (s) => (s === '.filters button' ? filters : items),
   }
   runInNewContext(code, {
     document: { querySelector: () => section },
+    window:{addEventListener(){}},
+    localStorage:{length:keys.length,key:i=>keys[i]},
     sessionStorage,
   })
   return { input, filters, items, reset }
@@ -118,4 +122,12 @@ it('restores each of the 50 cover destinations including camera query variants',
   }
   buttons[1].onclick()
   expect(launch.href).toBe(projects[0].url)
+})
+
+it('identifies saved projects by exact keys, never by other storage',()=>{
+  const a=visit({},['london-lab:lights','jl:pass:pose'])
+  a.filters.at(-1).onclick()
+  expect(a.items.map(item=>item.hidden)).toEqual([false,true])
+  a.reset.onclick()
+  expect(a.items.every(item=>!item.hidden)).toBe(true)
 })

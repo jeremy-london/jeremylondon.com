@@ -75,6 +75,7 @@ const { heading: Heading = 'h3' } = Astro.props
  }
 </style>
 <script>
+ import {desks} from '@utils/loop-desks'
  import {instrument} from '@utils/playback'
  import {emptyPattern,formatPattern,noteName,parsePattern,tracks,voice,stepSeconds} from '@utils/live-pattern'
  for(const desk of document.querySelectorAll<HTMLElement>('.loops')){
@@ -205,6 +206,26 @@ const { heading: Heading = 'h3' } = Astro.props
   }
   find('discard').onclick=()=>{dirty=false;render();find('feedback').textContent='Restored the current pattern.'}
   find('clear').onclick=()=>{stop();dirty=false;muted.fill(false);grid=emptyPattern();savedCode=formatPattern(grid);render();status.textContent='Pattern cleared.';find('feedback').textContent='Pattern cleared.'}
+  desks.set(desk,{
+    read:()=>({bpm:range('bpm').valueAsNumber,swing:range('swing').valueAsNumber,volume:range('volume').valueAsNumber,muted:[...muted],bank,pattern:savedCode,draft:code.value}),
+    apply(state){
+      stop()
+      bank=state.bank
+      muted.splice(0,muted.length,...state.muted)
+      for(const control of ['bpm','swing','volume'] as const){
+        range(control).valueAsNumber=state[control]
+        range(control).dispatchEvent(new Event('input'))
+      }
+      grid=parsePattern(state.pattern)
+      savedCode=state.pattern
+      code.value=state.draft
+      dirty=state.draft!==savedCode
+      desk.querySelector('details')!.open=dirty
+      find('feedback').textContent=dirty?'Draft restored. Apply or revert the code to unlock the pads.':'Restored the saved loop.'
+      status.textContent='Loop restored. Press Play loop when ready.'
+      render()
+    }
+  })
   desk.closest('dialog')?.addEventListener('close',stop)
   desk.closest('dialog')?.addEventListener('stop-loop',stop)
   window.addEventListener('pagehide',stop)

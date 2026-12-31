@@ -1,3 +1,6 @@
+---
+import ProjectFiles from './lab-project-files.astro'
+---
 <section class="lab-experiment orbit-test" id="motion" aria-labelledby="motion-title">
   <p class="section-note">Prediction / No camera required</p>
   <h1 id="motion-title">Read the turn</h1>
@@ -18,6 +21,7 @@
   </div>
   <div class="steps"><button>Train one lap</button><button>Next frame</button><button>Reverse + step</button><button>Reset</button><button>Load sample examples</button></div>
   <p>The sample starts a fresh lap, then pans faster, pauses and turns back. Look for the spike when the camera reverses. Step forward to watch it adapt.</p>
+  <ProjectFiles>Reopen the same camera path and learned predictor, up to 20,000 frames.</ProjectFiles>
   <details class="lab-example">
     <summary>What’s being predicted?</summary>
     <p>Each lap has 40 frames. A fixed projection maps each position into 12 numbers. A linear predictor estimates the next vector. We score it before updating its weights, then compare its mean squared error with simply copying the previous vector.</p>
@@ -36,22 +40,27 @@
 @media(max-width:550px){.monitor{grid-template-columns:1fr;gap:0;padding:1rem}.monitor>svg{max-width:160px;margin:auto}.monitor strong{float:right}}
 </style>
 <script>
+  import {projectFiles} from '@utils/lab-project'
+  import {motionState} from '@utils/lesson-state'
   import {cameraSweep} from '@utils/model-challenges'
   import {LatentPosePredictor} from '@utils/pose-learning'
   const lesson=document.querySelector<HTMLElement>('.orbit-test')!
   const model=new LatentPosePredictor()
-  const buttons=lesson.querySelectorAll('button')
+  const buttons=lesson.querySelectorAll('.steps button') as NodeListOf<HTMLButtonElement>
   const metrics=lesson.querySelectorAll('strong')
-  const history:number[]=[]
+  const history:number[]=[], ticks:number[]=[]
   let direction=1, frame=0, angle=0
   function advance(steps:number,sequence?:number[]){
     let error:number|null=null
     for(let i=0;i<steps;i++){
-      angle+=(sequence?.[i]??direction)*2*Math.PI/40
+      const speed=sequence?.[i]??direction
+      if(ticks.length<=20000)ticks.push(speed)
+      angle+=speed*2*Math.PI/40
       error=model.observe([Math.cos(angle),Math.sin(angle)],++frame*80)
       history.push(error??0)
       if(history.length>80)history.shift()
     }
+    if(steps&&!sequence)window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
     lesson.querySelector('[role=status]')!.textContent='Frame '+frame+' - '+(direction===1?'Clockwise':'Counterclockwise')
     lesson.querySelector('[data-point]')!.setAttribute('transform','rotate('+(angle*180/Math.PI)+' 90 90)')
     lesson.querySelector('polyline')!.setAttribute('points',history.map((v,i)=>[4*i,62-Math.min(59,v*900)].join(',')).join(' '))
@@ -67,10 +76,15 @@
     advance(cameraSweep.length,cameraSweep)
   }
   buttons[3].onclick=()=>{
-    direction=1;angle=frame=history.length=0
+    direction=1;angle=frame=history.length=ticks.length=0
     model.reset()
     model.observe([1,0],0)
     advance(0)
   }
   model.observe([1,0],0)
+  projectFiles(lesson,'motion',()=>ticks,motionState,steps=>{
+    buttons[3].click()
+    direction=Math.sign(steps.at(-1)??1)||1
+    advance(steps.length,steps)
+  })
 </script>

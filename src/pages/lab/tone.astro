@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Practice from '@components/simulated-samples.astro'
 import Bench from '@components/audio-bench.astro'
 ---
@@ -7,6 +8,9 @@ import Bench from '@components/audio-bench.astro'
     <label>Experiment<select data-mode><option value="rig">Guitar pedals</option><option value="home">Household sounds</option></select></label>
     <div data-bank="rig"><Practice kind="tone" /></div>
     <div data-bank="home" hidden><Practice kind="household" /></div>
+    <div data-tone-files>
+      <ProjectFiles>Keep your microphone experiment, labels and spectral summaries of completed clips. Audio recordings stay out of the file. Opening it leaves the microphone off.</ProjectFiles>
+    </div>
   </div>
   <div class="row"><h2>Use your microphone</h2><button data-reset>Reset takes</button></div>
   <p data-help>Use the same amp, mic position and notes for both settings. Repeat your riff for the full ten seconds. Changing experiments clears the takes.</p>
@@ -41,6 +45,8 @@ import Bench from '@components/audio-bench.astro'
  canvas{width:100%;background:#221c1d;min-height:100px;display:block;margin-bottom:.6rem;image-rendering:pixelated}
 </style>
 <script>
+ import {projectFiles} from '@utils/lab-project'
+ import {toneSetup} from '@utils/sensor-files'
  import {mel,windowFeatures,microphone} from '@utils/audio-labs'
  import {fitClusters,rankClusters} from '@utils/sample-clusters'
  import {peakEnergy} from '@utils/sensor-practice'
@@ -116,8 +122,7 @@ import Bench from '@components/audio-bench.astro'
    const [a,b]=rankClusters(centers,sample)
    return a.distance<b.distance*.85?a.index:-1
  }
- train.onclick=()=>{
-   reportProgress('start')
+ function fit(){
    let report='Record two clips per sound to check on unseen clips.'
    if(clips.every(group=>group.length>=2)){
      const check=fitClusters(clips.map(group=>group.slice(0,-1).flat()))
@@ -133,6 +138,22 @@ import Bench from '@components/audio-bench.astro'
    model=fitClusters(clips.map(group=>group.flat()))
    button('score').textContent=report
    controls()
+ }
+ projectFiles(document.querySelector<HTMLElement>('[data-tone-files]')!,'tone',
+   ()=>({mode:mode.value,clips,names:labels.map((_,i)=>name(i)),trained:!!model}),
+   toneSetup,state=>{
+     mode.value=state.mode
+     mode.dispatchEvent(new Event('change'))
+     labels.forEach((input,i)=>{input.value=state.names[i]})
+     clips=state.clips
+     controls()
+     if(state.trained)fit()
+     output.textContent=model?'Trained':'Ready'
+     status.textContent=model?'Model restored. Press Listen live to test.':'Project restored. Mic off.'
+   })
+ train.onclick=()=>{
+   reportProgress('start')
+   fit()
    reportProgress('complete')
    window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
    output.textContent='Trained'
