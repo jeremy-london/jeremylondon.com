@@ -1,0 +1,71 @@
+# Source: .rulesync/workflows/deploy.yml. Regenerate with pnpm rulesync.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Get fresh snow totals
+        run: |
+          if ! node scripts/snow.mjs > "$RUNNER_TEMP/conditions.json"; then
+            # On a weather outage keep the last deployment for scheduled runs.
+            # A normal release can still ship with the last known snapshot.
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then exit 1; fi
+            curl --max-time 12 -fsS https://jeremylondon.com/snow-report/conditions.json -o "$RUNNER_TEMP/conditions.json" || echo '{}' > "$RUNNER_TEMP/conditions.json"
+          fi
+      - uses: actions/cache@v6
+        id: site
+        with:
+          path: dist
+          key: static-site-v1-${{ github.sha }}
+      - name: Build static site on cache miss
+        if: steps.site.outputs.cache-hit != 'true'
+        run: |
+          npm install -g pnpm@12.31.0
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm quality:static
+      - name: Add the hourly data to the site
+        run: |
+          test -s dist/index.html
+          mkdir -p dist/snow-report
+          cp "$RUNNER_TEMP/conditions.json" dist/snow-report/conditions.json
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
