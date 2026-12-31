@@ -23,3 +23,23 @@ it('records the snowiest qualifying mountain on the Denver calendar date', () =>
   expect(memory({ time, rows }, time + 7201)).toBeNull()
   expect(memory({ time, rows: rows.slice(0, 1) }, time)).toBeNull()
 })
+
+import { firstMeeting, remember } from '../src/utils/meetings'
+
+it('keeps the first meeting per resident and ignores damaged dates', () => {
+  const values = new Map<string, string>()
+  const store = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, v: string) => {
+      values.set(key, v)
+    },
+  }
+  expect(firstMeeting(store, 'owl')).toBeNull()
+  expect(remember(store, 'owl', 1000)).toBe(true)
+  expect(remember(store, 'owl', 5000)).toBe(false)
+  expect(firstMeeting(store, 'owl')).toBe(1000)
+  expect(firstMeeting(store, 'bear')).toBeNull()
+  for (const key of values.keys()) values.set(key, 'not a date')
+  expect(firstMeeting(store, 'owl')).toBeNull()
+  expect(remember(store, 'owl', 7000)).toBe(true)
+})

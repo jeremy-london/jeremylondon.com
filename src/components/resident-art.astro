@@ -1,0 +1,25 @@
+---
+interface Props { id:string; color:string; animated?:boolean }
+const {id,color,animated=false}=Astro.props
+---
+  <svg class:list={{animated}} viewBox="0 0 32 34" fill="#221d32" shape-rendering="crispEdges" aria-hidden="true">
+   <path opacity=".35" d="M2 29h28v3H2z"/>
+   <g class="pal">
+    {id==='bunny'?<path fill={color} stroke="#221d32" stroke-width="2" d="M8 13V2h5v11zm11 0V2h5v11z"/>:id==='bear'?<path fill={color} stroke="#221d32" stroke-width="2" d="M3 13V6h7v7zm19 0V6h7v7z"/>:id!=='penguin'&&<path d="M3 14V3h3v3h3v3h14V6h3V3h3v11z"/>}
+    <path d="M3 10h4V7h18v3h4v11h-3v7h-2v3h-6v-3h-4v3H8v-3H6v-7H3z"/>
+    <path fill={color} d="M5 12h4V9h14v3h4v8h-3v6H8v-6H5z"/>
+    <path fill="#fff1d9" d="M6 14h8v2h4v-2h8v6h-4v2H10v-2H6zm6 10h8v3h-8z"/>
+    <path class="eyes" d="M9 14h3v4H9zm11 0h3v4h-3z"/>
+    <path fill={id==='owl'||id==='penguin'?'#f89419':'#221d32'} d="M14 18h4v2h-4z"/>
+    <path fill="#ff5729" d="M7 22h18v2H11v4H8v-4H7z"/>
+    {id==='yeti'&&<path fill="#17607e" d="M5 13h22v5h-8v-2h-6v2H5z"/>}
+    {id==='penguin'&&<path fill="#ff9129" d="M6 10V7h4V5h5V2h4v3h3v2h4v3z"/>}
+   </g>
+  </svg>
+<style>
+.animated .pal{animation:hop 4s steps(4) infinite}
+.animated .eyes{transform-origin:50% 47%;animation:blink 4s steps(1) infinite}
+:global(.rest .neighbor) .animated *{animation-play-state:paused}
+@keyframes hop{0%,82%,94%,100%{transform:translateY(0)}88%,97%{transform:translateY(-3px)}}
+@keyframes blink{0%,77%{transform:none}74%{transform:scaleY(.2)}}
+</style>

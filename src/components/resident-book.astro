@@ -1,0 +1,80 @@
+---
+import {neighbors,clues} from '@data/residents'
+import Art from './resident-art.astro'
+const ids=Object.keys(neighbors) as (keyof typeof neighbors)[]
+---
+<section id="residents" aria-labelledby="resident-title">
+ <div class="heading">
+  <h2 id="resident-title">Village friends</h2>
+  <output aria-label="Residents met">0 / {ids.length}</output>
+ </div>
+ <p>Tap the little neighbor with a heart in <a href="/#village" data-umami-event="village-enter">London Village</a> to add them here. Your first hello gets a date.</p>
+ <ul>
+ {ids.map(id=>{
+  const [name,kind,color,,,quote]=neighbors[id]
+  return <li data-friend={id}>
+   <div class="sticker"><Art id={id} color={color}/></div>
+   <div class="clue">{clues[id]}</div>
+   <div class="met" hidden><h3>{name} the {kind}</h3><time></time><p>“{quote}”</p></div>
+  </li>
+ })}
+ </ul>
+ <details>
+  <summary>Still looking?</summary>
+  <p>Try a different season in the sun or moon menu between 6 am and 8 pm Denver time. The night owl keeps Denver hours even if you change the lights. On a powder day, the snowball thrower gets the whole village.</p>
+ </details>
+ <p class="notice" role="status" hidden></p>
+</section>
+<style>
+section{padding-block:2rem 1rem}
+.heading{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+h2{font:400 clamp(2rem,6vw,4rem)/1 Anton,sans-serif;text-transform:uppercase;transform:skew(-6deg);letter-spacing:-.035em}
+output{background:#ff782e;color:#221816;font:700 .93rem var(--font-mono);padding:.4em .68em;rotate:4deg}
+p{max-width:65ch;line-height:1.5}
+a,summary{color:var(--notebook-blue-ink);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+summary{cursor:pointer;line-height:1.45;padding-block:.8rem;min-height:44px}
+ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1.2rem 1.5rem;margin:1.6rem 0 .6rem;list-style:none;padding:0}
+li{display:flex;align-items:center;gap:.9rem;font-size:.93rem;line-height:1.4}
+.sticker{position:relative;flex:0 0 clamp(4.5rem,18vw,5.6rem);border-radius:50%;background:var(--sky);border:2px dashed var(--notebook-rule);padding:.36rem;rotate:-6deg}
+li:nth-child(even) .sticker{rotate:5deg}
+.sticker :global(svg){display:block;width:100%;height:auto}
+li:not([data-met]) :global(svg){filter:brightness(0);opacity:.35}
+.sticker:after{content:'?';position:absolute;inset:0;display:grid;place-items:center;color:#fff5df;text-shadow:0 2px 3px #221d32;font:400 2rem Anton,sans-serif}
+li[data-met] .sticker{background:#ffda99;border:3px solid #fff7e5;box-shadow:0 2px 5px #26172838}
+li[data-met] .sticker:after{content:'♥';inset:auto -2px -2px auto;font-size:1.45rem;color:#ff6429;text-shadow:0 1px 0 #281627}
+li[data-met]:hover .sticker{animation:hello .4s steps(5)}
+@keyframes hello{50%{transform:translateY(-6px) rotate(10deg)}}
+h3{font-size:1.1rem;font-weight:750;letter-spacing:-.035em}
+time{font:600 .77rem var(--font-mono);color:var(--notebook-blue-ink)}
+.met p{margin-top:.3rem}
+</style>
+<script>
+ import {firstMeeting,meetingPrefix} from '@utils/meetings'
+ const album=document.querySelector('#residents')!
+ const friends=album.querySelectorAll<HTMLElement>('[data-friend]')
+ const notice=album.querySelector<HTMLElement>('.notice')!
+ const format=new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',month:'short',day:'numeric',year:'numeric'})
+ function paint(){
+  let count=0
+  let blocked=false
+  for(const friend of friends){
+   let first:number|null=null
+   try{first=firstMeeting(localStorage,friend.dataset.friend!)}catch{blocked=true}
+   friend.toggleAttribute('data-met',!!first)
+   friend.querySelector<HTMLElement>('.clue')!.hidden=!!first
+   friend.querySelector<HTMLElement>('.met')!.hidden=!first
+   if(first){
+    count++
+    const date=friend.querySelector('time')!
+    date.dateTime=new Date(first).toISOString()
+    date.textContent='Met '+format.format(first)
+   }
+  }
+  album.querySelector('output')!.textContent=count+' / '+friends.length
+  notice.hidden=!blocked&&count!==friends.length
+  notice.textContent=blocked?'Allow site storage to keep your collection.':count===friends.length?'Full house! Even Flurry made it into the picture.':''
+ }
+ paint()
+ window.addEventListener('pageshow',paint)
+ window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(meetingPrefix))paint()})
+</script>

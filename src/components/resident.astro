@@ -1,30 +1,11 @@
 ---
-const neighbors={
- penguin:['Pip','penguin','#405375','My board is taller than I am. Can you wax it?','Wax the board','Fastest belly slide in Colorado.'],
- bunny:['Clover','rabbit','#eca4a9','I counted four crocuses on the bunny hill. One more?','Plant a flower','Five! I’ll keep the marmots away.'],
- bear:['Maple','bear','#c17a41','I brought the picnic. I forgot the camera.','Take a picture','One for the fridge. I even kept my eyes open.'],
- fox:['Rue','fox','#ff7022','I’m trying to match my coat to the aspens.','Toss some leaves','Close enough. You can barely see my ears.'],
- owl:['Otis','owl','#9b83da','I’ve been up all night learning a new chord.','Give a high five','Two wings, six strings. I’m getting there.'],
- yeti:['Flurry','yeti','#9ae6f6','Three inches at Winter Park and I’m already making snowballs.','Throw one back','Right in my goggles! Rematch tomorrow?'],
-}
+import {neighbors} from '@data/residents'
+import Art from './resident-art.astro'
 ---
 <button class="neighbor" type="button" aria-haspopup="dialog" aria-controls="visitor" data-umami-event="village-neighbor" hidden></button>
 {Object.entries(neighbors).map(([id,[name,kind,color,line,action,thanks]])=>
  <template data-animal={id} data-name={name} data-kind={kind} data-line={line} data-action={action} data-thanks={thanks}>
-  <svg viewBox="0 0 32 34" fill="#221d32" shape-rendering="crispEdges" aria-hidden="true">
-   <path opacity=".35" d="M2 29h28v3H2z"/>
-   <g class="pal">
-    {id==='bunny'?<path fill={color} stroke="#221d32" stroke-width="2" d="M8 13V2h5v11zm11 0V2h5v11z"/>:id==='bear'?<path fill={color} stroke="#221d32" stroke-width="2" d="M3 13V6h7v7zm19 0V6h7v7z"/>:id!=='penguin'&&<path d="M3 14V3h3v3h3v3h14V6h3V3h3v11z"/>}
-    <path d="M3 10h4V7h18v3h4v11h-3v7h-2v3h-6v-3h-4v3H8v-3H6v-7H3z"/>
-    <path fill={color} d="M5 12h4V9h14v3h4v8h-3v6H8v-6H5z"/>
-    <path fill="#fff1d9" d="M6 14h8v2h4v-2h8v6h-4v2H10v-2H6zm6 10h8v3h-8z"/>
-    <path class="eyes" d="M9 14h3v4H9zm11 0h3v4h-3z"/>
-    <path fill={id==='owl'||id==='penguin'?'#f89419':'#221d32'} d="M14 18h4v2h-4z"/>
-    <path fill="#ff5729" d="M7 22h18v2H11v4H8v-4H7z"/>
-    {id==='yeti'&&<path fill="#17607e" d="M5 13h22v5h-8v-2h-6v2H5z"/>}
-    {id==='penguin'&&<path fill="#ff9129" d="M6 10V7h4V5h5V2h4v3h3v2h4v3z"/>}
-   </g>
-  </svg>
+  <Art id={id} color={color} animated />
  </template>)}
 <dialog id="visitor" aria-labelledby="neighbor-name">
  <form method="dialog"><button aria-label="Close visit">×</button></form>
@@ -32,24 +13,23 @@ const neighbors={
  <h2 id="neighbor-name"></h2>
  <p role="status"></p>
  <button type="button" class="gift"></button>
+ <a class="album" href="/passport#residents" data-umami-event="passport-open" data-umami-event-source="resident"></a>
 </dialog>
 <style>
 .neighbor{position:absolute;z-index:3;top:1%;left:19%;width:clamp(44px,4.5vw,66px);min-height:44px;transform:translateX(-50%);border:none;background:none;padding:0;cursor:pointer}
 :global(.village:not([data-open])) .neighbor{display:none}
-.neighbor svg{width:100%;filter:drop-shadow(0 2px 2px #21183255)}
+.neighbor :global(svg){width:100%;filter:drop-shadow(0 2px 2px #21183255)}
 .neighbor:after{content:'♥';position:absolute;right:-3px;top:-3px;color:#ff5621;text-shadow:0 1px white;font-size:18px}
 @media(max-width:700px) and (orientation:portrait){.neighbor{left:50%;top:7%;width:clamp(44px,14%,60px)}}
-.pal{animation:hop 4s steps(4) infinite}
-.eyes{transform-origin:50% 47%;animation:blink 4s steps(1) infinite}
-:global(.rest) .neighbor *{animation-play-state:paused}
-@keyframes hop{0%,82%,94%,100%{transform:translateY(0)}88%,97%{transform:translateY(-3px)}}
-@keyframes blink{0%,77%{transform:none}74%{transform:scaleY(.2)}}
 dialog{margin:auto;width:min(90vw,21rem);border:0;border-radius:18px;background:var(--notebook-paper);color:var(--notebook-ink);padding:1.25rem;text-align:center;overscroll-behavior:contain}
 dialog::backdrop{background:#130e21b8}
 dialog button{min-height:44px;min-width:44px;border:0;border-radius:30px;cursor:pointer;font-weight:700}
 form button{position:absolute;right:.7rem;top:.7rem;font-size:1.6rem;background:var(--sky)}
 .portrait{width:100px;margin:auto;position:relative}
-.portrait svg{width:100%}
+:global(.portrait) svg{width:100%}
+.album{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:.5rem;font-size:.9rem;color:var(--notebook-blue-ink);text-decoration:underline;text-underline-offset:3px}
+.album.new{animation:ink .32s ease-out}
+@keyframes ink{from{transform:scale(1.12) rotate(-3deg);opacity:0}}
 h2{font:400 2rem/1.2 Anton,sans-serif;text-transform:uppercase;transform:skew(-5deg)}
 p{margin:.85rem 0;font-size:1rem;line-height:1.4}
 .gift{padding:.5rem 1.25rem;background:#ff782f;color:#211828}
@@ -57,6 +37,7 @@ p{margin:.85rem 0;font-size:1rem;line-height:1.4}
 @keyframes love{from{transform:translateY(32px) scale(.3)}}
 </style>
 <script>
+ import {remember} from '@utils/meetings'
  import {visitor} from '@utils/village'
  const button=document.querySelector<HTMLButtonElement>('.neighbor')!
  const dialog=document.querySelector<HTMLDialogElement>('#visitor')!
@@ -90,6 +71,15 @@ p{margin:.85rem 0;font-size:1rem;line-height:1.4}
   }
   button.focus({preventScroll:true})
   dialog.showModal()
+  const album=dialog.querySelector<HTMLAnchorElement>('.album')!
+  album.classList.remove('new')
+  try{
+   const fresh=remember(localStorage,pal.animal!)
+   album.classList.toggle('new',fresh)
+   album.textContent=fresh?pal.name+' joined your passport!':'See '+pal.name+' in your passport'
+  }catch{
+   album.textContent='Couldn’t save this visit. View passport'
+  }
  }
  meet()
  window.addEventListener('season-change',meet)
