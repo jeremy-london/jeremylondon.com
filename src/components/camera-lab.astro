@@ -1,7 +1,7 @@
 <section class="camera-lab" data-camera-lab aria-labelledby="camera-lab-heading">
   <header class="camera-heading">
     <p>Experiment 01 / Computer vision</p>
-    <h2 id="camera-lab-heading">The camera studio</h2>
+    <h1 id="camera-lab-heading">Camera studio</h1>
     <p>Teach a pose classifier, forecast a movement, or identify objects in the camera frame. Your camera stays off until you start it.</p>
   </header>
 
@@ -35,6 +35,21 @@
       <p class="camera-status" role="status" data-camera-status>Ready. The model loads when you start the camera.</p>
 
       <div data-pose-controls>
+        <section class="desk-preview" data-desk="idle">
+          <h3>Desk lamp simulator</h3>
+          <p>Start the camera and face it with your nose and both shoulders in view. Calibrate, then lower your head for a second. Step away for three seconds to switch the lamp off.</p>
+          <div class="camera-actions">
+            <button type="button" data-calibrate disabled>Calibrate desk</button>
+            <div class="lamp" role="status">
+              <svg width="40" height="44" viewBox="0 0 40 44" fill="currentColor" aria-hidden="true">
+                <path d="M18 21h4v15h9v4H9v-4h9z"/>
+                <path class="shade" d="M10 4h20l7 18H3z"/>
+              </svg>
+              <strong data-desk-state>Waiting for calibration</strong>
+            </div>
+          </div>
+          <p>Only the illustration changes. A shift in head height relative to shoulder width triggers amber. Camera movement can also trigger it. No devices are connected.</p>
+        </section>
         <h3>Teach two poses</h3>
         <p>Hold a pose and capture a few examples of each class. The classifier compares your current pose with the two examples.</p>
         <div class="camera-actions">
@@ -160,6 +175,12 @@
   .camera-panel h3 { font: 700 1.45rem/1.2 Inter, sans-serif; margin-top: 1rem; }
   .camera-panel p { font-size: .9rem; margin-top: .35rem; }
   .camera-status { padding-bottom: .8rem; border-bottom: 1px solid var(--notebook-rule, #b6a390); }
+  .desk-preview {border-bottom:1px dashed var(--notebook-rule);padding-bottom:1rem}
+  .lamp {display:flex;align-items:center;gap:.6rem;line-height:1.3;font-size:.9rem}
+  .lamp svg {flex:none}
+  .shade {opacity:.4}
+  [data-desk=present] .shade,[data-desk=shifted] .shade {fill:#62ccab;opacity:1;filter:drop-shadow(0 3px 4px #62ccab99)}
+  [data-desk=shifted] .shade {fill:#ff772c;filter:drop-shadow(0 3px 4px #ff772c99)}
   .camera-results { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .9rem; }
   .camera-results > div { display: grid; gap: .2rem; }
   .camera-results strong { font: 700 1.35rem Inter, sans-serif; }
@@ -182,6 +203,7 @@
 </style>
 
 <script>
+  import {DeskPreview} from '@utils/desk-preview'
   import { classifyPose, forecastPose, LatentPosePredictor, poseFeatures, type Landmark, type PoseClass } from '@utils/pose-learning'
   import type { ImageClassifier, PoseLandmarker } from '@mediapipe/tasks-vision'
 
@@ -226,6 +248,23 @@
     let error: number | null = null
     let examples: Record<PoseClass, number[][]> = { A: [], B: [] }
 
+    const desk = new DeskPreview()
+    const calibrate = find<HTMLButtonElement>('[data-calibrate]')
+    const lamp = find<HTMLElement>('[data-desk]')
+    const message = find<HTMLElement>('[data-desk-state]')
+    const updateDesk = (now:number) => {
+      const state=desk.state(now)
+      const disabled=!desk.ready(now)
+      if(calibrate.disabled!==disabled)calibrate.disabled=disabled
+      if(lamp.dataset.desk===state)return
+      lamp.dataset.desk=state
+      message.textContent={idle:'Waiting for calibration',present:'On · at desk',shifted:'Amber · position changed',away:'Off · no visible pose'}[state]
+    }
+    calibrate.onclick=()=>{
+      const now=performance.now()
+      if(desk.calibrate(now))status.textContent='Desk reference saved for this camera session.'
+      updateDesk(now)
+    }
     const clearExamples = () => {
       examples = { A: [], B: [] }
       count.textContent = 'A 0 · B 0'
@@ -235,6 +274,8 @@
     const release = () => {
       generation++
       cancelAnimationFrame(frame)
+      desk.reset()
+      updateDesk(performance.now())
       stream?.getTracks().forEach(track => track.stop())
       stream = null
       video.pause()
@@ -298,6 +339,7 @@
           if (pose) {
             const result = pose.detectForVideo(video, now)
             current = result.landmarks[0] ?? null
+            desk.observe(result.landmarks[0] ?? null,now)
             if (current) {
               if (forecast && now >= forecast.target) {
                 const target = forecast.points
@@ -332,6 +374,7 @@
             showCategories(categories)
           }
         }
+        if(pose)updateDesk(now)
         frame = requestAnimationFrame(infer)
       } catch {
         release()

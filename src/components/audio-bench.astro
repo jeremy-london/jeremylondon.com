@@ -1,0 +1,35 @@
+---
+import Layout from '@layouts/Layout.astro'
+const {title,desc}=Astro.props
+---
+<Layout title={title+' · Jeremy London'} desc={desc}>
+  <article class="audio-bench">
+    <a href="/lab">← Model lab</a>
+    <header><h1>{title}<span>.</span></h1><p>{desc}</p></header>
+    <section class="console" aria-label={title}><slot/><noscript>Enable JavaScript for local audio analysis.</noscript></section>
+    <aside><slot name="lesson"/></aside>
+  </article>
+</Layout>
+<style>
+  .audio-bench{width:min(92%,67rem);margin:auto;padding:3rem 0 6rem}
+  header,aside{display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;align-items:center;margin:2rem 0}
+  header h1,.console :global(output){font:400 clamp(3rem,8vw,7rem)/1 Anton,Impact,sans-serif;letter-spacing:-.035em;text-transform:uppercase;overflow-wrap:anywhere}
+  h1 span{color:#ff6019}
+  header p{font-size:clamp(1.1rem,2vw,1.45rem);line-height:1.4}
+  .console{background:#181515;color:#fff7e4;border-radius:1.3rem;padding:clamp(.9rem,3vw,2.5rem)}
+  .console :global(output){display:block;color:#ff914f;font-size:clamp(2.4rem,6vw,5rem);margin:1rem 0}
+  .console :global(.row){display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.8rem 0}
+  .console :global(label){display:grid;gap:.4rem;flex:1;min-width:min(100%,10rem)}
+  .console :global(:is(input,button,select)){min-height:44px;background:#282021;color:inherit;border:1px solid #967e72;border-radius:.55rem;padding:.55rem .85rem;max-width:100%;min-width:0;font:inherit}
+  .console :global(button:enabled),.console :global(select){cursor:pointer}
+  .console :global(button:enabled:hover){border-color:#ff914f}
+  .console :global(button:disabled){opacity:.52}
+  .console :global(.hot){background:#ff914f;color:#161212;font-weight:700}
+  .console :global(:focus-visible){outline:3px solid #fff;outline-offset:3px}
+  .console :global(:is(small,[role=status])){font:500 .85rem/1.5 var(--font-mono,monospace);color:#eed5bf}
+  .audio-bench :global(p){margin:.9rem 0;line-height:1.55}
+  aside{align-items:start;grid-template-columns:1fr 1fr}
+  aside :global(h2){font-size:clamp(1.5rem,3vw,2.3rem);line-height:1.1;letter-spacing:-.04em}
+  aside :global(a){text-decoration:underline}
+  @media(max-width:710px){header,aside{grid-template-columns:1fr;gap:1rem}}
+</style>

@@ -81,6 +81,7 @@ details{margin-top:2rem}
 @media(max-width:800px){.bench,.banks{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>
+  import {progress as labProgress} from '@utils/analytics'
  import {encoder} from '@utils/blink'
  import {fitRouter,tools} from '@utils/agent-router'
  const app=document.querySelector<HTMLElement>('.switchboard')!
@@ -123,6 +124,7 @@ details{margin-top:2rem}
    const buttons=app.querySelectorAll<HTMLButtonElement>('.start,.fit')
    for(const button of buttons)button.disabled=true
    try{
+     labProgress('start')
      if(!embed){
        summary.textContent=status.textContent='Loading Blink…'
        const [vocab,file]=await Promise.all(['vocab.txt','model.safetensors'].map(path=>fetch('/ml/blink/'+path)))
@@ -130,6 +132,7 @@ details{margin-top:2rem}
        embed=encoder(await vocab.text(),new Uint8Array(await file.arrayBuffer()))
      }
      model=fitRouter(banks.map(b=>b.value),embed)
+     labProgress('complete')
      const tests=model.validation
      summary.textContent=tests.filter(v=>v.prediction===v.expected).length+' / '+tests.length+' held-out requests routed correctly.'
      get('ul').replaceChildren(...tests.map(v=>{
@@ -140,6 +143,7 @@ details{margin-top:2rem}
      status.textContent='Ready. Edit the request to route it live.'
      preview()
    }catch(error){
+     labProgress('error')
      reset()
      summary.textContent=status.textContent=(error instanceof Error?error.message:'Could not train.')+' Edit or retry.'
    }finally{for(const button of buttons)button.disabled=false}

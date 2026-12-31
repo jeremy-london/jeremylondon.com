@@ -87,7 +87,9 @@ export function fitTokens(text: string) {
           )
         return id
       })
-      return { recent, ...forward(indices, temp) }
+      // Replay each prefix of the visible window with the same causal head.
+      const rows = indices.map((_, i) => forward(indices.slice(0, i + 1), temp))
+      return { recent, rows, ...rows[rows.length - 1] }
     },
   }
 }

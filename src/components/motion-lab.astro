@@ -1,6 +1,6 @@
 <section class="lab-experiment orbit-test" id="motion" aria-labelledby="motion-title">
   <p class="section-note">Prediction / No camera required</p>
-  <h2 id="motion-title">Read the turn</h2>
+  <h1 id="motion-title">Read the turn</h1>
   <p>Imagine a camera moving around a subject. Can a model learn the next position from a sequence of frames? Train for a lap, then reverse direction and watch the error jump.</p>
   <div class="monitor">
     <svg viewBox="0 0 180 180" aria-hidden="true">
@@ -20,7 +20,7 @@
   <details class="lab-example">
     <summary>What’s being predicted?</summary>
     <p>Each lap has 40 frames. A fixed projection maps each position into 12 numbers. A linear predictor estimates the next vector. We score it before updating its weights, then compare its mean squared error with simply copying the previous vector.</p>
-    <p>Try reversing twice. Why does the predictor recover faster the second time? This borrows the idea of predicting representations from JEPA. The camera studio below uses the same predictor with real pose features.</p>
+    <p>Try reversing twice. Why does the predictor recover faster the second time? This borrows the idea of predicting representations from JEPA. The <a class="ink-link" href="/lab/camera">camera studio</a> uses the same predictor with real pose features.</p>
   </details>
 </section>
 <style>

@@ -1,0 +1,117 @@
+---
+import Bench from '@components/audio-bench.astro'
+const exercise = ['e|---------8---|','B|---------3---|','G|-----5-------|','D|---5---------|','A|-5-----------|','E|-------------|'].join('\n')
+---
+<Bench title="Tab effort" desc="Paste a six-string guitar exercise. Find awkward stretches and string crossings, then teach the classifier which moves feel difficult to you.">
+  <label>01 / ASCII tab <textarea rows="7" spellcheck="false" wrap="off" maxlength="8000">{exercise}</textarea></label>
+  <small>High e first. Align the first digits of simultaneous notes. Use dashes between attacks. Each attack gets equal time, regardless of spacing.</small>
+  <div class="row">
+    <label>Tempo · BPM<input type="number" value="96" min="30" max="240" step="1"/></label>
+    <label>Attacks per beat<select><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+    <button class="hot" data-fit>Train &amp; score</button>
+  </div>
+  <p role="status">Start with this short technique drill or paste your own. Your tab stays in this page.</p>
+  <section hidden>
+    <small>02 / Peak difficulty · out of 100</small>
+    <output></output>
+    <canvas width="900" height="130" aria-label="Estimated effort by attack. The selected attack has a vertical marker."></canvas>
+    <div class="row">
+      <button data-prev aria-label="Previous attack">←</button>
+      <label>Attack <input type="range" min="1" max="4" value="1"/></label>
+      <button data-next aria-label="Next attack">→</button>
+      <button data-peak>Hardest</button>
+      <button data-flag>Next flag</button>
+    </div>
+    <p data-move></p>
+    <p data-flags></p>
+    <small>03 / Rate this move and retrain</small>
+    <div class="row">
+      {['Easy','Moderate','Hard'].map((t,i)=><button data-rating={i}>{t}</button>)}
+      <button data-reset>Clear ratings</button>
+    </div>
+  </section>
+  <Fragment slot="lesson">
+    <section><h2>One move at a time</h2><p>Compare 96 and 144 BPM. A four-fret reach stays wide at either tempo. Three successive attacks on adjacent strings moving in one direction suggest a possible sweep. The tab alone can’t tell how you picked them.</p><p>Use standard six-line ASCII blocks, with optional string names and frets 0–24. Remove lyrics, bends, slides, muted notes and other symbols. Start each line with a bar after the string name.</p></section>
+    <section><h2>How the score works</h2><p>A three-class logistic model starts with 21 hand-rated movement examples. It learns from fret span, change in lowest fretted position, fretted note count, attacks per second and consecutive string crossings. Your ratings add training examples until you clear them or leave.</p><p>The model weights easy, moderate and hard by 0, 50 and 100. The highest estimated effort sets the passage score. Flags use separate rules. Treat this as a practice aid, not a validated playing grade.</p><a href="/lab/pitch">Track a single pitch ↗</a></section>
+  </Fragment>
+</Bench>
+<style>
+ textarea{display:block;width:100%;min-width:0;color:#ffe6cb;background:#231e1d;border:1px solid #977b65;border-radius:.7rem;padding:.8rem;font:500 1rem/1.45 var(--font-mono);resize:vertical;margin:.5rem 0}
+ canvas{display:block;width:100%;height:clamp(85px,15vw,140px);background:#2e2422;border-radius:.45rem}
+ input[type=range]{accent-color:#ff914f;width:100%;padding:0}
+ [data-flags]{color:#ffbd86}
+</style>
+<script>
+ import {parseTab,estimate,fitEffort} from '@utils/tab-effort'
+ const root=document.querySelector('.console')!
+ const get=(key:string)=>root.querySelector<HTMLButtonElement>('[data-'+key+']')!
+ const text=root.querySelector('textarea')!
+ const bpm=root.querySelector<HTMLInputElement>('input[type=number]')!
+ const division=root.querySelector('select')!
+ const status=root.querySelector('[role=status]')!
+ const panel=root.querySelector('section')!
+ const slider=root.querySelector<HTMLInputElement>('input[type=range]')!
+ const canvas=root.querySelector('canvas')!
+ const ratings:number[][]=[]
+ let result:ReturnType<typeof estimate>
+ const report=(action:string)=>window.dispatchEvent(new CustomEvent('lab-progress',{detail:{action,engine:'js'}}))
+ function select(index:number){
+   const {steps,peak}=result
+   const step=steps[index]
+   slider.value=String(index+1)
+   get('prev').disabled=index===0
+   get('next').disabled=index===steps.length-1
+   get('flag').disabled=!steps.some(s=>s.flags.length)
+   get('reset').disabled=!ratings.length
+   get('move').textContent='Attack '+(index+1)+' / '+steps.length+' · block '+step.block+', column '+step.column+' · effort '+step.score+'/100. '+step.notes.map(n=>'String '+n.string+' fret '+n.fret).join(' + ')+'.'
+   get('flags').textContent=(step.flags.join(' · ')||'No flags')+' · span '+step.span+' frets · shift '+step.shift+' frets'
+   root.querySelector('output')!.textContent=result.score+' / '+(result.score<33?'Easy':result.score<67?'Moderate':'Hard')
+   const ctx=canvas.getContext('2d')
+   if(!ctx)return
+   ctx.clearRect(0,0,900,130)
+   const w=900/steps.length
+   steps.forEach((s,i)=>{
+    ctx.fillStyle=i===peak?'#ff813d':'#c99170'
+    ctx.fillRect(i*w+w*.05,125-s.score,Math.max(1,w*.9),s.score+3)
+   })
+   ctx.fillStyle='#fff9e6'
+   ctx.fillRect((index+.5)*w-2,0,4,130)
+ }
+ function run(keep=false){
+   try{
+    if(!bpm.value||!bpm.validity.valid)throw Error('Choose a whole tempo from 30 to 240 BPM.')
+    const tab=parseTab(text.value)
+    report('start')
+    result=estimate(tab,bpm.valueAsNumber,Number(division.value),fitEffort(ratings))
+    panel.hidden=false
+    slider.max=String(tab.length)
+    select(keep?Math.min(slider.valueAsNumber-1,tab.length-1):result.peak)
+    status.textContent='Trained on 21 example moves and '+ratings.length+' of your ratings. '+result.steps.filter(s=>s.flags.length).length+' attacks flagged.'
+    report('complete')
+   }catch(error){
+    panel.hidden=true
+    status.textContent=error instanceof Error?error.message:'Check your tab and try again.'
+    report('error')
+   }
+ }
+ get('fit').onclick=()=>run()
+ for(const el of [text,bpm,division])el.addEventListener('input',()=>{panel.hidden=true;status.textContent='Train again to score your changes.'})
+ slider.oninput=()=>select(slider.valueAsNumber-1)
+ get('prev').onclick=()=>select(slider.valueAsNumber-2)
+ get('next').onclick=()=>select(slider.valueAsNumber)
+ get('peak').onclick=()=>select(result.peak)
+ get('flag').onclick=()=>{
+   for(let i=0;i<result.steps.length;i++){
+    const index=(slider.valueAsNumber+i)%result.steps.length
+    if(result.steps[index].flags.length){select(index);return}
+   }
+ }
+ get('reset').onclick=()=>{ratings.length=0;run(true)}
+ for(const btn of root.querySelectorAll<HTMLButtonElement>('[data-rating]')){
+   btn.onclick=()=>{
+    if(ratings.length>=100){status.textContent='100 ratings saved. Clear ratings to start again.';return}
+    ratings.push([...result.steps[slider.valueAsNumber-1].features,Number(btn.dataset.rating)])
+    run(true)
+   }
+ }
+</script>

@@ -1,0 +1,119 @@
+---
+import Layout from '@layouts/Layout.astro'
+import {records} from '@utils/decision-labs'
+---
+<Layout title="Black ink · Redaction lab | Jeremy London" desc="Move the threshold on a small logistic classifier and measure the cost of missed contact details and unnecessary redactions.">
+<article id="ink">
+  <a href="/lab">← Model lab</a>
+  <h1>Black <span>ink.</span></h1>
+  <p>A support team wants to hide personal contact details before sharing messages. How many harmless lines would you black out to catch one more private one?</p>
+  <div class="desk">
+    <section>
+      <h2>01 / Set a policy</h2>
+      <p>Move the cutoff down until every contact detail is hidden. Now raise it until the first miss. Watch what happens to the total cost.</p>
+      <label>Redact at or above <output id="cut"></output>
+        <input type="range" min="0" max="100" value="50" aria-label="Redaction threshold" />
+      </label>
+      <label>Cost of one miss <output id="penalty"></output>
+        <input type="range" min="1" max="10" value="5" aria-label="Miss cost in points" />
+      </label>
+      <p>Each unnecessary redaction costs one point. Correct decisions are free. Try to minimize the cost on this batch.</p>
+      <div class="readout" role="status">
+        <strong>—</strong>
+        <p></p>
+        <p></p>
+      </div>
+      <button type="button">Find lowest cost ↗</button>
+      <p id="hint" aria-live="polite"></p>
+    </section>
+    <section class="sheet">
+      <h2>02 / Audit the batch</h2>
+      <p>12 fictional messages, highest score first. The score runs from 0 to 100. Stripes show what would be hidden.</p>
+      <label><input type="checkbox" /> Reveal redacted lines</label>
+      <ol>
+        {records.map(record=>
+          <li><div><b>{record.score.toFixed(1)}</b><small>{record.sensitive?'Contact':'Harmless'}</small><em></em></div>
+            <span>{record.text}</span>
+          </li>)}
+      </ol>
+    </section>
+  </div>
+  <details>
+    <summary>Why does a rental number get flagged?</summary>
+    <p>A logistic regression model trains locally on 12 separate fictional messages. It looks for five cues, including the word “my”, contact terms, a question mark and the placeholder [demo]. Here [demo] and •••• stand in for omitted values. The audit labels tell us whether the value represents personal contact information.</p>
+    <p>The rental number and a phone number have identical cues. No cutoff can separate them. Changing the examples or features could help. The fitted scores are uncalibrated, and this tiny batch cannot establish real-world safety.</p>
+    <p>Precision measures how many hidden lines actually contained contact details. Recall measures how many contact lines were hidden. The lowest cost button compares all 101 integer cutoffs on this batch, choosing the highest in a tie. Test a chosen cutoff on fresh data before drawing conclusions.</p>
+    <p>This is a visual simulation. The page retains every fictional message. Never use this demo to remove real private information.</p>
+  </details>
+</article>
+</Layout>
+<style>
+#ink{max-width:80rem;margin:auto;padding:clamp(1.2rem,5vw,5rem);line-height:1.55}
+h1{font:400 clamp(4rem,15vw,11rem)/1.08 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.035em;transform:skew(-5deg);margin-top:2rem}
+h1 span{color:var(--orange)}
+p{max-width:58ch;margin:1rem 0}
+h1+p{font-size:clamp(1.1rem,2vw,1.6rem)}
+.desk{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(1.5rem,5vw,5rem);margin:3rem auto;align-items:start}
+h2,label,small,em,b{font:650 .88rem/1.4 var(--font-mono);text-transform:uppercase}
+label{display:block;margin-top:1.25rem}
+output{float:right}
+input{accent-color:var(--orange);cursor:pointer}
+input[type=range]{display:block;width:100%;height:44px}
+input[type=checkbox]{width:1.2rem;height:1.2rem;vertical-align:middle}
+button,summary{font-weight:600;min-height:44px;cursor:pointer}
+button{margin-top:1rem;padding:.8rem 1.2rem;background:var(--orange);color:var(--print);border-radius:4px}
+button:hover,summary:hover{text-decoration:underline}
+.readout{background:#151419;color:#fff8eb;padding:1.4rem;border-radius:.65rem}
+.readout strong{font:400 clamp(2.5rem,5vw,5rem)/1 Anton,sans-serif;color:#ff8b52;text-transform:uppercase}
+.readout p{margin:.65rem 0 0}
+.sheet{background:#fff2d4 url(/peak/grain.png);background-blend-mode:soft-light;color:#1c1816;padding:clamp(.9rem,3vw,2rem);box-shadow:4px 5px var(--orange);clip-path:polygon(0 0,100% 0,100% 98%,97% 100%,0 100%)}
+.sheet label{display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer;margin:0}
+li{border-top:1px dashed #a39983;padding:.6rem 0}
+li div{display:flex;align-items:center;gap:.65rem;margin-bottom:.25rem}
+em{margin-left:auto;font-size:.77rem}
+li[data-error] em{color:#992b02;text-decoration:underline}
+li[data-mask] span{background:repeating-linear-gradient(-45deg,#201a19 0 6px,#36312f 6px 8px);color:transparent;user-select:none}
+@media(min-width:820px) and (min-height:800px){section:first-child{position:sticky;top:3rem}}
+@media(max-width:819px){.desk{grid-template-columns:1fr}}
+</style>
+<script>
+ import {audit,records,progress} from '@utils/decision-labs'
+ const root=document.querySelector<HTMLElement>('#ink')!
+ const [threshold,weight,reveal]=root.querySelectorAll('input')
+ const [cut,penalty]=root.querySelectorAll('output')
+ const [counts,metrics]=root.querySelectorAll('.readout p')
+ const rows=root.querySelectorAll('li')
+ const hint=root.querySelector<HTMLElement>('#hint')!
+ let started=false,done=false
+ function update(){
+   const limit=threshold.valueAsNumber
+   const cost=weight.valueAsNumber
+   const result=audit(limit,cost)
+   cut.value=String(limit)
+   penalty.value=cost+' pt'
+   root.querySelector('strong')!.textContent=result.cost+' points'
+   counts.textContent=result.missed+' missed · '+result.extra+' unnecessary · '+result.hits+' caught'
+   metrics.textContent='Precision '+(result.precision===null?'undefined (none hidden)':Math.round(100*result.precision)+'%')+' · Recall '+Math.round(100*result.recall)+'%'
+   rows.forEach((row,i)=>{
+     const {score,sensitive}=records[i]
+     const hide=score>=limit
+     row.toggleAttribute('data-mask',hide&&!reveal.checked)
+     row.toggleAttribute('data-error',hide!==sensitive)
+     row.querySelector('span')!.setAttribute('aria-hidden',String(hide&&!reveal.checked))
+     row.querySelector('em')!.textContent=hide?(sensitive?'Caught':'Over-redacted'):(sensitive?'Missed':'Allowed')
+   })
+ }
+ function start(){if(!started){progress('start');started=true}}
+ threshold.oninput=weight.oninput=()=>{start();hint.textContent='';update()}
+ reveal.onchange=update
+ root.querySelector('button')!.onclick=()=>{
+   start()
+   let best=0
+   for(let n=1;n<=100;n++)if(audit(n,weight.valueAsNumber).cost<=audit(best,weight.valueAsNumber).cost)best=n
+   threshold.value=String(best)
+   update()
+   hint.textContent='Cutoff '+best+' minimizes cost here. Change the miss cost and compare again.'
+   if(!done){progress('complete');done=true}
+ }
+ update()
+</script>

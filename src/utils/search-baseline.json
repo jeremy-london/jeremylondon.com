@@ -1,0 +1,40 @@
+{
+  "query": "find similar images",
+  "cutoff": 0.8,
+  "ranked": [
+    {
+      "text": "photos.ts · group similar images by color",
+      "score": 0.662703
+    },
+    {
+      "text": "photos.ts · group similar images by colour",
+      "score": 0.652039
+    },
+    {
+      "text": "photos.ts · rank photos by composition",
+      "score": 0.379498
+    },
+    {
+      "text": "sound.ts · compare similar audio samples",
+      "score": 0.368032
+    },
+    {
+      "text": "network.ts · normalize the input",
+      "score": 0.068909
+    },
+    {
+      "text": "camera.ts · request webcam permission",
+      "score": -0.04911
+    }
+  ],
+  "kept": [
+    "photos.ts · group similar images by color",
+    "photos.ts · rank photos by composition",
+    "sound.ts · compare similar audio samples",
+    "network.ts · normalize the input",
+    "camera.ts · request webcam permission"
+  ],
+  "removed": ["photos.ts · group similar images by colour"],
+  "semhash": "0.6.1",
+  "vicinity": "0.5.0"
+}

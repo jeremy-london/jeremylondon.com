@@ -1,0 +1,38 @@
+/* A common type scale for the lab, village and reading archive. */
+.site-main.project h1:not(.print h1),
+.site-main .directory h2,
+.site-main .atlas h2,
+.site-main .arcade:not(.home) h2,
+.site-main .about-notebook__intro h2 {
+  font:400 clamp(3.1rem,min(8vw,13svh),8rem)/1.04 Anton,Impact,sans-serif;
+  letter-spacing:-.032em;
+  text-transform:uppercase;
+  transform:skew(-5deg);
+  transform-origin:left bottom;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+.site-main.project h1:not(.print h1){margin-block:.15em .2em}
+.site-main.project h1 span{color:var(--orange)}
+.site-main .atlas h2,.site-main .arcade:not(.home) h2{font-size:clamp(2.75rem,5.7vw,6.5rem)}
+.site-main.project :is(h2,h3){text-wrap:balance}
+.site-main.project :is(button,summary):not(:disabled){cursor:pointer}
+.site-main.project :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid #ff792c;outline-offset:3px;box-shadow:0 0 0 4px #19171c}
+.site-main.project button:not([hidden]){min-height:44px}
+.site-main.project .lab-page>.lab-experiment:first-child{margin-top:0;padding-top:0;border:0}
+.site-main.project .lab-page>header p:not(.section-note){font-size:clamp(1.04rem,1.45vw,1.35rem);line-height:1.5;max-width:62ch}
+.site-main.project .lab-page,.site-main.project>:is(article,.winter){padding-block-start:clamp(2rem,4vw,4.5rem)}
+.site-main.project .lab-page>header,.site-main.project .camera-heading{margin-bottom:2rem}
+.site-main.project .lab-page p{overflow-wrap:anywhere}
+.site-main.project :is(.glide,.rush,.winter,.finder) a[href="/lab"]:first-child,
+.site-main.project :is(header,article) > a[href="/lab"]:first-child,
+.site-main.project .lab-back{display:none}
+.site-main.project .dispatch small{margin-top:0}
+.site-main.project .dispatch .signal{top:0}
+.site-main.project .glide h1,.site-main.project .winter h1{font-size:clamp(3rem,7vw,7rem)}
+.site-main .reader-header h1{font:400 clamp(2.5rem,5vw,5.5rem)/1.1 Anton,Impact,sans-serif;letter-spacing:-.015em;text-wrap:balance}
+.site-main .directory h2 span{font-family:Inter,sans-serif}
+@media(max-width:700px){
+  .site-main.project h1:not(.print h1){font-size:min(13vw,4.6rem)}
+  .site-main.project input:not([type=range],[type=checkbox],[type=radio]),.site-main.project textarea{font-size:1rem}
+}

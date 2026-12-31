@@ -4,7 +4,7 @@
     <div class="atlas-picker" hidden>
       <div aria-live="polite" aria-atomic="true">
         <p data-coordinate></p>
-        <a data-feature></a>
+        <a data-feature data-umami-event="article-open" data-umami-event-source="globe"></a>
       </div>
       <div class="atlas-controls">
         <button aria-label="Previous article in results" data-step="-1">←</button>
@@ -16,7 +16,7 @@
   </div>
   <figure hidden>
     <canvas aria-hidden="true"></canvas>
-    <figcaption>One dot per post. Drag to spin, tap to pick.</figcaption>
+    <figcaption>One dot per post. Drag to spin, tap to pick or use arrows on the title.</figcaption>
   </figure>
 </header>
 
@@ -161,6 +161,14 @@
         const step=button.dataset.step==='random'?1+Math.floor(Math.random()*(count-1)):Number(button.dataset.step)
         pick((selected+step+count)%count)
       }
+    })
+    picker.addEventListener('keydown',event=>{
+      if(!articles.length||event.altKey||event.ctrlKey||event.metaKey||event.defaultPrevented)return
+      const key=event.key
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(key))return
+      event.preventDefault()
+      const step=['ArrowLeft','ArrowUp'].includes(key)?-1:1
+      pick(key==='Home'?0:key==='End'?articles.length-1:(selected+step+articles.length)%articles.length)
     })
     let start:number|undefined
     let initial=0

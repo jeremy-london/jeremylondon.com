@@ -1,0 +1,301 @@
+---
+import Layout from '@layouts/Layout.astro'
+---
+<Layout title="Contact sheet · Photo lab | Jeremy London" desc="Teach a local photo classifier your editing preferences and explore a t-SNE map of a small roll of images.">
+<article id="roll">
+  <a href="/lab">← Model lab</a>
+  <header><h1>Contact sheet<span>.</span></h1>
+  <p>After a walk with my Ricoh GR III, the hard part is choosing which frames to keep. Can a tiny model learn your taste?</p></header>
+  <section class="loader">
+    <div>
+      <h2>01 / Load a roll</h2>
+      <p>Choose 8–50 JPEG, PNG or WebP images. Try 30–50 distinct shots. Or use 32 crops of the illustrated mountain to explore without personal photos.</p>
+      <p>Processing stays in this tab. The model and runtime load on demand (about 32 MB). No photos are sent, saved or deleted.</p>
+    </div>
+    <div>
+      <div class="actions">
+        <button id="demo">Try sample roll</button>
+        <label class="file">Choose photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
+        <button id="clear" hidden>Clear roll</button>
+      </div>
+      <progress max="1" value="0" aria-label="Frames processed" hidden></progress>
+      <p role="status">A new roll replaces the current labels.</p>
+    </div>
+  </section>
+  <section class="editor" hidden>
+    <div class="actions">
+      <h2>02 / Make your picks</h2>
+      <label>Task <select><option>Keeper or reject</option><option>Lens style</option></select></label>
+      <button id="toggle" aria-pressed="false">t-SNE map</button>
+    </div>
+    <p class="guide"></p>
+    <div class="workspace">
+      <div class="viewer">
+        <img class="preview" width="480" height="320" alt="Selected frame" />
+        <div class="nav"><button id="prev" aria-label="Previous frame">←</button><strong aria-live="polite"></strong><button id="next" aria-label="Next frame">→</button></div>
+        <div class="actions"><button data-mark="1">Keep</button><button data-mark="0">Reject</button><button data-mark="-1">Skip</button></div>
+        <p id="tally" role="status"></p>
+        <button id="train">Train on picks ↗</button>
+        <p id="report" role="status"></p>
+        <div class="ranking actions" aria-label="Top unmarked predictions" role="group"></div>
+      </div>
+      <div>
+        <p class="key"></p>
+        <div class="frames" aria-keyshortcuts="ArrowRight ArrowDown ArrowLeft ArrowUp" aria-label="Photographs" role="group"></div>
+      </div>
+    </div>
+  </section>
+  <details>
+    <summary>How do I read the predictions?</summary>
+    <p>EfficientNet-Lite0 is a pretrained image classifier. I freeze its weights and reuse its category scores alongside a color histogram. A logistic regression head learns from the marks you make. This is transfer learning. It can pick up on scenery and color even if you were thinking about composition.</p>
+    <p>The highest numbered marked shot in each class is held out for a two-frame sanity check. The model scores all remaining unmarked frames and shows up to three top matches. A higher percentage favors Keep or Tight. These scores are uncalibrated. Lens style measures framing according to your labels, without reading focal length or EXIF.</p>
+    <p>Sample frames are related crops. Similar neighbors in training and validation can inflate the score. Try new scenes before trusting your result. Nothing changes the original files.</p>
+  </details>
+  <details>
+    <summary>What does the map show?</summary>
+    <p>t-SNE places similar image vectors near each other in two dimensions. It uses all frames, without your labels. Try switching tasks and see which visual neighbors get opposite marks. The axes have no units. Gaps between distant groups and apparent cluster sizes can be misleading.</p>
+  </details>
+</article>
+</Layout>
+<style>
+#roll{max-width:96rem;padding:clamp(1.15rem,5vw,5rem);margin:auto;line-height:1.5}
+h1{font:400 clamp(2.7rem,12vw,11rem)/1.12 Anton,sans-serif;letter-spacing:-.04em;text-transform:uppercase;transform:skew(-5deg);margin:2rem 0 1rem}
+h1 span{color:var(--orange)}
+header p{font-size:clamp(1.1rem,2vw,1.65rem);max-width:52ch}
+p{margin:.9rem 0;max-width:65ch}
+h2,.key,.nav{font:650 .94rem/1.4 var(--font-mono);text-transform:uppercase}
+.loader,.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;margin-block:2rem}
+.loader{padding:1.4rem 0;border-block:1px dashed var(--notebook-muted);align-items:center}
+.actions,.nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+button,.file,summary{font-weight:600;min-height:44px;cursor:pointer}
+button,.file{padding:.65rem .95rem;border-radius:.4rem;border:1px solid currentColor}
+button:hover,.file:hover,summary:hover{text-decoration:underline}
+#demo,[data-mark="1"],#train,#toggle[aria-pressed=true]{background:var(--orange);color:var(--print);border-color:transparent}
+button:disabled,.file:has(:disabled){opacity:.5;cursor:default}
+.file{position:relative;overflow:hidden}
+.file:focus-within{outline:3px solid var(--notebook-blue);outline-offset:3px}
+input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+progress{width:100%;accent-color:var(--orange);margin-top:1rem}
+.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:start}
+.viewer,.frames{background:#19171a;color:#fff6eb;border-radius:8px;padding:clamp(.7rem,1.5vw,1.5rem)}
+.preview{background:black;width:100%;height:clamp(180px,34svh,480px);object-fit:contain}
+.nav{justify-content:space-between;margin-block:.6rem}
+.nav button{width:44px;padding:0}
+.key{margin-top:0;font-size:.79rem}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:.45rem;max-height:75svh;overflow:auto}
+.frames :global(button){padding:2px;border:2px solid transparent;background:#09090a;min-width:0;color:#fff;font:600 .75rem/1.6 var(--font-mono);border-radius:3px}
+.frames :global(img){width:100%;aspect-ratio:1.4;object-fit:cover}
+.frames :global(button[aria-pressed=true]){border-color:var(--orange);color:#ff9b56;z-index:2}
+.frames :global(button:focus-visible),.viewer button:focus-visible{outline:3px solid white;outline-offset:1px;z-index:3}
+.frames.map{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:radial-gradient(#51494d 1px,transparent 1px) center/14px 14px #19171a}
+.map :global(button){position:absolute;overflow:hidden;white-space:nowrap;width:clamp(44px,11%,84px);translate:-50% -50%;box-shadow:1px 4px 9px #0009}
+.map :global(button span){display:block;overflow:hidden;text-overflow:ellipsis}.map :global(button:hover){z-index:4;scale:1.1}
+details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
+@media(max-width:820px){.loader,.workspace{grid-template-columns:minmax(0,1fr);gap:.75rem}.frames{max-height:48svh}.frames.map{max-height:none}.preview{height:24svh}.viewer button{padding:.55rem .72rem}}
+</style>
+<script>
+ import {features,trainPhotos,tsne} from '@utils/photo-lab'
+ import type {ImageClassifier} from '@mediapipe/tasks-vision'
+ const app=document.querySelector<HTMLElement>('#roll')!
+ const get=<T extends HTMLElement=HTMLElement>(selector:string)=>app.querySelector<T>(selector)!
+ const demo=get<HTMLButtonElement>('#demo')
+ const file=get<HTMLInputElement>('input')
+ const clear=get<HTMLButtonElement>('#clear')
+ const meter=get<HTMLProgressElement>('progress')
+ const status=get('.loader [role=status]')
+ const frames=get('.frames')
+ const editor=get('.editor')
+ const task=get<HTMLSelectElement>('select')
+ const preview=get<HTMLImageElement>('.preview')
+ const train=get<HTMLButtonElement>('#train')
+ const toggle=get<HTMLButtonElement>('#toggle')
+ const report=get('#report')
+ const names=[['Reject','Keep'],['Wide','Tight']]
+ const urls:string[]=[],vectors:Float32Array[]=[]
+ const marks:number[][]=[[],[]]
+ let active=0,map:number[][]=[],fit:ReturnType<typeof trainPhotos>|undefined
+ const progress=(action:string)=>window.dispatchEvent(new CustomEvent('lab-progress',{detail:{action}}))
+ function paint(){
+   if(!fit)get('.ranking').replaceChildren()
+   const mode=task.selectedIndex
+   const labels=marks[mode],titles=names[mode]
+   const counts=titles.map((_,i)=>labels.filter(l=>l===i).length)
+   get('.guide').textContent=(mode?'Mark wide views and tight crops.':'Choose keepers and rejects.')+' Mark three or more per side. Leave some unlabeled to predict. Skip removes a mark.'
+   get('[data-mark="1"]').textContent=titles[1]
+   get('[data-mark="0"]').textContent=titles[0]
+   preview.src=urls[active]
+   get('.nav strong').textContent=(active+1)+' / '+urls.length
+   get('#tally').textContent=titles.map((s,i)=>s+' '+counts[i]).join(' · ')+' · Unmarked '+labels.filter(v=>v<0).length
+   train.disabled=counts.some(n=>n<3)
+   get('.key').textContent=frames.classList.contains('map')?'Visual neighbors · use arrows to reach overlapping frames':'Select a frame · numbers follow loading order'
+   report.textContent=fit?fit.correct+'/2 held out · ★ test frames. Scores favor '+titles[1]+'. Select a frame to inspect it.':''
+   if(fit)report.textContent+=' Frame '+(active+1)+' → '+(fit.scores[active]*100).toFixed(1)+'%.'
+   frames.querySelectorAll('button').forEach((button,i)=>{
+     const label=titles[labels[i]]??(fit?Math.round(fit.scores[i]*100)+'%':'·')
+     button.querySelector('span')!.textContent=(i+1)+' '+label+(fit?.held.includes(i)?'★':'')
+     button.tabIndex=i===active?0:-1
+     button.setAttribute('aria-pressed',String(i===active))
+     button.setAttribute('aria-label','Frame '+(i+1)+' '+label)
+   })
+ }
+ function move(delta:number){active=(active+delta+urls.length)%urls.length;paint()}
+ app.addEventListener('keydown',event=>{
+   if(event.altKey||event.metaKey||event.ctrlKey||!urls.length)return
+   if(!(event.target instanceof Element)||!event.target.closest('.frames,.nav,[data-mark],#toggle'))return
+   const delta=({ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1} as Record<string,number>)[event.key]
+   if(!delta)return
+   event.preventDefault()
+   move(delta)
+   if(frames.contains(event.target))frames.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
+ })
+ get('#prev').onclick=()=>move(-1)
+ get('#next').onclick=()=>move(1)
+ for(const button of app.querySelectorAll<HTMLButtonElement>('[data-mark]')){
+   button.onclick=()=>{marks[task.selectedIndex][active]=Number(button.dataset.mark);fit=undefined;move(1)}
+ }
+ task.onchange=()=>{fit=undefined;paint()}
+ function ranking(){
+   const list=get('.ranking')
+   list.replaceChildren()
+   if(!fit)return
+   const picks=fit.scores.map((score,i)=>({score,i})).filter(p=>marks[task.selectedIndex][p.i]<0).sort((a,b)=>b.score-a.score).slice(0,3)
+   for(const item of picks){
+     const button=document.createElement('button')
+     button.textContent='#'+(item.i+1)+' · '+Math.round(item.score*100)+'%'
+     button.onclick=()=>{active=item.i;paint()}
+     list.append(button)
+   }
+ }
+ train.onclick=()=>{
+   fit=trainPhotos(vectors,marks[task.selectedIndex])
+   const next=marks[task.selectedIndex].findIndex(label=>label<0)
+   if(next>=0)active=next
+   ranking()
+   paint()
+   progress('complete')
+ }
+ toggle.onclick=()=>{
+   const show=frames.classList.toggle('map')
+   toggle.setAttribute('aria-pressed',String(show))
+   if(show&&!map.length)map=tsne(vectors)
+   frames.querySelectorAll('button').forEach((button,i)=>{
+     button.style.left=show?(10+map[i][0]*80)+'%':''
+     button.style.top=show?(11+map[i][1]*78)+'%':''
+   })
+   frames.scrollTop=0
+   paint()
+ }
+ function reset(){
+   frames.replaceChildren()
+   frames.classList.remove('map')
+   toggle.setAttribute('aria-pressed','false')
+   urls.length=vectors.length=marks[0].length=marks[1].length=0
+   preview.removeAttribute('src')
+   fit=undefined
+   active=0
+   map=[]
+   editor.hidden=clear.hidden=true
+   status.textContent='Roll cleared.'
+ }
+ clear.onclick=reset
+ function add(canvas:HTMLCanvasElement,model:ImageClassifier){
+   const scores=model.classify(canvas).classifications[0].categories
+   const pixels=canvas.getContext('2d')!.getImageData(0,0,canvas.width,canvas.height).data
+   const vector=features(scores,pixels)
+   const url=canvas.toDataURL('image/jpeg',.85)
+   const i=urls.length
+   urls.push(url)
+   vectors.push(vector)
+   marks.forEach(group=>group.push(-1))
+   const button=document.createElement('button')
+   const img=new Image()
+   img.alt=''
+   img.src=url
+   button.append(img,document.createElement('span'))
+   button.onclick=()=>{active=i;paint()}
+   frames.append(button)
+ }
+ async function load(files?:File[]){
+   if(files&&(files.length<8||files.length>50)){
+     status.textContent='Choose between 8 and 50 images in one batch.'
+     return
+   }
+   reset()
+   progress('start')
+   let classifier:ImageClassifier|undefined
+   const count=files?.length??32
+   demo.disabled=file.disabled=true
+   meter.hidden=false
+   meter.max=count
+   meter.value=0
+   status.textContent='Loading EfficientNet and the local vision runtime…'
+   try{
+     const {FilesetResolver,ImageClassifier}=await import('@mediapipe/tasks-vision')
+     const runtime=await FilesetResolver.forVisionTasks('/ml/wasm')
+     classifier=await ImageClassifier.createFromOptions(runtime,{
+       baseOptions:{modelAssetPath:'/ml/efficientnet_lite0.tflite',delegate:'CPU'},
+       runningMode:'IMAGE',maxResults:1001
+     })
+     const canvas=document.createElement('canvas')
+     const ctx=canvas.getContext('2d',{willReadFrequently:true})
+     if(!ctx)throw Error('Canvas unavailable.')
+     const samples:HTMLImageElement[]=[]
+     if(!files){
+       for(const name of ['summit','summer','fall','spring']){
+         const image=new Image()
+         image.src='/peak/'+name+'-sm.webp'
+         await image.decode()
+         samples.push(image)
+       }
+     }
+     for(let i=0;i<count;i++){
+       status.textContent='Reading frame '+(i+1)+' of '+count+'…'
+       await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
+       if(files){
+         const source=files[i]
+         if(!['image/jpeg','image/png','image/webp'].includes(source.type)||source.size>25000000)continue
+         const image=new Image()
+         image.src=URL.createObjectURL(source)
+         try{
+           await image.decode()
+           const scale=480/Math.max(image.naturalWidth,image.naturalHeight)
+           canvas.width=Math.max(1,Math.round(image.naturalWidth*scale))
+           canvas.height=Math.max(1,Math.round(image.naturalHeight*scale))
+           ctx.drawImage(image,0,0,canvas.width,canvas.height)
+         }catch{continue}
+         finally{URL.revokeObjectURL(image.src);image.removeAttribute('src')}
+       }else{
+         const image=samples[i%4]
+         const width=i%8<4?980:440
+         const offset=(i*251)%(image.width-width)
+         canvas.width=480
+         canvas.height=320
+         ctx.fillStyle=['#ff753c','#228898','#ffb657','#ee807c'][i%4]
+         ctx.fillRect(0,0,480,320)
+         const scale=480/width
+         ctx.drawImage(image,-offset*scale,320-image.height*scale+(i%8<4?0:150),image.width*scale,image.height*scale)
+       }
+       add(canvas,classifier)
+       meter.value=i+1
+     }
+     if(urls.length<8)throw Error('Too few readable images.')
+     editor.hidden=clear.hidden=false
+     status.textContent=urls.length+' frames ready.'+(count===urls.length?'':(' Skipped '+(count-urls.length)+' unsupported, unreadable or oversized files (25 MB limit).'))
+     paint()
+   }catch{
+     reset()
+     status.textContent='Could not load the roll. Check your connection and try the sample roll or at least eight readable images under 25 MB each.'
+     progress('error')
+   }finally{
+     classifier?.close()
+     meter.hidden=true
+     demo.disabled=file.disabled=false
+   }
+ }
+ demo.onclick=()=>load()
+ file.onchange=()=>{
+   const files=Array.from(file.files??[])
+   file.value=''
+   if(files.length)void load(files)
+ }
+</script>

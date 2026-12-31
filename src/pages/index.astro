@@ -1,33 +1,36 @@
 ---
 import Summit from '@components/summit.astro'
-import SkiSchool from '@components/ski-school.astro'
+import { Image } from 'astro:assets'
+import portrait from '@assets/jeremy.webp'
 import Layout from '@layouts/Layout.astro'
 import LessonCarousel from '@components/lesson-carousel.astro'
 import { latestPosts } from '@utils/content'
 import '@styles/orbit.css'
 
-const projects = [
-  ['01', 'Play Snake with a paper arrow', 'Train a controller', '/lab/vision?lesson=paper'],
-  ['02', 'Snap, clap, whistle', 'Teach a sound classifier', '/lab/sound'],
-  ['03', 'Banameter', 'Test a banana for ripeness', '/lab/vision?lesson=banana'],
-  ['04', 'Train a neural network', 'Interactive 3D model', '/lab#train'],
-  ['05', 'Extract text fields', 'Browser tools for agents', '/lab/extract'],
-  ['06', 'Behind this site', 'Source on GitHub', 'https://github.com/jeremy-london/jeremylondon.com'],
-]
 ---
 <Layout title="Jeremy London | AI systems and engineering">
-  <a class="skip-link" href="#work">Skip to model lab</a>
+  <a class="skip-link" href="#work">Skip to my work</a>
   <div class="orbit">
     <Summit />
-    <LessonCarousel home id="work" />
-    <SkiSchool />
-    <section class="directory">
-      <h2>More experiments<span>↘</span></h2>
-      {projects.map(([number,title,detail,url])=><a href={url}><small>{number}</small><strong>{title}</strong><span>{detail}</span><b>↗</b></a>)}
+    <section class="intro" id="work" tabindex="-1" aria-labelledby="my-work">
+      <figure>
+        <Image src={portrait} width={460} alt="Jeremy London" loading="lazy"/>
+        <figcaption>Jeremy London / Denver, CO</figcaption>
+      </figure>
+      <div>
+        <h2 id="my-work">I build AI systems<br/>and lead teams<span>.</span></h2>
+        <p>At Keeper Security, I led a 15-person AI and threat analytics team. Before that, I helped take Vody from a pre-seed startup to production.</p>
+        <p>I work on model serving, agent tools and the decisions that make software reliable. In the lab, you can try those decisions yourself.</p>
+        <nav aria-label="Meet Jeremy">
+          <a href="/about" data-umami-event="profile-open" data-umami-event-source="home">My background ↗</a>
+          <a href="/contact" data-umami-event="contact-open" data-umami-event-source="home">Get in touch ↗</a>
+        </nav>
+      </div>
     </section>
+    <LessonCarousel home id="projects" />
     <section class="directory">
       <h2>Writing<span>↘</span></h2>
-      {latestPosts.slice(0,4).map(({data,id})=><a href={'/blog/'+id}><small>{data.publishDate.toISOString().slice(5,10)}</small><strong>{data.title}</strong><b>↗</b></a>)}
+      {latestPosts.slice(0,4).map(({data,id})=><a data-umami-event="article-open" data-umami-event-source="home" href={'/blog/'+id}><small>{data.publishDate.toISOString().slice(5,10)}</small><strong>{data.title}</strong><b>↗</b></a>)}
       <a href="/blog">All writing ↗</a>
     </section>
   </div>

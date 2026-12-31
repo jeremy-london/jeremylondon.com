@@ -221,6 +221,7 @@ const webmcpFormAttrs: Record<string, string> = {
 
         if (response.status == 200) {
           setResult(json.message || "Message sent. I'll reply as soon as I can.", "success");
+          window.dispatchEvent(new Event("contact-success"));
           form.reset();
           clearValidationState();
           setTimeout(() => {

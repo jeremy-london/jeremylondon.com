@@ -94,6 +94,7 @@ import {soundBands} from '@utils/sound-learning'
 
 </style>
 <script>
+  import {progress as labProgress} from '@utils/analytics'
   import {duplicateClass,validationSummary} from '@utils/sample-clusters'
   import { pulse,extract,train,classify } from '@utils/sound-learning'
   class SignalStudio extends HTMLElement {
@@ -289,9 +290,11 @@ import {soundBands} from '@utils/sound-learning'
         track.clear.onclick=()=>{track.samples=[];invalidate()}
       })
       fit.onclick=()=>{
+        labProgress('start')
         check.textContent=validationSummary(tracks.map(t=>t.samples),names())
         model=train(tracks.map(t=>t.samples))
         result.textContent='Model trained. Tap Test a sound, then make any of your three sounds within 1.5 seconds.'
+        labProgress('complete')
         ranks.textContent=''
         update()
       }

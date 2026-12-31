@@ -22,14 +22,14 @@ const active = (href: string) => href === '/' ? path === '/' : path === href || 
       <span>Jeremy London</span>
     </a>
     <nav class="site-nav" aria-label="Main navigation">
-      {links.map(({ label, href }) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
+      {links.map(({ label, href }) => <a href={href} data-umami-event="navigate" data-umami-event-section={label} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
     </nav>
     <div class="site-header__actions">
       <ThemeController variant="icon" />
       <details class="site-menu">
         <summary>Menu <span aria-hidden="true">⌄</span></summary>
         <nav aria-label="Mobile navigation">
-          {links.map(({ label, href }) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
+          {links.map(({ label, href }) => <a href={href} data-umami-event="navigate" data-umami-event-section={label} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
         </nav>
       </details>
     </div>

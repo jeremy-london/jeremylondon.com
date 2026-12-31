@@ -108,3 +108,14 @@ These references informed the direction. The site uses original artwork and its 
 | [Hackerman](https://hackerman.nu/) | The legacy frames were not available in the text browser. |
 | [Khanux](https://khanux.com/) | The reference was unavailable to the text browser. |
 | [Lando Norris](https://landonorris.com/) | A strong personal identity can span editorial and media sections. |
+
+## Measuring the journey
+
+Use ordered events in Umami funnels on jeremylondon.com. Check the referring path when comparing entry points.
+
+- Profile discovery follows `profile-explore` → `profile-open`. Compare visits to Contact with `contact-success` after a confirmed submission.
+- Village discovery follows `village-enter` → `village-open`.
+- Project discovery follows `lab-open` → `lab-engage`. For instrumented training runs follow `lab-start` → `lab-complete`, and compare `lab-error` separately. Group by project and compare source on open or engine when reported. A finished run says nothing about accuracy.
+- Reading follows `article-open` → `article-end`. Seeing the last element is only a proxy for reading.
+
+The tracker runs in production, respects Do Not Track and excludes searches and fragments. Never attach inputs, samples, sensor data, filenames, predictions or message text to analytics.

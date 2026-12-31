@@ -56,6 +56,18 @@ export const webmcpPageTargets = {
 
 export const webmcpExperiments = [
   [
+    'zero-shot',
+    'Zero-shot classification with label descriptions',
+    '/lab/zero-shot',
+    'text',
+  ],
+  [
+    'safety',
+    'Sensitive data detection and review thresholds',
+    '/lab/safety',
+    'simulation',
+  ],
+  [
     'classification',
     'Classification: rental shop demand',
     '/lab/classification',
@@ -76,16 +88,54 @@ export const webmcpExperiments = [
   [
     'train',
     'Neural networks: ONNX and JavaScript, including Ricoh freeze motion',
-    '/lab#train',
+    '/lab/train',
     'simulated data',
   ],
   [
     'motion',
     'Latent motion prediction versus persistence',
-    '/lab#motion',
+    '/lab/motion',
     'simulation',
   ],
-  ['camera', 'Pose prediction', '/lab#camera', 'camera'],
+  [
+    'tone',
+    'Classify guitar pedals or appliance sounds',
+    '/lab/tone',
+    'microphone',
+  ],
+  [
+    'pitch',
+    'See guitar pitch, frets and MIDI notes',
+    '/lab/pitch',
+    'microphone',
+  ],
+  [
+    'photos',
+    'Sort photos by taste or lens and map similar frames',
+    '/lab/photos',
+    'photos',
+  ],
+  ['signals', 'Spot unusual logs and suspicious URLs', '/lab/signals', 'text'],
+  [
+    'energy',
+    'Forecast room temperature and plan energy use',
+    '/lab/energy',
+    'simulation',
+  ],
+  [
+    'review',
+    'Estimate change risk with repository history',
+    '/lab/review',
+    'simulation',
+  ],
+  ['tabs', 'Estimate difficulty from ASCII guitar tabs', '/lab/tabs', 'text'],
+  [
+    'search',
+    'Rank and deduplicate code notes with Blink and Potion',
+    '/lab/search',
+    'text',
+  ],
+  ['camera', 'Pose prediction', '/lab/camera', 'camera'],
   [
     'text',
     'Lift dispatch: classify messages with Blink or Potion',

@@ -1,0 +1,111 @@
+---
+import Layout from '@layouts/Layout.astro'
+import {learn} from '@utils/energy'
+const model=learn()
+const sliders=[['Target °F',64,74,68],['Outdoor baseline °F',5,50,35],['Standard ¢/kWh',5,40,10],['Peak ¢/kWh',40,90,45]]
+---
+<Layout title="Warm front · Jeremy London" desc="Learn a cabin’s heating response from simulated hours and compare twelve-hour heating schedules.">
+<article class="heat">
+  <a href="/lab">← Model lab</a>
+  <h1>Warm front<span>.</span></h1>
+  <p>Could a cabin store enough heat to coast through an expensive evening? Try planning from noon until midnight. This is a simulation with fictional rates. It never connects to a thermostat.</p>
+  <section>
+    <h2>01 / Learn the cabin</h2>
+    <p>A linear model learned from 168 consecutive simulated hours. It predicts how much the indoor temperature changes over one hour from the gap between outside and inside, plus whether a heater is on.</p>
+    <div class="stats">
+      <div><b>{(model.leak*100).toFixed(1)}%</b>of the temperature gap closes each hour</div>
+      <div><b>+{model.gain.toFixed(2)}°F</b>added by an hour of heating</div>
+      <div><b>{model.error.toFixed(2)}°F</b>mean absolute one-step error over the next 48 hours</div>
+    </div>
+    <p>Each predicted temperature becomes the next input. Over twelve steps, small errors can accumulate.</p>
+  </section>
+  <section>
+    <h2>02 / Plan the evening</h2>
+    <p>Start at 68°F. The outdoor forecast swings around your baseline. Peak rates run from 5 to 9 pm. Move a slider to compare all 4,096 possible on/off schedules for a 3 kW heater.</p>
+    <form>
+      {sliders.map(([label,min,max,value])=><label>{label} <output>{value}</output><input type="range" min={min} max={max} value={value}/></label>)}
+      <button type="reset">Restore forecast</button>
+    </form>
+    <div class="screen">
+      <p role="status"></p>
+      <svg viewBox="0 0 600 240" role="img" aria-label="Hourly indoor temperatures. Exact readings are in the table below.">
+        <rect x="262" y="18" width="176" height="181" fill="#fff" opacity=".07"/>
+        <rect class="band" x="42" width="528" fill="#a8eee1" opacity=".15"/>
+        <polyline class="base" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>
+        <polyline class="best" fill="none" stroke="#ff833d" stroke-width="5"/>
+        <g fill="#fff7db" font-size="18" font-family="monospace">
+          <text y="27"></text><text y="199"></text>
+          <text x="42" y="227">Noon</text><text x="262" y="227">5 pm</text><text x="438" y="227">9 pm</text><text x="573" y="227" text-anchor="end">12 am</text>
+        </g>
+      </svg>
+      <div><b>━ Planned</b>　┄ Reactive　▧ Target ±2°F</div>
+    </div>
+    <p>Reactive heating runs for one hour whenever the cabin starts below target. The planner first minimizes total degrees outside the comfort band at each hour’s end, then chooses the cheapest tie. Both schedules use the same forecast. Neither reserves heat for tomorrow.</p>
+    <details>
+      <summary>Inspect all twelve hours</summary>
+      <p>Each row shows the start time, outdoor temperature, rate and predicted indoor temperatures at the end of that hour. + means the heater ran.</p>
+      <table>
+        <thead><tr>{['Start','Out °F','¢/kWh','Reactive °F','Plan °F'].map(title=><th scope="col">{title}</th>)}</tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+    <p>Try equal rates of 40¢. Then lower the outdoor baseline to 5°F. Can any schedule still stay inside the comfort band?</p>
+  </section>
+</article>
+</Layout>
+<style>
+  .heat{width:min(91%,58rem);margin:auto;padding:2rem 0 6rem;line-height:1.55}
+  .heat h1{font:400 min(15vw,9rem)/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.04em;transform:skew(-5deg);margin:2rem 0 1rem}
+  a,span,summary,output,.stats b{color:var(--notebook-blue-ink);font-weight:650}
+  p{max-width:65ch;margin:1rem 0}
+  h2{font:600 clamp(1.4rem,3vw,2.4rem)/1.15 Inter,sans-serif;letter-spacing:-.04em}
+  section{margin-top:2rem;padding-top:2rem;border-top:1px dashed var(--notebook-rule)}
+  .stats,form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem}
+  .stats b{display:block;font:400 3rem/1.3 Anton,sans-serif}
+  form{grid-template-columns:1fr 1fr}
+  label{font-weight:600}
+  output{float:right}
+  input{display:block;width:100%;height:44px;accent-color:var(--notebook-blue)}
+  button,summary,input{cursor:pointer}
+  button{min-height:44px;border:1px solid;padding:.5rem 1rem;border-radius:2rem;justify-self:start}
+  .screen{background:#15131b;color:#fff7db;border-radius:.75rem;padding:clamp(.6rem,3vw,1.6rem);margin-top:1rem;font:500 clamp(.8rem,2vw,1rem)/1.5 var(--font-mono)}
+  .screen b{color:#ff934f}
+  svg{width:100%;display:block;margin-bottom:1rem}
+  table{width:100%;text-align:right;font-size:clamp(.72rem,2vw,1rem)}
+  .heat :global(td),th{border-bottom:1px solid var(--notebook-rule);padding-block:.5rem}
+  @media(max-width:570px){form{grid-template-columns:1fr;gap:.25rem}}
+</style>
+<script>
+ import {plan} from '@utils/energy'
+ const root=document.querySelector('.heat')!
+ const form=root.querySelector('form')!
+ const ranges=Array.from(form.querySelectorAll('input'))
+ const money=(c:number)=>'$'+(c/100).toFixed(2)
+ function render(){
+   const [target,outside,standard,peak]=ranges.map(r=>r.valueAsNumber)
+   form.querySelectorAll('output').forEach((o,i)=>o.value=ranges[i].value)
+   const {best,base}=plan(target,outside,standard,peak)
+   root.querySelector('[role=status]')!.textContent='Planned '+money(best.cost)+' · Reactive '+money(base.cost)+' · '+(best.penalty>0?'No schedule fits the band. Best total deviation '+best.penalty.toFixed(2)+' °F·h.':'Plan stays within the band at every hour end.')
+   const max=Math.ceil(Math.max(...best.temps,...base.temps,target+2))+1
+   const min=Math.floor(Math.min(...best.temps,...base.temps,target-2))-1
+   const y=(v:number)=>18+181*(max-v)/(max-min)
+   const band=root.querySelector('.band')!
+   band.setAttribute('y',String(y(target+2)))
+   band.setAttribute('height',String(y(target-2)-y(target+2)))
+   const labels=root.querySelectorAll('svg text')
+   labels[0].textContent=max+'°'
+   labels[1].textContent=min+'°'
+   for(const [name,run] of [['base',base],['best',best]] as const){
+     root.querySelector('.'+name)!.setAttribute('points',run.temps.map((t,i)=>(42+44*i)+','+y(t)).join(' '))
+   }
+   root.querySelector('tbody')!.replaceChildren(...best.rates.map((rate,i)=>{
+     const row=document.createElement('tr')
+     const reading=(s:typeof best)=>s.temps[i+1].toFixed(1)+(s.on[i]?' +':'')
+     for(const v of [(i||12)+' pm',best.weather[i].toFixed(1),String(rate),reading(base),reading(best)])row.insertCell().textContent=v
+     return row
+   }))
+ }
+ form.oninput=render
+ form.onreset=()=>requestAnimationFrame(render)
+ render()
+</script>

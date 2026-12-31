@@ -1,4 +1,5 @@
 <figure class="training-lab" data-training-lab>
+  <h2>01 / Fit the pattern</h2>
   <div class="training-lab__toolbar">
     <label>Training set
       <select data-dataset>
@@ -25,6 +26,8 @@
     </div>
   </div>
   <p class="engine-info" role="status" data-engine-status>Auto tries ONNX WebGPU (27 MB), then ONNX CPU (14 MB) if needed. Choose JavaScript to skip the download. Switching engines keeps your weights.</p>
+  <p data-lab-status role="status">Ready to train. Everything runs in this browser.</p>
+  <progress data-training-progress max="600" value="0" aria-label="Epochs trained"></progress>
   <fieldset hidden data-camera-test>
     <legend>Freeze a snowboarder</legend>
     <p class="engine-info">Imagine a rider crossing my Ricoh’s frame. Train on simulated shots, then try a faster rider or a slower shutter. Teal circles mark shots with at most one pixel of movement. Orange squares mark blur. This toy model assumes steady motion and a fixed camera.</p>
@@ -42,32 +45,51 @@
   </fieldset>
   <div class="training-lab__views">
     <div class="training-view">
-      <div class="training-view__heading"><span>01 / Samples</span><span>2D</span></div>
+      <div class="training-view__heading"><span>Training samples</span><span>2D</span></div>
       <canvas data-samples-canvas role="img" aria-label="Training samples and current model classifications"></canvas>
       <p>Choose a class below, then tap the plot to add a sample.</p>
     </div>
     <div class="training-view">
-      <div class="training-view__heading"><span>02 / Model response</span><span>3D</span></div>
+      <div class="training-view__heading"><span>Model response</span><span>3D</span></div>
       <canvas data-model-canvas role="img" aria-label="Perspective plot of the model's predicted probability"></canvas>
       <div class="training-view__rotate">
         <span>Drag to rotate</span>
         <button type="button" data-rotate-left aria-label="Rotate model left" disabled>←</button>
+        <button type="button" data-rotate-up aria-label="Tilt model up" disabled>↑</button>
+        <button type="button" data-rotate-down aria-label="Tilt model down" disabled>↓</button>
         <button type="button" data-rotate-right aria-label="Rotate model right" disabled>→</button>
       </div>
     </div>
   </div>
+  <h2>02 / Check the score</h2>
+  <p class="engine-info">Accuracy counts correct guesses. Loss measures how far the probabilities are off, with a bigger penalty for confident mistakes. Look for loss to fall as accuracy climbs.</p>
   <div class="training-lab__metrics">
     <div><span>Epoch</span><strong data-epoch>0</strong></div>
     <div><span>Training accuracy</span><strong data-accuracy>—</strong></div>
     <div><span>Loss</span><strong data-loss>—</strong></div>
     <div><span>Samples</span><strong data-count>256</strong></div>
   </div>
-  <p class="engine-info">Validation accuracy <strong data-validation>—</strong> on 256 separate points from the original pattern. <span data-errors></span> Added dots affect training only.</p>
+  <p class="engine-info">Validation accuracy <strong data-validation>—</strong> on 256 separate points from the original pattern. <span data-errors></span> If this trails training accuracy, the model may have learned quirks of the original dots.</p>
+  <h2>03 / Follow one prediction</h2>
+  <div class="trace">
+    <canvas data-trace role="img" aria-label="Five inputs including bias connect to sixteen hidden neurons and a single probability"></canvas>
+    <div>
+      <p>Pick a sample and follow the bright lines through one neuron. A thick line carries a larger contribution. Teal adds and orange subtracts.</p>
+      <label>Sample <span data-probe-number></span><input data-probe type="range" min="1" max="256" value="1"/></label>
+      <label>Neuron <span data-unit-number></span><input data-unit type="range" min="1" max="16" value="7"/></label>
+      <p data-readout></p>
+      <button class="ink-button" data-replay aria-label="Run or pause training in the network diagram" type="button" disabled>Train model ↗</button>
+      <span data-trace-epoch></span>
+    </div>
+  </div>
+  <p class="engine-info">The network adds all 16 contributions and an output bias, then squeezes the total into a probability. At 50% or above it picks class 1, a teal circle. Compare that with the sample’s label.</p>
   <details>
     <summary>What does the engine do?</summary>
     <p>The network gets x, y, twice their product and their squared distance from the origin. For the split, shutter and quadrant lessons, the generator reflects each point across both axes to cover all four quadrants. Validation points are drawn independently. The product helps separate quadrants, and the distance helps separate rings. Sixteen hidden neurons combine them. Each epoch runs a forward pass, computes the gradient of binary cross-entropy and updates every weight.</p>
     <p>ONNX executes that entire update in a local graph. WebGPU can take longer on small batches because transferring the weights has a cost. If WebGPU fails, the same update runs on ONNX CPU. If that fails too, JavaScript takes over with your last trained weights.</p>
   </details>
+  <h2>04 / Break the pattern</h2>
+  <p class="engine-info">Add an orange square deep in a teal patch. Train again. Will the boundary bend to catch the odd one out? Your new point affects training only. Reset removes added points.</p>
   <div class="training-lab__add">
     <fieldset>
       <legend>Add a labeled sample</legend>
@@ -80,12 +102,26 @@
         <button type="button" class="machine-button" data-add disabled>Add sample</button>
       </div>
     </fieldset>
-    <p data-lab-status role="status">Ready to train. Everything runs in this browser.</p>
+    <button class="ink-button" data-retrain type="button" disabled>Train with added samples</button>
+    <span data-added role="status"></span>
   </div>
   <noscript><p>JavaScript is required to train the model.</p></noscript>
 </figure>
 
 <style>
+  .training-lab h2{font:700 clamp(1.45rem,3vw,2.3rem)/1.12 var(--font-sans);letter-spacing:-.045em;margin:3rem 0 1.25rem}
+  .training-lab h2:first-child{margin-top:0}
+  progress{width:100%;height:.6rem;accent-color:#ff6019;margin:.5rem 0 1rem}
+  .trace{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:1.4rem}
+  .trace canvas{background:radial-gradient(circle at 50% 50%,#2a3139,#131316);width:100%;height:400px;border-radius:.65rem;cursor:crosshair}
+  .trace label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:.85rem}
+  [data-retrain]{margin-top:.9rem}
+  .trace input{flex-basis:100%;min-width:0;accent-color:#e54b00;padding:0}
+  .trace p{line-height:1.55;font-size:1rem}
+  [data-readout]{min-height:6.2em;font-variant-numeric:tabular-nums;margin:.5rem 0 1rem}
+  [data-trace-epoch]{font:500 .85rem var(--font-mono);display:inline-block;margin:.6rem}
+  .training-view__rotate{gap:.4rem}
+  @media(max-width:780px){.trace{grid-template-columns:minmax(0,1fr)}.training-view__rotate span{width:100%}}
   .engine-info, details p {color:var(--lab-muted);font-size:.92rem;max-width:70ch;line-height:1.55;margin-block:.8rem 1.5rem}
   strong {color:var(--lab-ink)}
   summary {cursor:pointer;color:var(--notebook-blue-ink)}
@@ -98,6 +134,7 @@
   .camera-inputs span {font:500 .92rem var(--font-mono)}
 </style>
 <script>
+  import {drawTrace} from './neuron-trace'
   import {createTrainer, type Engine} from '@utils/onnx-training'
   import { createNetwork, evaluateNetwork, makeSamples, pixelTravel, predict, trainingSamples, type Dataset, type Sample } from '@utils/browser-model'
 
@@ -108,6 +145,16 @@
     const xInput = find<HTMLInputElement>('[data-sample-x]')
     const yInput = find<HTMLInputElement>('[data-sample-y]')
     const train = find<HTMLButtonElement>('[data-train]')
+    const added = find<HTMLElement>('[data-added]')
+    const retrain = find<HTMLButtonElement>('[data-retrain]')
+    const replay = find<HTMLButtonElement>('[data-replay]')
+    const progress = find<HTMLProgressElement>('[data-training-progress]')
+    const up = find<HTMLButtonElement>('[data-rotate-up]')
+    const down = find<HTMLButtonElement>('[data-rotate-down]')
+    const traceCanvas = find<HTMLCanvasElement>('[data-trace]')
+    const traceCtx = traceCanvas.getContext('2d')
+    const unit = find<HTMLInputElement>('[data-unit]')
+    const probe = find<HTMLInputElement>('[data-probe]')
     const reset = find<HTMLButtonElement>('[data-reset]')
     const add = find<HTMLButtonElement>('[data-add]')
     const left = find<HTMLButtonElement>('[data-rotate-left]')
@@ -117,7 +164,7 @@
     const sampleCtx = samplesCanvas.getContext('2d')
     const modelCtx = modelCanvas.getContext('2d')
     const status = find<HTMLElement>('[data-lab-status]')
-    if (!sampleCtx || !modelCtx) {
+    if (!sampleCtx || !modelCtx || !traceCtx) {
       status.textContent = 'Canvas is unavailable in this browser.'
       return
     }
@@ -145,6 +192,9 @@
     let drag: { x: number; y: number; id: number } | null = null
     const colors = ['#dc5308', '#0396a7']
     const maxEpoch = 600
+    const milestone = (action:'start'|'complete'|'error') => {
+      window.dispatchEvent(new CustomEvent('lab-progress',{detail:{action,engine:trainer?.provider ?? engine.value}}))
+    }
 
     const camera = find<HTMLFieldSetElement>('[data-camera-test]')
     const speed = find<HTMLInputElement>('[data-speed]')
@@ -292,8 +342,20 @@
         modelCtx.fillText(text, end.x + 4, end.y - 4)
       }
     }
-    const render = () => { drawSamples(); drawModel() }
+    const drawNetwork = () => {
+      const {w,h}=size(traceCanvas,traceCtx)
+      probe.max = String(samples.length)
+      const i=unit.valueAsNumber-1
+      const sample = samples[probe.valueAsNumber-1]
+      const state = drawTrace(traceCtx,model,sample,i,w,h)
+      find<HTMLElement>('[data-probe-number]').textContent = probe.value+' / '+samples.length
+      find<HTMLElement>('[data-unit-number]').textContent = unit.value+' / 16'
+      find<HTMLElement>('[data-trace-epoch]').textContent = 'Epoch '+epoch
+      find<HTMLElement>('[data-readout]').textContent = 'Activation '+state.hidden[i].toFixed(2)+' × weight '+model.output[i].toFixed(2)+' ≈ '+state.contributions[i].toFixed(2)+'. Class 1 probability '+(100*state.probability).toFixed(1)+'%. Actual label '+sample.label+'.'
+    }
+    const render = () => { drawSamples(); drawModel(); drawNetwork() }
     const metrics = () => {
+      progress.value=epoch
       const result = evaluateNetwork(model, samples)
       find<HTMLElement>('[data-epoch]').textContent = String(epoch)
       find<HTMLElement>('[data-accuracy]').textContent = epoch ? `${Math.round(result.accuracy * 100)}%` : '—'
@@ -307,11 +369,14 @@
     }
     const pause = () => {
       generation++
+      if (running && epoch < maxEpoch && samples.length > Number(batch.value)) added.textContent='Training paused.'
+      retrain.disabled = samples.length <= Number(batch.value)
+      retrain.textContent = 'Train with added samples'
       running = false
       cancelAnimationFrame(frame)
       if (!confirmed) release()
       engineStatus.textContent = confirmed || initialMessage
-      train.textContent = epoch >= maxEpoch ? 'Train again ↗' : epoch ? 'Resume training' : 'Train model ↗'
+      replay.textContent = train.textContent = epoch >= maxEpoch ? 'Train again ↗' : epoch ? 'Resume training' : 'Train model ↗'
     }
     const tick = async () => {
       if (!running) return
@@ -323,14 +388,17 @@
           const next = await trainer.step(model,samples)
           if (token !== generation) return
           model = next
+          if(epoch===0) milestone('start')
           const active = trainer.provider
           const fallback = active !== (engine.value === 'auto' ? 'webgpu' : engine.value)
           const message = (fallback ? 'Fallback active · ' : '') + names[active] + ' · All updates stay on this device.'
           if (confirmed !== message) engineStatus.textContent = confirmed = message
         } catch {
           if(token !== generation) return
+          milestone('error')
           release()
           pause()
+          status.textContent='Training interrupted.'
           engineStatus.textContent='Training stopped. Try a different engine to resume.'
           return
         }
@@ -340,8 +408,9 @@
       metrics()
       render()
       if (epoch >= maxEpoch) {
+        if(samples.length > Number(batch.value)) added.textContent = 'Validation accuracy '+(evaluateNetwork(model,holdout).accuracy*100).toFixed(1)+'%.'
+        milestone('complete')
         pause()
-        train.textContent = 'Train again ↗'
         status.textContent = 'Training complete. ' + (camera.hidden ? 'Compare training and validation accuracy.' : 'Try a different shutter speed above.')
       } else frame = requestAnimationFrame(tick)
     }
@@ -351,7 +420,10 @@
       holdout = makeSamples(dataset.value as Dataset,256,991)
       model = createNetwork()
       epoch = 0
-      train.textContent = 'Train model ↗'
+      added.textContent=''
+      retrain.disabled=true
+      probe.value='1'
+      replay.textContent = train.textContent = 'Train model ↗'
       configureTask()
       status.textContent = 'Ready to train. Everything runs in this browser.'
       metrics()
@@ -368,23 +440,40 @@
       yInput.value = y.toFixed(2)
       if (epoch >= maxEpoch) {
         epoch = 0
-        train.textContent = 'Resume training'
+        replay.textContent = train.textContent = 'Resume training'
       }
+      probe.max=String(samples.length)
+      probe.value=probe.max
+      retrain.disabled=false
+      added.textContent='Samples added: '+(samples.length-Number(batch.value))
       status.textContent = 'Sample added. Train or resume to include it.'
       metrics()
       render()
     }
-    train.disabled = reset.disabled = add.disabled = left.disabled = right.disabled = false
+    up.disabled = down.disabled = replay.disabled = train.disabled = reset.disabled = add.disabled = left.disabled = right.disabled = false
     train.addEventListener('click', () => {
       if (running) { pause(); status.textContent = 'Training paused.'; return }
       if (epoch >= maxEpoch) { model = createNetwork(); epoch = 0; metrics(); render() }
+      if(samples.length > Number(batch.value)) {
+        retrain.textContent='Pause training'
+        added.textContent='Training…'
+      }
       running = true
-      train.textContent = 'Pause training'
+      replay.textContent = train.textContent = 'Pause training'
       generation++
       trainer ??= createTrainer(engine.value as Engine)
       if (!confirmed && engine.value !== 'js') engineStatus.textContent='Checking device support and loading ONNX…'
       status.textContent = 'Training in this browser.'
       frame = requestAnimationFrame(tick)
+    })
+    retrain.addEventListener('click',()=>train.click())
+    replay.addEventListener('click',()=>train.click())
+    probe.addEventListener('input',drawNetwork)
+    unit.addEventListener('input',drawNetwork)
+    traceCanvas.addEventListener('click',event=>{
+      const rect=traceCanvas.getBoundingClientRect()
+      unit.value=String(1+Math.floor(16*(event.clientY-rect.top)/rect.height))
+      drawNetwork()
     })
     reset.addEventListener('click', resetAll)
     dataset.addEventListener('change', resetAll)
@@ -419,6 +508,8 @@
     const endDrag = () => { drag = null }
     modelCanvas.addEventListener('pointerup', endDrag)
     modelCanvas.addEventListener('pointercancel', endDrag)
+    up.addEventListener('click', () => { pitch = Math.min(1.15,pitch+.15); drawModel() })
+    down.addEventListener('click', () => { pitch = Math.max(.15,pitch-.15); drawModel() })
     left.addEventListener('click', () => { yaw -= .3; drawModel() })
     right.addEventListener('click', () => { yaw += .3; drawModel() })
     configureTask()
@@ -429,6 +520,7 @@
       })
     }
     const observer = new ResizeObserver(render)
+    observer.observe(traceCanvas)
     observer.observe(samplesCanvas)
     observer.observe(modelCanvas)
     render()

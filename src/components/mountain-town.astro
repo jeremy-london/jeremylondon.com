@@ -10,7 +10,7 @@ const stops = [
 <div class="village">
   <div class="square" aria-hidden="true"></div>
   {stops.map(({ key,title,url,wall,roof })=>
-    <a class={'shop '+key} href={url} style={`--wall:${wall};--roof:${roof}`}>
+    <a class={'shop '+key} href={url} data-umami-event="village-open" data-umami-event-stop={key} aria-label={title} style={`--wall:${wall};--roof:${roof}`}>
       <svg viewBox="0 0 88 88" shape-rendering="crispEdges" aria-hidden="true" fill="#1b1925">
         <path d="M1 79H87V82H80V85H14V83H1Z"/>
         <path fill="var(--ground)" d="M0 78H88V80H77V82H12V81H0Z"/>
@@ -82,7 +82,7 @@ const stops = [
       <span>{title}</span>
     </a>
   )}
-  <button type="button" class="shop stage" aria-haspopup="dialog">
+  <button type="button" class="shop stage" data-umami-event="village-open" data-umami-event-stop="stage" aria-label="Play guitar at the concert" aria-haspopup="dialog">
     <svg viewBox="68 0 84 68" shape-rendering="crispEdges" aria-hidden="true" fill="#191823">
     <path d="M77 52V26H74V22H146V26H143V52H147V57H73V52Z"/>
     <path fill="#533243" d="M81 27H139V51H81Z"/>
@@ -121,6 +121,24 @@ const stops = [
   </button>
 </div>
 <script>
+  const village=document.querySelector<HTMLElement>('.village')
+  village?.addEventListener('keydown',event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey||!(event.target instanceof Element))return
+    const current=event.target.closest<HTMLElement>('.shop')
+    if(!current||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return
+    const shops=Array.from(village.querySelectorAll<HTMLElement>('.shop')).filter(shop=>shop.getClientRects().length)
+    const mobile=matchMedia('(max-width:700px) and (orientation:portrait)').matches
+    const order=['paper','lens','stage','cellar','lab','lodge']
+    const rank=(shop:HTMLElement)=>order.indexOf(shop.dataset.umamiEventStop!)
+    shops.sort((a,b)=>rank(a)-rank(b))
+    const i=shops.indexOf(current)
+    const next=event.key==='Home'?0:event.key==='End'?4:
+      mobile&&event.key==='ArrowDown'?[2,2,3,0,1][i]:
+      mobile&&event.key==='ArrowUp'?[3,4,0,2,2][i]:
+      (i+(['ArrowLeft','ArrowUp'].includes(event.key)?4:1))%5
+    event.preventDefault()
+    shops[next]?.focus({preventScroll:true})
+  })
   document.querySelector('.village .stage')?.addEventListener('click', () => {
     window.dispatchEvent(new CustomEvent('play-stage'))
   })

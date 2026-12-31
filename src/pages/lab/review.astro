@@ -1,0 +1,120 @@
+---
+import Layout from '@layouts/Layout.astro'
+import {training,holdout} from '@utils/review'
+const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines removed',0,2000,40]]
+---
+<Layout title="Second pass · Jeremy London" desc="Explore change size and review priorities with a nearest-neighbor model trained on numeric summaries from this site’s Git history.">
+<article class="review">
+  <a href="/lab">← Model lab</a>
+  <h1>Second pass<span>.</span></h1>
+  <p>If you only had time for a few extra reviews, which changes would you pick? I pulled the numbers from this site’s Git history to try a simple prediction.</p>
+  <p><strong>The question</strong> is whether the very next commit edits at least one of the same files. A repeat edit might be a correction, a planned follow-up or another blog post. It tells us little about code quality.</p>
+  <section>
+    <h2>01 / Sketch a change</h2>
+    <p>Adjust the size of a proposed commit. Compare a small patch with a larger feature. The model looks for the eleven closest changes among {training.length} earlier examples.</p>
+    <div class="desk">
+      <div>
+        {controls.map(([title,min,max,value])=><label>{title}<output>{value}</output><input type="range" min={min} max={max} value={value}/></label>)}
+        <div class="buttons"><button data-preset="1,8,2">Small patch</button><button data-preset="24,800,316">Large feature</button></div>
+      </div>
+      <div class="readout">
+        <small>Neighbor votes</small>
+        <div class="marks" aria-hidden="true">{Array.from({length:11},()=><i></i>)}</div>
+        <div role="status"><b></b><p></p></div>
+      </div>
+    </div>
+    <details>
+      <summary>Inspect the eleven nearest changes</summary>
+      <p>Rows run from closest to farthest. Each distance uses the natural log of one plus each count so a dependency update adding thousands of lines won’t dominate every comparison.</p>
+      <table>
+        <thead><tr>{['Files','Added','Removed','Edited again'].map(t=><th scope="col">{t}</th>)}</tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+  </section>
+  <section>
+    <h2>02 / Set a review budget</h2>
+    <p>The last {holdout.length} examples stayed out of the neighbor pool. See how many repeat edits the model finds. Try keeping the queue below ten changes. What slips past?</p>
+    <label>Queue if at least this many neighbors had a repeat edit<output>5</output><input type="range" min="1" max="11" value="5"/></label>
+    <div role="status" class="audit"></div>
+    <ol aria-label="Results from oldest to newest">{holdout.map(()=><li></li>)}</ol>
+    <p>+ caught　× missed　? false alarm　· correct skip</p>
+    <p>Each square represents one commit in chronological order. Compare mistakes with a baseline that never queues anything. A model can make fewer mistakes overall while still missing changes you care about.</p>
+    <details>
+      <summary>Where did the labels come from?</summary>
+      <p>I used a snapshot of 157 commits along the first-parent history of this site. Git’s numeric change summary gives additions and removals per file. I ignored binary entries and counted renames as a removal and an addition.</p>
+      <p>For each commit with text statistics and a successor, I checked whether the two sets of file paths overlapped. Only the three counts and a yes/no label remain. The lab contains no file names, author details, commit messages or patches.</p>
+      <p>One example separates training from evaluation so the last training label can’t depend on a test commit. The model uses Euclidean distance on those three transformed counts. Every neighbor gets one vote. A vote share isn’t a calibrated probability. Trying different cutoffs on the same test set makes this an exploratory comparison.</p>
+    </details>
+  </section>
+  <noscript>Enable JavaScript to run this model in your tab.</noscript>
+</article>
+</Layout>
+<style>
+  .review{width:min(90%,58rem);margin:auto;padding:2rem 0 6rem;line-height:1.55}
+  .review h1{font:400 min(15vw,9rem)/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.04em;transform:skew(-5deg);margin:2rem 0 1rem}
+  a,span,summary,output{color:var(--notebook-blue-ink);font-weight:650}
+  p{max-width:65ch;margin:.85rem 0}
+  h2{font:600 clamp(1.5rem,3vw,2.4rem)/1.15 Inter,sans-serif;letter-spacing:-.04em}
+  section{margin-top:2rem;padding-top:2rem;border-top:1px dashed var(--notebook-rule)}
+  .desk{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin:1.5rem 0}
+  .readout{background:#171317;color:#fff5e1;padding:clamp(1rem,3vw,2rem);border-radius:1rem;display:grid;align-content:center}
+  small{font:600 .88rem var(--font-mono);text-transform:uppercase}
+  b{font:400 clamp(3rem,6vw,5rem)/1 Anton,sans-serif;color:#ff8548}
+  .marks{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:1.4rem 0}
+  i{height:3rem;background:#49404a;transform:skew(-6deg)}
+  i[data-yes]{background:repeating-linear-gradient(135deg,#ff7f40 0 6px,#ffad64 6px 9px)}
+  label{display:block;font-weight:600}
+  button,summary,input{cursor:pointer}
+  output{float:right;padding-inline:.5rem}
+  input{display:block;width:100%;height:44px;accent-color:var(--notebook-blue)}
+  .buttons{display:flex;flex-wrap:wrap;gap:.5rem}
+  button,summary{min-height:44px}
+  button{padding:.5rem .9rem;border:1px solid currentColor;border-radius:2rem}
+  button:hover{background:var(--sky)}
+  table{width:100%;text-align:right;font-size:clamp(.78rem,2vw,1rem)}
+  .review :global(td),th{border-bottom:1px solid var(--notebook-rule);padding-block:.5rem}
+  .audit{margin:1rem 0;font-weight:600}
+  ol{list-style:none;margin:1rem 0;padding:0;display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+  li{display:grid;place-items:center;aspect-ratio:1;background:var(--sky);font:700 1.15rem var(--font-mono)}
+  li[data-flag]{background:#ff8548;color:#1b1514}
+  @media(max-width:670px){.desk{grid-template-columns:1fr}ol{grid-template-columns:repeat(8,1fr)}}
+</style>
+<script>
+  import {estimate,analysis} from '@utils/review'
+  const root=document.querySelector('.review')!
+  const inputs=Array.from(root.querySelectorAll('input'))
+  const votes=root.querySelector('b')!
+  const verdict=root.querySelector('.readout p')!
+  const audit=root.querySelector('.audit')!
+  function draw(){
+    const [files,added,removed,cut]=inputs.map(i=>i.valueAsNumber)
+    root.querySelectorAll('output').forEach((o,i)=>o.value=inputs[i].value)
+    const prediction=estimate([files,added,removed])
+    votes.textContent=prediction.votes+' / 11'
+    verdict.textContent='neighbors had a repeat edit. '+(prediction.votes>=cut?'Queue for review.':'Below the review threshold.')
+    root.querySelectorAll('i').forEach((mark,i)=>mark.toggleAttribute('data-yes',!!prediction.nearest[i][3]))
+    root.querySelector('tbody')!.replaceChildren(...prediction.nearest.map(([n,a,d,y])=>{
+      const row=document.createElement('tr')
+      for(const value of [n,a,d,y?'Yes':'No'])row.insertCell().textContent=String(value)
+      return row
+    }))
+    const {results,flagged,hits,misses,falseAlarms}=analysis(cut)
+    audit.textContent=flagged+' queued · '+hits+' of '+(hits+misses)+' repeat edits caught · '+misses+' missed · '+falseAlarms+' false alarms. '+(misses+falseAlarms)+' mistakes vs. '+(hits+misses)+' for always skipping.'
+    root.querySelectorAll('li').forEach((square,i)=>{
+      const {votes,truth,flag}=results[i]
+      square.toggleAttribute('data-flag',flag)
+      square.textContent=flag?(truth?'+':'?'):(truth?'×':'·')
+      square.title='Change '+(i+1)+', '+votes+' votes, '+(flag?(truth?'caught':'false alarm'):(truth?'missed':'correct skip'))
+      square.setAttribute('aria-label',square.title)
+    })
+  }
+  for(const control of inputs)control.oninput=draw
+  root.querySelectorAll<HTMLButtonElement>('button[data-preset]').forEach(b=>{
+    b.onclick=()=>{
+      b.dataset.preset!.split(',').forEach((value,i)=>inputs[i].value=value)
+      draw()
+    }
+  })
+  draw()
+</script>

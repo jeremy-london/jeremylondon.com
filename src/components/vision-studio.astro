@@ -125,6 +125,7 @@ const lessons = [
 </style>
 
 <script>
+  import {progress as labProgress} from '@utils/analytics'
   import { duplicateClass, validationSummary } from '@utils/sample-clusters'
   import { trainImages, predictImage, visionFeatures, DirectionFilter } from '@utils/vision-studio'
   const element=document.querySelector<HTMLElement>('[data-lessons]')
@@ -394,6 +395,7 @@ const lessons = [
       answer.textContent='Model guess: '+prediction.textContent+'. Actual drawing: '+names[previous]+'.'
     }
     train.onclick=()=>{
+      labProgress('start')
       if(new Set(names.map(s=>s.toLowerCase())).size!==names.length){
         status.textContent='Give each class a different name.'
         return
@@ -401,6 +403,7 @@ const lessons = [
       check.textContent=validationSummary(samples,names)
       model=trainImages(samples)
       status.textContent='Trained on '+samples.flat().length+' examples. Show a new view or choose another photo.'
+      labProgress('complete')
       prediction.textContent='Waiting for a test image'
       update()
       if(demo){

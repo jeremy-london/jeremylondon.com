@@ -26,3 +26,16 @@ it('caps context, ignores capitalization, rejects invalid data', () => {
   expect(() => m.predict('missing', 1)).toThrow()
   expect(() => m.predict('a', 0)).toThrow()
 })
+
+it('reveals only preceding keys and self, on every row of the visible context', () => {
+  const m = fitTokens('a b c d a b c d')
+  const result = m.predict('c d a b c d a b', 0.7)
+  expect(result.rows).toHaveLength(6)
+  result.rows.forEach((row, i) => {
+    const check = m.predict(result.recent.slice(0, i + 1).join(' '), 0.7)
+    expect(row.attention).toHaveLength(i + 1)
+    expect(row.attention).toEqual(check.attention)
+    expect(row.chances).toEqual(check.chances)
+  })
+  expect(result.rows[5].chances).toEqual(result.chances)
+})

@@ -42,16 +42,16 @@ import ThemeController from './theme-control.astro'
       </div>
       <div class="street">
         <MountainTown />
-        <a class="enter-town" href="#village" aria-label="Explore the village"></a>
+        <a class="enter-town" href="#village" data-umami-event="village-enter" aria-label="Explore the village"></a>
       </div>
       <nav class="town-exits" aria-label="Leave the village">
         <a href="#summit">↑ Summit</a>
-        <a href="#work">Model lab ↓</a>
+        <a href="#projects" data-umami-event="lab-browse" data-umami-event-source="village">Model lab ↓</a>
       </nav>
     </div>
     <div class="ski-bottom">
-      <div><p>Engineering leader<br/>AI &amp; machine learning</p><a href="#lessons">Try three ML lessons ↓</a></div>
-      <a class="drop" aria-label="Explore town" href="#village"><span>Explore town</span><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M24 5V42M7 25L24 42 41 25"/></svg></a>
+      <div><p>Engineering leader<br/>AI &amp; machine learning</p><a href="#work" data-umami-event="profile-explore">Meet Jeremy ↓</a></div>
+      <a class="drop" aria-label="Explore town" href="#village" data-umami-event="village-enter"><span>Explore town</span><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M24 5V42M7 25L24 42 41 25"/></svg></a>
     </div>
   </div>
   <span id="village" aria-hidden="true"></span>

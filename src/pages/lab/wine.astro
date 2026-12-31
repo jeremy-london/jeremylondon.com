@@ -8,6 +8,14 @@ const flight = [
   ['Sauvignon Blanc', 'Fresh cut grass, gooseberry, grapefruit and crisp green herbs.'],
   ['Cabernet Sauvignon', 'Blackcurrant, cedar, tobacco leaf and firm drying tannins.'],
 ]
+const menu = [
+  [28,'Wild mushroom risotto'],
+  [34,'Pepper-crusted portobellos'],
+  [26,'Roast chicken with lemon butter'],
+  [18,'Spicy ginger noodles'],
+  [22,'Goat cheese and herb salad'],
+  [46,'Grilled steak with rosemary'],
+] as const
 const samples = ['Red berries and forest floor', 'Butter, toast and baked apples', 'Lime, peach and flowers']
 ---
 <Layout title="Après · Wine notes | Jeremy London" desc="Describe a glass and see how Blink matches six fictional tasting notes using cosine similarity.">
@@ -35,11 +43,13 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
       <div class="counter">
         <small>Static embeddings / Blink 8M</small>
         <h2>What’s in the glass?</h2>
-        <p>Compare six sample tasting notes. Describe a glass in your own words and see which note lands closest.</p>
+        <p>Compare six fictional tasting notes. Prices and meal pairings are illustrative. Describe a glass in your own words and see which note lands closest.</p>
         <form>
           <label for="tasting">Your tasting note</label>
           <textarea id="tasting" maxlength="240" rows="3">{samples[0]}</textarea>
           <div class="chips">{samples.map((sample,i)=><button type="button" data-example={sample}>{['Earthy','Toasty','Floral'][i]}</button>)}</div>
+          <label for="budget">Maximum bottle price · <output id="price">$46</output></label>
+          <input id="budget" type="range" min="18" max="46" value="46" />
           <button type="submit" disabled>Match my note ↗</button>
         </form>
         <p class="fine">About 8 MB on first use. The same local English model powers <a href="/lab/text">Lift dispatch</a>. Your note stays in this tab.</p>
@@ -47,11 +57,24 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
         <p data-effect></p>
       </div>
     </div>
+    <section class="map" hidden>
+      <h2>Taste in 3D</h2>
+      <p>Drag to turn the flight. The orange point is your note. Numbers match the bottles below. Move the budget slider to take bottles out of the running.</p>
+      <div class="projection">
+        <canvas width="780" height="660" aria-label="Rotating projection of tasting notes. Exact scores follow in the flight."></canvas>
+        <div>
+          <h3>Three directions</h3>
+          <p>Each axis measures similarity to an aroma phrase. The plot centers all notes and uses a common scale. Nearby dots can still disagree on other flavors. The ranking uses all 256 dimensions.</p>
+          <label>Turn<input type="range" min="-180" max="180" value="-34" /></label>
+          <label>Tilt<input type="range" min="-85" max="85" value="-25" /></label>
+        </div>
+      </div>
+    </section>
     <section>
       <h2>The flight</h2>
       <p>Cosine similarity ranges from −1 to 1. A higher score means the two descriptions point in a more similar direction. It can be low even for the closest match.</p>
       <ol>
-        {flight.map(([grape,note])=><li><div><strong>{grape}</strong><p>{note}</p></div><output>—</output></li>)}
+        {flight.map(([grape,note],i)=><li data-price={menu[i][0]} data-meal={menu[i][1]}><div><small>#{i+1} · ${menu[i][0]}</small><strong>{grape}</strong><p>{note}</p><p>Pair with {menu[i][1].toLowerCase()}.</p></div><output>—</output></li>)}
       </ol>
     </section>
     <details>
@@ -59,6 +82,27 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
       <p>Compare “pepper, no fruit” with “fruit, no pepper.” Blink averages the same word vectors in either order, so it loses that distinction. Each description becomes a normalized vector of 256 numbers. Their dot product gives the score above.</p>
       <p>We’re matching language against six fictional examples. This can’t identify a grape, authenticate a bottle or predict how much you’ll like it. Watch how a single adjective changes the ranking.</p>
     </details>
+    <section class="reader" id="label-reader">
+      <small>Field extraction / Local rules</small>
+      <h2>Read the label</h2>
+      <p>Start with this fictional bottle. Edit the text or paste your own label, one line per field. Try adding a founding date and watch which year gets picked.</p>
+      <div class="projection">
+        <div>
+          <label for="label-text">Label text</label>
+          <textarea id="label-text" maxlength="1600" rows="5" spellcheck="false">{'Pine Light Cellars\nVintage 2021\nRegion: Grand Valley\nEstablished 1982'}</textarea>
+          <label hidden id="scan">Read a label photo
+            <input type="file" accept="image/png,image/jpeg,image/webp" />
+          </label>
+          <p class="fine" role="status" data-scan-status>Photo recognition needs browser support. You can always paste label text.</p>
+        </div>
+        <dl aria-live="polite">
+          <dt>Producer</dt><dd></dd>
+          <dt>Vintage</dt><dd></dd>
+          <dt>Region</dt><dd></dd>
+        </dl>
+      </div>
+      <p class="fine">Check the result against the bottle. These rules look for English headings, typical winery names, four-digit years and a short list of regions. They can miss or misread fields. They can’t assess quality or authenticity. The site doesn’t send your photo or label to a server.</p>
+    </section>
     <noscript>Enable JavaScript to match a note locally.</noscript>
   </article>
 </Layout>
@@ -90,9 +134,27 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
   .cellar output{font-size:1rem}
   .cellar summary{cursor:pointer;min-height:44px}
   @media(max-width:750px){.flight{grid-template-columns:1fr;margin:2rem 0 3rem}.flight aside{width:min(82%,290px);justify-self:center}.stamp{font-size:.62rem}.print svg{width:72%;margin:auto}.cellar h1{font-size:clamp(3.6rem,16vw,5rem)}.chips button{padding:.5rem .75rem;font-size:.9rem}}
+  .cellar li[hidden]{display:none}
+  .cellar li small{display:block;margin-bottom:.25rem}
+  .projection{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:2rem;align-items:center}
+  .projection h3{font:italic 600 1.6rem Georgia,serif}
+  .projection p{margin:.7rem 0}
+  .cellar input[type=range]{display:block;width:100%;height:44px;accent-color:var(--accent);cursor:pointer}
+  canvas{display:block;width:100%;touch-action:pan-y;cursor:grab;background:radial-gradient(ellipse,#452228,transparent 72%)}
+  canvas:active{cursor:grabbing}
+  @media(max-width:750px){.projection{grid-template-columns:1fr;gap:.25rem}}
+  .reader{border-top:1px dashed #947c69;margin-top:2rem;padding-top:2rem}
+  .reader dl{background:#fff0cf;color:#211915;padding:1.5rem;box-shadow:4px 5px var(--accent)}
+  .reader dt{font:600 .85rem var(--font-mono);text-transform:uppercase}
+  .reader dd{font:italic 600 1.5rem/1.2 Georgia,serif;overflow-wrap:anywhere;margin:.35rem 0}
+  .reader dd+dt{border-top:1px dashed;margin-top:1rem;padding-top:1rem}
+  #scan input{display:block;max-width:100%;padding-block:.6rem;min-height:44px}
 </style>
 <script>
+  import {progress as labProgress} from '@utils/analytics'
   import {encoder} from '@utils/blink'
+  import {parseLabel} from '@utils/wine-map'
+  import {aromaCoordinates,rotatePoint} from '@utils/wine-map'
   const scope=document.querySelector<HTMLElement>('.cellar')!
   const field=scope.querySelector('textarea')!
   const button=scope.querySelector<HTMLButtonElement>('button[type=submit]')!
@@ -103,7 +165,77 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
   const rows=Array.from(list.querySelectorAll('li'))
   let embed:ReturnType<typeof encoder>|undefined
   const cosine=(a:Float32Array,b:Float32Array)=>a.reduce((s,x,i)=>s+x*b[i],0)
+  const budget=scope.querySelector<HTMLInputElement>('#budget')!
+  const panel=scope.querySelector<HTMLElement>('.map')!
+  const chart=panel.querySelector('canvas')!
+  const angles=panel.querySelectorAll<HTMLInputElement>('input')
+  const flavors=['Red berry','Citrus zest','Toasted oak']
+  let points:number[][]=[]
+  let ranked:{row:HTMLLIElement,reference:Float32Array,score:number}[]=[]
+  function draw(){
+    const ctx=chart.getContext('2d')
+    if(!ctx||!points.length)return
+    const project=(v:number[])=>{
+      const [x,y,z]=rotatePoint(v,angles[0].valueAsNumber,angles[1].valueAsNumber)
+      const k=1/(1-z*.13)
+      return [390+x*214*k,330-y*214*k,z]
+    }
+    ctx.clearRect(0,0,780,660)
+    ctx.textAlign='center'
+    ctx.textBaseline='middle'
+    ctx.lineWidth=2
+    ctx.strokeStyle='#ae866f'
+    ctx.font='bold 26px monospace'
+    flavors.forEach((label,i)=>{
+      const axis=flavors.map((_,j)=>i===j?1.22:0)
+      const [x,y]=project(axis)
+      const [x0,y0]=project(axis.map(a=>-a))
+      ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x,y);ctx.stroke()
+      ctx.fillStyle='#ffdaaf';ctx.fillText(label,x,y)
+    })
+    points.map((v,i)=>({v:project(v),i})).sort((a,b)=>a.v[2]-b.v[2]).forEach(({v:[x,y,z],i})=>{
+      if(i&&rows[i-1].hidden)return
+      ctx.beginPath();ctx.arc(x,y,25+z*5,0,Math.PI*2)
+      ctx.fillStyle=i?'#fff0cf':'#ff691e';ctx.fill()
+      ctx.strokeStyle='#1a1313';ctx.stroke()
+      ctx.fillStyle='#191014';ctx.fillText(i?String(i):'★',x,y)
+    })
+  }
+  angles.forEach(input=>input.oninput=draw)
+  let drag:number|undefined
+  chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);drag=e.clientX}
+  chart.onpointermove=e=>{
+    if(drag===undefined)return
+    angles[0].value=String((angles[0].valueAsNumber+(e.clientX-drag)*360/chart.clientWidth+540)%360-180)
+    drag=e.clientX
+    draw()
+  }
+  chart.onpointerup=chart.onpointercancel=()=>{drag=undefined}
+  function update(){
+    scope.querySelector('#price')!.textContent='$'+budget.value
+    for(const row of rows)row.hidden=Number(row.dataset.price)>budget.valueAsNumber
+    const winner=ranked.find(item=>!item.row.hidden)
+    if(!winner||!embed)return
+    const name=winner.row.querySelector('strong')!.textContent!
+    bottle.textContent=name
+    status.textContent='Closest note — '+name+' · '+winner.score.toFixed(3)+' · $'+winner.row.dataset.price+'. Try it with '+winner.row.dataset.meal!.toLowerCase()+'.'
+    const words=field.value.trim().split(/\s+/)
+    let drop=0,key=''
+    const encode=embed
+    words.forEach((word,i)=>{
+      const rest=words.filter((_,j)=>i!==j).join(' ')
+      if(!/[a-z]/i.test(rest)||rest.length>100)return
+      const delta=winner.score-cosine(encode(rest),winner.reference)
+      if(delta>drop){drop=delta;key=word}
+    })
+    effect.textContent=key?'Removing “'+key+'” lowers this match by '+drop.toFixed(3)+'. Try describing it another way.':''
+    draw()
+  }
+  budget.oninput=update
   function clear(){
+    panel.hidden=true
+    ranked=[]
+    points=[]
     bottle.textContent='Blind tasting'
     status.textContent=effect.textContent=''
     rows.forEach(row=>{row.querySelector('output')!.textContent='—';list.append(row)})
@@ -124,6 +256,7 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
     button.disabled=field.disabled=true
     samples.forEach(sample=>sample.disabled=true)
     try{
+      labProgress('start')
       if(!embed){
         status.textContent='Loading Blink…'
         const [vocab,weights]=await Promise.all(['vocab.txt','model.safetensors'].map(path=>fetch('/ml/blink/'+path)))
@@ -132,32 +265,75 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
       }
       const encode=embed
       const vector=encode(text)
-      const ranked=rows.map(row=>{
+      const axes=flavors.map(label=>encode(label))
+      points=[aromaCoordinates(vector,axes)]
+      ranked=rows.map(row=>{
         const reference=encode(row.querySelector('p')!.textContent!)
+        points.push(aromaCoordinates(reference,axes))
         return {row,reference,score:cosine(vector,reference)}
       }).sort((a,b)=>b.score-a.score)
       for(const item of ranked){
         item.row.querySelector('output')!.textContent=item.score.toFixed(3)
         list.append(item.row)
       }
-      const winner=ranked[0]
-      const name=winner.row.querySelector('strong')!.textContent!
-      bottle.textContent=name
-      status.textContent='Closest note — '+name+' · '+winner.score.toFixed(3)
-      const words=text.split(/\s+/)
-      let drop=0, key=''
-      if(words.length>1)words.forEach((word,i)=>{
-        const rest=words.filter((_,j)=>i!==j).join(' ')
-        if(!/[a-z]/i.test(rest))return
-        const delta=winner.score-cosine(encode(rest),winner.reference)
-        if(delta>drop){drop=delta;key=word}
-      })
-      if(key)effect.textContent='Removing “'+key+'” lowers this match by '+drop.toFixed(3)+'. Try describing it another way.'
+      const center=axes.map((_,k)=>points.reduce((sum,v)=>sum+v[k],0)/points.length)
+      points=points.map(v=>v.map((x,k)=>x-center[k]))
+      const scale=Math.max(.001,...points.map(v=>Math.hypot(...v)))
+      points=points.map(v=>v.map(x=>x/scale))
+      panel.hidden=false
+      update()
+      labProgress('complete')
     }catch{
+      labProgress('error')
       status.textContent=embed?'Try shorter English words.':'Blink didn’t load. Check your connection and try again.'
     }finally{
       field.disabled=button.disabled=false
       samples.forEach(sample=>sample.disabled=false)
+    }
+  }
+  const labelText=scope.querySelector<HTMLTextAreaElement>('#label-text')!
+  const scan=scope.querySelector<HTMLElement>('#scan')!
+  const photo=scan.querySelector('input')!
+  const notice=scope.querySelector<HTMLElement>('[data-scan-status]')!
+  const fields=scope.querySelectorAll('.reader dd')
+  function read(){
+    const {producer,vintage,region}=parseLabel(labelText.value)
+    ;[producer,vintage,region].forEach((value,i)=>fields[i].textContent=value||'Needs review')
+  }
+  read()
+  labelText.oninput=read
+  const Detector=(window as Window & {TextDetector?:new()=>{detect:(image:ImageBitmap)=>Promise<Array<{rawValue:string}>>}}).TextDetector
+  if(Detector){
+    scan.hidden=false
+    notice.textContent='Choose a JPEG, PNG or WebP under 12 MB. Recognized text replaces the example.'
+    photo.onchange=async()=>{
+      const file=photo.files?.[0]
+      if(!file)return
+      photo.value=''
+      if(file.size>12000000||!['image/jpeg','image/png','image/webp'].includes(file.type)){
+        notice.textContent='Try a JPEG, PNG or WebP under 12 MB.'
+        return
+      }
+      let bitmap:ImageBitmap|undefined
+      photo.disabled=labelText.disabled=true
+      notice.textContent='Reading with the browser’s text detector…'
+      try{
+        labProgress('start')
+        bitmap=await createImageBitmap(file)
+        const lines=await new Detector().detect(bitmap)
+        const text=lines.map(line=>line.rawValue).join('\n').trim()
+        if(!text)throw Error()
+        labelText.value=text.slice(0,1600)
+        read()
+        notice.textContent='Review the recognized text. Edit any mistakes above.'
+        labProgress('complete')
+      }catch{
+        notice.textContent='Couldn’t read the photo. The text above is unchanged. Paste or type the label instead.'
+        labProgress('error')
+      }finally{
+        bitmap?.close()
+        photo.disabled=labelText.disabled=false
+      }
     }
   }
 </script>

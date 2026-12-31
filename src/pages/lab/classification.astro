@@ -108,6 +108,7 @@ import Layout from '@layouts/Layout.astro'
   @media(max-width:780px){.workbench,.review{grid-template-columns:1fr;gap:1rem}.rush h1{font-size:11vw}.rush dt{font-size:.68rem}}
 </style>
 <script>
+  import {progress as labProgress} from '@utils/analytics'
   import {rentalDays,fitRush,scoreRush,evaluateRush} from '@utils/classification'
   const {training,validation,test}=rentalDays()
   const find = <T extends HTMLElement=HTMLElement>(selector:string)=>document.querySelector<T>('.rush '+selector)!
@@ -138,7 +139,9 @@ import Layout from '@layouts/Layout.astro'
   }
   function train(useSnow:boolean){
     weather=useSnow
+    labProgress('start')
     models.set(weather,fitRush(training,weather))
+    labProgress('complete')
     fit.setAttribute('aria-pressed',String(!weather))
     snow.setAttribute('aria-pressed',String(weather))
     snow.disabled=cutoff.disabled=final.disabled=false

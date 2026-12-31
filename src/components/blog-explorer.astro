@@ -423,6 +423,10 @@ const readingTimes = new Map<
 
 </section>
 
+<style>
+  [data-combobox-list] :is(button,input):focus-visible { outline:2px solid var(--notebook-blue-ink); outline-offset:-3px }
+  [data-combobox-option][hidden] { display:none }
+</style>
 <script is:inline>
   const explorer = document.querySelector("[data-blog-explorer]");
 
@@ -762,12 +766,8 @@ const readingTimes = new Map<
 
         setComboValues(input, next);
         scheduleApply();
-        const nextFocus = comboRefsByRoot.get(combo)?.search;
-        if (nextFocus) {
-          nextFocus.focus();
-        } else {
-          input.focus();
-        }
+        // Keep keyboard focus on the selected option for multiple choices.
+        if (!refs.list.contains(document.activeElement)) (refs.search ?? input).focus();
         return;
       }
 
@@ -782,6 +782,7 @@ const readingTimes = new Map<
       if (!refs) return;
       const { input, list, arrow } = refs;
 
+      list.inert = true;
       input.setAttribute("aria-expanded", "false");
       list.classList.remove("opacity-100", "translate-y-0", "pointer-events-auto");
       list.classList.add("opacity-0", "-translate-y-2", "pointer-events-none");
@@ -854,6 +855,7 @@ const readingTimes = new Map<
         document.body.appendChild(list);
       }
 
+      list.inert = false;
       input.setAttribute("aria-expanded", "true");
       list.classList.remove("hidden");
       list.dataset.open = "false";
@@ -866,6 +868,7 @@ const readingTimes = new Map<
       }
       positionComboList(combo);
       requestAnimationFrame(() => {
+        if (list.inert) return;
         list.dataset.open = "true";
         list.classList.remove("opacity-0", "-translate-y-2", "pointer-events-none");
         list.classList.add("opacity-100", "translate-y-0", "pointer-events-auto");
@@ -885,8 +888,9 @@ const readingTimes = new Map<
 
       options.forEach((option) => {
         const label = getOptionLabel(option).toLowerCase();
-        const matches = label.includes(query);
+        const matches = !option.hasAttribute("data-unavailable") && label.includes(query);
         option.hidden = !matches;
+        option.tabIndex = matches && (options.includes(document.activeElement) ? option === document.activeElement : shown === 0) ? 0 : -1;
         if (matches) shown += 1;
       });
 
@@ -957,8 +961,9 @@ const readingTimes = new Map<
           countNode.textContent = `(${count})`;
         }
 
-        option.hidden = value !== "" && count === 0 && !selected;
+        option.toggleAttribute("data-unavailable", value !== "" && count === 0 && !selected);
       });
+      filterComboOptions(combo);
     };
 
     const refreshFilterOptions = (state) => {
@@ -998,16 +1003,56 @@ const readingTimes = new Map<
         }
       });
 
-      input.addEventListener("keydown", (event) => {
+      const visibleOptions = () => options.filter(option => !option.hidden && !option.disabled);
+      combo.addEventListener("keydown", (event) => {
+        if (event.altKey || event.metaKey || event.ctrlKey) return;
         if (event.key === "Escape") {
           closeCombo(combo);
-          setComboValue(input, input.dataset.value || "");
+          input.focus();
         }
-        if (event.key === "ArrowDown") {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
           openCombo(combo);
-          (refs.search ?? refs.optionList[0])?.focus();
+          const visible = visibleOptions();
+          (event.key === "ArrowUp" ? visible.at(-1) : refs.search ?? visible[0])?.focus();
         }
+      });
+      refs.list.addEventListener("focusin", event => {
+        if (options.includes(event.target)) {
+          options.forEach(option => { option.tabIndex = option === event.target ? 0 : -1; });
+        }
+      });
+      refs.list.addEventListener("keydown", (event) => {
+        if (event.altKey || event.metaKey || event.ctrlKey) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeCombo(combo);
+          input.focus();
+          return;
+        }
+        if (event.key === "Tab") {
+          const targets = [...refs.list.querySelectorAll("input, button")].filter(node => node.getClientRects().length && !node.disabled && (node.tabIndex >= 0 || event.target === node));
+          if (event.target === (event.shiftKey ? targets[0] : targets.at(-1))) {
+            closeCombo(combo);
+            input.focus();
+            if (event.shiftKey) event.preventDefault();
+          }
+          return;
+        }
+        const visible = visibleOptions();
+        if (!visible.length) return;
+        const i = visible.indexOf(event.target);
+        const key = event.key;
+        if (key === "ArrowUp" || key === "ArrowDown" || (i >= 0 && ["Home","End","ArrowLeft","ArrowRight"].includes(key))) {
+          event.preventDefault();
+          const back = key === "ArrowUp" || key === "ArrowLeft";
+          const next = key === "Home" ? 0 : key === "End" ? visible.length - 1 :
+            i < 0 ? (back ? visible.length - 1 : 0) : (i + (back ? -1 : 1) + visible.length) % visible.length;
+          visible[next].focus();
+        }
+      });
+      refs.list.addEventListener("focusout", event => {
+        if (event.relatedTarget && !refs.list.contains(event.relatedTarget) && !combo.contains(event.relatedTarget)) closeCombo(combo);
       });
 
       toggle.addEventListener("click", () => {
@@ -1021,17 +1066,6 @@ const readingTimes = new Map<
       refs.search?.addEventListener("input", () => {
         filterComboOptions(combo);
         scheduleRepositionOpenCombos();
-      });
-
-      refs.search?.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-          closeCombo(combo);
-          input.focus();
-        }
-        if (event.key === "ArrowDown") {
-          event.preventDefault();
-          refs.list.querySelector("[data-combobox-option]:not([hidden])")?.focus();
-        }
       });
 
       all?.addEventListener("click", () => {
@@ -1060,17 +1094,6 @@ const readingTimes = new Map<
       options.forEach((option) => {
         option.addEventListener("click", () => {
           selectComboOption(combo, option.dataset.value || "");
-        });
-
-        option.addEventListener("keydown", (event) => {
-          if (event.key === "Escape") {
-            closeCombo(combo);
-            input.focus();
-          }
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            option.click();
-          }
         });
       });
     });
@@ -1240,6 +1263,7 @@ const readingTimes = new Map<
       }
 
       scheduleApply();
+      search.focus();
     });
 
     hydrateFromUrl();

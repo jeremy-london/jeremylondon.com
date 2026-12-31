@@ -24,7 +24,7 @@ const href = `/blog/${post.id}`
       <time datetime={date.toISOString()}>{dateLabel}</time>
       <span>{readingTime.minutesRead}</span>
     </div>
-    <h2><a href={href}>{post.data.title} <span aria-hidden="true">↗</span></a></h2>
+    <h2><a href={href} data-umami-event="article-open" data-umami-event-source="archive">{post.data.title} <span aria-hidden="true">↗</span></a></h2>
     {post.data.excerpt && <p>{post.data.excerpt}</p>}
     {post.data.tags?.length > 0 && (
       <div class="notebook-entry__tags">
@@ -33,7 +33,7 @@ const href = `/blog/${post.id}`
     )}
   </div>
   {post.data.image && (
-    <a class="notebook-entry__image" href={href} aria-label={`Read ${post.data.title}`}>
+    <a class="notebook-entry__image" href={href} data-umami-event="article-open" data-umami-event-source="archive" aria-label={`Read ${post.data.title}`}>
       <Image src={post.data.image} alt="" width={320} height={220} loading={preloadImage ? 'eager' : 'lazy'} />
     </a>
   )}

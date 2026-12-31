@@ -1,0 +1,126 @@
+---
+import Layout from '@layouts/Layout.astro'
+import {batch,urls,urlScore,flags} from '@utils/signals'
+---
+<Layout title="Odd signals · Jeremy London" desc="Explore an isolation forest and a small phishing classifier using fictional data.">
+<article class="signals">
+  <a href="/lab">← Model lab</a>
+  <h1>Odd signals<span>.</span></h1>
+  <p>What deserves a second look? Try two ways to prioritize a review queue. All activity and addresses are fictional. Nothing here opens a link or reads your network.</p>
+  <section>
+    <h2>01 / Find the unusual minutes</h2>
+    <p>Each bar represents a minute at an imaginary photo archive. An isolation forest learned from 128 earlier minutes of file counts and transfer volume. Pick a bar to inspect a new observation.</p>
+    <div class="monitor">
+      <div class="bars" role="group" aria-label="Select a minute with the arrow keys">
+        {batch.map((_,i)=><button aria-pressed="false"><i></i><small>{i+1}</small></button>)}
+      </div>
+      <p role="status"></p>
+    </div>
+    <div class="controls">
+      <label>Trees <select><option>1</option><option>8</option><option selected>64</option></select></label>
+      <label>Review threshold <output>0.60</output><input type="range" min="40" max="90" value="60"/></label>
+    </div>
+    <p>Orange bars marked + go to review. Compare minutes 6 and 18. One moved many small files. The other transferred far more data. Try just one tree. Does your queue change?</p>
+    <details><summary>How does the forest work?</summary>
+      <p>Each tree randomly chooses a measurement and splits its range, repeating up to seven levels. A point alone after a few splits gets a higher anomaly score. We average path lengths with a correction for groups left together. Scores are relative, not probabilities of an incident.</p>
+    </details>
+  </section>
+  <section>
+    <h2>02 / Sort a phishing queue</h2>
+    <p>Here we have labels. A naïve Bayes classifier learned from four fictional phishing examples and four ordinary ones. It checks for digits, hyphens and a few words like “urgent”. It never visits an address.</p>
+    <label>Flag at or above <output>50%</output><input type="range" min="0" max="100" value="50"/></label>
+    <p role="status"></p>
+    <ul>
+      {urls.map(([url,label])=><li data-score={urlScore(url)} data-truth={label}>
+        <div><code>{url}</code><small>{flags(url).map((f,i)=>f?['Hyphen','Digits','Keyword'][i]:'').filter(Boolean).join(' · ')||'No matching features'}</small></div>
+        <b>{(urlScore(url)*100).toFixed(1)}%</b><strong></strong>
+      </li>)}
+    </ul>
+    <p>The six test addresses were held out. Find two examples with the same score but different labels. No threshold can separate them. This tiny model has no knowledge of who sent a message or where the address leads. Never use it to decide whether to open a link.</p>
+    <details><summary>How are scores calculated?</summary><p>Within each class we count how often each feature is present or absent. We add one to both counts to avoid zero probabilities. With equal class priors, we multiply the three likelihoods and normalize across classes. Correlated features can make these estimates overconfident.</p></details>
+  </section>
+</article>
+</Layout>
+<style>
+  .signals{width:min(92%,58rem);margin:auto;padding:2rem 0 6rem;line-height:1.55}
+  .signals h1{font:400 min(15vw,9rem)/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.04em;transform:skew(-5deg);margin:2rem 0 1rem}
+  a,span,summary,output,strong{color:var(--notebook-blue-ink);font-weight:650}
+  p{max-width:65ch;margin:1rem 0}
+  h2{font:600 clamp(1.4rem,3vw,2.4rem)/1.15 Inter,sans-serif;letter-spacing:-.04em}
+  section{margin-top:2rem;padding-top:2rem;border-top:1px dashed var(--notebook-rule)}
+  .monitor{background:#17141b;color:#fff7e5;padding:1rem;border-radius:.75rem}
+  .monitor p{font:500 .94rem/1.5 var(--font-mono);margin:1rem 0 0}
+  .bars{display:grid;grid-template-columns:repeat(32,1fr);gap:.2rem}
+  button{height:12rem;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:.25rem;min-width:0;font:600 .74rem var(--font-mono)}
+  button i{width:90%;height:var(--score);background:#93c5c9}
+  button[data-flag] i{background:#ff7633}
+  button[data-flag]:before{content:'+'}
+  button[aria-pressed=true] i{border:2px solid white;background-image:repeating-linear-gradient(45deg,#0006 0 3px,transparent 3px 7px)}
+  .monitor button:focus-visible{outline:2px solid white;outline-offset:0}
+  label{display:block;font-weight:600}
+  button,summary,input,select{cursor:pointer}
+  select{background:var(--panel);border:1px solid var(--notebook-muted);padding:.6rem}
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 2rem;margin-top:1rem;align-items:center}
+  .controls label:last-child{flex:1;min-width:12rem}
+  input{display:block;width:100%;height:44px;accent-color:var(--notebook-blue)}
+  li{display:grid;grid-template-columns:minmax(0,1fr) 5rem 9rem;gap:.5rem;align-items:center;border-bottom:1px solid var(--notebook-rule);padding:.75rem 0}
+  code,small{display:block;overflow-wrap:anywhere}
+  @media(max-width:900px){.bars{grid-template-columns:repeat(16,1fr)}button{height:7rem}}
+  @media(max-width:540px){.bars{grid-template-columns:repeat(8,1fr)}button{height:4.7rem}li{grid-template-columns:auto 1fr}li div{grid-column:1/-1}}
+</style>
+<script>
+ import {batch,forest} from '@utils/signals'
+ const root=document.querySelector('.signals')!
+ const [threshold,cutoff]=root.querySelectorAll('input')
+ const [value,percent]=root.querySelectorAll('output')
+ const [queue,review]=root.querySelectorAll<HTMLElement>('[role=status]')
+ const trees=root.querySelector('select')!
+ const bars=Array.from(root.querySelectorAll('button'))
+ let selected=17
+ let scores:number[]=[]
+ function render(){
+   value.value=(threshold.valueAsNumber/100).toFixed(2)
+   let n=0
+   bars.forEach((b,i)=>{
+     const flag=scores[i]*100>=threshold.valueAsNumber
+     if(flag)n++
+     b.toggleAttribute('data-flag',flag)
+     b.style.setProperty('--score',scores[i]*72+'%')
+     b.setAttribute('aria-label','Minute '+(i+1)+', '+scores[i].toFixed(3)+(flag?', review':', below threshold'))
+     b.setAttribute('aria-pressed',String(selected===i))
+     b.tabIndex=i===selected?0:-1
+   })
+   const [files,mb]=batch[selected]
+   queue.textContent='Minute '+(selected+1)+' · '+files+' files · '+mb+' MB · Score '+scores[selected].toFixed(3)+' / '+n+' of 32 sent to review'
+ }
+ function fit(){scores=batch.map(forest(Number(trees.value)));render()}
+ trees.onchange=fit
+ threshold.oninput=render
+ bars.forEach((b,i)=>{
+   b.onclick=()=>{selected=i;render()}
+   b.onkeydown=e=>{
+     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)||e.altKey||e.metaKey||e.ctrlKey)return
+     e.preventDefault()
+     const cols=getComputedStyle(b.parentElement!).gridTemplateColumns.split(' ').length
+     const step=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:(e.key==='ArrowDown'?1:-1)*(cols===32?1:cols)
+     selected=(i+step+bars.length)%bars.length
+     render()
+     bars[selected].focus()
+   }
+ })
+ function classify(){
+   percent.value=cutoff.value+'%'
+   let misses=0,extra=0
+   root.querySelectorAll('li').forEach(row=>{
+     const flag=Number(row.dataset.score)*100>=cutoff.valueAsNumber
+     const truth=row.dataset.truth==='1'
+     if(truth&&!flag)misses++
+     if(!truth&&flag)extra++
+     row.querySelector('strong')!.textContent=truth?(flag?'Caught':'Missed'):(flag?'False alarm':'Correct pass')
+   })
+   review.textContent=misses+' missed phishing examples · '+extra+' false alarms'
+ }
+ cutoff.oninput=classify
+ fit()
+ classify()
+</script>

@@ -1,0 +1,145 @@
+---
+import Layout from '@layouts/Layout.astro'
+import baseline from '@utils/search-baseline.json'
+const samples = [
+ ['find similar images', 'photos.ts · group similar images by color\nphotos.ts · group similar images by colour\ncamera.ts · request webcam permission\nphotos.ts · rank photos by composition\nsound.ts · compare similar audio samples\nnetwork.ts · normalize the input'],
+ ['quiet electric guitar', 'Clean electric guitar with no effects\nClean electric guitar without effects\nA quiet street in Denver\nHeavy distortion on a guitar\nA soft fingerpicked chord\nA humming amplifier'],
+]
+---
+<Layout title="Near misses · Jeremy London" desc="Compare Blink and Potion on local semantic search and near-duplicate detection.">
+<article class="bench">
+  <h1>Near misses<span>.</span></h1>
+  <p>I want a search result to earn its place. How many ways can a codebase say the same thing before you stop reading?</p>
+  <form>
+    <section>
+      <h2>01 / Pick a collection</h2>
+      {samples.map(([q,s],i)=><button type="button" data-query={q} data-notes={s}>{i?'Guitar takes':'Code notes'}</button>)}
+      <label>Query<input required maxlength="140" value={samples[0][0]} /></label>
+      <label>One example per line<textarea rows="8" required maxlength="4000">{samples[0][1]}</textarea></label>
+      <button type="submit">Compare both models ↗</button>
+      <p role="status">Loads about 10 MB once. Your text stays in this tab.</p>
+    </section>
+    <section>
+      <h2>02 / Thin the results</h2>
+      <label>Duplicate cutoff <output>0.80</output>
+      <input type="range" min="0" max="1" value=".8" step=".01"/></label>
+      <p>Higher cosine similarity means closer vectors. Each row competes with the results already kept. Lower the cutoff to see which distinct ideas disappear.</p>
+      <div id="ranked"></div>
+      <details>
+        <summary>Check against Python</summary>
+        <p>I ran the original code notes through Vicinity {baseline.vicinity} and SemHash {baseline.semhash} offline with Potion. Compare your results for “{baseline.query}” at {baseline.cutoff.toFixed(2)}. This reference stays fixed when you edit.</p>
+        <ol>{baseline.ranked.map(({text,score})=><li>{score.toFixed(3)} · {text}{baseline.removed.includes(text)?' · removed':''}</li>)}</ol>
+      </details>
+    </section>
+  </form>
+  <h2>03 / Train a student</h2>
+  <p>Try reversing the words in a query. These static models average token vectors, so they lose word order. Both run here with an exact scan in JavaScript.</p>
+  <p>After comparison, teach a new vector for each word to mimic Blink’s sentence vectors. We set aside the last line. The orange bars show average squared error over 25 passes. A lower training error can still mean a bad match on that final line.</p>
+  <button type="button" id="distill" disabled>Train word vectors ↗</button>
+  <div id="loss" aria-hidden="true"></div>
+  <p id="held" role="status"></p>
+  <h2>04 / Take it further</h2>
+  <p>For a larger project I’d use <a href="https://minish.ai/packages/overview/">Semble</a> to search source, Vicinity to index neighbors and SemHash to filter repeats. Tokenlearn distills static embeddings from a larger teacher. Here you’re comparing two existing tables, Blink and Potion.</p>
+  <p>Next, try <a href="/lab/zero-shot">sorting a request</a> by label, <a href="/lab/extract">extracting fields</a> with patterns or <a href="/lab/safety">tuning a redaction policy</a>. Compare those approaches with learned label matching in <a href="https://github.com/Knowledgator/GLiClass">GLiClass</a>, entity spans in <a href="https://github.com/urchade/GLiNER">GLiNER</a> and guardrails in <a href="https://docs.knowledgator.com/docs/frameworks/gliclass/pretrained-models/">Opir</a>. These links are for further reading.</p>
+</article>
+</Layout>
+<style>
+.bench{width:min(90%,74rem);margin:auto;padding-bottom:5rem}
+p{max-width:65ch;font-size:1.07rem;margin-block:1rem;line-height:1.55}
+a{text-decoration:underline}
+summary{font-weight:700;padding:1rem 0}
+li{padding:.4rem 0;overflow-wrap:anywhere}
+button:disabled{opacity:.55}
+#loss:not(:empty){display:flex;height:8rem;gap:.5%;align-items:end;margin-top:1.5rem}
+#loss :global(i){background:var(--orange);flex:1;transform-origin:bottom;animation:grow .34s both}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+form{display:grid;grid-template-columns:2fr 3fr;gap:5vw;margin-block:2rem;border-block:2px solid;padding-block:2rem}
+section{min-width:0}
+h2{font-size:1.4rem;font-weight:700}
+label,button{display:block;margin-top:1rem;font-weight:600}
+button{display:inline-block;padding:.6rem 1rem;margin-right:.5rem;border:1px solid;border-radius:2rem}
+[type=submit]{background:var(--orange);color:#161315;border:0}
+input,textarea{display:block;width:100%;border-bottom:1px solid;margin-top:.5rem;font:400 1rem/1.55 var(--font-mono);accent-color:var(--orange)}
+#ranked :global(h3){margin:1.5rem 0 .5rem;font-weight:700}
+#ranked :global(li){padding:.55rem .35rem;border-top:1px solid var(--notebook-rule);overflow-wrap:anywhere;background:linear-gradient(to right, color-mix(in srgb,var(--orange) 23%,transparent) var(--score), transparent var(--score))}
+@media(max-width:760px){form{grid-template-columns:1fr}}
+</style>
+<script>
+import {encoder} from '@utils/blink'
+import {neighborhood,distill} from '@utils/neighborhood'
+import {progress} from '@utils/analytics'
+const form=document.querySelector<HTMLFormElement>('.bench form')!
+const query=form.querySelector('input')!,notes=form.querySelector('textarea')!,slider=form.querySelector<HTMLInputElement>('[type=range]')!
+const ranked=form.querySelector('#ranked')!,status=form.querySelector('[role=status]')!,submit=form.querySelector<HTMLButtonElement>('[type=submit]')!
+const models=['blink','potion']
+let encoders:ReturnType<typeof encoder>[]=[]
+const fit=document.querySelector<HTMLButtonElement>('#distill')!
+const chart=document.querySelector('#loss')!,held=document.querySelector('#held')!
+fit.onclick=()=>{
+ progress('start')
+ try{
+ const run=distill(notes.value.split('\n').map(s=>s.trim()).filter(Boolean),encoders[0])
+ chart.replaceChildren(...run.loss.map((value,i)=>{
+ const bar=document.createElement('i')
+ bar.style.height=Math.max(2,value/Math.max(...run.loss)*100)+'%'
+ bar.style.animationDelay=i*25+'ms'
+ return bar
+ }))
+ held.textContent=run.words+' words · Error '+run.loss[0].toFixed(3)+' → '+run.loss[24].toFixed(3)+'. '+(run.similarity===null?'No shared words. Add a term from the last line to the training set.':'Last line similarity to Blink: '+run.similarity.toFixed(3)+'. Try swapping the final two lines.')
+ progress('complete')
+ }catch(error){held.textContent=error instanceof Error?error.message:'Check the collection.';progress('error')}
+}
+function clearResults(){
+  fit.disabled=true
+  chart.replaceChildren()
+  held.textContent=''
+  ranked.replaceChildren()
+  status.textContent='Compare again to refresh both rankings.'
+}
+for(const button of form.querySelectorAll<HTMLButtonElement>('[data-query]')) button.onclick=()=>{
+ query.value=button.dataset.query!
+ notes.value=button.dataset.notes!
+ clearResults()
+}
+query.oninput=notes.oninput=clearResults
+function draw(){
+ const lines=notes.value.split('\n').map(s=>s.trim()).filter(Boolean)
+ if(lines.length<2||lines.length>40||lines.some(s=>s.length>200))throw Error('Use 2–40 lines of up to 200 characters each.')
+ ranked.replaceChildren()
+ encoders.forEach((embed,i)=>{
+   const rows=neighborhood(lines,query.value,embed,Number(slider.value))
+   const heading=document.createElement('h3')
+   heading.textContent=(i?'Potion · 64':'Blink · 256')+' dimensions · '+rows.filter(row=>!row.duplicate).length+' kept'
+   const list=document.createElement('ol')
+   rows.forEach(({score,text,duplicate},i)=>{
+     const item=document.createElement('li')
+     item.style.setProperty('--score',Math.max(0,score*100)+'%')
+     item.textContent='#'+(i+1)+' · '+score.toFixed(3)+' · '+text+(duplicate?' ↳ overlaps #'+duplicate:'')
+     list.append(item)
+   })
+   ranked.append(heading,list)
+ })
+ fit.disabled=false
+ status.textContent='Ranked '+lines.length+' examples. Move the cutoff to compare.'
+}
+slider.oninput=()=>{
+ form.querySelector('output')!.value=Number(slider.value).toFixed(2)
+ if(ranked.childElementCount)draw()
+}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ submit.disabled=true
+ progress('start')
+ status.textContent='Preparing both embedding tables…'
+ try{
+ if(!encoders.length)encoders=await Promise.all(models.map(async name=>{
+ const [v,w]=await Promise.all(['vocab.txt','model.safetensors'].map(file=>fetch('/ml/'+name+'/'+file)))
+ if(!v.ok||!w.ok)throw Error('Model unavailable. Check your connection and retry.')
+ return encoder(await v.text(),new Uint8Array(await w.arrayBuffer()))
+ }))
+ draw()
+ progress('complete')
+ }catch(err){ranked.replaceChildren();status.textContent=err instanceof Error?err.message:'Try again.';progress('error')}
+ finally{submit.disabled=false}
+}
+</script>

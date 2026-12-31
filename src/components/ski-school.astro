@@ -10,7 +10,7 @@ const lessons = [
   <p>Train on simulated mountain data. No camera or account needed.</p>
   <div class="slopes">
     {lessons.map(([title,question,path,hint],i)=>
-      <a href={'/lab/'+path}>
+      <a data-umami-event="lab-open" data-umami-event-project={path} data-umami-event-source="lessons" href={'/lab/'+path}>
         <small>0{i+1} / {title}</small>
         <svg viewBox="0 0 250 92" fill="none" aria-hidden="true">
           {i===0 && <><path d="M99 90L151 2" stroke="currentColor" stroke-dasharray="5 4"/>

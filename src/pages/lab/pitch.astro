@@ -1,0 +1,109 @@
+---
+import Bench from '@components/audio-bench.astro'
+const tuning=[64,59,55,50,45,40]
+---
+<Bench title="Pitch tracker" desc="Play one guitar note at a time. Watch the possible finger positions light up, then save your own performance as MIDI.">
+  <small>Standard tuning · frets 0–12 · A4 = 440 Hz</small>
+  <output aria-live="off">Ready</output>
+  <p data-reading>Try the silent 110 Hz test before you turn on the microphone.</p>
+  <div class="board" aria-hidden="true">
+    <div><i></i>{Array.from({length:13},(_,i)=><i>{i}</i>)}</div>
+    {tuning.map((key,i)=><div><i>{['E','B','G','D','A','E'][i]}</i>{Array.from({length:13},(_,j)=><b data-key={key+j}></b>)}</div>)}
+  </div>
+  <p data-positions>Open strings are in column 0. The thinnest string is at the top.</p>
+  <div class="row">
+    <button class="hot" data-start>Record my playing</button><button data-stop disabled>Stop</button>
+    <button data-demo>Test 110 Hz</button>
+  </div>
+  <p role="status">Your mic stays off until you record. A new recording replaces the last take.</p>
+  <div class="row"><button data-save disabled>Download MIDI</button><button data-clear disabled>Clear take</button><small data-count>0 notes</small></div>
+  <p data-history></p>
+  <Fragment slot="lesson">
+    <section><h2>One pitch, two places</h2><p>Try open A, then fret 5 on the low E string. Both produce about 110 Hz. Pitch alone can’t tell where your finger was, so the board lights every matching position in its first octave.</p><a href="/lab/guitar">Try the virtual guitar ↗</a></section>
+    <section><h2>Where notes begin</h2><p>This monophonic detector compares the waveform to delayed copies. A strong repeating match gives the pitch. A stable pitch change, a pause or a jump in volume can mark a new attack. Chords, distortion, slides and fast picking can confuse it.</p><p>MIDI stores estimated note timing and rounded pitches at a fixed velocity. Raw audio stays in the browser and isn’t saved.</p><a href="/lab/tone">Compare pedal chains ↗</a></section>
+  </Fragment>
+</Bench>
+<style>
+ .board{font:500 clamp(.66rem,1.7vw,.95rem) var(--font-mono);text-align:center;border-radius:.6rem;background:linear-gradient(100deg,#452e21,#281e1c);padding:.6rem .15rem}
+ .board div{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));align-items:center}
+ .board i{font-style:normal;color:#ffd3ad}
+ .board b{display:grid;place-items:center;height:2rem;border-right:1px solid #caa78299;background:linear-gradient(transparent 47%,#e7bd91 49% 51%,transparent 53%)}
+ .board b:first-of-type{border-right:3px solid ivory}
+ .board b.lit:before{content:'';width:min(75%,1rem);aspect-ratio:1;border-radius:50%;background:#ff7623;box-shadow:0 0 0 2px #fff7d4,0 0 14px #ff7623}
+</style>
+<script>
+ import {detectPitch,observe,track,microphone,sequence} from '@utils/audio-labs'
+ const root=document.querySelector('.audio-bench')!
+ const find=(name:string)=>root.querySelector<HTMLButtonElement>('[data-'+name+']')!
+ const start=find('start'),stop=find('stop'),demo=find('demo'),save=find('save'),clear=find('clear')
+ const status=root.querySelector('[role=status]')!
+ const keys=root.querySelectorAll<HTMLElement>('[data-key]')
+ const mic=microphone()
+ const reportProgress=(action:'start'|'complete'|'error')=>window.dispatchEvent(new CustomEvent('lab-progress',{detail:{action,engine:'js'}}))
+ let take=track(),timer=0,generation=0
+ const note=(k:number)=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][k%12]+(Math.floor(k/12)-1)
+ function show(p:ReturnType<typeof detectPitch>){
+   const key=p?Math.round(p.midi):-1
+   root.querySelector('output')!.textContent=p?note(key):'Listening'
+   find('reading').textContent=p?p.hz.toFixed(1)+' Hz · '+Math.round((p.midi-key)*100)+' cents from the nearest note':'Play one clear note.'
+   for(const cell of keys)cell.classList.toggle('lit',Number(cell.dataset.key)===key)
+   const places=[64,59,55,50,45,40].flatMap((k,i)=>key>=k&&key<=k+12?['string '+(i+1)+' / fret '+(key-k)]:[])
+   find('positions').textContent=p?places.join(' · ')||'Outside the displayed frets.':'Waiting for a steady pitch.'
+ }
+ function history(){
+   find('count').textContent=take.notes.length+' notes'
+   find('history').textContent=take.notes.slice(-16).map(n=>note(n.key)).join(' · ')
+ }
+ function finish(message='Stopped.'){
+   generation++
+   window.clearInterval(timer)
+   mic.stop()
+   stop.disabled=true
+   start.disabled=demo.disabled=false
+   save.disabled=clear.disabled=!take.notes.length
+   status.textContent=message
+   if(root.querySelector('output')!.textContent==='Listening')root.querySelector('output')!.textContent='Stopped'
+   history()
+ }
+ demo.onclick=()=>{
+   show(detectPitch(Float32Array.from({length:8192},(_,i)=>.2*Math.sin(2*Math.PI*110*i/48000)),48000))
+   status.textContent='Simulated open A. The test is silent and excluded from MIDI.'
+ }
+ start.onclick=async()=>{
+   const id=++generation
+   start.disabled=demo.disabled=save.disabled=clear.disabled=true
+   stop.disabled=false
+   status.textContent='Waiting for microphone permission…'
+   try{
+     const analyser=await mic.open(8192,()=>finish('Microphone disconnected.'))
+     if(!analyser||id!==generation)return
+     reportProgress('start')
+     take=track()
+     history()
+     const data=new Float32Array(analyser.fftSize)
+     const began=performance.now()
+     status.textContent='Recording notes locally · two-minute limit. Stop to save MIDI.'
+     timer=window.setInterval(()=>{
+       const time=performance.now()-began
+       if(time>=120000){finish('Two-minute recording complete.');return}
+       analyser.getFloatTimeDomainData(data)
+       const p=detectPitch(data,analyser.context.sampleRate)
+       observe(take,p?Math.round(p.midi):null,p?.level??0,time)
+       show(p)
+       history()
+     },40)
+   }catch{if(id===generation){reportProgress('error');finish('Microphone unavailable. Check access and try again, or use the silent test.')}}
+ }
+ stop.onclick=()=>finish(take.notes.length?'Stopped. Your take is ready.':'Stopped. No stable notes detected.')
+ clear.onclick=()=>{take=track();finish('Take cleared.')}
+ save.onclick=()=>{
+   const link=document.createElement('a')
+   link.href=URL.createObjectURL(new Blob([sequence(take.notes)],{type:'audio/midi'}))
+   link.download='my-guitar-take.mid'
+   link.click()
+   reportProgress('complete')
+   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }
+ window.addEventListener('pagehide',()=>finish())
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!stop.disabled)finish('Recording stopped when this page was hidden.')})
+</script>

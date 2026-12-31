@@ -90,6 +90,7 @@ const examples = [
   @media(max-width:760px){.groups{grid-template-columns:1fr}.signal{position:static;width:95%;height:4rem;margin:1.5rem 0}small{margin-top:1.5rem}header p{width:100%}}
 </style>
 <script>
+  import {progress as labProgress} from '@utils/analytics'
   import {encoder,trainHead,score,splitExamples} from '@utils/blink'
   const root=document.querySelector<HTMLElement>('.dispatch')!
   const get=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!
@@ -135,6 +136,7 @@ const examples = [
       return
     }
     try{
+      labProgress('start')
       const groups=splitExamples(batches.map(b=>b.value))
       fields.forEach(f=>f.disabled=true)
       table.disabled=adapt.disabled=fit.disabled=restore.disabled=true
@@ -152,6 +154,7 @@ const examples = [
       const encode=embed
       const data=groups.map(g=>g.map(encode))
       model=trainHead(data.map(g=>g.slice(0,-1)),adapt.value==='adapter')
+      labProgress('complete')
       tests.replaceChildren()
       let hits=0
       data.forEach((group,i)=>{
@@ -164,7 +167,7 @@ const examples = [
       status.textContent=(model.weights.length===64?'Potion':'Blink')+(adapt.value==='adapter'?' + adapter':'')+' · Trained on '+(groups[0].length+groups[1].length-2)+' messages. '+hits+' of 2 checks passed.'
       guess.disabled=false
       result.textContent='Try a message below.'
-    }catch(e){if(session===generation)status.textContent=error(e)}
+    }catch(e){if(session===generation){labProgress('error');status.textContent=error(e)}}
     finally{if(session===generation){fields.forEach(f=>f.disabled=false);table.disabled=adapt.disabled=fit.disabled=restore.disabled=false}}
   }
   message.oninput=()=>{correct.hidden=true;result.textContent=model?'Ready to route.':'Train the model first.'}

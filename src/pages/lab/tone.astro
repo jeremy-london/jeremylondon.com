@@ -1,0 +1,193 @@
+---
+import Bench from '@components/audio-bench.astro'
+---
+<Bench title="Tone print" desc="Can a model hear your pedal chain? Record the same riff twice with different settings. Teach it the difference, then try fresh notes.">
+  <div class="row">
+    <label>Experiment<select data-mode><option value="rig">Guitar pedals</option><option value="home">Household sounds</option></select></label>
+    <button data-demo>Test with a single tone</button>
+    <button data-reset>Reset</button>
+  </div>
+  <p data-help>Use the same amp, mic position and notes for both settings. Repeat your riff for the full ten seconds. Changing experiments clears the takes.</p>
+  <div class="takes">
+    {['Clean','Overdrive'].map((name,i)=><section>
+      <label>Sound {i+1}<input value={name} maxlength="28" data-name/></label>
+      <button class="hot" data-record>Record 10 s</button>
+      <small data-count>No clips</small>
+    </section>)}
+  </div>
+  <progress max="10" value="0" aria-label="Seconds captured"></progress>
+  <p role="status">Record one clip per label. Only spectral features are kept in this tab.</p>
+  <div class="row"><button class="hot" data-train disabled>Train</button><button data-live disabled>Listen live</button><button data-stop disabled>Stop</button></div>
+  <small data-score>One clip gives a starting point. Use two per label to test on separate clips.</small>
+  <output aria-live="off">Ready</output>
+  <canvas width="600" height="120" aria-label="Scrolling spectrogram, with higher frequencies at the top and recent frames on the right"></canvas>
+  <small>40 Mel bands · brighter means more energy</small>
+  <p data-event></p>
+  <Fragment slot="lesson">
+    <section><h2>Try to fool it</h2><p>Play muted notes and sustained notes through both chains. Keep the volume similar. Change the riff on your second take. A model that learned your picking pattern may fail on a new phrase.</p><a href="/lab/pitch">Turn single notes into MIDI ↗</a></section>
+    <section><h2>Under the footswitch</h2><p>Every 50 ms the browser groups frequency energy into 40 bands on the Mel scale, with more detail down low. The model compares the average and variation over half-second windows with learned clusters. A close match between labels produces an uncertain result.</p><p>These are two-way comparisons. A sound the model has never heard can still win a label. Household mode only previews events on screen. No recordings are uploaded or devices controlled.</p></section>
+  </Fragment>
+</Bench>
+<style>
+ .takes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem}
+ .takes section{border:1px solid #9b7c6b;padding:1rem;border-radius:.85rem;display:grid;gap:.65rem}
+ .takes section button{background:#ff914f;color:#161212;font-weight:700}
+ progress{width:100%;accent-color:#ff914f;margin-top:.6rem;height:.65rem}
+ canvas{width:100%;background:#221c1d;min-height:100px;display:block;margin-bottom:.6rem;image-rendering:pixelated}
+</style>
+<script>
+ import {mel,windowFeatures,microphone} from '@utils/audio-labs'
+ import {fitClusters,rankClusters} from '@utils/sample-clusters'
+ const root=document.querySelector('.audio-bench')!
+ const button=(name:string)=>root.querySelector<HTMLButtonElement>('[data-'+name+']')!
+ const labels=Array.from(root.querySelectorAll<HTMLInputElement>('[data-name]'))
+ const counts=root.querySelectorAll('[data-count]')
+ const records=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-record]'))
+ const output=root.querySelector('output')!
+ const mode=root.querySelector('select')!
+ const status=root.querySelector('[role=status]')!
+ const progress=root.querySelector('progress')!
+ const canvas=root.querySelector('canvas')!
+ const ctx=canvas.getContext('2d')
+ const train=button('train'),live=button('live'),stop=button('stop'),demo=button('demo')
+ const mic=microphone()
+ const reportProgress=(action:'start'|'complete'|'error')=>window.dispatchEvent(new CustomEvent('lab-progress',{detail:{action,engine:'js'}}))
+ let clips:number[][][][]=[[],[]], model:number[][][]|undefined, timer=0, generation=0
+ const name=(i:number)=>labels[i].value.trim()||'Sound '+(i+1)
+ function controls(busy=false){
+  mode.disabled=demo.disabled=busy
+  records.forEach((record,i)=>{
+    record.disabled=busy||clips[i].length>=10
+    labels[i].disabled=busy||clips[i].length>0
+    counts[i].textContent=clips[i].length+' / 10 clips'
+  })
+  stop.disabled=!busy
+  train.disabled=busy||clips.some(c=>!c.length)
+  live.disabled=busy||!model
+ }
+ function finish(message:string){
+   generation++
+   mic.stop()
+   window.clearInterval(timer)
+   controls()
+   status.textContent=message
+ }
+ const blank=Array<number>(40).fill(0)
+ function paint(row:number[]){
+   if(!ctx)return
+   ctx.drawImage(canvas,-4,0)
+   row.forEach((v,i)=>{
+     ctx.fillStyle='hsl('+(14+v*39)+' 94% '+(6+v*77)+'%)'
+     ctx.fillRect(596,117-i*3,4,3)
+   })
+ }
+ function reset(){
+   clips=[[],[]]
+   model=undefined
+   ctx?.clearRect(0,0,600,120)
+   progress.value=0
+   output.textContent='Ready'
+   button('event').textContent=''
+   button('score').textContent='Use two clips per label for an independent check.'
+   finish('Record ten seconds per sound.')
+ }
+ mode.onchange=()=>{
+  const home=mode.value==='home'
+  labels[0].value=home?'Keys jingling':'Clean'
+  labels[1].value=home?'Knocking':'Overdrive'
+  button('help').textContent=home?'Repeat each sound throughout the recording. Try jingling keys versus knocking on a table. Changing experiments clears the takes.':'Repeat the same riff on each pedal setting. Changing experiments clears the takes.'
+  reset()
+ }
+ button('reset').onclick=reset
+ function decision(centers:number[][][],sample:number[]){
+   const [a,b]=rankClusters(centers,sample)
+   return a.distance<b.distance*.85?a.index:-1
+ }
+ train.onclick=()=>{
+   reportProgress('start')
+   let report='Record two clips per sound to check on unseen clips.'
+   if(clips.every(group=>group.length>=2)){
+     const check=fitClusters(clips.map(group=>group.slice(0,-1).flat()))
+     let total=0,hits=0
+     clips.forEach((group,i)=>{
+       for(const row of group[group.length-1]){
+         total++
+         if(decision(check,row)===i)hits++
+       }
+     })
+     report='Last clip per sound held out: '+hits+' / '+total+' windows correct. Final model uses all clips.'
+   }
+   model=fitClusters(clips.map(group=>group.flat()))
+   button('score').textContent=report
+   controls()
+   reportProgress('complete')
+   output.textContent='Trained'
+   status.textContent='Press Listen live and switch between your two sounds.'
+ }
+ async function capture(index:number){
+   if(name(0).toLowerCase()===name(1).toLowerCase()){status.textContent='Give each sound a different name.';return}
+   const id=++generation
+   controls(true)
+   status.textContent='Waiting for microphone permission…'
+   button('event').textContent=''
+   progress.value=0
+   try{
+    const analyser=await mic.open(4096,()=>finish('Microphone disconnected. Unfinished clip discarded.'))
+    if(!analyser||id!==generation)return
+    const bins=new Float32Array(analyser.frequencyBinCount)
+    const rows:number[][]=[],windows:number[][]=[]
+    const start=performance.now()
+    let previous=-1,run=0
+    status.textContent=index<0?'Live comparison. Stop to release the microphone.':'Recording '+name(index)+' for 10 seconds…'
+    output.textContent=index<0?'Listening':name(index)
+    timer=window.setInterval(()=>{
+     const elapsed=(performance.now()-start)/1000
+     if(index>=0)progress.value=elapsed
+     analyser.getFloatFrequencyData(bins)
+     const row=mel(bins,analyser.context.sampleRate)
+     paint(row??blank)
+     rows.push(row??blank)
+     if(rows.length===10){
+       const active=rows.filter(r=>r!==blank)
+       const features=active.length?windowFeatures(rows):null
+       rows.length=0
+       if(index>=0&&features)windows.push(features)
+       if(index<0&&model){
+         const guess=features?decision(model,features):-1
+         output.textContent=guess>=0?name(guess):features?'Unsure':'Quiet'
+         run=guess===previous?run+1:1
+         previous=guess
+         if(mode.value==='home'&&run===2&&guess>=0)button('event').textContent='Last local preview · '+name(guess)+' · '+new Date().toLocaleTimeString()
+       }
+     }
+     if(index>=0&&elapsed>=10){
+       if(windows.length<4){output.textContent='Too quiet';finish('Repeat the sound closer to the mic. No clip added.');return}
+       clips[index].push(windows)
+       model=undefined
+       button('score').textContent='Training data changed. Train again to include this clip.'
+       output.textContent='Captured'
+       finish(clips.every(c=>c.length)?'Ready to train.':'Now capture the other sound.')
+     }
+    },50)
+   }catch{if(id===generation){reportProgress('error');finish('Microphone unavailable. Check permission or try the silent tone test.')}}
+ }
+ records.forEach((record,i)=>{record.onclick=()=>capture(i)})
+ live.onclick=()=>capture(-1)
+ stop.onclick=()=>{output.textContent='Stopped';finish('Microphone off. Unfinished clips are discarded.')}
+ demo.onclick=()=>{
+  const example=(drive:boolean,gain:number)=>{
+    const bins=new Float32Array(2048).fill(-Infinity)
+    bins[19]=gain
+    if(drive){bins[57]=gain-9;bins[95]=gain-15}
+    const row=mel(bins,48000)??blank
+    return windowFeatures(Array(10).fill(row))
+  }
+  const test=fitClusters([[example(false,-18)],[example(true,-18)]])
+  const guess=decision(test,example(true,-30))
+  output.textContent=['Clean','Overdrive'][guess]??'Unsure'
+  status.textContent='Silent test. A separate model compared a pure tone to the same tone with added harmonics. The test uses the harmonic version at a lower volume. Your clips are untouched.'
+  for(let i=0;i<150;i++)paint(example(i>=75,-30).slice(0,40))
+ }
+ window.addEventListener('pagehide',()=>finish('Stopped.'))
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!stop.disabled){output.textContent='Stopped';finish('Microphone stopped when this page was hidden.')}})
+</script>

@@ -1,5 +1,6 @@
 ---
 import Footer from '@components/footer.astro'
+import LabNavigation from '@components/lab-navigation.astro'
 import Navbar from '@components/navbar.astro'
 import { checkImageUrl } from '@utils/all'
 import seasonScript from '@utils/season.js?raw'
@@ -14,6 +15,8 @@ import '@styles/global.css'
 import '@styles/field-notes.css'
 import '@styles/alpine.css'
 import '@styles/combobox.css'
+import '@styles/lab.css'
+const project = /^\/lab\/[^/]+/.test(Astro.url.pathname)
 
 export interface Props {
   title?: string
@@ -137,11 +140,49 @@ const siteName = 'Jeremy London'
         );
       })();
     </script>
-    <script
-      type="text/partytown"
+    {import.meta.env.PROD && <script is:inline defer
       src="https://cloud.umami.is/script.js"
+      data-exclude-search="true"
+      data-exclude-hash="true"
+      data-do-not-track="true"
       data-domains="jeremylondon.com"
-      data-website-id="76b886eb-f3ac-40ff-8dff-f9c46bb085b6"></script>
+      data-website-id="76b886eb-f3ac-40ff-8dff-f9c46bb085b6"></script>}
+    <script>
+      import {milestone,track,projectId} from '@utils/analytics'
+      window.addEventListener('contact-success',()=>track('contact-success'))
+      const project=document.querySelector<HTMLElement>('main[data-project]')?.dataset.project
+      if(project){
+        const engaged=new Set<string>()
+        const current=()=>projectId(project,document.querySelector<HTMLSelectElement>('select[data-lesson]')?.value)
+        const main=document.querySelector('main')!
+        function engage(event:Event){
+          const id=current()
+          if(engaged.has(id) || !(event.target instanceof Element) || event.target.closest('nav,a'))return
+          if(!event.target.closest('button,input,textarea,select,canvas,summary'))return
+          engaged.add(id)
+          track('lab-engage',{project:id})
+        }
+        main.addEventListener('click',engage)
+        main.addEventListener('input',engage)
+        window.addEventListener('lab-progress',event=>{
+          const hit=milestone(current(),(event as CustomEvent).detail)
+          if(hit)track(...hit)
+        })
+      }
+      const article=document.querySelector('[data-reading-content]')
+      if(article){
+        const end=article.lastElementChild
+        if(end){
+          const observer=new IntersectionObserver(entries=>{
+            if(entries.some(entry=>entry.isIntersecting)){
+              track('article-end')
+              observer.disconnect()
+            }
+          })
+          observer.observe(end)
+        }
+      }
+    </script>
     <script
       is:inline
       define:vars={{ webmcpBlogIndex, webmcpPageTargets, webmcpExperiments }}>
@@ -491,7 +532,8 @@ const siteName = 'Jeremy London'
   </head>
   <body class="site-body">
     {Astro.url.pathname !== "/" && <Navbar />}
-    <main id="main-content" class="site-main">
+    <main id="main-content" class:list={["site-main",{project}]} data-project={project ? Astro.url.pathname.split("/")[2] : undefined}>
+      {project && <LabNavigation />}
       <slot />
     </main>
     <Footer />

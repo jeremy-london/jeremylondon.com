@@ -1,0 +1,35 @@
+---
+import Layout from '@layouts/Layout.astro'
+import BrowserTrainingLab from '@components/browser-training-lab.astro'
+import DecisionSurface from '@components/decision-surface.astro'
+---
+<Layout title="Train a neural network · Jeremy London" desc="Train a small neural network in your browser with ONNX. Trace a prediction through sixteen neurons and test how well it generalizes.">
+  <article class="lab-page" id="train">
+    <header>
+      <a href="/lab">← Model lab</a>
+      <h1>Inside the network<span>.</span></h1>
+      <p class="primer">Can you teach a computer to separate orange squares from teal circles? Start with the diagonal split. Every pass over the examples is one epoch. Watch the surface rise where the network expects circles.</p>
+    </header>
+    <BrowserTrainingLab />
+    <section class="lab-explanation lab-notes">
+      <p class="section-note">Field notes</p>
+      <h2>What’s learning?</h2>
+      <p>The coordinates stay put. Training changes 97 numbers. Each of the 16 neurons has four weights and a bias. The output combines those neurons with another 16 weights and one bias. Each update nudges those numbers to reduce the loss.</p>
+      <p>Try the crossed quadrants, then switch to rings. A straight line can’t separate either pattern. Which extra input helps with rings? Look for the one that measures distance from the center.</p>
+      <details class="lab-example">
+        <summary>Compare with a fixed surface</summary>
+        <div class="lab-layout">
+          <DecisionSurface />
+          <p>This separate example adds two Gaussian responses. Move the sliders to sample a point. The peaks stay put because this surface has no training step.</p>
+        </div>
+      </details>
+    </section>
+    <a class="ink-link" href="/blog?category=deep-learning-basics">Read the machine learning notes →</a>
+    <a class="ink-link" href="/lab/extract">Try text extraction →</a>
+  </article>
+</Layout>
+<style>
+  header h1{font:400 clamp(3.25rem,8vw,9rem)/1.04 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.035em;margin:1.5rem 0}
+  h1 span{color:#ff6019}
+  .lab-notes{margin-top:4rem}
+</style>

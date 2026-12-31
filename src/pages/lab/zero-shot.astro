@@ -1,0 +1,132 @@
+---
+import Layout from '@layouts/Layout.astro'
+import {packs} from '@utils/decision-labs'
+---
+<Layout title="First impressions · Zero-shot classification | Jeremy London" desc="Classify English requests with local Blink embeddings. Rewrite label descriptions and watch the decision change.">
+<article id="zero">
+  <a href="/lab">← Model lab</a>
+  <h1>First impressions<span>.</span></h1>
+  <p>Can a model sort requests without a single labeled example? Give each topic a description. Blink compares their meanings with your request.</p>
+  <form>
+    <fieldset>
+      <legend>01 / Choose a set</legend>
+      {packs.map(pack=><button type="button" data-pack>{pack.name}</button>)}
+      <label for="message">02 / Write a fictional request</label>
+      <textarea id="message" maxlength="240" rows="3" required>{packs[0].query}</textarea>
+      <button type="button" id="wild">Try an unrelated request</button>
+      <button type="submit">Compare ↗</button>
+      <p role="status">First run loads Blink (7.7 MB). Use English and leave out personal details. Text stays in your tab.</p>
+    </fieldset>
+    <section>
+      <h2>03 / Edit the labels</h2>
+      {packs[0].labels.map((label,i)=>
+        <div class="channel">
+          <label for={'topic'+i}>Topic 0{i+1}</label>
+          <output>—</output>
+          <textarea id={'topic'+i} maxlength="160" rows="2" required>{label}</textarea>
+          <div aria-hidden="true" class="meter"><i></i></div>
+        </div>
+      )}
+      <p class="verdict" aria-live="polite">Waiting for your first comparison.</p>
+    </section>
+  </form>
+  <h2>Try breaking the tie</h2>
+  <p>Run the first example. Copy the winning description into another slot. Now the model should pass. Change one description to “Portrait photography in a studio” and compare the gap. Then switch to Security desk and try a request that belongs in two queues.</p>
+  <details>
+    <summary>What makes this zero-shot?</summary>
+    <p>The model has already learned from text. Here, it gets no training examples for these particular topics. Each phrase becomes a normalized vector of 256 numbers. The dot product gives cosine similarity, from −1 to 1. Each marker moves left or right of zero.</p>
+    <p>A winner needs a score of at least 0.28 and a lead of at least 0.07. Those are illustrative cutoffs. Scores measure similarity, not probability. Word order, negation and unfamiliar vocabulary can fool this compact model. No tickets are actually routed.</p>
+  </details>
+</article>
+</Layout>
+<style>
+#zero{max-width:80rem;margin:auto;padding:clamp(1.25rem,5vw,5rem);line-height:1.55}
+h1{font:400 clamp(2.4rem,10vw,8.5rem)/1.12 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.035em;transform:skew(-5deg);margin-top:2rem}
+span{color:var(--orange)}
+p{max-width:60ch;margin:1rem 0}
+h1+p{font-size:clamp(1.1rem,2vw,1.6rem)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,5rem);margin:3rem auto}
+fieldset{min-width:0;padding:0;border:0}
+h2,legend,label,output{font:650 .97rem/1.4 var(--font-mono);text-transform:uppercase}
+legend{margin-bottom:1rem}
+fieldset label{display:block;margin-top:2rem}
+textarea{display:block;width:100%;box-sizing:border-box;padding:.75rem;margin:.5rem 0;font:500 1rem/1.4 Inter,sans-serif;resize:vertical;border:1px solid var(--notebook-muted);background:var(--notebook-paper);color:var(--notebook-ink);border-radius:.4rem}
+#message{font-size:clamp(1rem,2vw,1.5rem)}
+button,summary{font-weight:600;min-height:44px;cursor:pointer}
+button{margin:.3rem .45rem .25rem 0;border-radius:2rem;border:1px solid;padding:.6rem 1rem}
+button[aria-pressed=true]::before{content:'✓ '}
+button[aria-pressed=true],button[type=submit]{background:var(--orange);color:var(--print);border-color:var(--print)}
+button:disabled{cursor:progress}
+button:hover,summary:hover{text-decoration:underline}
+section{background:#181619;color:#fffaef;border-radius:.8rem;box-shadow:0 6px 0 var(--orange);padding:clamp(1rem,3vw,2rem);min-width:0}
+section h2,.verdict{color:#ff955b}
+.channel{margin-top:1.3rem}
+output{float:right}
+.meter{position:relative;margin-inline:5px;height:16px;background:repeating-linear-gradient(90deg,#918989 0 1px,transparent 1px 5%)}
+.meter:after{content:'';position:absolute;inset:0 auto 0 50%;width:2px;background:white}
+i{position:absolute;display:none;z-index:1;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:#ff7c32;box-shadow:0 0 0 2px #181619}
+@media(prefers-reduced-motion:no-preference){i{transition:left .25s}}
+@media(max-width:760px){form{grid-template-columns:1fr}}
+</style>
+<script>
+ import {encoder} from '@utils/blink'
+ import {matchTopic,packs,progress} from '@utils/decision-labs'
+ const form=document.querySelector<HTMLFormElement>('#zero form')!
+ const [message,...topics]=form.querySelectorAll('textarea')
+ const sets=form.querySelectorAll<HTMLButtonElement>('[data-pack]')
+ const status=form.querySelector<HTMLElement>('[role=status]')!
+ const verdict=form.querySelector<HTMLElement>('.verdict')!
+ const button=form.querySelector<HTMLButtonElement>('button[type=submit]')!
+ const scores=form.querySelectorAll('output')
+ const marks=form.querySelectorAll('i')
+ let embed:ReturnType<typeof encoder>|undefined
+ let started=false,done=false
+ function clear(){
+   for(const score of scores)score.value='—'
+   for(const mark of marks)mark.style.display='none'
+   verdict.textContent='Compare to see the closest topic.'
+ }
+ function render(){
+   if(!embed)return
+   try{
+     const result=matchTopic(embed,message.value,topics.map(t=>t.value))
+     result.scores.forEach((score,i)=>{
+       scores[i].value=score.toFixed(3)
+       marks[i].style.display='block'
+       marks[i].style.left=(score+1)*50+'%'
+     })
+     verdict.textContent=(result.winner===null?'Pass · weak match or close tie':'Topic 0'+(result.winner+1)+' wins')+' · lead '+result.margin.toFixed(3)
+     status.textContent='Live comparison is on. Edit any description and watch the scores change.'
+     if(!done){progress('complete');done=true}
+   }catch(error){
+     clear()
+     status.textContent=error instanceof Error?error.message:'Check the text and try again.'
+   }
+ }
+ sets.forEach((button,index)=>button.onclick=()=>{
+   sets.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+   message.value=packs[index].query
+   topics.forEach((t,i)=>t.value=packs[index].labels[i])
+   render()
+ })
+ sets[0].setAttribute('aria-pressed','true')
+ form.querySelector<HTMLButtonElement>('#wild')!.onclick=()=>{message.value='Penguins in Antarctica';render()}
+ form.oninput=render
+ form.onsubmit=async e=>{
+   e.preventDefault()
+   if(!started){progress('start');started=true}
+   button.disabled=true
+   try{
+     if(!embed){
+       status.textContent='Loading Blink…'
+       const [vocab,file]=await Promise.all(['vocab.txt','model.safetensors'].map(name=>fetch('/ml/blink/'+name)))
+       if(!vocab.ok||!file.ok)throw Error()
+       embed=encoder(await vocab.text(),new Uint8Array(await file.arrayBuffer()))
+     }
+     render()
+   }catch{
+     progress('error')
+     status.textContent='Could not load Blink. Check your connection and press Compare again.'
+   }finally{button.disabled=false}
+ }
+</script>
