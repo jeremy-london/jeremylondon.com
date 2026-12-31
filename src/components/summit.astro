@@ -51,9 +51,11 @@ import Navigation from './navigation.astro'
         <h2>London Village</h2>
         <Report />
       </div>
-      <div class="street">
-        <MountainTown />
-        <a class="enter-town" href="#village" data-umami-event="village-enter" aria-label="Explore the village"></a>
+      <div class="town-field">
+        <div class="street">
+          <MountainTown />
+          <a class="enter-town" href="#village" data-umami-event="village-enter" aria-label="Explore the village"></a>
+        </div>
       </div>
       <nav class="town-exits" aria-label="Leave the village">
         <a href="#summit">Summit</a>

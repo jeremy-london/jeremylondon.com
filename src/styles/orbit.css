@@ -114,7 +114,7 @@
 .ski-bottom{opacity:var(--intro,1)}
 .lift{opacity:var(--lift,1)}
 .ski-bar{z-index:6}
-.town-scene{position:absolute;inset:100% 0 auto;height:100%;background:var(--skyline);z-index:3;overflow:hidden}
+.town-scene{display:flex;flex-direction:column;position:absolute;inset:100% 0 auto;height:100%;background:var(--skyline);z-index:3;overflow:hidden}
 .travel .town-scene{top:0;background:none;pointer-events:none}
 .travel :is(.ridge,.run){transform-origin:50% 75%;transform:scale(calc(1 + var(--zoom,0)*.7))}
 .travel .terrain{opacity:calc(1 - var(--zoom,0)*.64)}
@@ -123,8 +123,13 @@
 .street{position:absolute;width:min(94vw,167svh);left:50%;bottom:13%;transform:translateX(-50%);transform-origin:center bottom;pointer-events:auto}
 .enter-town{position:absolute;inset:0;z-index:3;cursor:zoom-in}
 .enter-town:is(:focus-visible,:hover):after{content:'Explore town';position:absolute;bottom:85%;left:50%;translate:-50% 0;background:#ff6322;color:#110f18;font:600 clamp(32px,3vw,50px) var(--font-mono);padding:.5em .8em;white-space:nowrap;rotate:-3deg}
-.town-sign,.town-exits{position:absolute;left:0;right:0;text-align:center;color:#fff7e8}
-.town-sign{top:15%;pointer-events:none}
+.town-sign,.town-exits{text-align:center;color:#fff7e8}
+.town-exits{position:absolute;left:0;right:0}
+/* Fit the last frame of the zoom in the space below the actual controls. */
+.town-field{container-type:size;position:relative;flex:1;pointer-events:none}
+.town-field .street{--close:13svh;bottom:var(--close);max-width:calc((100cqh - var(--close) - 22px) * 3)}
+.travel .town-field .street{bottom:0}
+.town-sign{flex:none;position:relative;padding-top:12svh;pointer-events:none}
 .town-sign h2{font:400 min(10vw,12svh)/1 Anton,sans-serif;letter-spacing:-.035em;text-transform:uppercase;transform:skew(-6deg);text-shadow:0 3px 18px #15111b50}
 .town-sign p{font:600 clamp(11px,1vw,18px) var(--font-mono);text-transform:uppercase;letter-spacing:.12em;margin:0 auto 1.4svh;width:fit-content;padding:.3rem .7rem;background:#171315;rotate:-2deg}
 .town-exits{bottom:4%;display:flex;justify-content:center;gap:2rem;pointer-events:auto}
@@ -133,12 +138,12 @@
 .travel :is(.town-sign,.town-exits){opacity:var(--labels,0)}
 .travel .town-exits[inert]{pointer-events:none}
 @media(max-aspect-ratio:1/1){
- .street{bottom:19%}
- .town-sign{top:19%}
+ .town-field .street{--close:19svh}
+ .town-sign{padding-top:16svh}
 }
 @media(max-width:700px) and (orientation:portrait){
- .street{width:min(94vw,48svh);bottom:13%}
- .town-sign{top:12%}
+ .town-field .street{--close:13svh;width:min(94vw,48svh);max-width:calc((100cqh - var(--close) - 22px) / 1.26)}
+ .town-sign{padding-top:10svh}
  .town-sign h2{font-size:min(13vw,8svh)}
  .town-exits{gap:10px;bottom:3%}
  .town-exits a{font-size:12px}
@@ -177,9 +182,8 @@
 .ski-bar details[open] .settings{overscroll-behavior:contain}
 .town-scene .shop span {line-height:1.35}
 @media(max-height:690px) and (max-width:700px) and (orientation:portrait){
- .town-sign{top:14%}
  .town-sign h2{font-size:min(12vw,6svh)}
- .street{width:min(90vw,44svh)}
+ .town-field .street{width:min(90vw,44svh)}
  .ski-bottom{bottom:4%}
  .ski-bottom div a{margin-top:.6rem}
  .lift{top:55%}
@@ -225,4 +229,4 @@
 .poster[style*="--cloud"] .ridge{filter:brightness(calc(.65 + .35 * var(--cloud,1)))}
 
 .town-sign{z-index:1}
-@media(max-width:600px) and (max-height:740px){.town-sign{top:10%}.town-sign h2{font-size:5.2svh}.town-sign p{margin-bottom:.5svh}}
+@media(max-width:600px) and (max-height:740px){.town-sign{padding-top:max(64px,9svh)}.town-sign h2{font-size:5.2svh}.town-sign p{margin-bottom:.5svh}}

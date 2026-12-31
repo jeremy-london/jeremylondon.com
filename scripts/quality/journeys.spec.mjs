@@ -38,6 +38,24 @@ test('village controls take taps after zooming',async({page},info)=>{
  await expect(page.locator('[data-stamp="trail"] small')).toHaveText('Stamped')
 })
 
+test('village buttons clear the roofs on a short phone',async({ page },info)=>{
+ const screens={phone:[393,750],compact:[393,750],desktop:[320,568],wide:[430,820]}
+ const [width,height]=screens[info.project.name]
+ await page.setViewportSize({width,height})
+ await page.goto(host+'/')
+ await page.getByRole('link',{name:'Explore town',exact:true}).click()
+ await page.evaluate(()=>document.fonts.ready)
+ await expect(page.locator('.bill')).not.toHaveAttribute('inert','')
+ await expect.poll(()=>page.evaluate(()=>Number(document.querySelector('.poster').style.getPropertyValue('--zoom')))).toBeGreaterThan(.99)
+ const gap=await page.evaluate(()=>{
+  const roofs=Array.from(document.querySelectorAll('.village .shop svg'),svg=>svg.getBoundingClientRect()).filter(rect=>rect.width)
+  if(roofs.length<5)throw Error('Missing village buildings')
+  return Math.min(...roofs.map(rect=>rect.top))-document.querySelector('.bill').getBoundingClientRect().bottom
+ })
+ expect(gap).toBeGreaterThanOrEqual(12)
+ await page.screenshot({path:info.outputPath('village.png'),scale:'css'})
+})
+
 test.describe('offline navigation',()=>{
  test.use({serviceWorkers:'allow'})
  test('a saved article reopens from a directory URL',async({page,context,browserName})=>{
