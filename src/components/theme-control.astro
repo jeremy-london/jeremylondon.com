@@ -2,10 +2,21 @@
 interface Props {
   variant?: 'icon'
 }
-const seasons = ['auto', 'winter', 'spring', 'summer', 'fall']
+const groups = [
+  {key:'theme',title:'Light',options:[
+    ['light','Day','M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z'],
+    ['dark','Night','M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11ZM17 3v6m-3-3h6'],
+  ]},
+  {key:'season',title:'Season',options:[
+    ['winter','Winter','M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l3.7-.5L6 6M18 18l-1.7-3.5L20 14M4 14l3.7.5L6 18M18 6l-1.7 3.5L20 10'],
+    ['spring','Spring','M12 8C5-1 3 8 7 9c-8 0-4 9 2 4-5 8 8 8 5 0 6 5 11-4 3-4 4-1 2-10-5-1ZM12 10v.5M12 18v4m0-1q3-4 7-3-3 4-7 3Z'],
+    ['summer','Summer','M2 15h20M6 15a6 6 0 0 1 12 0M12 3v2M4 7l1.5 1.5M20 7l-1.5 1.5M5 18h14M8 21h8'],
+    ['fall','Fall','M6 18C1 10 9 6 20 3c1 11-2 18-11 16M3 22 16 9m-6 6v-5m0 5h5'],
+  ]},
+]
 ---
 <details class="appearance">
-  <summary class="tc-btn" aria-label="Theme and season" title="Theme and season">
+  <summary class="tc-btn" aria-label="Theme and season">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
       <circle cx="12" cy="12" r="6" />
       <path d="M12 6a6 6 0 0 0 0 12Z" fill="currentColor"/>
@@ -13,37 +24,39 @@ const seasons = ['auto', 'winter', 'spring', 'summer', 'fall']
     </svg>
   </summary>
   <div class="settings">
-    <fieldset>
-      <legend>Theme</legend>
-      {[['auto', 'Auto (Mountain time)'], ['light', 'Day (light)'], ['dark', 'Night (dark)']].map(([mode, label]) => (
-        <label><input type="radio" name="theme" value={mode}/>{label}</label>
-      ))}
-    </fieldset>
-    <fieldset>
-      <legend>Season</legend>
-      {seasons.map(season => (
-        <label>
-          <input type="radio" name="season" value={season}/>{season[0].toUpperCase() + season.slice(1)}
-          {season === 'auto' && <small></small>}
-        </label>
-      ))}
-    </fieldset>
+    {groups.map(({key,title,options})=>(
+      <fieldset aria-label={title}>
+        <div class="choices">
+          {options.map(([value,label,path])=>(
+            <button type="button" name={key} value={value} aria-label={label} aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d={path}/></svg>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    ))}
   </div>
 </details>
 <script>
+  import {connectAppearance,togglePreference} from '@utils/appearance'
   const menu = document.querySelector<HTMLDetailsElement>('.appearance')
   if (menu) {
     const html = document.documentElement
     const state = html.dataset
+    const choices = Array.from(menu.querySelectorAll<HTMLButtonElement>('button'))
     const sync = () => {
-      for (const input of menu.querySelectorAll<HTMLInputElement>('input')) {
-        input.checked = input.value === (state[input.name+'Preference'])
+      for (const button of choices) {
+        const manual = state[button.name+'Preference'] === button.value
+        const active = state[button.name] === button.value
+        button.toggleAttribute('data-active', active)
+        button.setAttribute('aria-pressed', String(manual))
+        if(active)button.setAttribute('aria-current','true')
+        else button.removeAttribute('aria-current')
+        button.setAttribute('aria-description', manual ? 'Press again to follow Mountain time.' : 'Press to pin this choice.')
       }
-      const hint = menu.querySelector('small')
-      if (hint) hint.textContent = state.autoSeason || ''
     }
     const applySeason = (choice: string, save=true) => {
-      if (!Array.from(menu.querySelectorAll<HTMLInputElement>('input[name="season"]')).some(input => input.value === choice)) return
+      if (choice!=='auto' && !choices.some(button => button.name==='season' && button.value===choice)) return
       if (save) try {
         if (choice === 'auto') localStorage.removeItem('jl:season')
         else localStorage.setItem('jl:season', choice)
@@ -54,28 +67,50 @@ const seasons = ['auto', 'winter', 'spring', 'summer', 'fall']
       sync()
     }
     document.addEventListener('set-season', e=>applySeason((e as CustomEvent).detail))
+    const receive = (key:'theme'|'season', choice:string) => {
+      if(choice===state[key+'Preference'])return
+      if(key==='season')applySeason(choice,false)
+      else document.dispatchEvent(new CustomEvent('sync-theme',{detail:choice}))
+    }
+    const restoreSeason = (fallback:string) => {
+      let choice=fallback
+      try { choice=localStorage.getItem('jl:season') || 'auto' }
+      catch { /* Keep in-memory preferences when storage is blocked. */ }
+      receive('season',choice)
+    }
+    let disconnect=connectAppearance(document,receive)
     window.addEventListener('storage', e=>{
-      if(e.key==='jl:season'||e.key===null)applySeason(e.newValue||'auto',false)
+      if(e.key==='jl:season'||e.key===null)restoreSeason(e.newValue||'auto')
     })
+    window.addEventListener('pagehide',()=>disconnect())
     window.addEventListener('pageshow', event => {
       if (!event.persisted) return
-      try {
-        const choice = localStorage.getItem('jl:season') || 'auto'
-        if (choice !== state.seasonPreference) applySeason(choice,false)
-      } catch { sync() }
+      disconnect=connectAppearance(document,receive)
+      restoreSeason(state.seasonPreference||'auto')
     })
-    new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-theme-preference'] })
+    restoreSeason(state.seasonPreference||'auto')
+    new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-theme-preference','data-theme','data-season'] })
     menu.addEventListener('toggle', sync)
-    menu.addEventListener('change', event => {
-      const input = event.target
-      if (!(input instanceof HTMLInputElement)) return
-      if (input.name === 'theme') {
-        document.dispatchEvent(new CustomEvent('set-theme', { detail: input.value }))
-        return
+    for(const button of choices){
+      button.onclick=()=>{
+        const detail=togglePreference(state[button.name+'Preference'],button.value)
+        document.dispatchEvent(new CustomEvent('set-'+button.name,{detail}))
       }
-      if(input.name==='season')applySeason(input.value)
-    })
+    }
     menu.addEventListener('keydown', event => {
+      if(event.target instanceof HTMLButtonElement && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){
+        event.preventDefault()
+        event.stopPropagation()
+        const current=event.target
+        const row=choices.filter(button=>button.name===current.name)
+        const index=row.indexOf(current)
+        if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+          row[(index+(event.key==='ArrowLeft'?-1:1)+row.length)%row.length].focus()
+        }else{
+          const other=choices.filter(button=>button.name!==current.name)
+          other[Math.floor(index*other.length/row.length)].focus()
+        }
+      }
       if (event.key === 'Escape') {
         menu.open = false
         menu.querySelector('summary')?.focus()
@@ -93,19 +128,33 @@ const seasons = ['auto', 'winter', 'spring', 'summer', 'fall']
   .appearance { position:relative; flex:none }
   .tc-btn { width:44px; height:44px; display:grid; place-items:center; cursor:pointer; list-style:none }
   .tc-btn::-webkit-details-marker { display:none }
+  .appearance[open] .tc-btn {background:var(--notebook-ink);color:var(--notebook-paper)}
   .settings {
     position:absolute; z-index:10; top:calc(100% + 10px); right:0;
-    width:min(246px,79vw); max-height:calc(93svh - 70px); overflow:auto;
+    width:min(17rem,calc(100vw - 2rem)); max-height:calc(100svh - 6.5rem); overflow:auto;
+    overscroll-behavior:contain;
     color:var(--notebook-ink); background:var(--notebook-paper);
-    border:1px solid currentColor; border-radius:10px; padding:16px;
+    border:1px solid var(--notebook-rule); border-radius:1.25rem; padding:.72rem;
     box-shadow:var(--surface-shadow); font:600 15px/1.3 Inter,sans-serif;
+    animation:unfold .18s ease-out; transform-origin:85% top;
   }
-  fieldset + fieldset { margin-top:16px }
-  legend { font:600 12px/1.3 var(--font-mono); letter-spacing:.06em; text-transform:uppercase; margin-bottom:6px }
-  label { display:flex; align-items:center; gap:10px; cursor:pointer; min-height:42px; padding-inline:10px; border-radius:6px }
-  label:has(:checked) { background:var(--orange); color:var(--print) }
-  label:hover { text-decoration:underline; text-underline-offset:3px }
-  input { accent-color:var(--print); width:16px; height:16px; cursor:pointer }
-  small { text-transform:capitalize; margin-left:auto; font-size:12px }
-  .appearance summary:focus-visible, label:has(:focus-visible) { outline:2px solid currentColor; outline-offset:2px }
+  @keyframes unfold{from{opacity:0;transform:translateY(-5px) scale(.98)}}
+  fieldset{min-width:0;border:0;padding:0;margin:0}
+  fieldset + fieldset { margin-top:.45rem }
+  .choices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.35rem}
+  button{position:relative;display:flex;align-items:center;justify-content:center;gap:.42rem;min-height:46px;
+    background:var(--panel);border:1px solid var(--notebook-soft-rule);border-radius:.85rem;
+    font:inherit;color:inherit;cursor:pointer;transition:background-color .15s}
+  button svg{flex:none;transition:transform .22s ease}
+  button[data-active]{background:var(--sky);border-color:var(--notebook-blue-ink);color:var(--notebook-blue-ink)}
+  button[aria-pressed=true]{background:var(--orange);color:#191315;border-color:transparent}
+  button[aria-pressed=true]::after{content:'';position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:currentColor}
+  @media(hover:hover){button:hover{border-color:currentColor}button:hover svg{transform:rotate(-9deg) scale(1.1)}}
+  .appearance summary:focus-visible, button:focus-visible { outline:2px solid var(--notebook-blue-ink); outline-offset:2px }
+  @media(max-width:53rem){
+    :global(.site-header__actions){position:relative}
+    :global(.site-header__actions) .appearance{position:static}
+    :global(.site-header__actions) .settings{width:min(17rem,calc(100vw - 2 * max(1rem,var(--notebook-gutter))))}
+  }
+  @media(forced-colors:active){button[data-active]{outline:2px solid Highlight;outline-offset:-4px}}
 </style>

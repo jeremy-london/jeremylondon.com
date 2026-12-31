@@ -78,6 +78,9 @@
     }
   }
 
+  document.addEventListener('sync-theme', ({ detail }) => {
+    if (detail !== html.dataset.themePreference) select(detail)
+  })
   document.addEventListener('set-theme', ({ detail }) => {
     select(detail)
     try {
@@ -85,7 +88,7 @@
         localStorage.removeItem('theme')
       else localStorage.setItem('theme', detail)
     } catch {
-      // Blocked storage only limits the preference to this page.
+      // The live channel can still share the choice.
     }
   })
   window.addEventListener('storage', (event) => {

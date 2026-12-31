@@ -34,6 +34,7 @@ function load(time: string, stored = '') {
     dataset,
     setTimeout,
     localStorage,
+    sync: (detail: string) => listeners['sync-theme']({ detail }),
     select: (detail: string) => listeners['set-theme']({ detail }),
     advance() {
       const timer = setTimeout.mock.calls.at(-1)
@@ -73,4 +74,14 @@ it('keeps manual preferences until Auto is selected', () => {
   expect(view.localStorage.removeItem).toHaveBeenCalledWith('theme')
   expect(view.dataset.themePreference).toBe('auto')
   expect(view.setTimeout).toHaveBeenCalledOnce()
+})
+
+it('applies a remote choice and restores Denver daylight without writing back', () => {
+  const view = load('2027-06-21T19:00Z')
+  view.sync('dark')
+  expect(view.dataset.theme).toBe('dark')
+  view.sync('auto')
+  expect(view.dataset.theme).toBe('light')
+  expect(view.localStorage.setItem).not.toHaveBeenCalled()
+  expect(view.localStorage.removeItem).not.toHaveBeenCalled()
 })
