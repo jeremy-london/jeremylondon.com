@@ -1,0 +1,199 @@
+---
+import {tracks,emptyPattern,formatPattern} from '@utils/live-pattern'
+---
+<section class="loops" aria-label="Live sequencer">
+  <div class="desk">
+    <div class="transport"><h3>Loop desk</h3><button data-toggle>Play loop</button><button data-clear>Clear</button></div>
+    <p>Pluck a note above to load the lead and bass pads. Tap a step to place a sound, then play your loop and edit as it turns. Tap a filled pad to erase it.</p>
+    <div class="settings">
+      <label>Tempo <strong data-tempo>104 BPM</strong><input data-bpm type="range" min="50" max="190" value="104"/></label>
+      <label>Swing <strong data-shuffle>0%</strong><input data-swing type="range" min="0" max="40" value="0"/></label>
+      <label>Level <strong data-level>55%</strong><input data-volume type="range" min="0" max="100" value="55"/></label>
+    </div>
+    <div class="transport">
+      <button data-bank="0" aria-pressed="true">Steps 1–8</button>
+      <button data-bank="1" aria-pressed="false">Steps 9–16</button>
+      <small data-position>Stopped</small>
+    </div>
+    {tracks.map((name,t)=><div class="channel">
+      <button class="mute" aria-pressed="false" aria-label={'Mute '+name}>{name} <b>{t===0?'E2':t===1?'E1':''}</b></button>
+      <div class="pads">{Array.from({length:8},(_,i)=><button class="pad" aria-label={name+' step '+(i+1)} aria-pressed="false">{i+1}</button>)}</div>
+    </div>)}
+    <p role="status">Choose a pad or write a pattern below. Sound starts only on Play loop.</p>
+    <details>
+      <summary>Live code editor</summary>
+      <p>Write one line per track, up to 16 space-separated steps. Use a dot for a rest. Lead and bass accept notes from C1 to B6, including sharps like F#3. Kick and hat take x for a hit. Repeat a step with * and a count, like .*4 for four rests. Short lines end in rests. Apply with Ctrl or Command + Enter.</p>
+      <label>Pattern<textarea spellcheck="false" rows="5" maxlength="600" autocapitalize="off">{formatPattern(emptyPattern())}</textarea></label>
+      <div class="transport"><button data-apply>Apply code</button><button data-discard>Revert edits</button></div>
+      <p data-feedback role="status">Apply changes while the loop plays. The tempo stays in sync.</p>
+    </details>
+  </div>
+</section>
+<style>
+ .loops{container-type:inline-size;margin:1rem 0;color:#fff5e2;text-align:left}
+ .desk{background:linear-gradient(135deg,#272128,#151419);border:1px solid #50454b;box-shadow:inset 0 2px #fff1;border-radius:1.1rem;padding:clamp(.7rem,3cqi,2rem);font:500 .95rem/1.48 Inter,sans-serif}
+ h3{font:400 clamp(2rem,6cqi,4rem)/1 Anton,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin:0 auto 0 0;color:inherit}
+ p{margin:.85rem 0;color:#e6dbce;max-width:64ch}
+ .transport,.settings{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+ .settings{margin-bottom:.8rem;gap:1rem}
+ label{flex:1;min-width:5rem;font:500 .82rem/1.4 var(--font-mono)}
+ strong{color:#ffa572;display:block}
+ input{display:block;width:100%;min-width:0;height:38px;accent-color:#ff823d;cursor:pointer}
+ button,summary{cursor:pointer;touch-action:manipulation;padding:.5rem .75rem;color:inherit;min-height:44px;font-weight:650}
+ button{border-radius:.6rem;border:1px solid #8e7f83;background:#322b31}
+ .transport button{border-radius:99px}
+ summary{padding-left:0}
+ .loops :focus-visible{outline:3px solid #ffe496;outline-offset:2px}
+ [data-toggle],[data-apply],[data-bank][aria-pressed=true]{background:#ff8a43;color:#1c1413;border-color:#ffa774}
+ [data-position]{margin-left:auto;font:500 .8rem var(--font-mono)}
+ .channel{display:grid;grid-template-columns:7rem 1fr;gap:.65rem;margin:.65rem 0;align-items:center}
+ .mute{border:0;background:transparent;font:600 .9rem var(--font-mono);text-align:left;text-transform:uppercase;padding:0}
+ .mute b{color:#ffad78}
+ .mute[aria-pressed=true]{text-decoration:line-through;color:#d3b8bd}
+ .pads{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(3px,.9cqi,10px)}
+ .pad{font:600 clamp(.68rem,2.7cqi,1rem) var(--font-mono);padding:0;border:1px solid #655964;background:linear-gradient(#473d46,#372e36);box-shadow:0 4px #0b090e,inset 0 2px #fff1}
+ .pad:nth-child(n+5){background:linear-gradient(#384049,#262e38)}
+ .pad[aria-pressed=true]{background:#ff934f;color:#1a1317;box-shadow:0 2px #884023,inset 0 2px #ffbc84;transform:translateY(2px)}
+ .pad.current{outline:2px solid #8efada;outline-offset:-3px}
+ .pad:active{transform:translateY(4px)}
+ .pad:disabled{opacity:.55}
+ textarea{display:block;width:100%;border:1px solid #a79598;background:#121116;color:#ffc391;font:500 1rem/1.65 var(--font-mono);padding:.7rem;border-radius:.5rem;margin:.5rem 0 .9rem;resize:vertical}
+ details{border-top:1px dashed #83767b}
+ @container(max-width:570px){
+   .channel{grid-template-columns:1fr;gap:0;margin:.2rem 0}
+   .mute{min-height:36px}
+   .settings{gap:.45rem}
+   .transport h3{flex-basis:100%;margin-bottom:.5rem}
+   .transport button{padding:.45rem .5rem;font-size:.84rem}
+   [data-position]{margin:0}
+ }
+</style>
+<script>
+ import {emptyPattern,formatPattern,noteName,parsePattern,tracks,voice,stepSeconds} from '@utils/live-pattern'
+ for(const desk of document.querySelectorAll<HTMLElement>('.loops')){
+  const find=(name:string)=>desk.querySelector<HTMLButtonElement>('[data-'+name+']')!
+  const range=(name:string)=>desk.querySelector<HTMLInputElement>('[data-'+name+']')!
+  const pads=Array.from(desk.querySelectorAll<HTMLButtonElement>('.pad'))
+  const mutes=Array.from(desk.querySelectorAll<HTMLButtonElement>('.mute'))
+  const code=desk.querySelector('textarea')!
+  const status=desk.querySelector('[role=status]')!
+  const toggle=find('toggle')
+  let grid=emptyPattern(),bank=0,key=40,current=-1,dirty=false
+  const muted=tracks.map(()=>false)
+  let audio:AudioContext|undefined, master:GainNode|undefined, timer=0
+  const timers=new Set<number>()
+  function marker(index:number){
+    current=index
+    pads.forEach((pad,i)=>pad.classList.toggle('current',i%8+bank===index))
+    find('position').textContent=index<0?'Stopped':'Step '+(index+1)+' / 16'
+  }
+  let savedCode=code.value
+  function render(){
+    desk.querySelectorAll('[data-bank]').forEach((button,i)=>button.setAttribute('aria-pressed',String(i*8===bank)))
+    pads.forEach((pad,i)=>{
+      const t=Math.floor(i/8),n=i%8+bank,v=grid[t][n]
+      const value=v===null?'rest':t<2?noteName(v):'hit'
+      pad.textContent=v===null?String(n+1):t<2?value:'×'
+      pad.setAttribute('aria-pressed',String(v!==null))
+      pad.setAttribute('aria-label',tracks[t]+' step '+(n+1)+', '+value)
+      pad.disabled=dirty
+    })
+    mutes.forEach((m,t)=>{
+      m.setAttribute('aria-pressed',String(muted[t]))
+      if(t<2)m.querySelector('b')!.textContent=noteName(key-t*12)
+    })
+    if(!dirty&&code.value!==savedCode)code.value=savedCode
+    marker(current)
+  }
+  window.addEventListener('instrument-note',e=>{
+    const value=(e as CustomEvent<number>).detail
+    if(Number.isInteger(value)&&value>=40&&value<=76){key=value;render()}
+  })
+  function stop(){
+    window.clearInterval(timer)
+    timers.forEach(id=>{clearTimeout(id)})
+    timers.clear()
+    void audio?.close()
+    audio=master=undefined
+    marker(-1)
+    toggle.textContent='Play loop'
+    status.textContent='Stopped. Your pattern is still here.'
+  }
+  toggle.onclick=async()=>{
+    if(audio){stop();return}
+    if(!grid.some((row,t)=>!muted[t]&&row.some(v=>v!==null))){status.textContent='Add a sound on an unmuted track first.';return}
+    try{
+      const ctx=audio=new AudioContext()
+      toggle.textContent='Stop loop'
+      await ctx.resume()
+      if(audio!==ctx)return
+      const bus=master=ctx.createGain()
+      bus.gain.value=range('volume').valueAsNumber/100
+      bus.connect(ctx.destination)
+      let next=ctx.currentTime+.045,index=0
+      function schedule(){
+        if(next<ctx.currentTime)next=ctx.currentTime+.01
+        while(next<ctx.currentTime+.09){
+          const position=index
+          grid.forEach((row,t)=>{
+            const note=row[position]
+            if(!muted[t]&&note!==null)voice(ctx,bus,t,note,next)
+          })
+          const hit=grid.some((row,t)=>!muted[t]&&row[position]!==null)
+          const id=window.setTimeout(()=>{
+            timers.delete(id)
+            if(audio!==ctx)return
+            marker(position)
+            if(hit)desk.dispatchEvent(new CustomEvent('live-hit',{bubbles:true}))
+          },(next-ctx.currentTime)*1000)
+          timers.add(id)
+          next+=stepSeconds(range('bpm').valueAsNumber,range('swing').valueAsNumber/100,index)
+          index=(index+1)%16
+        }
+      }
+      status.textContent='Playing. Tap a track name to mute it.'
+      schedule()
+      timer=window.setInterval(schedule,25)
+    }catch{stop();status.textContent='Audio unavailable. Press Play loop to retry.'}
+  }
+  range('volume').oninput=()=>{
+    const v=range('volume').valueAsNumber
+    find('level').textContent=v+'%'
+    if(audio&&master)master.gain.setTargetAtTime(v/100,audio.currentTime,.02)
+  }
+  range('bpm').oninput=()=>{find('tempo').textContent=range('bpm').value+' BPM'}
+  range('swing').oninput=()=>{find('shuffle').textContent=range('swing').value+'%'}
+  pads.forEach((pad,i)=>{
+    pad.onclick=()=>{
+      const t=Math.floor(i/8),n=i%8+bank
+      grid[t][n]=grid[t][n]===null?(t<2?key-t*12:1):null
+      savedCode=formatPattern(grid)
+      find('feedback').textContent='Updated from the pads. Repeats are expanded.'
+      render()
+    }
+    pad.onkeydown=e=>{
+      const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8}[e.key]
+      if(offset){e.preventDefault();pads[(i+offset+32)%32].focus()}
+    }
+  })
+  mutes.forEach((m,t)=>m.onclick=()=>{muted[t]=!muted[t];render()})
+  desk.querySelectorAll<HTMLButtonElement>('[data-bank]').forEach((b,i)=>b.onclick=()=>{bank=i*8;render()})
+  code.onkeydown=e=>{
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
+      e.preventDefault()
+      find('apply').click()
+    }
+  }
+  code.oninput=()=>{dirty=true;render();find('feedback').textContent='Apply or revert your edits to unlock the pads.'}
+  find('apply').onclick=()=>{
+    try{grid=parsePattern(code.value);savedCode=code.value;dirty=false;render();find('feedback').textContent='Applied. The pads now match your code.'}
+    catch(e){find('feedback').textContent=(e as Error).message+' The previous pattern is unchanged.'}
+  }
+  find('discard').onclick=()=>{dirty=false;render();find('feedback').textContent='Restored the current pattern.'}
+  find('clear').onclick=()=>{stop();dirty=false;muted.fill(false);grid=emptyPattern();savedCode=formatPattern(grid);render();status.textContent='Pattern cleared.';find('feedback').textContent='Pattern cleared.'}
+  desk.closest('dialog')?.addEventListener('close',stop)
+  window.addEventListener('pagehide',stop)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&audio)stop()})
+  render()
+ }
+</script>
