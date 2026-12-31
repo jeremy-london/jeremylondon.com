@@ -6,7 +6,7 @@ const samples = [
  ['quiet electric guitar', 'Clean electric guitar with no effects\nClean electric guitar without effects\nA quiet street in Denver\nHeavy distortion on a guitar\nA soft fingerpicked chord\nA humming amplifier'],
 ]
 ---
-<Layout title="Near misses · Jeremy London" desc="Compare Blink and Potion on local semantic search and near-duplicate detection.">
+<Layout title="Near misses · Jeremy London" desc="Compare two search models and see which results they treat as repeats.">
 <article class="bench">
   <h1>Near misses<span>.</span></h1>
   <p>I want a search result to earn its place. How many ways can a codebase say the same thing before you stop reading?</p>
@@ -23,24 +23,28 @@ const samples = [
       <h2>02 / Thin the results</h2>
       <label>Duplicate cutoff <output>0.80</output>
       <input type="range" min="0" max="1" value=".8" step=".01"/></label>
-      <p>Higher cosine similarity means closer vectors. Each row competes with the results already kept. Lower the cutoff to see which distinct ideas disappear.</p>
+      <p>A higher score means two examples seem more alike. The search checks each new result against those already kept. Lower the cutoff to see which distinct ideas disappear.</p>
       <div id="ranked"></div>
       <details>
         <summary>Check against Python</summary>
-        <p>I ran the original code notes through Vicinity {baseline.vicinity} and SemHash {baseline.semhash} offline with Potion. Compare your results for “{baseline.query}” at {baseline.cutoff.toFixed(2)}. This reference stays fixed when you edit.</p>
+        <p>I ran the original code notes through the compact model in Python. Try “{baseline.query}” at {baseline.cutoff.toFixed(2)} and compare the results. This list stays fixed when you edit.</p>
         <ol>{baseline.ranked.map(({text,score})=><li>{score.toFixed(3)} · {text}{baseline.removed.includes(text)?' · removed':''}</li>)}</ol>
       </details>
     </section>
   </form>
-  <h2>03 / Train a student</h2>
-  <p>Try reversing the words in a query. These static models average token vectors, so they lose word order. Both run here with an exact scan in JavaScript.</p>
-  <p>After comparison, teach a new vector for each word to mimic Blink’s sentence vectors. We set aside the last line. The orange bars show average squared error over 25 passes. A lower training error can still mean a bad match on that final line.</p>
-  <button type="button" id="distill" disabled>Train word vectors</button>
+  <h2>03 / Teach a smaller model</h2>
+  <p>Try reversing the words in a search. Both models average clues from the words, so they lose the order.</p>
+  <p>Now teach a new model to copy the standard model’s results. We save the last line for a test. The orange bars show how far off the smaller model was during each of 25 practice rounds. Even if the bars shrink, it can still miss on the test.</p>
+  <button type="button" id="distill" disabled>Train the smaller model</button>
   <div id="loss" aria-hidden="true"></div>
   <p id="held" role="status"></p>
   <h2>04 / Take it further</h2>
-  <p>For a larger project I’d use <a href="https://minish.ai/packages/overview/">Semble</a> to search source, Vicinity to index neighbors and SemHash to filter repeats. Tokenlearn distills static embeddings from a larger teacher. Here you’re comparing two existing tables, Blink and Potion.</p>
-  <p>Next, try <a href="/lab/zero-shot">sorting a request</a> by label, <a href="/lab/extract">extracting fields</a> with patterns or <a href="/lab/safety">tuning a redaction policy</a>. Compare those approaches with learned label matching in <a href="https://github.com/Knowledgator/GLiClass">GLiClass</a>, entity spans in <a href="https://github.com/urchade/GLiNER">GLiNER</a> and guardrails in <a href="https://docs.knowledgator.com/docs/frameworks/gliclass/pretrained-models/">Opir</a>. These links are for further reading.</p>
+  <p>Try adding two similar lines with different meanings. How far can you lower the cutoff before one disappears? For larger collections, I’d use <a href="https://minish.ai/packages/overview/">tools for searching code and filtering repeats</a>.</p>
+  <p>Next, try <a href="/lab/zero-shot">sorting a request</a>, <a href="/lab/extract">finding details in notes</a> or <a href="/lab/safety">hiding private information</a>.</p>
+  <details>
+    <summary>More ways to work with text</summary>
+    <p>Read about models that <a href="https://github.com/Knowledgator/GLiClass">choose a label</a>, <a href="https://github.com/urchade/GLiNER">find names and places</a> or <a href="https://docs.knowledgator.com/docs/frameworks/gliclass/pretrained-models/">flag risky messages</a>.</p>
+  </details>
 </article>
 </Layout>
 <style>
@@ -85,7 +89,7 @@ fit.onclick=()=>{
  bar.style.animationDelay=i*25+'ms'
  return bar
  }))
- held.textContent=run.words+' words · Error '+run.loss[0].toFixed(3)+' → '+run.loss[24].toFixed(3)+'. '+(run.similarity===null?'No shared words. Add a term from the last line to the training set.':'Last line similarity to Blink: '+run.similarity.toFixed(3)+'. Try swapping the final two lines.')
+ held.textContent=run.words+' words · Error '+run.loss[0].toFixed(3)+' → '+run.loss[24].toFixed(3)+'. '+(run.similarity===null?'No shared words. Add a term from the last line to the training set.':'Last line similarity to the standard model: '+run.similarity.toFixed(3)+'. Try swapping the final two lines.')
  progress('complete')
  }catch(error){held.textContent=error instanceof Error?error.message:'Check the collection.';progress('error')}
 }
@@ -109,7 +113,7 @@ function draw(){
  encoders.forEach((embed,i)=>{
    const rows=neighborhood(lines,query.value,embed,Number(slider.value))
    const heading=document.createElement('h3')
-   heading.textContent=(i?'Potion · 64':'Blink · 256')+' dimensions · '+rows.filter(row=>!row.duplicate).length+' kept'
+   heading.textContent=(i?'Compact model':'Standard model')+' · '+rows.filter(row=>!row.duplicate).length+' kept'
    const list=document.createElement('ol')
    rows.forEach(({score,text,duplicate},i)=>{
      const item=document.createElement('li')

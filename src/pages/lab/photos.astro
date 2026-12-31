@@ -47,7 +47,7 @@ import Layout from '@layouts/Layout.astro'
   </section>
   <details>
     <summary>How do I read the predictions?</summary>
-    <p>EfficientNet-Lite0 is a pretrained image classifier. I freeze its weights and reuse its category scores alongside a color histogram. A logistic regression head learns from the marks you make. This is transfer learning. It can pick up on scenery and color even if you were thinking about composition.</p>
+    <p>One model looks for familiar objects in each photo. A second model uses those clues, the colors and your picks to learn your preferences. It might pick up on scenery when you were thinking about composition.</p>
     <p>The highest numbered marked shot in each class is held out for a two-frame sanity check. The model scores all remaining unmarked frames and shows up to three top matches. A higher percentage favors Keep or Tight. These scores are uncalibrated. Lens style measures framing according to your labels, without reading focal length or EXIF.</p>
     <p>Sample frames are related crops. Similar neighbors in training and validation can inflate the score. Try new scenes before trusting your result. Nothing changes the original files.</p>
   </details>
@@ -228,7 +228,7 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
    meter.hidden=false
    meter.max=count
    meter.value=0
-   status.textContent='Loading EfficientNet and the local vision runtime…'
+   status.textContent='Loading the image model…'
    try{
      const {FilesetResolver,ImageClassifier}=await import('@mediapipe/tasks-vision')
      const runtime=await FilesetResolver.forVisionTasks('/ml/wasm')

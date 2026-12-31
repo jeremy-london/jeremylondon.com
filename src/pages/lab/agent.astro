@@ -3,7 +3,7 @@ import Layout from '@layouts/Layout.astro'
 import { tools, examples } from '@utils/agent-router'
 const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter speed for a camera at 500 px/s','Weather tomorrow']
 ---
-<Layout title="Switchboard · Local agent | Jeremy London" desc="Train a tiny tool router with local Blink embeddings, inspect its decisions and teach it when to pass.">
+<Layout title="Switchboard · Local agent | Jeremy London" desc="Teach a model to pick a tool for each request and ask for more detail when it’s unsure.">
 <article class="switchboard">
   <header>
     <a href="/lab">Model lab</a>
@@ -18,7 +18,7 @@ const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter 
         {['Wine','Guitar','Camera','Curveball'].map((name,i)=><button type="button" data-query={prompts[i]}>{name}</button>)}
       </div>
       <button class="start" type="submit">Train &amp; run</button>
-      <p role="status">First run loads Blink (7.7 MB). Your text stays in this tab.</p>
+      <p role="status">The first run downloads a 7.7 MB text model. Your text stays in this tab.</p>
     </form>
     <section class="console" aria-label="Decision trace">
       <h2>02 / Signal path</h2>
@@ -40,7 +40,7 @@ const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter 
     <ul></ul>
     <details>
       <summary>How does the agent decide?</summary>
-      <p>Blink turns each English request into 256 numbers. I average the example vectors for each tool and normalize that average to unit length. This gives each tool one representative point. Editing examples moves the points while Blink stays fixed.</p>
+      <p>The text model turns each request into a list of numbers. I average those lists for each tool. When you edit the examples, you change what a typical request for that tool looks like.</p>
       <p>Each score is a cosine similarity from −1 to 1. These scores measure alignment, not probability. The cutoffs are hand-picked. A confident mistake is still possible, especially with two tasks in one sentence.</p>
       <p>The winner runs local code. Wine compares four fictional descriptions. Guitar chooses standard or drop D. Camera divides one pixel by the speed you give in px/s. No language generation, device controls or outside actions.</p>
       <p>The test set contains only six in-scope questions. Once you tune against these results, try fresh prompts too.</p>
@@ -126,7 +126,7 @@ details{margin-top:2rem}
    try{
      labProgress('start')
      if(!embed){
-       summary.textContent=status.textContent='Loading Blink…'
+       summary.textContent=status.textContent='Loading the text model…'
        const [vocab,file]=await Promise.all(['vocab.txt','model.safetensors'].map(path=>fetch('/ml/blink/'+path)))
        if(!vocab.ok||!file.ok)throw Error('Model unavailable. Check your connection and retry.')
        embed=encoder(await vocab.text(),new Uint8Array(await file.arrayBuffer()))

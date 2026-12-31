@@ -18,7 +18,7 @@ const menu = [
 ] as const
 const samples = ['Red berries and forest floor', 'Butter, toast and baked apples', 'Lime, peach and flowers']
 ---
-<Layout title="Après · Wine notes | Jeremy London" desc="Describe a glass and see how Blink matches six fictional tasting notes using cosine similarity.">
+<Layout title="Après · Wine notes | Jeremy London" desc="Describe a glass and find the closest match among six fictional tasting notes.">
   <article class="cellar">
     <a href="/lab">Model lab</a>
     <div class="flight">
@@ -41,7 +41,6 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
         </div>
       </aside>
       <div class="counter">
-        <small>Static embeddings / Blink 8M</small>
         <h2>What’s in the glass?</h2>
         <p>Compare six fictional tasting notes. Prices and meal pairings are illustrative. Describe a glass in your own words and see which note lands closest.</p>
         <form>
@@ -79,7 +78,7 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
     </section>
     <details>
       <summary>Try fooling the model</summary>
-      <p>Compare “pepper, no fruit” with “fruit, no pepper.” Blink averages the same word vectors in either order, so it loses that distinction. Each description becomes a normalized vector of 256 numbers. Their dot product gives the score above.</p>
+      <p>Compare “pepper, no fruit” with “fruit, no pepper.” The model averages clues from each word. Both notes contain the same words, so it misses the difference.</p>
       <p>We’re matching language against six fictional examples. This can’t identify a grape, authenticate a bottle or predict how much you’ll like it. Watch how a single adjective changes the ranking.</p>
     </details>
     <section class="reader" id="label-reader">
@@ -258,7 +257,7 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
     try{
       labProgress('start')
       if(!embed){
-        status.textContent='Loading Blink…'
+        status.textContent='Loading the text model…'
         const [vocab,weights]=await Promise.all(['vocab.txt','model.safetensors'].map(path=>fetch('/ml/blink/'+path)))
         if(!vocab.ok||!weights.ok)throw Error()
         embed=encoder(await vocab.text(),new Uint8Array(await weights.arrayBuffer()))
@@ -285,7 +284,7 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
       labProgress('complete')
     }catch{
       labProgress('error')
-      status.textContent=embed?'Try shorter English words.':'Blink didn’t load. Check your connection and try again.'
+      status.textContent=embed?'Try shorter English words.':'The text model didn’t load. Check your connection and try again.'
     }finally{
       field.disabled=button.disabled=false
       samples.forEach(sample=>sample.disabled=false)

@@ -45,7 +45,7 @@ const names: Record<string, string> = {
   forecast: 'First chair',
   motion: 'Read the turn',
   decision: 'Decision desk',
-  'zero-shot': 'Zero shot',
+  'zero-shot': 'First impressions',
   safety: 'Safety filter',
   agent: 'Switchboard',
   tokens: 'Next token',

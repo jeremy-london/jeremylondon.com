@@ -2,11 +2,11 @@
 import Layout from '@layouts/Layout.astro'
 import {packs} from '@utils/decision-labs'
 ---
-<Layout title="First impressions · Zero-shot classification | Jeremy London" desc="Classify English requests with local Blink embeddings. Rewrite label descriptions and watch the decision change.">
+<Layout title="First impressions · Zero-shot classification | Jeremy London" desc="Sort requests by describing each topic. Rewrite label descriptions and watch the decision change.">
 <article id="zero">
   <a href="/lab">Model lab</a>
   <h1>First impressions<span>.</span></h1>
-  <p>Can a model sort requests without a single labeled example? Give each topic a description. Blink compares their meanings with your request.</p>
+  <p>Can a model sort requests without a single labeled example? Give each topic a description. The text model checks which description best matches your request.</p>
   <form>
     <fieldset>
       <legend>01 / Choose a set</legend>
@@ -15,7 +15,7 @@ import {packs} from '@utils/decision-labs'
       <textarea id="message" maxlength="240" rows="3" required>{packs[0].query}</textarea>
       <button type="button" id="wild">Try an unrelated request</button>
       <button type="submit">Compare</button>
-      <p role="status">First run loads Blink (7.7 MB). Use English and leave out personal details. Text stays in your tab.</p>
+      <p role="status">The first run downloads a 7.7 MB text model. Use English and leave out personal details. Text stays in your tab.</p>
     </fieldset>
     <section>
       <h2>03 / Edit the labels</h2>
@@ -118,7 +118,7 @@ i{transition:left .25s}
    button.disabled=true
    try{
      if(!embed){
-       status.textContent='Loading Blink…'
+       status.textContent='Loading the text model…'
        const [vocab,file]=await Promise.all(['vocab.txt','model.safetensors'].map(name=>fetch('/ml/blink/'+name)))
        if(!vocab.ok||!file.ok)throw Error()
        embed=encoder(await vocab.text(),new Uint8Array(await file.arrayBuffer()))
@@ -126,7 +126,7 @@ i{transition:left .25s}
      render()
    }catch{
      progress('error')
-     status.textContent='Could not load Blink. Check your connection and press Compare again.'
+     status.textContent='Could not load the text model. Check your connection and press Compare again.'
    }finally{button.disabled=false}
  }
 </script>

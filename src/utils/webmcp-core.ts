@@ -58,13 +58,13 @@ export const webmcpPageTargets = {
 export const webmcpExperiments = [
   [
     'decision',
-    'Zero-shot choice, scoring and abstention with TAMEV Nano',
+    'Choose an answer, ask for more detail or give a rating',
     '/lab/decision',
     'text',
   ],
   [
     'zero-shot',
-    'Zero-shot classification with label descriptions',
+    'Sort requests by describing each category',
     '/lab/zero-shot',
     'text',
   ],
@@ -94,7 +94,7 @@ export const webmcpExperiments = [
   ],
   [
     'train',
-    'Neural networks: ONNX and JavaScript, including Ricoh freeze motion',
+    'Train a network to spot patterns or predict motion blur',
     '/lab/train',
     'simulated data',
   ],
@@ -138,21 +138,16 @@ export const webmcpExperiments = [
   ['tabs', 'Estimate difficulty from ASCII guitar tabs', '/lab/tabs', 'text'],
   [
     'search',
-    'Rank and deduplicate code notes with Blink and Potion',
+    'Compare two search models and spot repeated results',
     '/lab/search',
     'text',
   ],
   ['camera', 'Pose prediction', '/lab/camera', 'camera'],
-  [
-    'text',
-    'Lift dispatch: classify messages with Blink or Potion',
-    '/lab/text',
-    'text',
-  ],
+  ['text', 'Teach two text models to sort guest messages', '/lab/text', 'text'],
   ['extract', 'Extract note fields as JSON', '/lab/extract', 'text'],
   ['tokens', 'Train a tiny attention language model', '/lab/tokens', 'text'],
   ['agent', 'Train a local tool router', '/lab/agent', 'text'],
-  ['wine', 'Compare wine notes with embeddings', '/lab/wine', 'text'],
+  ['wine', 'Find wines that match your tasting notes', '/lab/wine', 'text'],
   ['guitar', 'Play a virtual guitar', '/lab/guitar', 'instrument'],
   [
     'viewfinder',

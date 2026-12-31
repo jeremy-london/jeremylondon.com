@@ -2,7 +2,7 @@ import type * as Ort from 'onnxruntime-web'
 export const cases = [
   {
     mode: 'choice',
-    title: 'Choice',
+    title: 'Choose',
     state: 'My electric guitar buzzes when I plug it into my amplifier.',
     question: 'Which topic best describes this message?',
     options: [
@@ -14,7 +14,7 @@ export const cases = [
   },
   {
     mode: 'null',
-    title: 'Null',
+    title: 'Ask if unsure',
     state: 'What time do you open?',
     question: 'Which shop should handle this request?',
     options: ['Camera repair', 'Snowboard rentals', 'Guitar lessons'],
@@ -22,7 +22,7 @@ export const cases = [
   },
   {
     mode: 'score',
-    title: 'Score',
+    title: 'Rate',
     state: 'The photos came out beautifully. I love this little camera!',
     question: 'How positive is this review?',
     options: [
