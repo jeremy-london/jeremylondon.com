@@ -2,6 +2,7 @@
 import AlpineTitle from '@components/alpine-title.astro'
 import ContactForm from '@components/contact-form.astro'
 import Layout from '@layouts/Layout.astro'
+const email='jeremy.c.london@gmail.com'
 ---
 <Layout title="Contact Jeremy London" desc="Get in touch about software, AI, speaking or writing.">
   <AlpineTitle scene="mail" title="Contact" />
@@ -10,10 +11,44 @@ import Layout from '@layouts/Layout.astro'
       <h2>Send a note.</h2>
       <p>Tell me what you’re working on, what’s getting in the way and when you need a reply.</p>
       <p>Questions about the model lab, guitar gear or shooting with a GR III are welcome too.</p>
-      <a href="mailto:jeremy.c.london@gmail.com">jeremy.c.london@gmail.com ↗</a>
+      <div class="address">
+        <a href={'mailto:'+email}><span>{email}</span> ↗</a>
+        <button hidden type="button" id="copy-email">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg>
+          Copy email
+        </button>
+      </div>
+      <div role="status" id="email-status"></div>
+      <nav aria-label="Social profiles">
       <a href="https://github.com/jeremy-london">GitHub ↗</a>
       <a href="https://www.linkedin.com/in/jeremyclondon/">LinkedIn ↗</a>
+      </nav>
     </div>
     <ContactForm />
   </section>
 </Layout>
+
+<style>
+.address,nav{display:flex;align-items:center;gap:.35rem 1.2rem;flex-wrap:wrap}
+.address{border-top:1px dashed var(--notebook-rule);padding-top:1rem}
+.address button:not([hidden]){display:inline-flex;gap:.5rem;align-items:center;min-height:44px;border:1px solid var(--notebook-rule);padding:.5rem 1rem;border-radius:99px;font-weight:600;cursor:pointer}
+.address button:is(:hover,:focus-visible){background:var(--orange);color:var(--print)}
+.address span{user-select:all}
+#email-status:not(:empty){font:500 .88rem/1.5 var(--font-mono);margin-top:.6rem}
+.contact-grid a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.3em}
+</style>
+<script>
+  const copy=document.querySelector<HTMLButtonElement>('#copy-email')!
+  const status=document.getElementById('email-status')!
+  const address=document.querySelector<HTMLElement>('.contact-grid .address span')!
+  copy.hidden=false
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(address.textContent!.trim())
+      status.textContent='Email address copied.'
+    }catch{
+      window.getSelection()?.selectAllChildren(address)
+      status.textContent='Copy the highlighted address using your device’s copy command.'
+    }
+  }
+</script>

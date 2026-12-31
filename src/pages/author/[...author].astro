@@ -1,6 +1,6 @@
 ---
 import Container from '@components/container.astro'
-import PageTitle from '@components/page-title.astro'
+import CollectionHeading from '@components/blog/collection-heading.astro'
 import PostList from '@components/post-list.astro'
 import type { Author } from '@data/authors'
 import { authors } from '@data/authors'
@@ -38,20 +38,13 @@ const { author, posts } = Astro.props
 ---
 
 <Layout
-  title={`Posts by ${author.name} in AI systems and engineering`}
+  title={`Posts by ${author.name} | Jeremy London`}
   desc={`Read posts by ${author.name} on Jeremy London's blog.`}>
   <Container>
     <div class="max-w-full w-full">
-      <PageTitle>
-        <Fragment slot="title">
-          {author.name}
-        </Fragment>
-        <Fragment slot="desc">
-          Writing by {author.name}.
-        </Fragment>
-      </PageTitle>
+      <CollectionHeading title={author.name} count={posts.length} />
       <div class="grid gap-x-10 gap-y-12 mt-10 md:grid-cols-2">
-        {posts.map((post) => <PostList post={post} aspect="square" />)}
+        {posts.map((post) => <PostList post={post} />)}
       </div>
     </div>
   </Container>

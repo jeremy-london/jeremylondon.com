@@ -1,0 +1,45 @@
+---
+interface Props {
+  title: string
+  count: number
+}
+const { title, count } = Astro.props
+---
+<header class="collection-heading">
+  <h1>{title}</h1>
+  <div>
+    <p>{count} {count === 1 ? 'post' : 'posts'}</p>
+    <a href="/blog#blog-search">Search all writing</a>
+  </div>
+</header>
+<style>
+  .collection-heading {
+    padding-block: clamp(1rem, 4vw, 4rem) 1rem;
+    border-bottom: 1px solid var(--notebook-rule);
+  }
+  h1 {
+    color: var(--notebook-ink);
+    font: 400 clamp(2.6rem, 7vw, 7rem)/1.12 Anton, Impact, sans-serif;
+    letter-spacing: -.02em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    margin-top: 1rem;
+  }
+  p { font: 500 .88rem var(--font-mono); color: var(--notebook-muted); }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--notebook-blue-ink);
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+</style>

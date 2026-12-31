@@ -115,7 +115,7 @@
         <button type="button" class="ink-link" data-next-page>Next six</button>
       </div>
       <div class="points" data-points role="group" aria-label="Select a training sample">
-        {Array.from({length:6},()=> <button type="button" aria-pressed="false"></button>)}
+        {Array.from({length:6},(_,index)=> <button type="button" aria-pressed="false">Sample {index+1}</button>)}
       </div>
       <fieldset>
         <legend data-current></legend>

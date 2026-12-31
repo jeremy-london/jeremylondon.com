@@ -3,9 +3,9 @@ import Layout from '@layouts/Layout.astro'
 import AlpineTitle from '@components/alpine-title.astro'
 const layers=[
  ['Pages','Astro + MDX','I write in Markdown and MDX. Astro turns those files into HTML at build time. You can read a post or subscribe to the feed without running a model.','Browse the archive','/blog'],
- ['Motion','TypeScript + Canvas','The mountain is an image. CSS moves the cabins, a canvas draws the weather and a little TypeScript ties the snowboarder to your scroll position.','Visit London Village','/#village'],
+ ['Motion','TypeScript + Canvas','On the homepage, I layered animated cabins and weather over a mountain image. In Writing, I use a different trick. A canvas draws just the stretch of terrain around the post you’re exploring.','Visit London Village','/#village'],
  ['Training','ONNX Runtime Web','The neural playground turns a batch of points into tensors. An ONNX graph computes the next 97 weights and biases. JavaScript feeds them back for the next pass.','Watch the updates','/lab/train'],
- ['Decisions','Decision model','For questions with a handful of answers, I use a small model that runs in your browser. It scores the options together. The app can choose one, answer yes or no, or combine the probabilities into a rating.','Try nine scenarios','/lab/decision'],
+ ['Decisions','Decision model','For questions with a handful of answers, I use a small model that runs in your browser. It scores the options together. The app can choose one, answer yes or no, or combine the probabilities into a rating.','Try the decision desk','/lab/decision'],
  ['Language','Text matching','I like starting small. Each word or part of a word has a list of numbers. Averaging those lists lets the browser find similar phrases even when the wording changes.','Compare text models','/lab/search'],
  ['Pictures','Photo sorting','An image model looks for familiar objects. A second model uses those clues, the colors in the shot and your picks to learn which photos you like. Your photos stay in the tab.','Sort a roll','/lab/photos'],
  ['Sound','Web Audio + MIDI','The pitch tracker compares short sections of a signal to estimate the length of one vibration. Play one note at a time and you can turn the result into MIDI.','Try the pitch tracker','/lab/pitch'],
@@ -51,7 +51,9 @@ p{font-size:clamp(1rem,1.35vw,1.2rem);line-height:1.6;margin-top:1rem}
 aside{background:#1b1519;color:var(--cream);border-radius:1.6rem;align-self:center;overflow:hidden;text-align:center;padding:1.35rem 0}
 aside p{font:500 .88rem/1.5 var(--font-mono);padding:0 1.5rem}
 svg{display:block;width:100%;margin-bottom:1rem}
-.flow{stroke-dasharray:12 14;animation:bus 1s linear infinite}
+.flow{stroke-dasharray:12 14;animation:bus 2s linear infinite}
+aside:has(button:disabled) .flow{animation-duration:.4s}
+.stack button:disabled{cursor:progress}
 @keyframes bus{to{stroke-dashoffset:-52}}
 button[hidden]{display:none}
 a{display:inline-flex;align-items:center;min-height:44px;margin-top:.6rem;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--orange)}
@@ -64,11 +66,17 @@ a{display:inline-flex;align-items:center;min-height:44px;margin-top:.6rem;font-w
   check.onclick=async()=>{
     check.disabled=true
     result.textContent='Asking the browser for a graphics adapter…'
+    let timer:number|undefined
+    const cpu=typeof WebAssembly==='object'?'The CPU can use WebAssembly.':'Choose JavaScript in the trainer.'
     const {gpu}=navigator as Navigator & {gpu?:{requestAdapter():Promise<unknown>}}
     try{
-      const available=await gpu?.requestAdapter()
-      result.textContent=(available?'WebGPU adapter found. ':'No WebGPU adapter available. ')+(typeof WebAssembly==='object'?'WebAssembly available. ':'WebAssembly unavailable. ')+'Actual model support depends on the runtime.'
-    }catch{result.textContent='This browser blocked the adapter check. You can still use the JavaScript trainer.'}
-    finally{check.disabled=false}
+      const available=await Promise.race([
+        gpu?.requestAdapter(),
+        new Promise<'timeout'>(resolve=>{timer=window.setTimeout(()=>resolve('timeout'),4000)})
+      ])
+      const graphics=available==='timeout'?'The graphics check timed out.':available?'WebGPU adapter found.':'No WebGPU adapter found.'
+      result.textContent=graphics+' '+cpu+' The trainer checks actual model support when it starts.'
+    }catch{result.textContent='The graphics check failed. '+cpu}
+    finally{window.clearTimeout(timer);check.disabled=false;check.textContent='Check again'}
   }
 </script>

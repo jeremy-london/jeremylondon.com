@@ -3,9 +3,10 @@ import Layout from '@layouts/Layout.astro'
 import RadioPeak from '@components/radio-peak.astro'
 import { getFormattedDate } from '@utils/all'
 import { latestPosts } from '@utils/content'
+const years = [...new Set(latestPosts.map(({data})=>data.publishDate.getFullYear()))]
 const feedUrl = new URL('/rss.xml', Astro.site || Astro.url).href
 ---
-<Layout title="RSS feed | Jeremy London" desc="Follow Jeremy London’s posts on engineering, software and machine learning in your feed reader.">
+<Layout title="RSS feed | Jeremy London" desc="Follow Jeremy London’s writing on work, photography, music and machine learning in your feed reader.">
   <article class="feed">
     <header>
       <div>
@@ -20,13 +21,20 @@ const feedUrl = new URL('/rss.xml', Astro.site || Astro.url).href
       </div>
       <RadioPeak />
     </header>
-    <h2>Latest posts</h2>
+    <h2 id="feed-posts">Latest posts</h2>
+    <nav aria-label="Browse posts by year">
+      {years.map(year=><a href={'#feed-'+year}>{year}</a>)}
+    </nav>
     <ol>
-      {latestPosts.map(({id,data})=><li>
+      {latestPosts.map(({id,data},i)=>{
+        const year=data.publishDate.getFullYear()
+        const first=i===0 || latestPosts[i-1].data.publishDate.getFullYear()!==year
+        return <li id={first?'feed-'+year:undefined} tabindex={first?-1:undefined}>
         <time datetime={data.publishDate.toISOString()}>{getFormattedDate(data.publishDate)}</time>
         <div><h3><a href={'/blog/'+id} data-umami-event="article-open" data-umami-event-source="rss" >{data.title}</a></h3><p>{data.excerpt}</p></div>
-      </li>)}
+      </li>})}
     </ol>
+    <a class="back" href="#feed-posts">Back to years</a>
   </article>
 </Layout>
 <style>
@@ -43,6 +51,11 @@ input{width:100%;border:1px dashed var(--notebook-muted);padding:1rem .8rem;back
 .actions button:not([hidden]),.actions a:hover{color:var(--print);background:var(--orange);border-color:transparent}
 .actions button:hover,li a:hover{text-decoration:underline}
 h2{font-size:clamp(2.6rem,5.3vw,5rem);margin-bottom:1rem}
+nav{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+nav a,.back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font:600 .95rem var(--font-mono);padding:.5rem 1rem;border-radius:99px;border:1px solid var(--notebook-rule);text-decoration:none}
+nav a:is(:hover,:focus-visible),.back:is(:hover,:focus-visible){background:var(--orange);color:var(--print)}
+li[id],#feed-posts{scroll-margin-top:5rem}
+li:target time{background:var(--orange);color:var(--print);width:fit-content;box-shadow:0 0 0 .3rem var(--orange)}
 li{grid-template-columns:9rem minmax(0,1fr);gap:2rem;align-items:start;border-top:1px dashed var(--notebook-rule);padding-block:1.65rem;content-visibility:auto;contain-intrinsic-size:auto 160px}
 time{font:600 .85rem/1.6 var(--font-mono);color:var(--notebook-blue-ink)}
 h3{font:650 clamp(1.25rem,2.2vw,2rem)/1.2 Inter,sans-serif;letter-spacing:-.04em}
@@ -53,6 +66,7 @@ li p{color:var(--notebook-muted);line-height:1.55;margin-top:.6rem;max-width:66c
  const copy=document.querySelector<HTMLButtonElement>('#feed-copy')!
  const address=document.querySelector<HTMLInputElement>('.feed input')!
  const status=document.querySelector<HTMLElement>('.feed [role=status]')!
+ address.onclick=()=>address.select()
  copy.hidden=false
  copy.onclick=async()=>{
    try{await navigator.clipboard.writeText(address.value);status.textContent='Feed address copied.'}

@@ -2,7 +2,7 @@
 import { projectSurface, surfaceResponse } from '@utils/decision-surface'
 
 const steps = 24
-const cells = []
+const cells: { points: string; depth: number; fill: string }[] = []
 for (let x = 0; x < steps; x++) {
   for (let y = 0; y < steps; y++) {
     const corners = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]]

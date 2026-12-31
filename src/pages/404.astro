@@ -7,7 +7,14 @@ import RadioPeak from '@components/radio-peak.astro'
     <div>
       <h1>404<span>.</span></h1>
       <h2>Lost the signal</h2>
-      <p>I couldn’t find that page. Try the writing archive or explore the model lab.</p>
+      <p>I couldn’t find that page. If you were looking for a post, try a word from the title.</p>
+      <form action="/blog" method="get" role="search">
+        <label for="lost-search">Search my writing</label>
+        <div class="query">
+          <input id="lost-search" name="q" type="search" maxlength="120" placeholder="Try photography" required />
+          <button type="submit">Search</button>
+        </div>
+      </form>
       <nav aria-label="Find a page"><a href="/">Home</a><a href="/blog">Writing</a><a href="/lab">Model lab</a></nav>
     </div>
     <RadioPeak lost/>
@@ -19,8 +26,14 @@ h1,h2{font:400 clamp(6rem,19vw,18rem)/1 Anton,sans-serif;transform:skew(-6deg);l
 h1 span{color:var(--orange)}
 h2{font-size:clamp(2rem,4.4vw,5rem);margin-top:1rem}
 p{margin:1.4rem 0 2rem;max-width:38ch;line-height:1.6}
+form{margin-bottom:1.5rem;max-width:29rem}
+label{font-weight:650}
+.query{display:flex;gap:.4rem;align-items:center;margin-top:.6rem;border:1px solid var(--notebook-ink);background:var(--panel);border-radius:99px;padding:.35rem}
+input{flex:1;width:0;min-height:44px;font-size:1rem;background:transparent;color:inherit;border-radius:99px;padding-left:.7rem}
+button{padding:.7rem 1rem;font-weight:650;min-height:44px;border-radius:99px;cursor:pointer}
+button:hover{text-decoration:underline;text-underline-offset:.25rem}
 nav{display:flex;gap:.6rem;flex-wrap:wrap}
 a{display:grid;place-items:center;min-height:46px;text-decoration:none;border:1px solid currentColor;border-radius:99px;font-weight:600;padding:.6rem 1.1rem}
-a:first-child,a:hover{background:var(--orange);color:var(--print);border-color:transparent}
+a:hover,a:focus-visible,button{background:var(--orange);color:var(--print);border-color:transparent}
 @media(max-width:700px){.lost{grid-template-columns:1fr;gap:2rem;padding:2rem 6vw 4rem}}
 </style>

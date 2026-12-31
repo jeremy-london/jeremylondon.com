@@ -35,7 +35,7 @@
 
       <div data-pose-controls>
         <section class="desk-preview" data-desk="idle">
-          <h3>Desk lamp simulator</h3>
+          <h2>Desk lamp simulator</h2>
           <p>Start the camera and face it with your nose and both shoulders in view. Calibrate, then lower your head for a second. Step away for three seconds to switch the lamp off.</p>
           <div class="camera-actions">
             <button type="button" data-calibrate disabled>Calibrate desk</button>
@@ -49,7 +49,7 @@
           </div>
           <p>Only the illustration changes. A shift in head height relative to shoulder width triggers amber. Camera movement can also trigger it. No devices are connected.</p>
         </section>
-        <h3>Teach two poses</h3>
+        <h2>Teach two poses</h2>
         <p>Hold a pose and capture a few examples of each class. The classifier compares your current pose with the two examples.</p>
         <div class="camera-actions">
           <button type="button" data-capture-a disabled>Capture A</button>
@@ -66,7 +66,7 @@
         <p>The latent predictor is a small JEPA-inspired experiment with a fixed projection and an online linear predictor. Its loss measures the next embedding prediction.</p>
       </div>
       <div data-image-controls hidden>
-        <h3>Image labels</h3>
+        <h2>Image labels</h2>
         <p>The image model suggests labels for the whole picture. Results update about once per second.</p>
         <label class="camera-file">Or classify a local image
           <input type="file" accept="image/*" data-image-file disabled />
@@ -171,7 +171,7 @@
   .camera-actions [data-camera-start] { background: #224fcb; color: white; border-color: #224fcb; }
   .camera-actions button:disabled { opacity: .55; cursor: not-allowed; }
   .camera-lab :where(button, select):focus-visible { outline: 2px solid var(--notebook-blue-ink, #224fcb); outline-offset: 3px; }
-  .camera-panel h3 { font: 700 1.45rem/1.2 Inter, sans-serif; margin-top: 1rem; }
+  .camera-panel h2 { font: 700 1.45rem/1.2 Inter, sans-serif; margin-top: 1rem; }
   .camera-panel p { font-size: .9rem; margin-top: .35rem; }
   .camera-status { padding-bottom: .8rem; border-bottom: 1px solid var(--notebook-rule, #b6a390); }
   .desk-preview {border-bottom:1px dashed var(--notebook-rule);padding-bottom:1rem}

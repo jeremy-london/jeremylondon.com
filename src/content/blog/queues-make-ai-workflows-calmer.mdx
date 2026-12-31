@@ -28,7 +28,7 @@ The idempotency key is the important field here. A model call can succeed just b
 
 Large inputs also deserve a durable home outside the queue message. Store the document, image, prompt bundle, or repository snapshot, then let the job reference a specific version. Retries should read the same input rather than whatever happened to remain in memory.
 
-### retries should explain themselves
+## retries should explain themselves
 
 “Retry on failure” collapses several different operational decisions into one.
 
@@ -44,11 +44,11 @@ type JobFailure =
   | { kind: "bug"; reason: string }
 ~~~
 
-### dead letters are a review queue
+## dead letters are a review queue
 
 A dead-letter queue is evidence that the workflow reached a case it could not classify or recover from. Treating it as a failure closet throws away information. Treating it as a review queue creates a place to inspect the input, the attempts, and the missing decision.
 
-### backpressure is a feature
+## backpressure is a feature
 
 “Not yet” is a useful system response. A queue can keep agent workflows from competing all at once for model capacity, database connections, reviewer attention, and budget.
 

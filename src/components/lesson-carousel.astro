@@ -102,8 +102,15 @@ const lessons=projects.map(({id,name,group,title,url},i)=>{
   const switches=arcade.querySelector<HTMLElement>('.switches')!
   const launch=switches.querySelector('a')!
   const caption=arcade.querySelector<HTMLElement>('.caption')!
+  const coverKey='jl:lab-cover'
   let index=0
-  function select(next:number){
+  function restoreCover(){
+    let id:string|null=null
+    try{id=sessionStorage.getItem(coverKey)}catch{/* Optional per-tab preference. */}
+    const saved=tapes.findIndex(tape=>tape.dataset.umamiEventProject===id)
+    select(saved<0?index:saved,false)
+  }
+  function select(next:number,remember=true){
     index=(next+tapes.length)%tapes.length
     tapes.forEach((tape,i)=>{
       const half=Math.floor(tapes.length/2)
@@ -123,6 +130,9 @@ const lessons=projects.map(({id,name,group,title,url},i)=>{
       const neighbor=tapes[(index+(i?1:-1)+tapes.length)%tapes.length]
       button.title=(i?'Next: ':'Previous: ')+neighbor.querySelector('strong')?.textContent
     })
+    if(remember){
+      try{sessionStorage.setItem(coverKey,tapes[index].dataset.umamiEventProject!)}catch{/* No storage required. */}
+    }
     launch.href=tapes[index].href
     launch.dataset.umamiEventProject=tapes[index].dataset.umamiEventProject
     launch.textContent='Start '+tapes[index].querySelector('strong')?.textContent
@@ -130,7 +140,17 @@ const lessons=projects.map(({id,name,group,title,url},i)=>{
   }
   rack.classList.add('ready')
   switches.hidden=false
-  select(0)
+  restoreCover()
+  window.addEventListener('pageshow',event=>{if(event.persisted)restoreCover()})
+  // Remember a directory pick as well, including the individual camera lessons.
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!(event.target instanceof Element))return
+    const id=event.target.closest<HTMLElement>('.catalog a[data-umami-event-project]')?.dataset.umamiEventProject
+    if(id){
+      const match=tapes.findIndex(tape=>tape.dataset.umamiEventProject===id)
+      if(match>=0)select(match)
+    }
+  })
   switches.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>select(index+(i?1:-1)))
   let start:number|undefined
   let swiped=false

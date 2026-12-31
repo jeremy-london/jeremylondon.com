@@ -1,6 +1,6 @@
 ---
 import Container from '@components/container.astro'
-import PageTitle from '@components/page-title.astro'
+import CollectionHeading from '@components/blog/collection-heading.astro'
 import PostList from '@components/post-list.astro'
 import Layout from '@layouts/Layout.astro'
 import { latestPosts } from '@utils/content'
@@ -39,18 +39,11 @@ const label = tag || titleizeTag(Astro.params.tag ?? '')
 ---
 
 <Layout
-  title={`Tagged ${label} in AI systems and engineering`}
+  title={`Tagged ${label} | Jeremy London`}
   desc={`Read Jeremy London's posts tagged with ${label}.`}>
   <Container>
     <div class="max-w-full w-full">
-      <PageTitle>
-        <Fragment slot="title">
-          #{label}
-        </Fragment>
-        <Fragment slot="desc">
-          Posts tagged with {label}.
-        </Fragment>
-      </PageTitle>
+      <CollectionHeading title={`#${label}`} count={posts.length} />
       <div class="grid gap-x-10 gap-y-12 mt-10 md:grid-cols-2">
         {posts.map((post) => <PostList post={post} />)}
       </div>

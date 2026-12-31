@@ -16,7 +16,7 @@ posts.forEach((post: any) => {
     post.data.category,
     (categoryCounts.get(post.data.category) ?? 0) + 1,
   )
-  years.add(String(post.data.publishDate.getFullYear()))
+  years.add(String(post.data.publishDate.getUTCFullYear()))
   post.data.tags?.forEach((tag: string) => {
     const slug = slugifyTag(tag)
     const entry = tagCounts.get(slug) ?? { label: tag, count: 0 }
@@ -398,7 +398,7 @@ const readingTimes = new Map<
             data-blog-card
             data-post-number={posts.length - index}
             data-category={post.data.category}
-            data-year={post.data.publishDate.getFullYear()}
+            data-year={post.data.publishDate.getUTCFullYear()}
             data-month={post.data.publishDate.toISOString().slice(0, 7)}
             data-tags={tagSlugs?.join(' ') ?? ''}
             data-date={post.data.publishDate.toISOString()}

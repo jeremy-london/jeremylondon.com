@@ -1,9 +1,11 @@
 ---
 import {tracks,emptyPattern,formatPattern} from '@utils/live-pattern'
+interface Props { heading?: 'h2' | 'h3' }
+const { heading: Heading = 'h3' } = Astro.props
 ---
 <section class="loops" aria-label="Live sequencer">
   <div class="desk">
-    <div class="transport"><h3>Loop desk</h3><button data-toggle>Play loop</button><button data-clear>Clear</button></div>
+    <div class="transport"><Heading class="loop-heading">Loop desk</Heading><button data-toggle>Play loop</button><button data-clear>Clear</button></div>
     <p>Pluck a note above to load the lead and bass pads. Tap a step to place a sound, then play your loop and edit as it turns. Tap a filled pad to erase it.</p>
     <div class="settings">
       <label>Tempo <strong data-tempo>104 BPM</strong><input data-bpm type="range" min="50" max="190" value="104"/></label>
@@ -32,7 +34,7 @@ import {tracks,emptyPattern,formatPattern} from '@utils/live-pattern'
 <style>
  .loops{container-type:inline-size;margin:1rem 0;color:#fff5e2;text-align:left}
  .desk{background:linear-gradient(135deg,#272128,#151419);border:1px solid #50454b;box-shadow:inset 0 2px #fff1;border-radius:1.1rem;padding:clamp(.7rem,3cqi,2rem);font:500 .95rem/1.48 Inter,sans-serif}
- h3{font:400 clamp(2rem,6cqi,4rem)/1 Anton,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin:0 auto 0 0;color:inherit}
+ .loop-heading{font:400 clamp(2rem,6cqi,4rem)/1 Anton,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin:0 auto 0 0;color:inherit}
  p{margin:.85rem 0;color:#e6dbce;max-width:64ch}
  .transport,.settings{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
  .settings{margin-bottom:.8rem;gap:1rem}
@@ -63,7 +65,7 @@ import {tracks,emptyPattern,formatPattern} from '@utils/live-pattern'
    .channel{grid-template-columns:1fr;gap:0;margin:.2rem 0}
    .mute{min-height:36px}
    .settings{gap:.45rem}
-   .transport h3{flex-basis:100%;margin-bottom:.5rem}
+   .transport .loop-heading{flex-basis:100%;margin-bottom:.5rem}
    .transport button{padding:.45rem .5rem;font-size:.84rem}
    [data-position]{margin:0}
  }

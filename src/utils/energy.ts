@@ -47,7 +47,7 @@ export function plan(
       cost = 0,
       penalty = 0
     const temps = [t],
-      on = []
+      on: number[] = []
     for (let i = 0; i < 12; i++) {
       const heat = mask === -1 ? Number(t < target) : (mask >> i) & 1
       on.push(heat)

@@ -12,13 +12,13 @@ RAG is usually described as a generation pattern. In practice, much of the quali
 
 The model can only reason over the evidence it receives. If the wrong chunks arrive, it may produce a confident answer from irrelevant context, fall back to memory, or refuse a question that the knowledge base could have answered. The retrieval problem is easy to hide because fluent output can disguise it.
 
-### search language is not user language
+## search language is not user language
 
 Users do not ask questions in document titles. They use old names, acronyms, error strings, screenshots, and shorthand from a conversation. A retrieval layer has to expand or reinterpret the query without throwing away the exact token that identifies the problem.
 
 The question sent to search is an interface between two vocabularies: the user's and the corpus's.
 
-### chunk boundaries carry meaning
+## chunk boundaries carry meaning
 
 Chunking is not a preprocessing detail. It decides what evidence can arrive together.
 
@@ -30,7 +30,7 @@ Chunking is not a preprocessing detail. It decides what evidence can arrive toge
 
 A chunk that is semantically similar but missing its scope can be worse than no result at all.
 
-### metadata is part of correctness
+## metadata is part of correctness
 
 Vector similarity cannot enforce permissions, tenant boundaries, freshness, or document type. Metadata filters and ranks the candidate set, while citations make the selected evidence inspectable.
 
@@ -45,7 +45,7 @@ user question
 
 Each step can improve relevance, but each step can also remove the only useful source. That makes the pipeline worth measuring as a pipeline rather than treating retrieval as one opaque score.
 
-### evaluate the evidence separately
+## evaluate the evidence separately
 
 Before judging an answer, ask whether the expected document appears in the top K results. Retrieval and generation fail differently, so they need separate checks. A response can be well written and still be grounded in the wrong policy.
 

@@ -234,7 +234,7 @@ export function createRange(canvas: HTMLCanvasElement) {
     const start = floor(position * slices) - span
     const end = start + 2 * span
     for (const i of cache.keys()) if (i < start || i > end) cache.delete(i)
-    const columns = []
+    const columns: ReturnType<typeof column>[] = []
     for (let i = start; i <= end; i++) {
       const col = cache.get(i) ?? column(i, colors, snow)
       columns.push(col)

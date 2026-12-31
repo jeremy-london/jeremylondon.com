@@ -12,17 +12,17 @@ The interesting thing about Qwen 2.5 and Qwen3 was not a single leaderboard resu
 
 The family covered small models, larger models, coding variants, long-context work, reasoning modes, and multimodal siblings. That is a closer match for production architecture than the idea of one model answering every request. Real systems need a menu.
 
-### a family is an architecture primitive
+## a family is an architecture primitive
 
 A team may need a small local classifier, a mid-size drafting model, a stronger self-hosted reasoning path, and a multimodal model for documents or images. When those options share a family, evaluation and routing become easier to discuss. The model name is only one part of the decision; the available sizes and modes determine whether the family fits the system.
 
-### global availability changes the default
+## global availability changes the default
 
 “Global” is not just a geographic label. It includes language coverage, quantized versions, community packaging, cloud access, and whether a builder can actually run an experiment without a long procurement or setup process.
 
 That practical availability can matter more than an announcement. A model that is easy to download, serve, compare, and adapt enters more workflows.
 
-### reasoning is a routing decision
+## reasoning is a routing decision
 
 Qwen3 also made thinking time feel like a product control. A title rewrite and a multi-step code diagnosis do not need the same inference budget.
 
@@ -39,7 +39,7 @@ task_routes:
 
 The useful abstraction is not “this model thinks.” It is “this task gets more budget when the expected value justifies the latency and cost.”
 
-### open weights move the evaluation boundary
+## open weights move the evaluation boundary
 
 Open weights bring choice, but they also expose more variables: quantization, serving runtime, context length, prompt format, hardware, and routing. A strong general result does not tell you how the model behaves on your documents, in your latency envelope, or under your deployment constraints.
 

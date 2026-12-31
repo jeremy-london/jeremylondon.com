@@ -14,7 +14,7 @@ A trace may show that a request spent 900ms in a service. A metric may show CPU 
 
 OpenTelemetry profiling is interesting because it puts that answer closer to the rest of the observability workflow.
 
-### four signals, different questions
+## four signals, different questions
 
 - logs: what happened
 - metrics: how much or how often
@@ -23,13 +23,13 @@ OpenTelemetry profiling is interesting because it puts that answer closer to the
 
 The distinction is useful during an incident. Serialization, regular expressions, compression, allocation churn, or an unexpected dependency call can all hide behind the same high-level symptom: a slow route. The trace locates the service. The profile narrows the search inside it.
 
-### sampling is the operating constraint
+## sampling is the operating constraint
 
 A production profiler has to be inexpensive enough to leave available, or simple enough to enable when an incident starts. Sampling helps by collecting stacks at intervals instead of requiring a separate debugging session for every performance question.
 
 It also leaves real gaps. Short-lived behavior can be missed. Symbolization can add friction. Native stacks and stripped binaries are not magically easy. The trade still looks better when the resulting data can travel through the same telemetry path as traces, metrics, and logs.
 
-### context turns a profile into evidence
+## context turns a profile into evidence
 
 A profile without its resource context invites guessing. Service version, region, host, deployment, tenant class, and feature flags can explain why two apparently similar requests have different costs.
 

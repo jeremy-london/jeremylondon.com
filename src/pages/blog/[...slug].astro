@@ -47,9 +47,10 @@ const postImage =
 const monthParam = post.data.publishDate.toISOString().slice(0, 7)
 const monthLabel = post.data.publishDate.toLocaleDateString('en-us', {
   month: 'long',
+  timeZone: 'UTC',
 })
-const dayLabel = String(post.data.publishDate.getDate())
-const yearLabel = String(post.data.publishDate.getFullYear())
+const dayLabel = String(post.data.publishDate.getUTCDate())
+const yearLabel = String(post.data.publishDate.getUTCFullYear())
 const currentTags = new Set(post.data.tags.map((tag: string) => slugifyTag(tag)))
 const relatedPosts = latestPosts
   .filter((item) => item.id !== post.id)
@@ -130,7 +131,7 @@ const relatedPosts = latestPosts
             </nav>
           </aside>
           <details class="reader-mobile-toc" data-reader-toc>
-            <summary>In this article <span aria-hidden="true">⌄</span></summary>
+            <summary>In this article <span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="m3 6 6 6 6-6" stroke="currentColor" stroke-width="2" /></svg></span></summary>
             <nav aria-label="Article sections">
               <ol>
                 {sections.map(({ depth, slug, text }) => (
@@ -146,7 +147,7 @@ const relatedPosts = latestPosts
           <Content />
 
         </div>
-        <div class="reader-tags" aria-label="Article topics">
+        <nav class="reader-tags" aria-label="Article topics">
             {
               post.data.tags.map((tag: string) => (
                 <a
@@ -156,7 +157,7 @@ const relatedPosts = latestPosts
                 </a>
               ))
             }
-        </div>
+        </nav>
 
         <nav
           class="reader-post-navigation"
@@ -166,6 +167,7 @@ const relatedPosts = latestPosts
               previousPost && (
                 <a
                   href={`/blog/${previousPost.id}`}
+                  data-umami-event="article-open" data-umami-event-source="previous"
                   class="reader-post-link"
                   style="--i: 0">
                   <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -181,6 +183,7 @@ const relatedPosts = latestPosts
               nextPost && (
                 <a
                   href={`/blog/${nextPost.id}`}
+                  data-umami-event="article-open" data-umami-event-source="next"
                   class="reader-post-link"
                   style="--i: 1">
                   <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -214,6 +217,7 @@ const relatedPosts = latestPosts
                 {relatedPosts.map(({ post: relatedPost }, index) => (
                   <a
                     href={`/blog/${relatedPost.id}`}
+                    data-umami-event="article-open" data-umami-event-source="related"
                     class="motion-rise motion-lift group flex flex-col gap-1 py-4 text-sm transition sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                     style={`--i: ${index}`}>
                     <span class="font-medium text-gray-950 group-hover:text-blue-700 dark:text-white dark:group-hover:text-orange-300">

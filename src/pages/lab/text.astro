@@ -92,7 +92,7 @@ const examples = [
       <p role="status" data-result>Train the model first.</p>
       <div class="actions" data-correct hidden>
         <p>Add this example to</p>
-        <button data-add></button><button data-add></button>
+        {examples.map(([name])=><button data-add>{name}</button>)}
       </div>
       <p>Try a tricky one like “I want a refund on my rental.” Which desk wins? Add the message to the correct batch, retrain and try a different wording.</p>
     </section>

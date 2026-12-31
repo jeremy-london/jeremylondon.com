@@ -8,7 +8,7 @@ import {projects, sections} from '@utils/projects'
       <label for="project-query">Find a project</label>
       <div class="field">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
-        <input id="project-query" type="search" placeholder="Camera, tokenizer…" autocomplete="off"/>
+        <input id="project-query" maxlength="120" type="search" placeholder="Camera, tokenizer…" autocomplete="off"/>
         <button type="button" class="clear" aria-label="Clear search" hidden>×</button>
       </div>
     </div>
@@ -16,7 +16,10 @@ import {projects, sections} from '@utils/projects'
   <div class="filters" role="group" aria-label="Project category">
     {['All',...sections].map((group,i)=><button aria-pressed={i===0?'true':'false'}>{group}</button>)}
   </div>
-  <p role="status">{projects.length} projects</p>
+  <div class="results">
+    <p role="status">{projects.length} projects</p>
+    <button class="reset" type="button" hidden>Reset filters</button>
+  </div>
   <div class="entries">
     {projects.map(({id,name,group,title,url},i)=>
       <a href={url} data-category={group} data-umami-event="lab-open" data-umami-event-project={id} data-umami-event-source="directory">
@@ -42,6 +45,8 @@ label,small,[role=status]{font:600 .78rem/1.4 var(--font-mono);text-transform:up
 .filters{justify-content:flex-start;gap:.5rem;margin:2rem 0 1rem}
 button{border:1px solid var(--notebook-rule);padding:.5rem .95rem;min-height:44px;border-radius:2rem;font-size:.93rem;cursor:pointer}
 button[aria-pressed=true]{background:var(--orange);color:#161315;border-color:transparent;font-weight:650}
+.results{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;min-height:44px}
+.reset{font-weight:600;text-decoration:underline;text-underline-offset:.25em;border:0;color:var(--notebook-blue-ink)}
 .entries{margin-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:0 3rem}
 .entries a:not([hidden]){display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:baseline;border-top:1px solid var(--notebook-rule);padding:1rem 0;color:inherit;text-decoration:none}
 strong{font-size:clamp(1.1rem,2vw,1.7rem);line-height:1.15;letter-spacing:-.04em}
@@ -53,15 +58,27 @@ a:is(:hover,:focus-visible) strong{text-decoration:underline;text-decoration-col
 <script>
  const section=document.querySelector<HTMLElement>('.catalog')!
  const input=section.querySelector('input')!
- const filters=Array.from(section.querySelectorAll('.filters button'))
+ const filters=Array.from(section.querySelectorAll<HTMLButtonElement>('.filters button'))
  const items=Array.from(section.querySelectorAll<HTMLAnchorElement>('.entries a'))
  const clear=section.querySelector<HTMLButtonElement>('.clear')!
  clear.onclick=()=>{input.value='';update();input.focus()}
  const synonyms:Record<string,string>={
    injection:'cybersecurity cyber security prompt injection classifier',moderation:'cybersecurity safety classifier',routing:'router routing costs',intent:'intent classification routing',languages:'multilingual tokenizer languages',lights:'lighting sensor',split:'tokenization llm',merges:'tokenization bpe',sampling:'next token llm',retrieval:'rag search',signals:'cyber security cybersecurity',safety:'cyber security cybersecurity',workflow:'agentic workflow',planner:'agentic workflow tools'
  }
+ const reset=section.querySelector<HTMLButtonElement>('.reset')!
+ const filterKey='jl:lab-filters'
  let category=0
+ try{
+   const saved=JSON.parse(sessionStorage.getItem(filterKey)??'null')
+   category=Math.max(0,filters.findIndex(button=>button.textContent===saved?.category))
+   if(typeof saved?.query==='string')input.value=saved.query.slice(0,120)
+ }catch{/* Search remains usable when storage is blocked. */}
  function update(){
+   reset.hidden=!category&&!input.value
+   try{
+     if(reset.hidden)sessionStorage.removeItem(filterKey)
+     else sessionStorage.setItem(filterKey,JSON.stringify({category:filters[category].textContent,query:input.value}))
+   }catch{/* Keep filters in memory for this page. */}
    filters.forEach((filter,i)=>filter.setAttribute('aria-pressed',String(category===i)))
    clear.hidden=!input.value
    const terms=input.value.trim().toLowerCase().split(/\s+/)
@@ -74,7 +91,9 @@ a:is(:hover,:focus-visible) strong{text-decoration:underline;text-decoration-col
    }
    section.querySelector('[role=status]')!.textContent=count?count+(count===1?' project':' projects'):'No matches. Clear the search or choose All.'
  }
+ reset.onclick=()=>{category=0;input.value='';update();input.focus()}
  input.oninput=update
+ update()
  filters.forEach((button,index)=>{
    button.onclick=()=>{category=index;update()}
    button.onkeydown=event=>{

@@ -38,7 +38,7 @@ const lessons = [
       <div class="buttons">
         <button data-camera disabled>Start camera</button>
         <button data-browse disabled>Choose photo</button>
-        <input type="file" accept="image/jpeg,image/png,image/webp" hidden />
+        <input type="file" aria-label="Choose a photo to preview" accept="image/jpeg,image/png,image/webp" hidden />
       </div>
       <p>Unmirrored preview. Photos stay on this device. Switching projects or leaving clears your samples.</p>
     </div>
@@ -48,7 +48,7 @@ const lessons = [
       <label class="burst">Frames per camera burst
         <select data-burst><option>3</option><option selected>8</option><option>16</option><option>24</option></select>
       </label>
-      <input type="file" multiple accept="image/jpeg,image/png,image/webp" data-batch hidden />
+      <input type="file" aria-label="Choose training photos for this class" multiple accept="image/jpeg,image/png,image/webp" data-batch hidden />
       <div data-classes></div>
       <p data-balance></p>
       <details data-review hidden>
