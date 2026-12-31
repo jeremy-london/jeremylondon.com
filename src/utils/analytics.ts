@@ -46,3 +46,28 @@ export function projectId(page: string, lesson?: string) {
     ? lesson
     : 'banana'
 }
+
+export function entrySource(referrer: string, origin: string) {
+  if (!referrer) return 'direct'
+  try {
+    const url = new URL(referrer)
+    if (url.origin === origin) {
+      const section = url.pathname.split('/')[1]
+      if (!section) return 'home'
+      return ['lab', 'blog', 'about', 'contact', 'rss', 'stack'].includes(
+        section,
+      )
+        ? section
+        : 'internal'
+    }
+    const host = url.hostname.replace(/^www\./, '')
+    if (host === 'github.com') return 'github'
+    if (['google.com', 'bing.com', 'duckduckgo.com'].includes(host))
+      return 'search'
+    if (['linkedin.com', 't.co', 'reddit.com', 'bsky.app'].includes(host))
+      return 'social'
+    return 'referral'
+  } catch {
+    return 'unknown'
+  }
+}

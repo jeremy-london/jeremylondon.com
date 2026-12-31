@@ -66,6 +66,8 @@ export function animateSummit() {
     if (prev === progress) return
     prev = progress
     const { distance, rider, zoom } = transition(progress)
+    const runWidth = run.clientWidth
+    const runHeight = run.clientHeight
     const open = zoom > 0.82
     if (town.hasAttribute('data-open') !== open)
       town.toggleAttribute('data-open', open)
@@ -97,7 +99,7 @@ export function animateSummit() {
     const point = path.getPointAtLength(distance * route)
     const future = path.getPointAtLength(distance * route + 1)
     const angle = Math.atan2(future.x - point.x, future.y - point.y)
-    kid.style.transform = `translate(${(point.x * run.clientWidth) / 1000}px,${(point.y * run.clientHeight) / 600}px) translate(-50%,-92%) rotate(${angle * 0.25}rad) scaleX(${angle < 0 ? -1 : 1})`
+    kid.style.transform = `translate(${(point.x * runWidth) / 1000}px,${(point.y * runHeight) / 600}px) translate(-50%,-92%) rotate(${angle * 0.25}rad) scaleX(${angle < 0 ? -1 : 1})`
   }
   const render = (now: number) => {
     if (now - last >= 32) {
@@ -113,10 +115,9 @@ export function animateSummit() {
           : season === 'spring'
             ? '#ffdbdc'
             : '#fff'
-      for (const flake of flakes.slice(
-        0,
-        Math.min(130, Math.round(width / 8)),
-      )) {
+      const count = Math.min(flakes.length, Math.round(width / 8))
+      for (let i = 0; i < count; i++) {
+        const flake = flakes[i]
         const z = flake.depth
         flake.x =
           (1 +

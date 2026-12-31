@@ -113,9 +113,11 @@ These references informed the direction. The site uses original artwork and its 
 
 Use ordered events in Umami funnels on jeremylondon.com. Check the referring path when comparing entry points.
 
-- Profile discovery follows `profile-explore` → `profile-open`. Compare visits to Contact with `contact-success` after a confirmed submission.
+- Profile discovery follows `profile-explore` → `profile-open`. For inquiries use `contact-view` → `contact-start` → `contact-success`. Start fires on the first edit and success requires a confirmed submission.
 - Village discovery follows `village-enter` → `village-open`.
-- Project discovery follows `lab-open` → `lab-engage`. For instrumented training runs follow `lab-start` → `lab-complete`, and compare `lab-error` separately. Group by project and compare source on open or engine when reported. A finished run says nothing about accuracy.
-- Reading follows `article-open` → `article-end`. Seeing the last element is only a proxy for reading.
+- Project discovery follows `lab-open` → `lab-view` → `lab-engage`. For instrumented training runs follow `lab-start` → `lab-complete`, and compare `lab-error` separately. Group by project and compare source on open or engine when reported. A finished run says nothing about accuracy.
+- Reading follows `article-open` → `article-view` → `article-end`. Seeing the last element is only a proxy for reading.
+
+In Umami, create one funnel report per sequence with Event steps in the listed order. For visitors arriving directly, start at the view event. Compare the same date range and segment by device and referrer. Open events identify the clicked surface. View events group the immediately referring section or site into a short source label. Direct includes missing referrers. Use the acquisition report for the original traffic source. A visitor can explore multiple projects in a session, so check project properties before attributing completion to one lesson.
 
 The tracker runs in production, respects Do Not Track and excludes searches and fragments. Never attach inputs, samples, sensor data, filenames, predictions or message text to analytics.

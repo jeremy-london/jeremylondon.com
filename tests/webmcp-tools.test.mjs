@@ -3,10 +3,7 @@ import { runInNewContext } from 'node:vm'
 import { expect, it, vi } from 'vitest'
 import { webmcpExperiments, webmcpPageTargets } from '../src/utils/webmcp-core'
 
-const script = readFileSync('src/layouts/Layout.astro', 'utf8')
-  .split('define:vars={{ webmcpBlogIndex')[1]
-  .split('}}>')[1]
-  .split('</script>')[0]
+const script = readFileSync('src/utils/site-tools.js', 'utf8')
 async function setup() {
   const tools = new Map()
   const assign = vi.fn()
