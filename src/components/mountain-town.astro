@@ -155,10 +155,10 @@ const stops = [
   .stage,.cellar{left:38%;width:24%;bottom:14%;z-index:1}
   .stage,:global([data-theme=dark]) .cellar{display:none}
   :global([data-theme=dark]) .stage{display:block}
-  .shop span{position:absolute;top:96%;left:50%;translate:-50% 0;display:none;white-space:nowrap;font:700 clamp(12px,1.15vw,20px)/1.2 var(--font-mono);color:#fff9eb;background:#191823;padding:.48em .7em;box-shadow:0 3px 0 #ff6322;border-radius:3px}
+  .shop span{position:absolute;top:96%;left:50%;translate:-50% 0;display:none;white-space:nowrap;font:700 clamp(12px,1.15vw,20px)/1.2 var(--font-mono);color:#fff9eb;background:#191823;padding:.48em .7em;box-shadow:var(--surface-shadow);border-radius:3px}
   .village[data-open] span{display:block}
   .shop:is(:hover,:focus-visible){z-index:2}
-  .shop:is(:hover,:focus-visible) span{background:#ff6827;color:#161322;box-shadow:0 3px 0 #191823}
+  .shop:is(:hover,:focus-visible) span{background:#ff6827;color:#161322;box-shadow:var(--surface-shadow)}
   :global([data-season=summer]) .village{--cap:#519876;--ground:#829f56}
   :global([data-season=fall]) .village{--cap:#e67e31;--ground:#c28b4c}
   :global([data-season=spring]) .village{--cap:#ace3af;--ground:#b0d97d}

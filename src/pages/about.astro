@@ -56,10 +56,10 @@ const chapters = [
         {chapters.map((chapter) => (
           <article>
             <div>
-              <p class="section-note">{chapter.industry}</p>
-              <h3>{chapter.employers.map(([name,url]) => (
+              <h3>{chapter.industry}</h3>
+              <div class="section-note">{chapter.employers.map(([name,url]) => (
                 <a href={url} data-umami-event="employer-open" data-umami-event-employer={name}>{name}<span aria-hidden="true">&nbsp;↗</span></a>
-              ))}</h3><p class="about-chapters__role">{chapter.role}</p></div>
+              ))}</div><p class="about-chapters__role">{chapter.role}</p></div>
             <p>{chapter.body}</p>
           </article>
         ))}
@@ -71,11 +71,11 @@ const chapters = [
 <style>
   .print-contact {display:none}
   .about-chapters article:last-child {border-bottom:0;padding-bottom:0}
-  .about-chapters .section-note {font-size:.7rem}
-  .about-chapters h3 a {display:block;width:fit-content;font-size:clamp(1.4rem,2vw,2rem);line-height:1.12;letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere}
-  h3 a + a {margin-top:.35rem}
-  h3 span {font-size:.7em;color:var(--notebook-blue-ink)}
-  h3 a:hover {text-decoration:underline;text-underline-offset:.14em}
+  .about-chapters .section-note {font-size:.7rem;margin:.5rem 0;line-height:1.5}
+  .section-note a {display:block;width:fit-content;padding:.15rem 0;color:inherit}
+  .about-chapters h3 {display:block;width:fit-content;font-size:clamp(1.4rem,2vw,2rem);line-height:1.12;letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere}
+  .section-note span {font-size:1.15em}
+  .section-note a:hover {text-decoration:underline;text-underline-offset:.14em}
   .about-chapters__role {line-height:1.4;margin-top:.6rem}
   @media print {
     :global(body:has(.about-notebook)), .about-notebook :global(*) {color:black!important;background:white!important;animation:none!important;transform:none!important}
@@ -87,7 +87,7 @@ const chapters = [
     .about-notebook__intro > div > p.print-contact {display:block;font:bold 13pt/1.4 sans-serif}
     .notebook-section h2 {font:bold 15pt sans-serif!important;margin:10pt 0 3pt}
     .about-chapters article {display:grid;grid-template-columns:34% 1fr;gap:12pt;padding:5pt 0;break-inside:avoid}
-    .about-chapters h3 a {font:bold 11pt/1.2 sans-serif;letter-spacing:0}
+    .about-chapters h3 {font:bold 11pt/1.2 sans-serif;letter-spacing:0}
     .about-chapters__role, .about-chapters .section-note {font:9pt/1.25 sans-serif;margin:2pt 0}
   }
 </style>

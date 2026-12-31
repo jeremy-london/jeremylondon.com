@@ -34,8 +34,8 @@ header,.filters{display:flex;flex-wrap:wrap;align-items:end;justify-content:spac
 .catalog h2{font:400 clamp(3rem,7vw,7rem)/1 Anton,sans-serif;text-transform:uppercase;transform:skew(-6deg);letter-spacing:-.03em}
 label,small,[role=status]{font:600 .78rem/1.4 var(--font-mono);text-transform:uppercase}
 .finder{width:min(100%,27rem);min-width:0}
-.field{display:flex;align-items:center;gap:.65rem;border:1.5px solid var(--notebook-ink);border-radius:2rem;padding:.3rem .45rem .3rem 1.1rem;margin-top:.45rem;background:var(--notebook-paper);box-shadow:0 3px var(--notebook-ink)}
-.field:focus-within{box-shadow:0 4px var(--orange);border-color:var(--notebook-blue-ink)}
+.field{display:flex;align-items:center;gap:.65rem;border:1.5px solid var(--notebook-ink);border-radius:2rem;padding:.3rem .45rem .3rem 1.1rem;margin-top:.45rem;background:var(--notebook-paper);box-shadow:var(--surface-shadow)}
+.field:focus-within{box-shadow:var(--surface-shadow);border-color:var(--notebook-blue-ink)}
 .field svg{flex:none;color:var(--notebook-blue-ink)}
 .field input{flex:1;width:0;min-height:44px;font:500 1rem Inter,sans-serif;letter-spacing:-.02em;color:inherit;background:transparent;border:0;padding:0;outline-offset:2px}
 .field input:focus-visible{outline:0;box-shadow:none}.field:has(input:focus-visible){outline:3px solid var(--notebook-blue-ink);outline-offset:4px}

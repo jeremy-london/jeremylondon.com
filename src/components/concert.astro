@@ -1,15 +1,20 @@
 ---
 import LivePattern from './live-pattern.astro'
-const strings = ['E2','A2','D3','G3','B3','E4']
+import {grooves} from '@utils/jam'
+const strings = ['A','C','D','E','G','A′']
 const colors = ['#ff722d','#ffbd4c','#ff94a7','#bd99ff','#62e0e0','#b8ee88']
 ---
 <dialog class="gig" aria-labelledby="gig-title" aria-describedby="gig-guide">
   <header>
-    <h2 id="gig-title">Night set<span>.</span></h2>
-    <form method="dialog"><button aria-label="Leave the concert">×</button></form>
+    <h2 id="gig-title">Village jam<span>.</span></h2>
+    <form method="dialog">
+      <button class="leave" aria-label="Close concert">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </form>
   </header>
-  <p id="gig-guide">Tap the strings or press 1-6 to light the stage.</p>
-  <svg viewBox="0 0 240 66" shape-rendering="crispEdges" aria-hidden="true" fill="#100d1c">
+  <div class="set">
+  <svg class="stage" viewBox="0 0 240 66" shape-rendering="crispEdges" aria-hidden="true" fill="#100d1c">
     <path d="M0 26L14 17L22 23L51 4L63 16L72 10L103 34L145 33L170 14L177 19L193 6L230 32L240 28V66H0Z" fill="#352a50"/>
     <path fill="#907390" d="M33 16L51 4L63 16L51 10L50 14L46 12ZM180 17L193 6L210 20L193 12L192 16L189 13Z"/>
     <path d="M0 55H240V66H0ZM0 0H240V3H0Z"/>
@@ -41,127 +46,90 @@ const colors = ['#ff722d','#ffbd4c','#ff94a7','#bd99ff','#62e0e0','#b8ee88']
     </g>
     {Array.from({length:18},(_,i)=><path transform={'translate('+(i*14)+' '+(i%3===1?55:58)+')'} d="M-6 8V5H-4V0H4V5H6V14H-6Z" fill="#493651"/>)}
   </svg>
+
+  <p id="gig-guide">Tap any note or press 1-6. The band follows you.</p>
   <div class="deck">
     {strings.map((note,i)=>
-      <button class="string" aria-label={'Play '+note} aria-keyshortcuts={String(i+1)} style={'--light:'+colors[i]+';--wire:'+(3.5-i*.5)+'px'}>
-        <kbd>{i+1}</kbd><i></i><strong>{note}</strong>
+      <button class="string" aria-label={'Play '+note+(i===5?' high':'')} aria-keyshortcuts={String(i+1)} style={'--light:'+colors[i]}>
+        <strong>{note}</strong><kbd>{i+1}</kbd>
       </button>
     )}
   </div>
-  <footer><output>0 / 6 lights</output><a href="/lab/guitar">Explore the fretboard</a></footer>
-  <LivePattern />
+  <div class="bar" aria-hidden="true">{Array.from({length:16},()=> <i></i>)}</div>
+  <div class="styles" role="group" aria-label="Backing band">
+    {grooves.map(({name,bpm},i)=><button data-style={name} aria-pressed={i===0?'true':'false'}>{name} <small>{bpm} BPM</small></button>)}
+  </div>
+  <div class="transport">
+    <button data-band data-umami-event="concert-transport">Start band</button>
+    <button data-record aria-pressed="false">Loop my notes</button>
+    <button data-erase disabled>Clear</button>
+  </div>
+  <p role="status">Try 1, 3, 4, then 6. All six notes fit the key.</p>
+  <footer>
+    <label>Volume <input data-mix type="range" min="0" max="90" value="48"/></label>
+    <a href="/lab/guitar">Full fretboard</a>
+  </footer>
+  <details class="custom">
+    <summary>Build your own backing track</summary>
+    <p>Opening the desk stops the band. Use the notes above to pick a pitch for the pads.</p>
+    <LivePattern />
+  </details>
+  </div>
 </dialog>
 <style>
-  .gig{position:fixed;inset:0;margin:auto;width:min(94vw,47rem);max-height:92dvh;overflow:auto;padding:clamp(14px,3vw,28px);background:#171320;color:#fff6df;border:2px solid;border-radius:12px;box-shadow:0 18px 72px #0a080cb3;overscroll-behavior:contain}
-  .gig::backdrop{background:#0e0915da}
-  :global(html:has(.gig[open])){overflow:hidden}
-  header,footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
-  .gig h2{font:400 clamp(42px,9vw,78px)/1 Anton,sans-serif;transform:skew(-6deg);text-transform:uppercase;margin:0;color:inherit}
-  span,a{color:#ff985f}
-  button{cursor:pointer;color:inherit;background:none;border:0;min-height:44px;padding:0;touch-action:manipulation}
-  header{position:sticky;top:0;z-index:2;background:#171320;padding-block:.4rem}
-  form button{font-size:2rem;width:44px;border-radius:50%;border:1px solid}
-  p{font:500 1rem/1.4 Inter,sans-serif;margin:1rem 0}
-  svg{display:block;width:100%;background:#241c33}
-  .spot{opacity:0;transition:opacity .35s}
-  .lit{opacity:1}
-  .deck{background:repeating-linear-gradient(2deg,#ffcfad08 0 1px,transparent 1px 5px),linear-gradient(90deg,#20191d,#543325,#281e22);border-block:4px solid #120d11;border-radius:.7rem;padding:.4rem 0}
-  .deck .string i{position:relative;background:linear-gradient(#fff6d7,#998774);border-radius:2px}
-  .string i:before,.string i:after{content:'';position:absolute;top:50%;width:11px;height:11px;transform:translateY(-50%);border-radius:50%;background:var(--light);box-shadow:0 0 0 3px #1d1414}
-  .string i:after{right:0}
-  .string i:before{left:0}
-  .string{display:flex;align-items:center;width:100%;height:clamp(44px,5.8vh,58px);font:600 15px var(--font-mono)}
-  .string :is(kbd,strong){width:16.666%}
-  .string i{flex:1;height:var(--wire);background:#d5b69e;box-shadow:0 3px 1px #100e13}
-  .string:is(:hover,:focus-visible,[data-played]){color:var(--light)}
-  .deck .string[data-played] i{background:var(--light);box-shadow:0 0 8px var(--light)}
-  .gig :focus-visible{outline:3px solid white;outline-offset:1px}
-  footer{padding-top:1rem;font:600 .87rem/1.4 Inter,sans-serif}
-  footer a{text-decoration:underline;text-underline-offset:3px}
-  .string[data-played] kbd::before{content:"✓ ";font-size:.75em}
-  .string[data-played] strong{text-decoration:underline;text-underline-offset:3px}
-
+.gig{position:fixed;inset:0;margin:auto;width:min(94vw,42rem);max-width:none;max-height:94dvh;background:#171320;color:#fff6df;border:1px solid #ffffff40;border-radius:1.2rem;box-shadow:var(--surface-shadow);padding:0;overflow:hidden;--gutter:clamp(12px,3vw,24px);font:500 clamp(.85rem,2.6vw,1rem)/1.4 Inter,sans-serif}
+.gig[open]{display:flex;flex-direction:column;animation:arrive .23s ease-out}
+@keyframes arrive{from{transform:translateY(10px);opacity:0}}
+.gig::backdrop{background:#0e0915c9;backdrop-filter:blur(6px)}
+:global(html:has(.gig[open])){overflow:hidden}
+.set{padding:0 var(--gutter) .8rem;overflow:auto;overscroll-behavior:contain}
+header,footer,label{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+header{padding:.7rem var(--gutter);flex:none}
+.gig h2{font:400 clamp(2rem,6vw,3.5rem)/1.1 Anton,sans-serif;transform:skew(-5deg);text-transform:uppercase;margin:0;color:inherit}
+span,a{color:#ff985f}
+button,summary{cursor:pointer;min-height:44px;color:inherit;touch-action:manipulation;font-family:inherit}
+button{border:1px solid #fff4;border-radius:2rem;font-weight:650}
+button:enabled:hover{border-color:#fff}
+.leave{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#171320;background:#fff4dc;padding:0;border:0;transition:rotate .2s,background .2s}
+.leave:hover{background:#ff884c;rotate:8deg}
+.gig :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.stage{display:block;width:100%;max-height:23svh;background:radial-gradient(ellipse at 50% 100%,#ca6745,#362747 72%);border-radius:.5rem}
+.spot{opacity:.14;transform-origin:0 5px}
+.axe{transform-box:fill-box;transform-origin:center}
+[data-playing] .spot{animation:sweep 2.6s ease-in-out infinite alternate}
+[data-playing] .stage g:nth-child(even) .spot{animation-direction:alternate-reverse}
+[data-loud] .stage>path:nth-last-child(-n+18){animation:jump .34s steps(3) infinite alternate}
+[data-loud] .stage>path:nth-child(even){animation-delay:-.23s}
+@keyframes jump{to{translate:0 -3px}}
+@keyframes sweep{from{rotate:-14deg;opacity:.23}to{rotate:14deg;opacity:.68}}
+p{margin:.85rem 0;text-wrap:pretty}
+.deck,.bar,.transport,.styles{display:grid;gap:clamp(4px,1vw,9px)}
+.deck{grid-template-columns:repeat(6,1fr)}
+.string{display:grid;place-items:center;background:var(--light);border-radius:.55rem;border:0;color:#191421;padding:.5rem 0}
+.string strong{font:400 clamp(1.55rem,4vw,2.35rem) Anton,sans-serif}
+kbd,small{font:600 .72rem var(--font-mono)}
+.bar{grid-template-columns:repeat(16,1fr);gap:3px;margin:1rem 0;height:9px}
+.bar i{background:var(--note,#494351);border-radius:2px}
+.bar i:nth-child(4n+1){margin-left:3px;background:var(--note,#938797)}
+.bar [data-now]{background:white;transform:scaleY(1.55)}
+.styles{grid-template-columns:repeat(3,1fr)}
+.styles button{border-radius:.55rem;padding:.4rem 0}
+.styles small{display:block;opacity:.85}
+.styles [aria-pressed=true]{background:#fff4dc;color:#171320}
+.transport{grid-template-columns:1fr 1.25fr .65fr;margin-top:.65rem}
+[data-band]{background:#ff732e;color:#151217;border-color:transparent}
+[data-record][aria-pressed=true]{background:#ff94a7;color:#171320}
+button:disabled{opacity:.5;cursor:default}
+[role=status]{color:#e1d4e7;font-size:.9em}
+footer{font-size:.9em;flex-wrap:wrap}
+footer a,label,summary{min-height:44px;display:flex;align-items:center}
+input{accent-color:#ff7836;width:clamp(70px,20vw,140px)}
+summary{justify-content:space-between;list-style:none;font-weight:650}
+summary::after{content:'+';color:#ff985f;font-size:1.5rem}
+details[open] summary::after{content:'-'}
+@media(max-width:390px){.transport{font-size:.78rem}}
 </style>
 <script>
-  const gig=document.querySelector<HTMLDialogElement>('.gig')!
-  const keys=Array.from(gig.querySelectorAll<HTMLButtonElement>('.string'))
-  const lamps=gig.querySelectorAll('.spot')
-  const score=gig.querySelector('output')!
-  let audio:AudioContext|undefined
-  const voices=new Map<number,GainNode>()
-  function silence(){
-    voices.clear()
-    void audio?.close()
-    audio=undefined
-  }
-  async function pluck(index:number){
-    const button=keys[index]
-    window.dispatchEvent(new CustomEvent('instrument-note',{detail:[40,45,50,55,59,64][index]}))
-    lamps[index].classList.add('lit')
-    button.dataset.played=''
-    const count=gig.querySelectorAll('.lit').length
-    score.value=button.querySelector('strong')!.textContent+' - '+(count===6?'Full house!':count+' / 6 lights')
-    button.querySelector('i')!.animate([0,5,-4,3,-2,0].map(y=>({transform:'translateY('+y+'px)'})),{duration:260})
-    gig.querySelector('.solo')!.animate([{transform:'translateY(-4px)'},{transform:'translateY(0)'}],{duration:230,easing:'steps(3)'})
-    try{
-      const ctx=audio??=new AudioContext()
-      if(ctx.state!=='running')await ctx.resume()
-      if(ctx!==audio||!gig.open||document.hidden)return
-      const t=ctx.currentTime
-      const old=voices.get(index)
-      old?.gain.cancelScheduledValues(t)
-      old?.gain.setTargetAtTime(0,t,.004)
-      const envelope=ctx.createGain()
-      voices.set(index,envelope)
-      envelope.connect(ctx.destination)
-      envelope.gain.setValueAtTime(0,t)
-      envelope.gain.linearRampToValueAtTime(.075,t+.004)
-      envelope.gain.exponentialRampToValueAtTime(.0001,t+1.55)
-      const osc=ctx.createOscillator()
-      const frequency=[82.41,110,146.83,196,246.94,329.63][index]
-      osc.frequency.setValueAtTime(frequency*1.009,t)
-      osc.frequency.exponentialRampToValueAtTime(frequency,t+.04)
-      osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(8),new Float32Array([0,1,.45,.32,.15,.09,.08,.05])))
-      osc.connect(envelope)
-      osc.onended=()=>{
-        envelope.disconnect()
-        if(voices.get(index)===envelope)voices.delete(index)
-      }
-      osc.start(t)
-      osc.stop(t+1.56)
-    }catch{if(gig.open)score.value='Audio unavailable. Tap again to retry.'}
-  }
-  keys.forEach((button,i)=>button.onclick=()=>void pluck(i))
-  gig.onkeydown=event=>{
-    if((event.target as HTMLElement).closest('.loops'))return
-    if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey)return
-    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)){
-      const i=keys.indexOf(document.activeElement as HTMLButtonElement)
-      const back=['ArrowLeft','ArrowUp'].includes(event.key)
-      const next=event.key==='Home'?0:event.key==='End'?5:i<0?(back?5:0):(i+(back?5:1))%6
-      event.preventDefault()
-      keys[next].focus()
-      return
-    }
-    if(!event.altKey&&!event.metaKey&&!event.ctrlKey&&!event.repeat&&/^[1-6]$/.test(event.key)){
-      event.preventDefault()
-      void pluck(Number(event.key)-1)
-    }
-  }
-  const night=()=>document.documentElement.dataset.theme==='dark'
-  window.addEventListener('play-stage',()=>{
-    if(!night()||gig.open)return
-    lamps.forEach(lamp=>lamp.classList.remove('lit'))
-    keys.forEach(key=>delete key.dataset.played)
-    score.value='0 / 6 lights'
-    gig.showModal()
-  })
-  gig.addEventListener('live-hit',()=>{
-    if(!gig.open)return
-    gig.querySelector('.axe')?.animate([{transform:'translateY(-2px)'},{transform:'translateY(0)'}],{duration:130,easing:'steps(2)'})
-  })
-  gig.onclose=silence
-  new MutationObserver(()=>{if(!night())gig.close()}).observe(document.documentElement,{attributeFilter:['data-theme']})
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
-  window.addEventListener('pagehide',()=>gig.close())
+  import {setupJam} from '@utils/jam-player'
+  setupJam(document.querySelector<HTMLDialogElement>('.gig')!)
 </script>

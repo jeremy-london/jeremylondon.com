@@ -53,9 +53,9 @@ const { heading: Heading = 'h3' } = Astro.props
  .mute b{color:#ffad78}
  .mute[aria-pressed=true]{text-decoration:line-through;color:#d3b8bd}
  .pads{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(3px,.9cqi,10px)}
- .pad{font:600 clamp(.68rem,2.7cqi,1rem) var(--font-mono);padding:0;border:1px solid #655964;background:linear-gradient(#473d46,#372e36);box-shadow:0 4px #0b090e,inset 0 2px #fff1}
+ .pad{font:600 clamp(.68rem,2.7cqi,1rem) var(--font-mono);padding:0;border:1px solid #655964;background:linear-gradient(#473d46,#372e36);box-shadow:var(--surface-shadow)}
  .pad:nth-child(n+5){background:linear-gradient(#384049,#262e38)}
- .pad[aria-pressed=true]{background:#ff934f;color:#1a1317;box-shadow:0 2px #884023,inset 0 2px #ffbc84;transform:translateY(2px)}
+ .pad[aria-pressed=true]{background:#ff934f;color:#1a1317;box-shadow:var(--surface-shadow);transform:translateY(2px)}
  .pad.current{outline:2px solid #8efada;outline-offset:-3px}
  .pad:active{transform:translateY(4px)}
  .pad:disabled{opacity:.55}
@@ -194,6 +194,7 @@ const { heading: Heading = 'h3' } = Astro.props
   find('discard').onclick=()=>{dirty=false;render();find('feedback').textContent='Restored the current pattern.'}
   find('clear').onclick=()=>{stop();dirty=false;muted.fill(false);grid=emptyPattern();savedCode=formatPattern(grid);render();status.textContent='Pattern cleared.';find('feedback').textContent='Pattern cleared.'}
   desk.closest('dialog')?.addEventListener('close',stop)
+  desk.closest('dialog')?.addEventListener('stop-loop',stop)
   window.addEventListener('pagehide',stop)
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&audio)stop()})
   render()

@@ -39,7 +39,7 @@ body.site-body .site-main select:not([multiple]):not([size]) {
 body.site-body .site-main select:not([multiple]):not([size]):hover:enabled,
 body.site-body [data-combobox-input]:is(:hover,[aria-expanded="true"]) {
   border-color: var(--notebook-blue);
-  box-shadow: 0 2px 0 var(--notebook-blue);
+  box-shadow:var(--surface-shadow);
 }
 
 body.site-body .site-main select:focus-visible,
@@ -56,7 +56,7 @@ body.site-body .site-main select:not([multiple]):not([size]):disabled { opacity:
   border-radius: .75rem;
   background: var(--notebook-paper);
   color: var(--notebook-ink);
-  box-shadow: 0 4px 0 var(--orange), 0 12px 28px #14111833;
+  box-shadow:var(--surface-shadow);
 }
 
 .site-body :is([data-combobox-header], [data-combobox-search], [data-combobox-clear], [data-combobox-all]) {
@@ -136,7 +136,7 @@ body.site-body .site-main select:not([multiple]):not([size]):disabled { opacity:
     border-radius: .75rem;
     background: var(--notebook-paper);
     color: var(--notebook-ink);
-    box-shadow: 0 4px 0 var(--orange), 0 12px 28px #14111833;
+    box-shadow:var(--surface-shadow);
     overscroll-behavior: contain;
   }
 

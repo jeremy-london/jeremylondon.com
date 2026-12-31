@@ -32,7 +32,7 @@ const {lost=false}=Astro.props
   </svg>
 </div>
 <style>
-.signal-art{--cap:#fffae6;--signal:#261f32;rotate:3deg;background:#fff5de;padding:3%;box-shadow:0 6px 0 #201827,0 16px 35px #14091436}
+.signal-art{--cap:#fffae6;--signal:#261f32;rotate:3deg;background:#fff5de;padding:3%;box-shadow:var(--surface-shadow)}
 :global([data-theme=dark]) .signal-art{--sky:#393357;--signal:#ffefa0}
 :global([data-season=summer]) .signal-art{--cap:#89a767}
 :global([data-season=fall]) .signal-art{--cap:#ec9e42}

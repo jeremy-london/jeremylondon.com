@@ -11,6 +11,7 @@
   --notebook-plot: #10295b;
   --notebook-highlight: #ffa259;
   --notebook-max: 94rem;
+  --surface-shadow: 0 3px 9px #150d1012, 0 16px 36px #150d1021;
   --notebook-gutter: clamp(1.25rem, 4.5vw, 5rem);
   --panel: #ffffff;
   --sky: #ffe4cb;
@@ -18,6 +19,7 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
+  --surface-shadow: 0 4px 12px #0003, 0 18px 36px #0005;
   --notebook-paper: #100e10;
   --notebook-ink: #fff8ef;
   --notebook-muted: #cbbfba;

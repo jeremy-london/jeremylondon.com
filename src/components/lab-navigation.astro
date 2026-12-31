@@ -59,7 +59,7 @@ const current=choices[0]
 .trail-nav .next svg{color:var(--print)}
 .trail-nav svg{position:relative}
 .trail-nav a:is(:hover,:focus-visible)::before{transform:scale(1.1);border-color:var(--orange)}
-.trail-nav b{position:absolute;top:100%;right:0;width:min(16rem,88vw);text-align:left;padding:1rem;background:var(--notebook-ink);color:var(--notebook-paper);border-radius:1rem;font:500 .9rem/1.4 Inter,sans-serif;box-shadow:0 4px var(--orange);visibility:hidden;opacity:0;transition:opacity .16s}
+.trail-nav b{position:absolute;top:100%;right:0;width:min(16rem,88vw);text-align:left;padding:1rem;background:var(--notebook-ink);color:var(--notebook-paper);border-radius:1rem;font:500 .9rem/1.4 Inter,sans-serif;box-shadow:var(--surface-shadow);visibility:hidden;opacity:0;transition:opacity .16s}
 .trail-nav strong{display:block;font-size:1.12rem;margin-bottom:.25rem}
 .trail-nav a:is(:hover,:focus-visible):not([data-dismissed]) b{visibility:visible;opacity:1}
 @media(max-width:620px){
