@@ -4,7 +4,7 @@ import Layout from '@layouts/Layout.astro'
 <Layout title="Morning rush · Classification | Jeremy London" desc="Train a snowboard rental classifier, change its decision threshold and see how many busy days it catches.">
   <article class="rush">
     <header>
-      <a href="/lab">← Model lab</a>
+      <a href="/lab">Model lab</a>
       <span>Classification / 01</span>
     </header>
     <h1>Morning rush<span>.</span></h1>
@@ -26,7 +26,7 @@ import Layout from '@layouts/Layout.astro'
         <div class="plot" aria-hidden="true">
           <div class="bars">{Array.from({length:40},(_,i)=><i style={'--height:'+((i+1)*2.4)+'%'}></i>)}</div>
           <div class="line"><span>50%</span></div>
-          <div class="veil">Train to reveal scores ↗</div>
+          <div class="veil">Train to reveal scores</div>
         </div>
         <div class="legend"><span>Low chance</span><span>High chance →</span></div>
         <p>Each bar is a predicted chance. Solid bars were busy. Outlined bars were quiet. Every bar reaching the line gets extra help.</p>
@@ -57,7 +57,7 @@ import Layout from '@layouts/Layout.astro'
     <section class="finish">
       <h2>04 / Open the last envelope</h2>
       <p>You’ve used the validation days to choose a model and threshold. Commit to a decision and score it once on 40 untouched test days. Repeatedly tuning on those days would turn them into another validation set.</p>
-      <button data-final disabled>Reveal test results ↗</button>
+      <button data-final disabled>Reveal test results</button>
       <p data-result role="status"></p>
       <details>
         <summary>How does the model learn?</summary>
@@ -65,7 +65,7 @@ import Layout from '@layouts/Layout.astro'
         <p>The weights start at zero. Each of 120 training passes nudges them to reduce log loss, which penalizes confident mistakes heavily. Moving the threshold changes only your staffing decision.</p>
         <p>With perfectly calibrated chances, calling costs $60 × (1 − p) in expected mistakes. Waiting costs $240 × p. They break even at 20%. In a small sample the cheapest observed cutoff can differ. The simulated days and costs are illustrative.</p>
       </details>
-      <a href="/lab/regression">Next / Predict a number ↗</a>
+      <a href="/lab/regression">Next / Predict a number</a>
     </section>
   </article>
 </Layout>

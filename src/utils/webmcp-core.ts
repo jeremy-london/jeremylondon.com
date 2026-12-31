@@ -48,6 +48,7 @@ export const webmcpPageTargets = {
   lessons: '/lab#lessons',
   guide: '/lab#guide',
   about: '/about',
+  stack: '/stack',
   contact: '/contact',
   rss: '/rss/',
   privacy: '/privacy-policy',
@@ -55,6 +56,12 @@ export const webmcpPageTargets = {
 }
 
 export const webmcpExperiments = [
+  [
+    'decision',
+    'Zero-shot choice, scoring and abstention with TAMEV Nano',
+    '/lab/decision',
+    'text',
+  ],
   [
     'zero-shot',
     'Zero-shot classification with label descriptions',

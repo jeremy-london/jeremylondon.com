@@ -12,7 +12,7 @@
         <button data-step="random">Surprise me <span aria-hidden="true">⤨</span></button>
       </div>
     </div>
-    <a class="atlas-browse" href="#blog-search">Search the archive ↓</a>
+    <a class="atlas-browse" href="#blog-search">Search the archive</a>
   </div>
   <figure hidden>
     <canvas aria-hidden="true"></canvas>
@@ -27,7 +27,6 @@
   .atlas-picker p,figcaption,.atlas-browse {font:500 .78rem/1.5 var(--font-mono);color:var(--notebook-muted)}
   .atlas-browse {display:inline-block;padding:.8rem 0;color:var(--notebook-blue-ink)}
   .atlas-picker a {display:block;min-height:2.3em;max-width:26ch;font-size:clamp(1.3rem,2.1vw,2.3rem);font-weight:550;line-height:1.15;letter-spacing:-.04em;margin:.55rem 0 1.25rem;text-wrap:balance}
-  .atlas-picker a[href]::after {content:' ↗';color:var(--notebook-blue-ink)}
   .atlas-controls {display:flex;gap:.45rem;margin-bottom:.5rem}
   button {border:1px solid var(--notebook-rule);border-radius:999px;cursor:pointer;min-width:46px;height:46px;font-size:1.2rem}
   button:last-child {font-size:.94rem;padding:0 1.2rem}
@@ -135,7 +134,7 @@
       const link=articles[selected]
       if (!link) return
       feature.href = link.href
-      feature.textContent = link.textContent?.replace('↗','').trim() ?? ''
+      feature.textContent = link.textContent?.trim() ?? ''
       label.textContent = (selected+1)+' / '+articles.length+'   •   '+link.closest('article')?.querySelector('time')?.textContent
       if(turn) target -= (target+selected*2.399963)%(2*Math.PI)
       schedule()

@@ -5,6 +5,7 @@ interface Props { home?: boolean; id?: string }
 const { home=false, id:sectionId }=Astro.props
 const lessons = [
   ['Neural playground', 'ONNX', 'Train a network, trace a prediction or explore motion blur with the Ricoh example.', 'train', '#ff763b', 'M2 7h4V4h11v3h5v13H2zm7 2v2H7v5h2v2h6v-2h2v-5h-2V9zm1 3h4v3h-4zm8-4h2v2h-2z'],
+  ['Decision desk','TAMEV','Decide between choices, score the options or pass when none fit.', 'decision','#afa4ff','M2 3h8v7H2zm12 0h8v7h-8zM5 12h2v2h10v-2h2v4h-6v2h3v4H8v-4h3v-2H5z'],
   ['Contact sheet','Photography','Sort a roll of pictures, train a classifier and map the results.', 'photos','#f8d572','M2 3h20v18H2z M4 5v14h16V5zm1 12 4-7 3 4 2-3 5 6zm10-10h3v3h-3z'],
   ['Tone print','Audio','Compare clean guitar with overdrive or switch to sounds around the house.', 'tone','#9de6cf','M4 2h16v20H4z M6 4v6h12V4z M8 5h2v4H8zm6 0h2v4h-2z M9 14v5h6v-5z'],
   ['Near misses','Search','Find the right line of code and train a miniature embedding table.', 'search','#ffae9b','M2 2h14v12h3v3h3v5h-4v-3h-3v-3H2z M5 5v8h8V5z'],
@@ -28,15 +29,15 @@ const lessons = [
   {home ? (
     <header>
       <h2 id="lab-title">Model lab</h2>
-      <a href="/lab" data-umami-event="lab-directory">Open the lab ↗</a>
+      <a href="/lab" data-umami-event="lab-directory">Open the lab</a>
     </header>
   ) : <h2 id="lab-title">Pick a project</h2>}
   <p>Swipe or use the arrow keys. Open a cartridge to experiment.</p>
   <div class="rack" role="group" aria-label="Training projects">
-    {lessons.map(([title,kind,description,id,color,path],i)=>
+    {lessons.map(([title,kind,description,id,color,path])=>
       <a href={routes.get(id)} style={'--label:'+color} class="tape" data-umami-event="lab-open" data-umami-event-project={id} data-umami-event-source="carousel" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End" draggable="false" data-description={description}>
         <div class="label">
-          <small>JL / {String(i+1).padStart(2,'0')} <span>{kind}</span></small>
+          <small>{kind}</small>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d={path}/></svg>
           <strong>{title}</strong>
         </div>
@@ -45,11 +46,11 @@ const lessons = [
   </div>
   <div class="switches" hidden>
     <button aria-label="Previous project">←</button>
-    <a class="launch" href="/lab/train" data-umami-event="lab-open" data-umami-event-project="train" data-umami-event-source="carousel">Start Neural playground ↗</a>
+    <a class="launch" href="/lab/train" data-umami-event="lab-open" data-umami-event-project="train" data-umami-event-source="carousel">Start Neural playground</a>
     <button aria-label="Next project">→</button>
   </div>
   <p class="caption" aria-atomic="true" aria-live="polite"></p>
-  {!home && <nav aria-label="Lab shortcuts"><a href="#projects">All projects ↓</a><a href="#lessons">Three lessons ↓</a><a href="#guide">How it works ↓</a></nav>}
+  {!home && <nav aria-label="Lab shortcuts"><a href="#projects">All projects</a><a href="#lessons">Three lessons</a><a href="#guide">How it works</a></nav>}
 </section>
 <style>
 .arcade {overflow:hidden;text-align:center;padding:clamp(24px,5vh,72px) 0 1rem;background:radial-gradient(ellipse 52% 43% at 50% 52%,var(--sky),transparent)}
@@ -58,8 +59,8 @@ const lessons = [
 .home::before {content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 44%,var(--sky),transparent),radial-gradient(circle at center,var(--notebook-rule) 1px,transparent 1.2px) 50% 50% / 16px 16px;mask-image:linear-gradient(transparent 10%,#000 32%,#000 66%,transparent 91%)}
 .home header {display:flex;align-items:center;justify-content:center;gap:clamp(1rem,3vw,4rem);flex-wrap:wrap}
 .home header h2 {font:400 clamp(3.5rem,min(11vw,15svh),10rem)/1 Anton,Impact,sans-serif;letter-spacing:-.035em;text-transform:uppercase;transform:skew(-6deg)}
-.home header a {display:grid;place-items:center;min-height:44px;font:600 clamp(.75rem,1.05vw,1.1rem)/1.1 var(--font-mono);text-transform:uppercase;text-decoration:none;color:var(--print);background:var(--orange);padding:.8em 1.1em;transform:rotate(-5deg);box-shadow:3px 3px 0 var(--notebook-ink)}
-.home header a:hover {transform:rotate(0)}
+.home header a {display:grid;place-items:center;min-height:44px;font:600 clamp(.75rem,1.05vw,1.1rem)/1.1 var(--font-mono);text-transform:uppercase;text-decoration:none;color:var(--print);background:var(--orange);padding:.8em 1.1em;border-radius:2rem}
+.home header a:hover {background:#ff844d}
 .arcade .caption {min-height:4.5em;text-wrap:balance;color:inherit}
 .arcade .launch {background:var(--orange);color:var(--print)}
 .home .switches button {border-color:currentColor}
@@ -113,7 +114,7 @@ const lessons = [
     })
     launch.href=tapes[index].href
     launch.dataset.umamiEventProject=tapes[index].dataset.umamiEventProject
-    launch.textContent='Start '+tapes[index].querySelector('strong')?.textContent+' ↗'
+    launch.textContent='Start '+tapes[index].querySelector('strong')?.textContent
     caption.textContent=(index+1)+' / '+tapes.length+' · '+tapes[index].querySelector('strong')?.textContent+' — '+tapes[index].dataset.description
   }
   rack.classList.add('ready')

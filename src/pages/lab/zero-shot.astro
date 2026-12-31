@@ -4,7 +4,7 @@ import {packs} from '@utils/decision-labs'
 ---
 <Layout title="First impressions · Zero-shot classification | Jeremy London" desc="Classify English requests with local Blink embeddings. Rewrite label descriptions and watch the decision change.">
 <article id="zero">
-  <a href="/lab">← Model lab</a>
+  <a href="/lab">Model lab</a>
   <h1>First impressions<span>.</span></h1>
   <p>Can a model sort requests without a single labeled example? Give each topic a description. Blink compares their meanings with your request.</p>
   <form>
@@ -14,7 +14,7 @@ import {packs} from '@utils/decision-labs'
       <label for="message">02 / Write a fictional request</label>
       <textarea id="message" maxlength="240" rows="3" required>{packs[0].query}</textarea>
       <button type="button" id="wild">Try an unrelated request</button>
-      <button type="submit">Compare ↗</button>
+      <button type="submit">Compare</button>
       <p role="status">First run loads Blink (7.7 MB). Use English and leave out personal details. Text stays in your tab.</p>
     </fieldset>
     <section>
@@ -65,7 +65,7 @@ output{float:right}
 .meter{position:relative;margin-inline:5px;height:16px;background:repeating-linear-gradient(90deg,#918989 0 1px,transparent 1px 5%)}
 .meter:after{content:'';position:absolute;inset:0 auto 0 50%;width:2px;background:white}
 i{position:absolute;display:none;z-index:1;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:#ff7c32;box-shadow:0 0 0 2px #181619}
-@media(prefers-reduced-motion:no-preference){i{transition:left .25s}}
+i{transition:left .25s}
 @media(max-width:760px){form{grid-template-columns:1fr}}
 </style>
 <script>

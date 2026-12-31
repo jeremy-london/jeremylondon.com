@@ -16,7 +16,7 @@ import {projects, sections} from '@utils/projects'
     {projects.map(({id,name,group,title,url},i)=>
       <a href={url} data-category={group} data-umami-event="lab-open" data-umami-event-project={id} data-umami-event-source="directory">
         <small>{String(i+1).padStart(2,'0')}</small>
-        <strong>{name}</strong><span>{title}</span><b aria-hidden="true">↗</b>
+        <strong>{name}</strong><span>{title}</span>
       </a>)}
   </div>
 </section>
@@ -30,11 +30,10 @@ input{display:block;border-bottom:2px solid;padding:.5rem 0;min-height:44px;font
 button{border:1px solid var(--notebook-rule);padding:.5rem .95rem;min-height:44px;border-radius:2rem;font-size:.93rem;cursor:pointer}
 button[aria-pressed=true]{background:var(--orange);color:#161315;border-color:transparent;font-weight:650}
 .entries{margin-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:0 3rem}
-.entries a:not([hidden]){display:grid;grid-template-columns:auto 1fr auto;gap:.2rem 1rem;align-items:baseline;border-top:1px solid var(--notebook-rule);padding:1rem 0;color:inherit;text-decoration:none}
+.entries a:not([hidden]){display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:baseline;border-top:1px solid var(--notebook-rule);padding:1rem 0;color:inherit;text-decoration:none}
 strong{font-size:clamp(1.1rem,2vw,1.7rem);line-height:1.15;letter-spacing:-.04em}
 span{grid-column:2;color:var(--notebook-muted);font-size:.95rem}
-b{grid-area:1/3/3/4;font-size:1.4rem}
-small,b{color:var(--notebook-blue-ink)}
+small{color:var(--notebook-blue-ink)}
 a:is(:hover,:focus-visible) strong{text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:.2em}
 @media(max-width:780px){.entries{grid-template-columns:1fr}label{width:100%}}
 </style>

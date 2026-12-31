@@ -194,3 +194,42 @@ body.site-body .site-main select:not([multiple]):not([size]):disabled { opacity:
   .site-body [data-combobox-toggle] [data-combobox-arrow] { color: ButtonText; }
   .site-body [data-combobox-option][aria-selected="true"]::before { content: "✓"; }
 }
+
+/* Keep the selected text and pixel chevron on the same optical center line. */
+body.site-body .site-main select:not([multiple]):not([size]),
+body.site-body [data-combobox-input],
+body.site-body [data-blog-search] {
+  box-sizing: border-box;
+  block-size: max(48px, 3rem);
+  min-inline-size: 0;
+  padding-block: 0;
+  line-height: 1.25;
+  vertical-align: middle;
+  border-radius: .85rem;
+}
+body.site-body [data-combobox-input] {
+  display: flex;
+  align-items: center;
+}
+body.site-body [data-combobox-value] {
+  margin: 0;
+  padding: 0;
+  line-height: 1.25;
+}
+body.site-body [data-combobox-toggle] {
+  inset-block: 0;
+  right: .2rem;
+  height: 100%;
+  translate: none;
+  transform: none;
+}
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  body.site-body .site-main select:not([multiple]):not([size]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  select::picker-icon { margin: 0 0 0 auto; align-self: center; }
+}

@@ -1,0 +1,74 @@
+---
+import Layout from '@layouts/Layout.astro'
+import AlpineTitle from '@components/alpine-title.astro'
+const layers=[
+ ['Pages','Astro + MDX','I write in Markdown and MDX. Astro turns those files into HTML at build time. You can read a post or subscribe to the feed without running a model.','Browse the archive','/blog'],
+ ['Motion','TypeScript + Canvas','The mountain is an image. CSS moves the cabins, a canvas draws the weather and a little TypeScript ties the snowboarder to your scroll position.','Visit London Village','/#village'],
+ ['Training','ONNX Runtime Web','The neural playground turns a batch of points into tensors. An ONNX graph computes the next 97 weights and biases. JavaScript feeds them back for the next pass.','Watch the updates','/lab/train'],
+ ['Decisions','TAMEV Nano TinyBERT','For questions with a handful of answers, I use a quantized ONNX model. It scores the options together. The app can choose one, ask for more detail or combine the probabilities into a rating.','Try nine scenarios','/lab/decision'],
+ ['Language','Blink + Potion','I like starting small. A tokenizer breaks each sentence into pieces. A lookup table gives each piece a vector. Average those vectors and you can search a collection without a language model server.','Compare embeddings','/lab/search'],
+ ['Pictures','MediaPipe + EfficientNet','A frozen image classifier supplies category scores. I combine those with a color histogram and train a new classifier from your picks. Your photos stay in the tab.','Sort a roll','/lab/photos'],
+ ['Sound','Web Audio + MIDI','The pitch tracker compares short sections of a signal to estimate the length of one vibration. Play one note at a time and you can turn the result into MIDI.','Try the pitch tracker','/lab/pitch'],
+]
+---
+<Layout title="How I built this site | Jeremy London" desc="Inside the site, from static Astro pages to neural networks running in your browser.">
+  <AlpineTitle title="Site stack" />
+  <article class="stack">
+    <section>
+      <div>
+        <h2>Where does the<br/>model run<span>?</span></h2>
+        <p>On the same device you’re reading this on. I wanted to make my site a place where you could take a model apart, train it and see where it breaks.</p>
+        <p>The neural playground tries WebGPU first, then WebAssembly on the CPU. You can also choose plain JavaScript.</p>
+      </div>
+      <aside>
+        <svg viewBox="0 0 300 121" fill="none" aria-hidden="true">
+          <g stroke="#78604f" stroke-width="2">
+            {[0,1,2,3,4].map((i)=><g><path d={`M0 ${12+i*22} H${53-i*6} L${80-i*6} ${31+i*15} H119`}/><path d={`M300 ${12+i*22} H${247+i*6} L${220+i*6} ${31+i*15} H181`}/></g>)}
+          </g>
+          <path class="flow" d="M0 56H41L68 61H119M181 61H232L259 56H300" stroke="#ff8547" stroke-width="3"/>
+          <path fill="#ff682b" d="M109 20H191V102H109z"/>
+          <path fill="#211a20" d="M115 26H185V96H115z"/>
+          <path transform="translate(125 45)" fill="#fff8e5" d="M0 29 17 3h8L8 29zm13 0L30 3h8L21 29zm13 0 12-18 12 18H40l-3-5-3 5z"/>
+          <circle cx="176" cy="35" r="3" fill="#9ff8cf"/>
+        </svg>
+        <button type="button" class="ink-button" hidden>Check this browser</button>
+        <p role="status">Check for a WebGPU adapter and WebAssembly support without downloading a model.</p>
+      </aside>
+    </section>
+    {layers.map(([name,tech,text,label,url])=><section>
+      <h2>{name}<span>.</span></h2>
+      <div><h3>{tech}</h3><p>{text}</p><a href={url}>{label}</a></div>
+    </section>)}
+  </article>
+</Layout>
+<style>
+.stack{max-width:80rem;margin:auto;padding:1rem 6vw 4rem}
+.stack section{display:grid;grid-template-columns:1fr 1fr;gap:5vw;padding-block:clamp(2rem,5vw,5rem);border-bottom:1px solid var(--notebook-rule)}
+h2{font:400 clamp(2.5rem,5.25vw,5.7rem)/1.04 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.028em;transform:skew(-5deg);transform-origin:top left;align-self:start}
+h2 span{color:var(--orange)}
+h3{font-weight:700;font-size:clamp(1.25rem,2vw,1.8rem);letter-spacing:-.04em}
+p{font-size:clamp(1rem,1.35vw,1.2rem);line-height:1.6;margin-top:1rem}
+aside{background:#1b1519;color:var(--cream);border-radius:1.6rem;align-self:center;overflow:hidden;text-align:center;padding:1.35rem 0}
+aside p{font:500 .88rem/1.5 var(--font-mono);padding:0 1.5rem}
+svg{display:block;width:100%;margin-bottom:1rem}
+.flow{stroke-dasharray:12 14;animation:bus 1s linear infinite}
+@keyframes bus{to{stroke-dashoffset:-52}}
+button[hidden]{display:none}
+a{display:inline-flex;align-items:center;min-height:44px;margin-top:.6rem;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--orange)}
+@media(max-width:760px){.stack section{grid-template-columns:1fr}.stack section:first-child{gap:2rem}}
+</style>
+<script>
+  const check=document.querySelector<HTMLButtonElement>('.stack button')!
+  const result=document.querySelector('.stack [role=status]')!
+  check.hidden=false
+  check.onclick=async()=>{
+    check.disabled=true
+    result.textContent='Asking the browser for a graphics adapter…'
+    const {gpu}=navigator as Navigator & {gpu?:{requestAdapter():Promise<unknown>}}
+    try{
+      const available=await gpu?.requestAdapter()
+      result.textContent=(available?'WebGPU adapter found. ':'No WebGPU adapter available. ')+(typeof WebAssembly==='object'?'WebAssembly available. ':'WebAssembly unavailable. ')+'Actual model support depends on the runtime.'
+    }catch{result.textContent='This browser blocked the adapter check. You can still use the JavaScript trainer.'}
+    finally{check.disabled=false}
+  }
+</script>

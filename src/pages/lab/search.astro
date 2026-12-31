@@ -16,7 +16,7 @@ const samples = [
       {samples.map(([q,s],i)=><button type="button" data-query={q} data-notes={s}>{i?'Guitar takes':'Code notes'}</button>)}
       <label>Query<input required maxlength="140" value={samples[0][0]} /></label>
       <label>One example per line<textarea rows="8" required maxlength="4000">{samples[0][1]}</textarea></label>
-      <button type="submit">Compare both models ↗</button>
+      <button type="submit">Compare both models</button>
       <p role="status">Loads about 10 MB once. Your text stays in this tab.</p>
     </section>
     <section>
@@ -35,7 +35,7 @@ const samples = [
   <h2>03 / Train a student</h2>
   <p>Try reversing the words in a query. These static models average token vectors, so they lose word order. Both run here with an exact scan in JavaScript.</p>
   <p>After comparison, teach a new vector for each word to mimic Blink’s sentence vectors. We set aside the last line. The orange bars show average squared error over 25 passes. A lower training error can still mean a bad match on that final line.</p>
-  <button type="button" id="distill" disabled>Train word vectors ↗</button>
+  <button type="button" id="distill" disabled>Train word vectors</button>
   <div id="loss" aria-hidden="true"></div>
   <p id="held" role="status"></p>
   <h2>04 / Take it further</h2>

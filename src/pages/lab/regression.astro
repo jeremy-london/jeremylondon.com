@@ -5,7 +5,7 @@ import {runs,validation} from '@utils/regression'
 <Layout title="Glide Lab · Regression | Jeremy London" desc="Fit a line or a curve to snowboard runs, test on unseen examples and explore extrapolation.">
   <article class="glide">
     <header>
-      <a href="/lab">← Model lab</a>
+      <a href="/lab">Model lab</a>
       <div class="slope">
         <svg viewBox="0 0 900 300" preserveAspectRatio="none" aria-hidden="true">
           <circle cx="630" cy="143" r="111" fill="#ff742b"/>
@@ -78,7 +78,7 @@ import {runs,validation} from '@utils/regression'
       <p>Held-out runs {validation.map(([x,y])=>x+' km/h → '+y+' m').join(' · ')}.</p>
       <p>Real snow, slope and technique vary. These invented runs illustrate model behavior and cannot predict safe stopping distances.</p>
     </details>
-    <a href="/lab/forecast">Next / Forecast a week ↗</a>
+    <a href="/lab/forecast">Next / Forecast a week</a>
   </article>
 </Layout>
 <style>

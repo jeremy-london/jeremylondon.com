@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+  <style>
+    rect{fill:#ff681f}path{fill:#161316}
+    @media(prefers-color-scheme:dark){rect{fill:#211b20}path{fill:#ff914c}}
+  </style>
+  <rect width="60" height="60" rx="14"/>
+  <path transform="translate(5 14)" d="M0 29 17 3h8L8 29zm13 0L30 3h8L21 29zm13 0 12-18 12 18H40l-3-5-3 5z"/>
+</svg>

@@ -36,3 +36,56 @@
   .site-main.project h1:not(.print h1){font-size:min(13vw,4.6rem)}
   .site-main.project input:not([type=range],[type=checkbox],[type=radio]),.site-main.project textarea{font-size:1rem}
 }
+
+/* Actions use pills. Instrument keys, data cells and thumbnail grids keep their geometry. */
+body.site-body .site-main :is(.ink-button,.machine-button,.contact-grid button[type=submit],.arcade .launch,.home header a,.ski-bottom div a,.intro nav a:first-child,.lab-jumps a) {
+  min-height: 46px;
+  border-radius: 100vmax;
+  font: 650 .96rem/1.25 Inter,sans-serif;
+  letter-spacing: -.025em;
+  text-transform: none;
+  text-align: center;
+  box-shadow: none;
+  transition: background-color .18s, translate .18s;
+}
+body.site-body .site-main :is(.ink-button,.contact-grid button[type=submit]) {
+  background: var(--orange);
+  color: var(--print);
+  border: 1px solid transparent;
+}
+body.site-body .site-main :is(.ink-button,.arcade .launch,.contact-grid button[type=submit]):enabled:hover,
+body.site-body .site-main .arcade .launch:hover { background:#ff854c;translate:0 -2px }
+body.site-body .site-main.project :is(.actions,.transport,.training-view__rotate,.camera-actions,.vs,.audio-bench,.switchboard,.finder,.decision,.cellar,.dispatch,.tokens,.heat,.controls,.rush,.glide,.winter,.bench,.steps,.patches,.buttons,.loader,.viewer) button,
+body.site-body .site-main.project :is(#ink,#zero,#roll) button:not(.frames button) {
+  border-radius: 100vmax;
+  font-family: Inter,sans-serif;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  font-weight: 600;
+}
+.site-main.project button:disabled{cursor:not-allowed}
+.site-main.project :is(input,textarea,select,button){max-width:100%}
+.site-main.project :is(p,li){text-wrap:pretty}
+.site-main.project :is(textarea,input[type=text],input[type=number]){line-height:1.45}
+.site-main.project progress{
+  appearance:none;
+  overflow:hidden;
+  display:block;
+  width:100%;
+  height:.8rem;
+  border:0;
+  border-radius:1rem;
+  background:var(--notebook-rule);
+  accent-color:var(--orange);
+  --fill: repeating-linear-gradient(-55deg,#ff9d56 0 6px,#ff6019 6px 12px);
+}
+.site-main.project progress[hidden]{display:none}
+.site-main.project progress::-webkit-progress-bar{background:var(--notebook-rule)}
+.site-main.project progress::-webkit-progress-value{background:var(--fill);border-radius:1rem;transition:width .18s linear}
+.site-main.project progress::-moz-progress-bar{background:var(--fill);border-radius:1rem}
+@media(max-width:540px){
+  body.site-body .site-main :is(.ski-bottom div a,.arcade .launch,.home header a){font-size:.84rem}
+  .site-main.project .trail-nav{gap:.45rem;padding-inline:3.5vw}
+  .site-main.project .trail-nav a{font-size:.82rem}
+  .site-main.project .trail-nav .previous{padding-inline:.65rem}
+}

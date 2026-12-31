@@ -6,7 +6,7 @@ const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter 
 <Layout title="Switchboard · Local agent | Jeremy London" desc="Train a tiny tool router with local Blink embeddings, inspect its decisions and teach it when to pass.">
 <article class="switchboard">
   <header>
-    <a href="/lab">← Model lab</a>
+    <a href="/lab">Model lab</a>
     <h1>Switchboard<span>.</span></h1>
     <p>One question, three tools. Train a tiny agent to choose between my wine notes, guitar tunings and camera calculator.</p>
   </header>
@@ -17,7 +17,7 @@ const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter 
       <div class="patches">
         {['Wine','Guitar','Camera','Curveball'].map((name,i)=><button type="button" data-query={prompts[i]}>{name}</button>)}
       </div>
-      <button class="start" type="submit">Train &amp; run ↗</button>
+      <button class="start" type="submit">Train &amp; run</button>
       <p role="status">First run loads Blink (7.7 MB). Your text stays in this tab.</p>
     </form>
     <section class="console" aria-label="Decision trace">
@@ -35,7 +35,7 @@ const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter 
     <p>Try the curveball. Passing is useful when none of the tools can answer. Next, add three ways you’d ask about a camera. Train again and watch the scores move.</p>
     <p>Use 3–100 unique examples per tool, one per line. Reload to restore the original set.</p>
     <div class="banks">{tools.map((tool,i)=><label>{tool}<textarea data-bank rows="7" maxlength="24099" spellcheck="false">{examples[i].join('\n')}</textarea></label>)}</div>
-    <button class="fit" type="button">Retrain &amp; test ↗</button>
+    <button class="fit" type="button">Retrain &amp; test</button>
     <p class="summary" role="status">Six unseen questions are reserved for validation.</p>
     <ul></ul>
     <details>

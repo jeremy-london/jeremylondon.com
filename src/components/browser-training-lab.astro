@@ -21,13 +21,13 @@
       </select>
     </label>
     <div class="training-lab__actions">
-      <button type="button" class="ink-button" data-train disabled>Train model <span aria-hidden="true">↗</span></button>
+      <button type="button" class="ink-button" data-train disabled>Train model</button>
       <button type="button" class="ink-link" data-reset disabled>Reset</button>
     </div>
   </div>
   <p class="engine-info" role="status" data-engine-status>Auto tries ONNX WebGPU (27 MB), then ONNX CPU (14 MB) if needed. Choose JavaScript to skip the download. Switching engines keeps your weights.</p>
   <p data-lab-status role="status">Ready to train. Everything runs in this browser.</p>
-  <progress data-training-progress max="600" value="0" aria-label="Epochs trained"></progress>
+  <div class="epoch-track"><i aria-hidden="true"></i><progress data-training-progress max="600" value="0" aria-label="Epochs trained"></progress></div>
   <fieldset hidden data-camera-test>
     <legend>Freeze a snowboarder</legend>
     <p class="engine-info">Imagine a rider crossing my Ricoh’s frame. Train on simulated shots, then try a faster rider or a slower shutter. Teal circles mark shots with at most one pixel of movement. Orange squares mark blur. This toy model assumes steady motion and a fixed camera.</p>
@@ -78,7 +78,7 @@
       <label>Sample <span data-probe-number></span><input data-probe type="range" min="1" max="256" value="1"/></label>
       <label>Neuron <span data-unit-number></span><input data-unit type="range" min="1" max="16" value="7"/></label>
       <p data-readout></p>
-      <button class="ink-button" data-replay aria-label="Run or pause training in the network diagram" type="button" disabled>Train model ↗</button>
+      <button class="ink-button" data-replay aria-label="Run or pause training in the network diagram" type="button" disabled>Train model</button>
       <span data-trace-epoch></span>
     </div>
   </div>
@@ -356,6 +356,7 @@
     const render = () => { drawSamples(); drawModel(); drawNetwork() }
     const metrics = () => {
       progress.value=epoch
+      progress.parentElement!.style.setProperty('--read',100*progress.position+'%')
       const result = evaluateNetwork(model, samples)
       find<HTMLElement>('[data-epoch]').textContent = String(epoch)
       find<HTMLElement>('[data-accuracy]').textContent = epoch ? `${Math.round(result.accuracy * 100)}%` : '—'
@@ -376,7 +377,7 @@
       cancelAnimationFrame(frame)
       if (!confirmed) release()
       engineStatus.textContent = confirmed || initialMessage
-      replay.textContent = train.textContent = epoch >= maxEpoch ? 'Train again ↗' : epoch ? 'Resume training' : 'Train model ↗'
+      replay.textContent = train.textContent = epoch >= maxEpoch ? 'Train again' : epoch ? 'Resume training' : 'Train model'
     }
     const tick = async () => {
       if (!running) return
@@ -423,7 +424,7 @@
       added.textContent=''
       retrain.disabled=true
       probe.value='1'
-      replay.textContent = train.textContent = 'Train model ↗'
+      replay.textContent = train.textContent = 'Train model'
       configureTask()
       status.textContent = 'Ready to train. Everything runs in this browser.'
       metrics()

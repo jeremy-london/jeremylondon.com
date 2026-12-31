@@ -20,11 +20,11 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
 ---
 <Layout title="Après · Wine notes | Jeremy London" desc="Describe a glass and see how Blink matches six fictional tasting notes using cosine similarity.">
   <article class="cellar">
-    <a href="/lab">← Model lab</a>
+    <a href="/lab">Model lab</a>
     <div class="flight">
       <aside aria-label="Bottle label">
         <div class="print">
-          <div class="stamp"><span>JL / No. 07</span><span>Denver, CO</span></div>
+          <div class="stamp"><span>Denver, CO</span></div>
           <h1>Après</h1>
           <svg viewBox="0 0 320 206" aria-hidden="true">
             <defs><clipPath id="bowl"><path d="M87 15H233C272 130 210 147 160 147S48 130 87 15Z"/></clipPath></defs>
@@ -50,7 +50,7 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
           <div class="chips">{samples.map((sample,i)=><button type="button" data-example={sample}>{['Earthy','Toasty','Floral'][i]}</button>)}</div>
           <label for="budget">Maximum bottle price · <output id="price">$46</output></label>
           <input id="budget" type="range" min="18" max="46" value="46" />
-          <button type="submit" disabled>Match my note ↗</button>
+          <button type="submit" disabled>Match my note</button>
         </form>
         <p class="fine">About 8 MB on first use. The same local English model powers <a href="/lab/text">Lift dispatch</a>. Your note stays in this tab.</p>
         <p role="status"></p>

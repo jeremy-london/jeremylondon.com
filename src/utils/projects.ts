@@ -8,6 +8,7 @@ const groups = [
   [
     'Language & safety',
     [
+      'decision',
       'zero-shot',
       'safety',
       'agent',
@@ -43,6 +44,7 @@ const names: Record<string, string> = {
   regression: 'Glide lab',
   forecast: 'First chair',
   motion: 'Read the turn',
+  decision: 'Decision desk',
   'zero-shot': 'Zero shot',
   safety: 'Safety filter',
   agent: 'Switchboard',

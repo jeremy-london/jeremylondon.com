@@ -19,8 +19,8 @@ const tuning=[64,59,55,50,45,40]
   <div class="row"><button data-save disabled>Download MIDI</button><button data-clear disabled>Clear take</button><small data-count>0 notes</small></div>
   <p data-history></p>
   <Fragment slot="lesson">
-    <section><h2>One pitch, two places</h2><p>Try open A, then fret 5 on the low E string. Both produce about 110 Hz. Pitch alone can’t tell where your finger was, so the board lights every matching position in its first octave.</p><a href="/lab/guitar">Try the virtual guitar ↗</a></section>
-    <section><h2>Where notes begin</h2><p>This monophonic detector compares the waveform to delayed copies. A strong repeating match gives the pitch. A stable pitch change, a pause or a jump in volume can mark a new attack. Chords, distortion, slides and fast picking can confuse it.</p><p>MIDI stores estimated note timing and rounded pitches at a fixed velocity. Raw audio stays in the browser and isn’t saved.</p><a href="/lab/tone">Compare pedal chains ↗</a></section>
+    <section><h2>One pitch, two places</h2><p>Try open A, then fret 5 on the low E string. Both produce about 110 Hz. Pitch alone can’t tell where your finger was, so the board lights every matching position in its first octave.</p><a href="/lab/guitar">Try the virtual guitar</a></section>
+    <section><h2>Where notes begin</h2><p>This monophonic detector compares the waveform to delayed copies. A strong repeating match gives the pitch. A stable pitch change, a pause or a jump in volume can mark a new attack. Chords, distortion, slides and fast picking can confuse it.</p><p>MIDI stores estimated note timing and rounded pitches at a fixed velocity. Raw audio stays in the browser and isn’t saved.</p><a href="/lab/tone">Compare pedal chains</a></section>
   </Fragment>
 </Bench>
 <style>

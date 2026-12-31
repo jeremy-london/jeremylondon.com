@@ -8,7 +8,7 @@ const examples = [
 <Layout title="Lift dispatch · Text classification | Jeremy London" desc="Train a local classifier with static Blink embeddings. Route mountain resort questions and test fresh examples.">
   <article class="dispatch">
     <header>
-      <a href="/lab">← Model lab</a>
+      <a href="/lab">Model lab</a>
       <div class="signal" aria-hidden="true">
         {Array.from({length:64},(_,i)=><i style={'--h:'+(12+Math.abs(Math.cos(i*.18)*Math.sin(i*2.4))*87)+'%'}></i>)}
       </div>
@@ -30,7 +30,7 @@ const examples = [
           <label>Examples <span data-count></span><textarea rows="8" maxlength="24100">{messages.join('\n')}</textarea></label>
         </div>)}
       </div>
-      <div class="actions"><button data-fit disabled>Train locally ↗</button><button data-restore disabled>Restore starter set</button></div>
+      <div class="actions"><button data-fit disabled>Train locally</button><button data-restore disabled>Restore starter set</button></div>
       <p class="note">Blink downloads about 8 MB on first use. Potion needs about 2 MB. Your text stays in this tab. Leaving clears the model you train.</p>
       <p role="status" data-status>Start with the example messages above.</p>
       <noscript>Enable JavaScript to run the classifier.</noscript>
@@ -43,7 +43,7 @@ const examples = [
     <section>
       <h2>03 / Send a new message</h2>
       <label>Guest message<input data-message maxlength="240" value="My boots are too tight." /></label>
-      <div class="actions"><button data-guess disabled>Route message →</button></div>
+      <div class="actions"><button data-guess disabled>Route message</button></div>
       <p role="status" data-result>Train the model first.</p>
       <div class="actions" data-correct hidden>
         <p>Add this example to</p>

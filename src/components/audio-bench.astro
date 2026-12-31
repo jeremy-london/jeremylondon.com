@@ -4,7 +4,7 @@ const {title,desc}=Astro.props
 ---
 <Layout title={title+' · Jeremy London'} desc={desc}>
   <article class="audio-bench">
-    <a href="/lab">← Model lab</a>
+    <a href="/lab">Model lab</a>
     <header><h1>{title}<span>.</span></h1><p>{desc}</p></header>
     <section class="console" aria-label={title}><slot/><noscript>Enable JavaScript for local audio analysis.</noscript></section>
     <aside><slot name="lesson"/></aside>

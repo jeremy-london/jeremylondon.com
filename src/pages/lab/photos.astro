@@ -3,7 +3,7 @@ import Layout from '@layouts/Layout.astro'
 ---
 <Layout title="Contact sheet · Photo lab | Jeremy London" desc="Teach a local photo classifier your editing preferences and explore a t-SNE map of a small roll of images.">
 <article id="roll">
-  <a href="/lab">← Model lab</a>
+  <a href="/lab">Model lab</a>
   <header><h1>Contact sheet<span>.</span></h1>
   <p>After a walk with my Ricoh GR III, the hard part is choosing which frames to keep. Can a tiny model learn your taste?</p></header>
   <section class="loader">
@@ -35,7 +35,7 @@ import Layout from '@layouts/Layout.astro'
         <div class="nav"><button id="prev" aria-label="Previous frame">←</button><strong aria-live="polite"></strong><button id="next" aria-label="Next frame">→</button></div>
         <div class="actions"><button data-mark="1">Keep</button><button data-mark="0">Reject</button><button data-mark="-1">Skip</button></div>
         <p id="tally" role="status"></p>
-        <button id="train">Train on picks ↗</button>
+        <button id="train">Train on picks</button>
         <p id="report" role="status"></p>
         <div class="ranking actions" aria-label="Top unmarked predictions" role="group"></div>
       </div>

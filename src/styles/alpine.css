@@ -13,10 +13,7 @@ body.site-body{background-color:var(--notebook-paper)}
 .trailhead{position:relative;overflow:clip;isolation:isolate;height:clamp(230px,24vw,445px);background:var(--skyline);color:var(--cream);display:flex;align-items:center;padding-inline:5vw}
 .trail-range{position:absolute;width:88%;max-width:none;right:-20%;bottom:-9%;z-index:-1;content-visibility:visible;height:110%;object-fit:fill;mask-image:linear-gradient(90deg,transparent,#000 21%)}
 .trail-sun{position:absolute;z-index:-2;top:10%;right:12%;width:19%;aspect-ratio:1;border-radius:50%;background:var(--cream)}
-.trail-copy p{display:flex;gap:1rem;align-items:center;color:var(--print);font:600 clamp(10px,.85vw,14px) var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
-[data-theme=dark] .trail-copy p{color:var(--cream)}
-.trail-copy p span{padding:.35em .6em;border:1px solid;border-radius:3px;transform:rotate(-3deg)}
-.site-main .trailhead h1{font:400 clamp(69px,11.6vw,232px)/1 Anton,sans-serif;letter-spacing:-.035em;transform:skew(-6deg);margin:.13em 0 0;text-transform:uppercase;color:var(--cream)}
+.site-main .trailhead h1{font:400 clamp(69px,11.6vw,232px)/1 Anton,sans-serif;letter-spacing:-.035em;transform:skew(-6deg);margin:0;text-transform:uppercase;color:var(--cream)}
  @supports(animation-timeline:view()){
   .trailhead{view-timeline-name:--trail}
   .trail-range,.trail-sun{animation:drift linear both;animation-timeline:--trail;animation-range:exit 0% exit 100%}
@@ -31,7 +28,7 @@ body.site-body{background-color:var(--notebook-paper)}
  .trail-sun{width:26%;top:53%;right:5%}
 }
 .site-main .about-portrait{border:0;max-width:370px;justify-self:center;background:#fff5dc;color:#1c1614;padding:14px 14px 20px;border-radius:2px;rotate:3deg;box-shadow:0 16px 35px #160d0b33;position:relative;transition:rotate .35s}
-.about-portrait:before{content:"";position:absolute;top:-15px;left:30%;width:40%;height:32px;background:#ffc367a6;rotate:-9deg;clip-path:polygon(0 0,100% 0,97% 25%,100% 50%,97% 90%,100% 100%,0 100%,4% 70%,1% 55%,4% 30%)}
+.intro figure:before,.about-portrait:before{content:"";position:absolute;z-index:2;pointer-events:none;top:1%;left:-8%;width:40%;height:clamp(28px,2.8vw,42px);background:repeating-linear-gradient(90deg,#fff2cf22 0 1px,transparent 1px 4px),#ffc367bf;rotate:-37deg;clip-path:polygon(0 0,100% 0,97% 25%,100% 50%,97% 90%,100% 100%,0 100%,4% 70%,1% 55%,4% 30%)}
 .site-main .about-portrait:hover{rotate:-1deg}
 .site-main .about-portrait img{border-radius:0}
 .site-main .about-portrait figcaption{color:#211819;margin-top:.45rem}
@@ -64,3 +61,43 @@ body.site-body{background-color:var(--notebook-paper)}
 [data-theme=dark] :is(.trail-range,.ridge .terrain){filter:brightness(.73) saturate(.8) hue-rotate(14deg)}
 [data-theme=dark] .trailhead{background:url(/peak/stars.svg),var(--skyline)}
 [data-theme=dark] :is(.poster .disc,.trail-sun){background:radial-gradient(circle at 32% 34%,#dfddd6 0 8%,transparent 9%),radial-gradient(circle at 44% 46%,#eae7dc 0 5%,transparent 6%),radial-gradient(circle at 71% 68%,#eae7dc 0 12%,transparent 13%),#fffae7;box-shadow:0 0 3vw #fff5d677,0 0 8vw #b0bfff77}
+
+.site-footer .love{display:flex;gap:.45rem;align-items:center;min-height:44px;font:600 .88rem Inter,sans-serif;color:var(--notebook-muted);text-decoration:none}
+.love span{display:inline-block;color:var(--notebook-blue-ink);font-size:1.25rem}
+.love:is(:hover,:focus-visible) span{animation:pulse-heart .78s ease infinite;color:#ed4a29}
+@keyframes pulse-heart{30%,68%{scale:1.35;rotate:8deg}48%{scale:1}}
+.site-footer nav a{gap:.22em}
+.site-footer nav{flex-wrap:wrap}
+.site-footer nav a span{transition:translate .2s}
+.site-footer nav a:hover span{translate:2px -2px}
+.site-main .trailhead h1{text-shadow:0 .03em .14em #2417112b}
+.trail-copy{z-index:1}
+.trail-wire{position:absolute;width:39%;height:2px;right:-2%;bottom:20%;rotate:-15deg;transform-origin:left;background:#201b20;box-shadow:0 -3px #201b20}
+.trail-wire i{display:block;position:absolute;top:0;left:0;width:clamp(35px,4.2vw,78px);transform-origin:40% top;rotate:15deg;animation:cross-trail 17s linear infinite}
+@keyframes cross-trail{0%{left:0;opacity:0}8%,100%{opacity:1}100%{left:105%}}
+@media(max-width:680px){.trail-wire{width:72%;bottom:16%}}
+
+/* A little pair of goggles rides the reading and training tracks. */
+.epoch-track{position:relative;margin-block:1.25rem}
+.reader-progress i,.epoch-track i{
+  position:absolute;top:0;left:clamp(0px,var(--read,0%) - 24px,100% - 24px);
+  z-index:1;width:24px;height:18px;border:3px solid #21151a;
+  background:linear-gradient(#ff7428 25%,#fff6e1 25% 75%,#ff7428 75%);
+  clip-path:polygon(12% 0,88% 0,88% 15%,100% 15%,100% 85%,88% 85%,88% 100%,12% 100%,12% 85%,0 85%,0 15%,12% 15%);
+  pointer-events:none;
+}
+.epoch-track i{top:-3px;transition:left .18s linear}
+.reader-progress i:before,.epoch-track i:before{
+  content:'';position:absolute;inset:30% 24%;
+  background:linear-gradient(90deg,#171216 32%,transparent 32% 68%,#171216 68%);
+  animation:goggle-blink 4s infinite
+}
+@keyframes goggle-blink{0%,92%,100%{scale:1}96%{scale:1 .1}}
+.reader-progress:has(b[hidden]) i{display:none}
+.reader-progress[data-reader-progress] b{top:7px;right:2.25rem}
+.trail-wire:before{
+  content:"";position:absolute;bottom:0;left:-2px;width:clamp(16px,1.8vw,32px);
+  height:clamp(65px,8vw,152px);rotate:15deg;transform-origin:50% 0;
+  translate:-35% 95%;background:#201b20;
+  clip-path:polygon(0 0,100% 0,100% 5%,63% 5%,63% 100%,37% 100%,37% 5%,0 5%);
+}

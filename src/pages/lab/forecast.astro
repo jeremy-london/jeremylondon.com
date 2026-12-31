@@ -6,7 +6,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
   <div class="winter">
     <div class="station">
       <header>
-        <a href="/lab">← Model lab</a>
+        <a href="/lab">Model lab</a>
         <div class="poster" aria-hidden="true">
           <svg viewBox="0 0 500 230" fill="none">
             <circle cx="316" cy="103" r="86" fill="#ff7728"/>
@@ -32,7 +32,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
           <label>Trend history
             <select data-length>{[3,5,7].map(n=><option value={n}>{n} weeks</option>)}</select>
           </label>
-          <button data-reveal>Reveal the week ↓</button>
+          <button data-reveal>Reveal the week</button>
         </div>
         <figure>
           <figcaption>
@@ -88,7 +88,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
           <div>
             <p>One lucky week can hide a bad model. Move the forecast date forward a week at a time, retrain using only earlier observations, and check the next seven days. A random split could let tomorrow’s traffic influence yesterday’s forecast.</p>
             <p>Each score averages the absolute size of the seven misses. Guessing 850 when 800 show up costs 50, just like guessing 750. Lower is better.</p>
-            <button data-replay aria-expanded="false" aria-controls="season-report">Run five backtests ↗</button>
+            <button data-replay aria-expanded="false" aria-controls="season-report">Run five backtests</button>
             <div id="season-report" hidden>
               <table>
                 <caption>Average daily error in riders</caption>
@@ -101,7 +101,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
           </div>
         </div>
       </section>
-      <a href="/lab">← Back to all experiments</a>
+      <a href="/lab">Back to all experiments</a>
     </div>
   </div>
 </Layout>
@@ -166,6 +166,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
     figcaption b {width:100%}
     figcaption,.chart small,.chart span {font-size:.7rem}
   }
+  @media(max-width:429px){.controls{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>
   import { backtest, forecast, mean, mae, skiers } from '@utils/forecast'
@@ -202,7 +203,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
     find('[data-repeat]').setAttribute('d',future(repeat))
     find('[data-trend]').setAttribute('d',future(trend))
     find('[data-actual]').setAttribute('d',score.hidden?'':future(actual))
-    reveal.textContent=score.hidden?'Reveal the week ↓':'Hide the results ↑'
+    reveal.textContent=score.hidden?'Reveal the week':'Hide the results'
     find('[data-reading]').textContent=score.hidden?
       'Over the last '+n+' weeks, the fitted line '+(slope>0?'climbs':'falls')+' by '+Math.abs(Math.round(slope))+' daily riders per week. For Saturday that gives '+trend[5]+' riders, versus '+repeat[5]+' if we repeat last week. Which would you staff for?':''
     if(!score.hidden){
@@ -233,7 +234,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
   replay.onclick=()=>{
     report.hidden=!report.hidden
     replay.setAttribute('aria-expanded',String(!report.hidden))
-    replay.textContent=report.hidden?'Run five backtests ↗':'Hide backtests ↑'
+    replay.textContent=report.hidden?'Run five backtests':'Hide backtests'
     render()
   }
   render()

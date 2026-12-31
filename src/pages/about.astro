@@ -79,7 +79,7 @@ const profileTopics = [
 ---
 
 <Layout title="About Jeremy London" desc="Engineering leadership, AI systems, security and reliability.">
-  <AlpineTitle title="About me" number="03" caption="Jeremy London" />
+  <AlpineTitle title="About me" />
   <div class="about-notebook">
     <header class="about-notebook__intro">
       <div>
@@ -88,7 +88,7 @@ const profileTopics = [
         <p class="about-notebook__lead">I’m an engineering leader and builder working across AI platforms, distributed systems, security and reliability.</p>
         <p>My career has moved through military communications, aerospace, startups, AI platforms and security. Most of my work connects technical architecture with the teams and operating practices needed to ship it.</p>
         <p>Outside work, I snowboard in Colorado, play guitar and carry a Ricoh GR III. I also like wine. A few of those interests made it into <a class="ink-link" href="/#village">London Village</a>.</p>
-        <a class="ink-link" href="/contact">Get in touch <span aria-hidden="true">→</span></a>
+        <a class="ink-link" href="/contact">Get in touch</a> · <a class="ink-link" href="/stack">How I built this site</a>
       </div>
       <figure class="about-portrait">
         <Image src={jeremyImg} alt="Jeremy London" width={360} height={360} />
@@ -121,7 +121,7 @@ const profileTopics = [
       </dl>
     </section>
     <nav class="about-topics" aria-label="Related topics">
-      {profileTopics.map((topic) => <a class="ink-link" href={topic.href}>{topic.label} →</a>)}
+      {profileTopics.map((topic) => <a class="ink-link" href={topic.href}>{topic.label}</a>)}
     </nav>
   </div>
 </Layout>

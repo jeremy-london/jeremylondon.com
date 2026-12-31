@@ -18,20 +18,21 @@ import '@styles/orbit.css'
         <figcaption>Jeremy London / Denver, CO</figcaption>
       </figure>
       <div>
-        <h2 id="my-work">I build AI systems<br/>and lead teams<span>.</span></h2>
-        <p>At Keeper Security, I led a 15-person AI and threat analytics team. Before that, I helped take Vody from a pre-seed startup to production.</p>
-        <p>I work on model serving, agent tools and the decisions that make software reliable. In the lab, you can try those decisions yourself.</p>
+        <h2 id="my-work">I’m Jeremy.<br/>I build AI systems<span>.</span></h2>
+        <p>I’m an engineering leader in Denver. I build the systems that serve models, decide which tools an agent can use and catch mistakes before they reach people.</p>
+        <p>I led a 15-person AI and threat analytics team at Keeper Security. At Vody, I helped take a machine learning startup from its first prototype to production.</p>
+        <p>Most weekends I’m on a snowboard, playing guitar or walking around with my Ricoh GR III. I turned a few of those obsessions into <a href="/lab#projects" data-umami-event="lab-directory">experiments you can try</a>.</p>
         <nav aria-label="Meet Jeremy">
-          <a href="/about" data-umami-event="profile-open" data-umami-event-source="home">My background ↗</a>
-          <a href="/contact" data-umami-event="contact-open" data-umami-event-source="home">Get in touch ↗</a>
+          <a href="/about" data-umami-event="profile-open" data-umami-event-source="home">My background</a>
+          <a href="/contact" data-umami-event="contact-open" data-umami-event-source="home">Get in touch</a>
         </nav>
       </div>
     </section>
     <LessonCarousel home id="projects" />
     <section class="directory">
-      <h2>Writing<span>↘</span></h2>
-      {latestPosts.slice(0,4).map(({data,id})=><a data-umami-event="article-open" data-umami-event-source="home" href={'/blog/'+id}><small>{data.publishDate.toISOString().slice(5,10)}</small><strong>{data.title}</strong><b>↗</b></a>)}
-      <a href="/blog">All writing ↗</a>
+      <h2>Writing</h2>
+      {latestPosts.slice(0,4).map(({data,id})=><a data-umami-event="article-open" data-umami-event-source="home" href={'/blog/'+id}><small>{data.publishDate.toISOString().slice(5,10)}</small><strong>{data.title}</strong></a>)}
+      <a href="/blog">All writing</a>
     </section>
   </div>
 </Layout>

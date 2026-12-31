@@ -24,7 +24,7 @@ import Bench from '@components/audio-bench.astro'
   <small>40 Mel bands · brighter means more energy</small>
   <p data-event></p>
   <Fragment slot="lesson">
-    <section><h2>Try to fool it</h2><p>Play muted notes and sustained notes through both chains. Keep the volume similar. Change the riff on your second take. A model that learned your picking pattern may fail on a new phrase.</p><a href="/lab/pitch">Turn single notes into MIDI ↗</a></section>
+    <section><h2>Try to fool it</h2><p>Play muted notes and sustained notes through both chains. Keep the volume similar. Change the riff on your second take. A model that learned your picking pattern may fail on a new phrase.</p><a href="/lab/pitch">Turn single notes into MIDI</a></section>
     <section><h2>Under the footswitch</h2><p>Every 50 ms the browser groups frequency energy into 40 bands on the Mel scale, with more detail down low. The model compares the average and variation over half-second windows with learned clusters. A close match between labels produces an uncertain result.</p><p>These are two-way comparisons. A sound the model has never heard can still win a label. Household mode only previews events on screen. No recordings are uploaded or devices controlled.</p></section>
   </Fragment>
 </Bench>
