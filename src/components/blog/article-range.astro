@@ -1,0 +1,75 @@
+<header class="atlas">
+  <figure>
+    <div class="sky">
+      <h1>Writing</h1>
+      <div class="sun" aria-hidden="true"></div>
+      <canvas hidden role="slider" tabindex="-1" aria-label="Choose an article on the mountain" aria-describedby="run-guide" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter"></canvas>
+      <div class="peek" aria-hidden="true" hidden></div>
+    </div>
+    <figcaption hidden id="run-guide">Drag or use arrow keys. Tap a stop to preview, then tap it again to read.</figcaption>
+  </figure>
+  <div class="atlas-picker" hidden>
+    <div aria-live="polite" aria-atomic="true">
+      <p data-coordinate></p>
+      <a data-feature data-umami-event="article-open" data-umami-event-source="mountain"></a>
+    </div>
+    <div class="atlas-controls">
+      <button aria-label="Previous article in results" data-step="-1">←</button>
+      <button aria-label="Next article in results" data-step="1">→</button>
+      <button data-step="random">Surprise me <span aria-hidden="true">⤨</span></button>
+    </div>
+  </div>
+  <a class="atlas-browse" href="#blog-search">Search the archive</a>
+</header>
+<style>
+.atlas{position:relative}
+.sky{position:relative;isolation:isolate;overflow:hidden;height:clamp(300px,min(39vw,53svh),650px);background:var(--skyline)}
+:global([data-theme=dark]) .sky{background:url(/peak/stars.svg),var(--skyline)}
+.sky:has(canvas[hidden])::after{content:"";position:absolute;inset:0;background:#20364a;clip-path:polygon(0 83%,21% 48%,38% 73%,67% 32%,87% 68%,100% 50%,100% 100%,0 100%)}
+.sun{position:absolute;right:12%;top:10%;width:clamp(3rem,8vw,8rem);aspect-ratio:1;border-radius:50%;background:#fff5c9;box-shadow:0 0 50px #fff7bf77}
+:global([data-theme=dark]) .sun{background:radial-gradient(circle at 35% 25%,#e9dfcf 0 7%,transparent 8%),radial-gradient(circle at 70% 55%,#f0e7d8 0 12%,transparent 13%),#fff7de}
+.atlas .sky h1{position:absolute;top:6%;left:max(5vw,(100vw - 84rem)/2);font:400 min(17vw,10.5vw + 1rem,15svh,10rem)/1 Anton,Impact,sans-serif;letter-spacing:-.035em;transform:skew(-6deg);margin:0;color:var(--cream);text-transform:uppercase;z-index:1;pointer-events:none;text-shadow:0 .034em #16213966,0 .04em .16em #16213966}
+.peek{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);padding:.65rem .9rem;width:max-content;max-width:min(16rem,85%);background:#17151a;color:#fff7e5;font:600 .88rem/1.35 Inter,sans-serif;text-align:center;border-radius:.8rem;box-shadow:0 3px var(--orange);text-wrap:balance}
+canvas[data-over]{cursor:pointer}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y pinch-zoom}
+canvas[data-dragging]{cursor:grabbing}
+canvas:focus-visible{outline:3px solid var(--orange);outline-offset:-5px}
+.atlas-picker,figcaption{max-width:var(--notebook-max);margin:auto;padding-inline:var(--notebook-gutter)}
+.atlas-picker:not([hidden]){display:flex;gap:2rem;align-items:center;justify-content:space-between;padding-block:1.5rem}
+.atlas-picker p,figcaption,.atlas-browse{font:500 .82rem/1.45 var(--font-mono);color:var(--notebook-muted)}
+figcaption{padding-top:.95rem}
+.atlas-browse{position:absolute;right:max(var(--notebook-gutter),calc((100vw - var(--notebook-max))/2 + var(--notebook-gutter)));top:clamp(300px,min(39vw,53svh),650px);padding:.95rem 0;text-underline-offset:4px;color:var(--notebook-blue-ink)}
+.atlas-picker a{display:block;max-width:38ch;min-height:2.25em;font:650 clamp(1.5rem,2.65vw,3rem)/1.1 Inter,sans-serif;letter-spacing:-.05em;margin-top:.45rem;text-wrap:balance;overflow-wrap:anywhere;text-decoration:none}
+.atlas-picker a[href]:is(:hover,:focus-visible){text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:.15em}
+.atlas-controls{display:flex;gap:.5rem}
+button{border:1px solid var(--notebook-rule);border-radius:999px;cursor:pointer;width:48px;height:48px;font-size:1.25rem}
+button:last-child{width:auto;white-space:nowrap;font:650 .95rem Inter,sans-serif;padding-inline:1.2rem;background:var(--orange);color:#171315}
+button:disabled{opacity:.45;cursor:default}
+button:enabled:hover{border-color:currentColor;transform:translateY(-2px)}
+@media(max-width:620px){.atlas .sky h1{font-size:17vw}}
+@media(max-width:940px){
+.atlas-picker:not([hidden]){display:grid;gap:1rem;padding-block:1rem}
+.atlas-browse{position:static;margin-left:var(--notebook-gutter);display:inline-block;padding:.45rem 0 .8rem}
+figcaption{font-size:.73rem}
+.atlas-picker a{min-height:3.3em}
+}
+</style>
+<style is:global>
+  .site-main:has(.atlas) .site-container [data-blog-explorer] > search {
+    background:none;border:0;border-top:1px solid var(--notebook-rule);border-radius:0;padding:1.8rem 0 0;
+  }
+  .site-main:has(.atlas) .site-container #blog-search {font-size:clamp(1.05rem,2.3vw,1.85rem);letter-spacing:-.04em;border-radius:4rem;padding-inline:1.5rem;background:var(--panel);scroll-margin-top:6rem}
+  .site-main:has(.atlas) .site-container #blog-search::placeholder {color:var(--notebook-muted)}
+  .site-main:has(.atlas) .site-container [data-blog-card] {padding-block:clamp(1.5rem,3vw,3.5rem)}
+  .site-main:has(.atlas) .site-container [data-blog-card] article {max-width:none}
+  .site-main:has(.atlas) .site-container [data-blog-card] h2 {font-size:clamp(1.65rem,3.2vw,3.4rem);line-height:1.09;letter-spacing:-.055em}
+  .site-main:has(.atlas) .site-container [data-blog-card]:is(:hover,:focus-within) h2 a {color:var(--notebook-blue-ink)}
+      .site-main:has(.atlas) .site-container [data-blog-card] article {transition:transform .25s ease-out}
+    .site-main:has(.atlas) .site-container [data-blog-card]:is(:hover,:focus-within) article {transform:translateX(.55rem)}
+
+</style>
+
+<script>
+  import {mountRange} from '@utils/traverse'
+  mountRange()
+</script>

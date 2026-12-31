@@ -1,8 +1,7 @@
 ---
-import AlpineTitle from '@components/alpine-title.astro'
 import Container from '@components/container.astro'
 import BlogExplorer from '@components/blog-explorer.astro'
-import ArticleGlobe from '@components/blog/article-globe.astro'
+import ArticleRange from '@components/blog/article-range.astro'
 import Layout from '@layouts/Layout.astro'
 import { latestPosts } from '@utils/content'
 
@@ -21,10 +20,9 @@ const { posts } = Astro.props as { posts: typeof latestPosts }
 <Layout
   title="Blog notes on AI systems, security, and engineering"
   desc="Read Jeremy London's writing on AI systems, agent workflows, distributed systems, security, reliability, and engineering leadership.">
-  <AlpineTitle title="Writing" />
+  <ArticleRange />
   <Container class="py-3 lg:py-4">
     <div class="max-w-full w-full">
-      <ArticleGlobe />
       <BlogExplorer posts={posts} />
     </div>
   </Container>

@@ -17,7 +17,7 @@ Three linked lessons use simulated snowboard and resort data. Morning Rush train
 
 A shelf of illustrated cartridges opens guided browser exercises. The vision projects compare 32 × 32 image grids. The sound studio compares frequency bands, tone and duration. Both cluster similar samples within each class locally and forget samples on page exit. Paper and finger directions steer Comet Trail after two consistent predictions. Eye gaze is a close-up image comparison and needs careful alignment.
 
-The writing archive maps filtered posts to a draggable globe. Readers can change type size or use focus mode. Native cross-document view transitions preserve ordinary page navigation.
+The writing archive maps filtered posts to a continuous mountain trail. Each numbered stop opens a post in the current sort order. The camera moves in either direction while only the post index wraps. A small, cached mesh projects the visible slopes onto a canvas and stops rendering when idle or out of view. Readers can change type size or use focus mode. Native cross-document view transitions preserve ordinary page navigation.
 
 The camera studio loads self-hosted MediaPipe models on demand. Visitors can teach two pose classes, see a short movement forecast, or classify a camera frame or local image. Frames and examples remain in browser memory. The latent predictor is a small JEPA-inspired experiment using a fixed projection and an online linear predictor.
 
