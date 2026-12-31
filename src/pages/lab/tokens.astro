@@ -5,7 +5,21 @@ I pack my snowboard for the mountain.
 I pack my guitar for the show.
 I pack my camera for the sunset.
 I take my camera to the show.
-I take my snowboard to the mountain.`
+I take my snowboard to the mountain.
+I pack my boots for the snow.
+I pack my guitar for the studio.
+I take my camera on the train.
+I take my guitar on the train.
+I pack my camera for the sunrise.
+I take my camera to the mountain.
+I pack my snowboard for the trip.
+I take my boots to the mountain.
+I pack my lens for the walk.
+I take my lens to the show.
+I pack my guitar for the trip.
+I take my guitar to the studio.
+I pack my camera for the trip.
+I take my camera to the studio.`
 ---
 <Layout title="Next token · Jeremy London" desc="Train a tiny language model with a single causal attention head in your browser.">
   <article class="tokens">
@@ -256,6 +270,7 @@ I take my snowboard to the mountain.`
   root.querySelector<HTMLButtonElement>('#undo')!.onclick=()=>{prompt.value=seed;count=0;draw()}
   root.querySelector<HTMLButtonElement>('#reset')!.onclick=()=>{
     notes.value=notes.defaultValue
+    notes.dispatchEvent(new Event('examples-updated'))
     prompt.value=prompt.defaultValue
     topK.value='6'
     temp.value='1'

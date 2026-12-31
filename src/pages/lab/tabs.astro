@@ -1,13 +1,23 @@
 ---
 import Bench from '@components/audio-bench.astro'
 const exercise = ['e|---------8---|','B|---------3---|','G|-----5-------|','D|---5---------|','A|-5-----------|','E|-------------|'].join('\n')
+const drills=Array.from({length:20},(_,i)=>{
+  const span=i%5+1
+  const jump=Math.floor(i/5)+1
+  const rows=['e','B','G','D','A','E'].map((letter,string)=>{
+    const attacks=[0,jump,0,jump].map((offset,j)=>string===offset?String(2+(j>1?span:0)):'-')
+    return letter+'|--'+attacks.join('--')+'--|'
+  })
+  return {name:jump+' string gap · '+span+' fret shift',text:rows.join('\n')}
+})
 ---
 <Bench title="Tab effort" desc="Paste a six-string guitar exercise. Find awkward stretches and string crossings, then teach the classifier which moves feel difficult to you.">
+  <label>Practice pattern<select data-drill><option value={exercise}>Original stretch</option>{drills.map(({name,text})=><option value={text}>{name}</option>)}</select></label>
   <label>01 / ASCII tab <textarea rows="7" spellcheck="false" wrap="off" maxlength="8000">{exercise}</textarea></label>
   <small>High e first. Scroll sideways inside the tab to see longer lines. Align the first digits of simultaneous notes. Use dashes between attacks. Each attack gets equal time, regardless of spacing.</small>
   <div class="row">
     <label>Tempo · BPM<input type="number" value="96" min="30" max="240" step="1"/></label>
-    <label>Attacks per beat<select><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+    <label>Attacks per beat<select data-division><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
     <button class="hot" data-fit>Train &amp; score</button>
   </div>
   <p role="status">Start with this short technique drill or paste your own. Your tab stays in this page.</p>
@@ -47,7 +57,9 @@ const exercise = ['e|---------8---|','B|---------3---|','G|-----5-------|','D|--
  const get=(key:string)=>root.querySelector<HTMLButtonElement>('[data-'+key+']')!
  const text=root.querySelector('textarea')!
  const bpm=root.querySelector<HTMLInputElement>('input[type=number]')!
- const division=root.querySelector('select')!
+ const division=root.querySelector<HTMLSelectElement>('[data-division]')!
+ const drill=root.querySelector<HTMLSelectElement>('[data-drill]')!
+ drill.onchange=()=>{text.value=drill.value;text.dispatchEvent(new Event('input',{bubbles:true}))}
  const status=root.querySelector('[role=status]')!
  const panel=root.querySelector('section')!
  const slider=root.querySelector<HTMLInputElement>('input[type=range]')!

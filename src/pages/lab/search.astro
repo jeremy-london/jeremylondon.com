@@ -2,8 +2,8 @@
 import Layout from '@layouts/Layout.astro'
 import baseline from '@utils/search-baseline.json'
 const samples = [
- ['find similar images', 'photos.ts · group similar images by color\nphotos.ts · group similar images by colour\ncamera.ts · request webcam permission\nphotos.ts · rank photos by composition\nsound.ts · compare similar audio samples\nnetwork.ts · normalize the input'],
- ['quiet electric guitar', 'Clean electric guitar with no effects\nClean electric guitar without effects\nA quiet street in Denver\nHeavy distortion on a guitar\nA soft fingerpicked chord\nA humming amplifier'],
+ ['find similar images', 'photos.ts · group similar images by color\nphotos.ts · group similar images by colour\ncamera.ts · request webcam permission\nphotos.ts · rank photos by composition\nsound.ts · compare similar audio samples\nnetwork.ts · normalize the input\nindex.ts · find near duplicate pictures\ngallery.ts · group photos by dominant colors\nsearch.ts · retrieve visually similar frames\ncamera.ts · stop the webcam stream\naudio.ts · identify duplicate recordings\ntokens.ts · count repeated words\nphotos.ts · compare image embeddings\nphotos.ts · resize a preview image\ncache.ts · store recent photo results\nsearch.ts · sort matches by similarity\nindex.ts · remove duplicate images\ncamera.ts · capture a single frame\nlabels.ts · group notes by language\ngallery.ts · find related photographs\nphotos.ts · find images with similar lighting'],
+ ['quiet electric guitar', 'Clean electric guitar with no effects\nClean electric guitar without effects\nA quiet street in Denver\nHeavy distortion on a guitar\nA soft fingerpicked chord\nA humming amplifier\nSoft clean chords on electric guitar\nQuiet fingerstyle acoustic guitar\nElectric guitar through a fuzz pedal\nGuitar amp humming in an empty room\nA clean Strat with light reverb\nA clean Strat with subtle reverb\nElectric bass played with a pick\nMuted strings and a quiet click\nStreet noise from outside the studio\nLoud electric guitar solo\nSolo piano at low volume\nA gentle electric guitar arpeggio\nAcoustic strings ringing out\nGuitar riff with a delay pedal\nA quiet electric guitar chord'],
 ]
 ---
 <Layout title="Near misses · Jeremy London" desc="Compare two search models and see which results they treat as repeats.">
@@ -103,6 +103,7 @@ function clearResults(){
 for(const button of form.querySelectorAll<HTMLButtonElement>('[data-query]')) button.onclick=()=>{
  query.value=button.dataset.query!
  notes.value=button.dataset.notes!
+ notes.dispatchEvent(new Event('examples-updated'))
  clearResults()
 }
 query.oninput=notes.oninput=clearResults

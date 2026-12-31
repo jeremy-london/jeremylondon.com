@@ -27,7 +27,7 @@ import {batch,urls,urlScore,flags} from '@utils/signals'
   </section>
   <section>
     <h2>02 / Sort a phishing queue</h2>
-    <p>Here we have labels. A naïve Bayes classifier learned from four fictional phishing examples and four ordinary ones. It checks for digits, hyphens and a few words like “urgent”. It never visits an address.</p>
+    <p>Here we have labels. A naïve Bayes classifier learned from 20 fictional phishing examples and 20 ordinary ones. It checks for digits, hyphens and a few words like “urgent”. It never visits an address.</p>
     <label>Flag at or above <output>50%</output><input type="range" min="0" max="100" value="50"/></label>
     <p role="status"></p>
     <ul>
@@ -36,7 +36,7 @@ import {batch,urls,urlScore,flags} from '@utils/signals'
         <b>{(urlScore(url)*100).toFixed(1)}%</b><strong></strong>
       </li>)}
     </ul>
-    <p>The six test addresses were held out. Find two examples with the same score but different labels. No threshold can separate them. This tiny model has no knowledge of who sent a message or where the address leads. Never use it to decide whether to open a link.</p>
+    <p>The {urls.length} test addresses were held out. Find two examples with the same score but different labels. No threshold can separate them. This tiny model has no knowledge of who sent a message or where the address leads. Never use it to decide whether to open a link.</p>
     <details><summary>How are scores calculated?</summary><p>Within each class we count how often each feature is present or absent. We add one to both counts to avoid zero probabilities. With equal class priors, we multiply the three likelihoods and normalize across classes. Correlated features can make these estimates overconfident.</p></details>
   </section>
 </article>

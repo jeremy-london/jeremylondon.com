@@ -7,6 +7,20 @@ const flight = [
   ['Riesling', 'White peach, green apple, lime zest and honey with bright acidity.'],
   ['Sauvignon Blanc', 'Fresh cut grass, gooseberry, grapefruit and crisp green herbs.'],
   ['Cabernet Sauvignon', 'Blackcurrant, cedar, tobacco leaf and firm drying tannins.'],
+  ['Gamay', 'Juicy raspberry, bright cranberry and a hint of violet.'],
+  ['Tempranillo', 'Dried cherry, tobacco and warm cinnamon on the finish.'],
+  ['Grenache', 'Ripe raspberry, white pepper and dried thyme.'],
+  ['Nebbiolo', 'Rose petals, licorice, dried cherry and a grippy finish.'],
+  ['Malbec', 'Dark plum, blackberry and dusty cocoa.'],
+  ['Cabernet Franc', 'Fresh bell pepper, raspberry leaf and tart cherry.'],
+  ['Sangiovese', 'Sour cherry, red tomato and savory herbs.'],
+  ['Zinfandel', 'Ripe blackberry jam, black pepper and baking spice.'],
+  ['Albariño', 'Salty sea breeze, lemon peel and white peach.'],
+  ['Chenin Blanc', 'Bruised apple, quince, honey and wet stone.'],
+  ['Viognier', 'Apricot, orange blossom and a soft rich finish.'],
+  ['Grüner Veltliner', 'Green pear, white pepper and crunchy celery.'],
+  ['Gewürztraminer', 'Lychee, fresh rose and candied ginger.'],
+  ['Vermentino', 'Lemon rind, fresh basil and bitter almond.'],
 ]
 const menu = [
   [28,'Wild mushroom risotto'],
@@ -15,10 +29,45 @@ const menu = [
   [18,'Spicy ginger noodles'],
   [22,'Goat cheese and herb salad'],
   [46,'Grilled steak with rosemary'],
+  [23, 'Roast turkey with sage'],
+  [29, 'Smoky potato tortillas'],
+  [24, 'Lamb with olives'],
+  [45, 'Braised short ribs'],
+  [25, 'Grilled vegetables with chimichurri'],
+  [30, 'Lentils with roasted peppers'],
+  [21, 'Margherita pizza'],
+  [31, 'Smoky barbecue beans'],
+  [27, 'Fish tacos with lime'],
+  [32, 'Pork with apples'],
+  [33, 'Apricot chicken'],
+  [22, 'Crispy asparagus'],
+  [26, 'Coconut curry'],
+  [19, 'Basil pesto pasta'],
 ] as const
-const samples = ['Red berries and forest floor', 'Butter, toast and baked apples', 'Lime, peach and flowers']
+const samples = [
+  'Red berries and forest floor',
+  'Butter, toast and baked apples',
+  'Lime, peach and flowers',
+  'Cedar, cassis and tobacco',
+  'Peppery with dark blackberries',
+  'Herbs and grapefruit',
+  'Cranberry and violet',
+  'Cinnamon and dried cherry',
+  'Thyme and white pepper',
+  'Licorice and rose petals',
+  'Plums and cocoa',
+  'Fresh peppers and raspberry',
+  'Sour cherry and tomato',
+  'Berry jam and spice',
+  'Lemon and sea salt',
+  'Honey on wet stones',
+  'Apricots and orange blossom',
+  'Pear and crunchy celery',
+  'Lychee and ginger',
+  'Basil and bitter almond',
+]
 ---
-<Layout title="Après · Wine notes | Jeremy London" desc="Describe a glass and find the closest match among six fictional tasting notes.">
+<Layout title="Après · Wine notes | Jeremy London" desc="Describe a glass and find the closest match among 20 fictional tasting notes.">
   <article class="cellar">
     <a href="/lab">Model lab</a>
     <div class="flight">
@@ -37,16 +86,18 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
             <path fill="none" stroke="#211915" stroke-width="4" d="M87 15H233C272 130 210 147 160 147S48 130 87 15ZM160 147V188M114 191Q160 183 206 191"/>
           </svg>
           <p data-bottle>Blind tasting</p>
-          <div class="stamp"><span>Blend / 256</span><span>Six notes</span></div>
+          <div class="stamp"><span>Blend / 256</span><span>20 notes</span></div>
         </div>
       </aside>
       <div class="counter">
         <h2>What’s in the glass?</h2>
-        <p>Compare six fictional tasting notes. Prices and meal pairings are illustrative. Describe a glass in your own words and see which note lands closest.</p>
+        <p>Compare 20 fictional tasting notes. Prices and meal pairings are illustrative. Describe a glass in your own words and see which note lands closest.</p>
         <form>
+          <label for="flavor">Start with an aroma</label>
+          <select id="flavor">{samples.map(s=><option>{s}</option>)}<option value="">Custom note</option></select>
           <label for="tasting">Your tasting note</label>
           <textarea id="tasting" maxlength="240" rows="3">{samples[0]}</textarea>
-          <div class="chips">{samples.map((sample,i)=><button type="button" data-example={sample}>{['Earthy','Toasty','Floral'][i]}</button>)}</div>
+          <div class="chips">{samples.slice(0,3).map((sample,i)=><button type="button" data-example={sample}>{['Earthy','Toasty','Floral'][i]}</button>)}</div>
           <label for="budget">Maximum bottle price · <output id="price">$46</output></label>
           <input id="budget" type="range" min="18" max="46" value="46" />
           <button type="submit" disabled>Match my note</button>
@@ -79,7 +130,7 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
     <details>
       <summary>Try fooling the model</summary>
       <p>Compare “pepper, no fruit” with “fruit, no pepper.” The model averages clues from each word. Both notes contain the same words, so it misses the difference.</p>
-      <p>We’re matching language against six fictional examples. This can’t identify a grape, authenticate a bottle or predict how much you’ll like it. Watch how a single adjective changes the ranking.</p>
+      <p>We’re matching language against 20 fictional examples. This can’t identify a grape, authenticate a bottle or predict how much you’ll like it. Watch how a single adjective changes the ranking.</p>
     </details>
     <section class="reader" id="label-reader">
       <small>Field extraction / Local rules</small>
@@ -119,6 +170,8 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
   .cellar h2{font:400 clamp(2.5rem,4.5vw,5rem)/1.05 Anton,sans-serif;letter-spacing:-.024em;text-transform:uppercase;margin:1rem 0;color:inherit}
   .cellar form,.cellar ol{margin:1.6rem 0}
   textarea{display:block;width:100%;margin:.5rem 0 .9rem;background:#241f1e;color:inherit;border:1px solid #8c7762;padding:.9rem;border-radius:.75rem;resize:vertical;font:400 1rem/1.5 Inter,sans-serif}
+  #flavor{width:100%;min-width:0;display:block;margin:.5rem 0 .9rem}
+  .counter{min-width:0}
   .chips{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
   .cellar button{cursor:pointer;border-radius:2rem;min-height:44px;padding:.55rem 1rem;font-weight:600;border:1px solid #947c69}
   .cellar button:hover{border-color:var(--accent)}
@@ -192,9 +245,10 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
       ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x,y);ctx.stroke()
       ctx.fillStyle='#ffdaaf';ctx.fillText(label,x,y)
     })
-    points.map((v,i)=>({v:project(v),i})).sort((a,b)=>a.v[2]-b.v[2]).forEach(({v:[x,y,z],i})=>{
+    ctx.font='bold 21px monospace'
+    points.map((v,i)=>({v:project(v),i})).sort((a,b)=>Number(!a.i)-Number(!b.i)||a.v[2]-b.v[2]).forEach(({v:[x,y,z],i})=>{
       if(i&&rows[i-1].hidden)return
-      ctx.beginPath();ctx.arc(x,y,25+z*5,0,Math.PI*2)
+      ctx.beginPath();ctx.arc(x,y,20+z*3,0,Math.PI*2)
       ctx.fillStyle=i?'#fff0cf':'#ff691e';ctx.fill()
       ctx.strokeStyle='#1a1313';ctx.stroke()
       ctx.fillStyle='#191014';ctx.fillText(i?String(i):'★',x,y)
@@ -239,10 +293,12 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
     status.textContent=effect.textContent=''
     rows.forEach(row=>{row.querySelector('output')!.textContent='-';list.append(row)})
   }
-  field.oninput=clear
+  const flavor=scope.querySelector<HTMLSelectElement>('#flavor')!
+  flavor.onchange=()=>{field.value=flavor.value;clear();if(!field.value)field.focus()}
+  field.oninput=()=>{flavor.value='';clear()}
   const samples=scope.querySelectorAll<HTMLButtonElement>('[data-example]')
   samples.forEach(sample=>sample.onclick=()=>{
-    field.value=sample.dataset.example!
+    field.value=flavor.value=sample.dataset.example!
     clear()
     field.focus()
   })
@@ -252,7 +308,7 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
     clear()
     const text=field.value.trim()
     if(!/[a-z]/i.test(text)){status.textContent='Try a few English words, like dark berries.';return}
-    button.disabled=field.disabled=true
+    flavor.disabled=button.disabled=field.disabled=true
     samples.forEach(sample=>sample.disabled=true)
     try{
       labProgress('start')
@@ -286,7 +342,7 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
       labProgress('error')
       status.textContent=embed?'Try shorter English words.':'The text model didn’t load. Check your connection and try again.'
     }finally{
-      field.disabled=button.disabled=false
+      flavor.disabled=field.disabled=button.disabled=false
       samples.forEach(sample=>sample.disabled=false)
     }
   }

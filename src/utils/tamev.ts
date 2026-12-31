@@ -155,6 +155,29 @@ export async function loadTamev() {
     infer(ort, session, encode, state, question, options)
 }
 
+// Compare the same review across topic, sentiment and rating questions.
+const reviews = [
+  ['Night walk', 'I love the camera colors under neon lights.'],
+  ['High gain', 'The guitar amplifier hisses constantly. I hate it.'],
+  ['Powder day', 'My snowboard floated perfectly through the fresh snow.'],
+  ['Slow focus', 'My camera missed every shot of the concert.'],
+  ['New strings', 'The guitar strings are bright, but they hurt my fingers.'],
+  ['Bindings', 'These snowboard bindings broke on my first run.'],
+  ['Prints', 'The photos look just as good on paper as on screen.'],
+  ['Slide guitar', 'The glass guitar slide sounds warm and clear.'],
+  ['Cold toes', 'The snowboard boots fit well but my toes went numb.'],
+  [
+    'Portraits',
+    'Beautiful portraits, although the camera battery ran out early.',
+  ],
+  ['Practice amp', 'My guitar sounds great even at the lowest volume.'],
+  ['Spring turns', 'The snowboard was a joy to ride through the slush.'],
+  ['Pocket camera', 'This camera fits in a jacket pocket.'],
+  ['Scratchy pedal', 'The guitar pedal crackles every time I turn the knob.'],
+  ['Board wax', 'Waxing my snowboard made the flat sections so much easier.'],
+  ['Bright screen', 'The camera screen is too dim to use in sunlight.'],
+  ['Late set', 'I loved the music even though the guitarist started late.'],
+]
 export const scenarios = [
   [
     { ...cases[0], name: 'After-hours topics' },
@@ -214,4 +237,12 @@ export const scenarios = [
       hint: 'Remove the complaint about the singer. Does the number change? Check whether a middle score hides two competing opinions.',
     },
   ],
-]
+].map((group, index) => [
+  ...group,
+  ...reviews.map(([name, state]) => ({
+    ...cases[index],
+    name,
+    state,
+    hint: 'Try the same review in all three modes. Then change one adjective. Which answer changes most?',
+  })),
+])

@@ -11,6 +11,8 @@ import {packs} from '@utils/decision-labs'
     <fieldset>
       <legend>01 / Choose a set</legend>
       {packs.map(pack=><button type="button" data-pack>{pack.name}</button>)}
+      <label for="requests">Example request</label>
+      <select id="requests">{packs[0].requests.map(q=><option>{q}</option>)}<option value="">Custom request</option></select>
       <label for="message">02 / Write a fictional request</label>
       <textarea id="message" maxlength="240" rows="3" required>{packs[0].query}</textarea>
       <button type="button" id="wild">Try an unrelated request</button>
@@ -40,6 +42,7 @@ import {packs} from '@utils/decision-labs'
 </article>
 </Layout>
 <style>
+#requests{width:100%;min-width:0;margin:.45rem 0 1rem}
 #zero{max-width:80rem;margin:auto;padding:clamp(1.25rem,5vw,5rem);line-height:1.55}
 h1{font:400 clamp(2.4rem,10vw,8.5rem)/1.12 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.035em;transform:skew(-5deg);margin-top:2rem}
 span{color:var(--orange)}
@@ -103,14 +106,18 @@ i{transition:left .25s}
      status.textContent=error instanceof Error?error.message:'Check the text and try again.'
    }
  }
+ const requests=form.querySelector<HTMLSelectElement>('#requests')!
+ requests.onchange=()=>{message.value=requests.value;render();if(!message.value)message.focus()}
+ message.addEventListener('input',()=>{requests.value=''})
  sets.forEach((button,index)=>button.onclick=()=>{
+   requests.replaceChildren(...packs[index].requests.map(q=>new Option(q,q)),new Option('Custom request',''))
    sets.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
    message.value=packs[index].query
    topics.forEach((t,i)=>t.value=packs[index].labels[i])
    render()
  })
  sets[0].setAttribute('aria-pressed','true')
- form.querySelector<HTMLButtonElement>('#wild')!.onclick=()=>{message.value='Penguins in Antarctica';render()}
+ form.querySelector<HTMLButtonElement>('#wild')!.onclick=()=>{requests.value='';message.value='Penguins in Antarctica';render()}
  form.oninput=render
  form.onsubmit=async e=>{
    e.preventDefault()

@@ -1,10 +1,10 @@
 ---
+import Practice from '@components/simulated-samples.astro'
 import Bench from '@components/audio-bench.astro'
 ---
 <Bench title="Tone print" desc="Can a model hear your pedal chain? Record the same riff twice with different settings. Teach it the difference, then try fresh notes.">
   <div class="row">
     <label>Experiment<select data-mode><option value="rig">Guitar pedals</option><option value="home">Household sounds</option></select></label>
-    <button data-demo>Test with a single tone</button>
     <button data-reset>Reset</button>
   </div>
   <p data-help>Use the same amp, mic position and notes for both settings. Repeat your riff for the full ten seconds. Changing experiments clears the takes.</p>
@@ -23,6 +23,7 @@ import Bench from '@components/audio-bench.astro'
   <canvas width="600" height="120" aria-label="Scrolling spectrogram, with higher frequencies at the top and recent frames on the right"></canvas>
   <small>40 Mel bands · brighter means more energy</small>
   <p data-event></p>
+  <Practice kind="tone" />
   <Fragment slot="lesson">
     <section><h2>Try to fool it</h2><p>Play muted notes and sustained notes through both chains. Keep the volume similar. Change the riff on your second take. A model that learned your picking pattern may fail on a new phrase.</p><a href="/lab/pitch">Turn single notes into MIDI</a></section>
     <section><h2>Under the footswitch</h2><p>Every 50 ms the browser groups frequency energy into 40 bands on the Mel scale, with more detail down low. The model compares the average and variation over half-second windows with learned clusters. A close match between labels produces an uncertain result.</p><p>These are two-way comparisons. A sound the model has never heard can still win a label. Household mode only previews events on screen. No recordings are uploaded or devices controlled.</p></section>
@@ -49,13 +50,13 @@ import Bench from '@components/audio-bench.astro'
  const progress=root.querySelector('progress')!
  const canvas=root.querySelector('canvas')!
  const ctx=canvas.getContext('2d')
- const train=button('train'),live=button('live'),stop=button('stop'),demo=button('demo')
+ const train=button('train'),live=button('live'),stop=button('stop')
  const mic=microphone()
  const reportProgress=(action:'start'|'complete'|'error')=>window.dispatchEvent(new CustomEvent('lab-progress',{detail:{action,engine:'js'}}))
  let clips:number[][][][]=[[],[]], model:number[][][]|undefined, timer=0, generation=0
  const name=(i:number)=>labels[i].value.trim()||'Sound '+(i+1)
  function controls(busy=false){
-  mode.disabled=demo.disabled=busy
+  mode.disabled=busy
   records.forEach((record,i)=>{
     record.disabled=busy||clips[i].length>=10
     labels[i].disabled=busy||clips[i].length>0
@@ -174,20 +175,6 @@ import Bench from '@components/audio-bench.astro'
  records.forEach((record,i)=>{record.onclick=()=>capture(i)})
  live.onclick=()=>capture(-1)
  stop.onclick=()=>{output.textContent='Stopped';finish('Microphone off. Unfinished clips are discarded.')}
- demo.onclick=()=>{
-  const example=(drive:boolean,gain:number)=>{
-    const bins=new Float32Array(2048).fill(-Infinity)
-    bins[19]=gain
-    if(drive){bins[57]=gain-9;bins[95]=gain-15}
-    const row=mel(bins,48000)??blank
-    return windowFeatures(Array(10).fill(row))
-  }
-  const test=fitClusters([[example(false,-18)],[example(true,-18)]])
-  const guess=decision(test,example(true,-30))
-  output.textContent=['Clean','Overdrive'][guess]??'Unsure'
-  status.textContent='Silent test. A separate model compared a pure tone to the same tone with added harmonics. The test uses the harmonic version at a lower volume. Your clips are untouched.'
-  for(let i=0;i<150;i++)paint(example(i>=75,-30).slice(0,40))
- }
  window.addEventListener('pagehide',()=>finish('Stopped.'))
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!stop.disabled){output.textContent='Stopped';finish('Microphone stopped when this page was hidden.')}})
 </script>

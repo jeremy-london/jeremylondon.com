@@ -1,4 +1,5 @@
 ---
+import Practice from '@components/simulated-samples.astro'
 import Layout from '@layouts/Layout.astro'
 import SoundStudio from '@components/sound-studio.astro'
 ---
@@ -7,8 +8,9 @@ import SoundStudio from '@components/sound-studio.astro'
     <a class="lab-back" href="/lab">All experiments</a>
     <header class="lab-intro">
       <h1>Teach by sound.</h1>
-      <p>A clap and a whistle can be equally loud. What else could a computer listen for? Record a few of each and try fooling your model.</p>
+      <p>A clap and a whistle can be equally loud. What else could a computer listen for? Try simulated examples below or record a few of each to test your model.</p>
     </header>
     <SoundStudio />
+    <Practice kind="sound" />
   </div>
 </Layout>

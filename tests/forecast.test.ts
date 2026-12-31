@@ -28,3 +28,11 @@ describe('lift traffic forecasts', () => {
     expect(mae([1, 3], [2, 1])).toBe(1.5)
   })
 })
+it('lets a changed Saturday influence later forecasts only', () => {
+  const series = skiers.slice()
+  const before = forecast(series, 8, 3)
+  series[8 * 7 + 5] = 0
+  expect(forecast(series, 8, 3)).toEqual(before)
+  expect(forecast(series, 9, 3).repeat[5]).toBe(0)
+  expect(forecast(series, 9, 3).trend).not.toEqual(forecast(skiers, 9, 3).trend)
+})

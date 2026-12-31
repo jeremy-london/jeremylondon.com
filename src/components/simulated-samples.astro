@@ -1,0 +1,68 @@
+---
+import {practiceSets} from '@utils/sensor-practice'
+interface Props { kind:keyof typeof practiceSets }
+const {kind}=Astro.props
+const set=practiceSets[kind]
+---
+<details data-practice={kind}>
+  <summary>Try {set.rows.length} simulated examples without a {kind==='pose'?'camera':'microphone'}</summary>
+  <h2>{set.name}</h2>
+  <p>{set.lesson} Your live examples stay separate.</p>
+  <div class="inputs">
+    <label>Label and two readings per line
+      <textarea rows="6" maxlength="2400" data-simulation spellcheck="false">{set.rows.join('\n')}</textarea>
+    </label>
+    <div>
+      <label>Try a pair
+        <select>{set.queries.map(pair=><option>{pair}</option>)}</select>
+      </label>
+      <label>{set.units}<input maxlength="40" value={set.queries[0]}/></label>
+    </div>
+  </div>
+  <button type="button" class="ink-button">Train &amp; test</button>
+  <button type="button" class="ink-link" data-restore-pairs>Restore samples</button>
+  <p role="status">Pick a pair or type two numbers with a space between them.</p>
+</details>
+<style>
+details{background:var(--notebook-paper);color:var(--notebook-ink);padding:1rem;border-radius:1rem;border:1px solid var(--notebook-rule);margin-block:1.2rem}
+summary{cursor:pointer;font:600 1rem/1.4 Inter,sans-serif;padding:.5rem}
+h2{margin-top:1rem;font-size:1.5rem;letter-spacing:-.035em}
+p{font:400 1rem/1.5 Inter,sans-serif;margin:.85rem 0}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem;margin-bottom:1rem}
+label{display:grid;align-content:start;font-size:.95rem;font-weight:600;gap:.5rem;min-width:0;margin-top:.7rem}
+details[data-practice] :is(textarea,input,select){color:inherit;width:100%;padding:.7rem;border:1px solid var(--notebook-rule);border-radius:.6rem;font:500 1rem var(--font-mono);background:transparent}
+button{min-height:44px;margin-right:.6rem}
+details[data-practice] [role=status],details[data-practice] .ink-link{color:var(--notebook-ink);background:transparent}
+details[data-practice] .ink-button{color:#171315;background:var(--orange)}
+details[data-practice] :focus-visible{outline:3px solid var(--notebook-blue-ink);outline-offset:3px}
+</style>
+<script>
+ import {practice} from '@utils/sensor-practice'
+ import {progress} from '@utils/analytics'
+ for(const card of document.querySelectorAll<HTMLElement>('[data-practice]')){
+   const query=card.querySelector('input')!
+   const preset=card.querySelector('select')!
+   const bank=card.querySelector('textarea')!
+   const status=card.querySelector('[role=status]')!
+   card.oninput=()=>{status.textContent='Train again to test the new readings.'}
+   preset.onchange=()=>{query.value=preset.value}
+   card.querySelector<HTMLButtonElement>('[data-restore-pairs]')!.onclick=()=>{
+     bank.value=bank.defaultValue
+     bank.dispatchEvent(new Event('input',{bubbles:true}))
+     preset.selectedIndex=0
+     query.value=preset.value
+     status.textContent='Original examples restored.'
+   }
+   card.querySelector<HTMLButtonElement>('.ink-button')!.onclick=()=>{
+     progress('start')
+     try{
+       const guess=practice(card.dataset.practice!,bank.value,query.value)
+       status.textContent='Prediction · '+guess+'. Trained on '+bank.value.split(/\r?\n/).filter(s=>s.trim()).length+' examples.'
+       progress('complete')
+     }catch(error){
+       status.textContent=error instanceof Error?error.message:'Check your readings.'
+       progress('error')
+     }
+   }
+ }
+</script>

@@ -43,3 +43,8 @@ it('validates the curve on unseen speeds and exposes sensitivity to outliers', (
     validationError(fitGlide([...runs.slice(0, -1), [45, 8]], 2), validation),
   ).toBeGreaterThan(score)
 })
+it('starts with 20 or more unique runs in each split and keeps the fastest outlier available', () => {
+  expect(new Set(runs.map(([x]) => x)).size).toBeGreaterThanOrEqual(20)
+  expect(new Set(validation.map(([x]) => x)).size).toBeGreaterThanOrEqual(20)
+  expect(runs.at(-1)).toEqual([45, 81])
+})

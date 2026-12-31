@@ -90,7 +90,7 @@
     <p>ONNX executes that entire update in a local graph. WebGPU can take longer on small batches because transferring the weights has a cost. If WebGPU fails, the same update runs on ONNX CPU. If that fails too, JavaScript takes over with your last trained weights.</p>
   </details>
   <h2>04 / Break the pattern</h2>
-  <p class="engine-info">Add an orange square deep in a teal patch. Train again. Will the boundary bend to catch the odd one out? Your new point affects training only. Reset removes added points.</p>
+  <p class="engine-info">Add an orange square deep in a teal patch. Train again. Will the boundary bend to catch the odd one out? Changing a point restarts learning. Validation always uses the original pattern. Reset restores the starting examples.</p>
   <div class="training-lab__add">
     <fieldset>
       <legend>Add a labeled sample</legend>
@@ -103,13 +103,55 @@
         <button type="button" class="machine-button" data-add disabled>Add sample</button>
       </div>
     </fieldset>
-    <button class="ink-button" data-retrain type="button" disabled>Train with added samples</button>
+    <details data-editor>
+      <summary>Inspect and edit training samples</summary>
+      <p>Pick a point to see its coordinates and class. Save a change before switching points. The network learns from the whole batch, so moving rows should leave its accuracy nearly unchanged.</p>
+      <label>Jump to sample <span data-position></span>
+        <input data-jump type="range" min="1" max="256" value="1" />
+      </label>
+      <div class="point-actions">
+        <button type="button" class="ink-link" data-prev-page>Previous six</button>
+        <span data-page role="status"></span>
+        <button type="button" class="ink-link" data-next-page>Next six</button>
+      </div>
+      <div class="points" data-points role="group" aria-label="Select a training sample">
+        {Array.from({length:6},()=> <button type="button" aria-pressed="false"></button>)}
+      </div>
+      <fieldset>
+        <legend data-current></legend>
+        <div class="training-lab__sample-controls">
+          <label>Class
+            <select data-edit-label><option value="0">Orange · 0</option><option value="1">Teal · 1</option></select>
+          </label>
+          <label>x <input data-edit-x type="number" min="-1" max="1" step="any" required /></label>
+          <label>y <input data-edit-y type="number" min="-1" max="1" step="any" required /></label>
+          <button type="button" class="machine-button" data-save>Save sample</button>
+        </div>
+        <div class="point-actions">
+          <button type="button" class="ink-link" data-earlier>Move up</button>
+          <button type="button" class="ink-link" data-later>Move down</button>
+          <button type="button" class="ink-link" data-remove>Remove sample</button>
+        </div>
+      </fieldset>
+    </details>
+    <button class="ink-button" data-retrain type="button" disabled>Train on edited samples</button>
     <span data-added role="status"></span>
   </div>
   <noscript><p>JavaScript is required to train the model.</p></noscript>
 </figure>
 
 <style>
+  [data-editor]{margin-top:1rem}
+  [data-editor] summary{font-weight:650;padding-block:.8rem}
+  [data-jump]{display:block;width:100%;padding:0;accent-color:var(--orange);min-height:44px}
+  .points{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.45rem;margin:.65rem 0 1rem}
+  .points button{font:500 .83rem/1.5 var(--font-mono);text-align:left;white-space:pre-line;border:1px solid var(--notebook-rule);border-radius:.6rem;padding:.65rem}
+  .points button[aria-pressed=true]{background:var(--orange);color:#171315;box-shadow:inset 0 0 0 2px #171315}
+  .point-actions{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin-top:.75rem}
+  .point-actions button,.points button{cursor:pointer;min-height:44px}
+  .point-actions button:disabled{opacity:.5;cursor:default}
+  [data-page]{font:500 .85rem var(--font-mono)}
+  [data-editor] [hidden]{display:none}
   .training-lab h2{font:700 clamp(1.45rem,3vw,2.3rem)/1.12 var(--font-sans);letter-spacing:-.045em;margin:3rem 0 1.25rem}
   .training-lab h2:first-child{margin-top:0}
   progress{width:100%;height:.6rem;accent-color:#ff6019;margin:.5rem 0 1rem}
@@ -138,7 +180,7 @@
 <script>
   import {drawTrace} from './neuron-trace'
   import {createTrainer, type Engine} from '@utils/onnx-training'
-  import { createNetwork, evaluateNetwork, makeSamples, pixelTravel, predict, trainingSamples, type Dataset, type Sample } from '@utils/browser-model'
+  import { createNetwork, evaluateNetwork, makeSamples, pixelTravel, predict, reviseSamples, trainingSamples, type Dataset, type Sample } from '@utils/browser-model'
 
   document.querySelectorAll<HTMLElement>('[data-training-lab]').forEach((root) => {
     const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!
@@ -186,6 +228,20 @@
       confirmed=''
     }
     let generation=0, pending=false, lastPaint=0
+    let edited=false
+    const editor=find<HTMLDetailsElement>('[data-editor]')
+    const jump=find<HTMLInputElement>('[data-jump]')
+    const editX=find<HTMLInputElement>('[data-edit-x]')
+    const editY=find<HTMLInputElement>('[data-edit-y]')
+    const editLabel=find<HTMLSelectElement>('[data-edit-label]')
+    const earlier=find<HTMLButtonElement>('[data-earlier]')
+    const later=find<HTMLButtonElement>('[data-later]')
+    const remove=find<HTMLButtonElement>('[data-remove]')
+    const previousPage=find<HTMLButtonElement>('[data-prev-page]')
+    const nextPage=find<HTMLButtonElement>('[data-next-page]')
+    const points=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-points] button'))
+    let selected=0
+    const pageStart=()=>Math.floor(selected/points.length)*points.length
     let model = createNetwork()
     let epoch = 0
     let running = false
@@ -269,6 +325,14 @@
         sampleCtx.fillStyle = colors[s.label]
         sampleCtx.fill()
         sampleCtx.strokeStyle = '#061230'
+        sampleCtx.stroke()
+      }
+      if(editor.open){
+        const s=samples[selected]
+        sampleCtx.beginPath()
+        sampleCtx.arc(box.x+(s.x+1)*box.side/2,box.y+(1-s.y)*box.side/2,radius+4,0,2*Math.PI)
+        sampleCtx.strokeStyle='#171315'
+        sampleCtx.lineWidth=3
         sampleCtx.stroke()
       }
       if (!camera.hidden) {
@@ -381,9 +445,9 @@
     }
     const pause = () => {
       generation++
-      if (running && epoch < maxEpoch && samples.length > Number(batch.value)) added.textContent='Training paused.'
-      retrain.disabled = samples.length <= Number(batch.value)
-      retrain.textContent = 'Train with added samples'
+      if (running && epoch < maxEpoch && edited) added.textContent='Training paused.'
+      retrain.disabled = !edited
+      retrain.textContent = 'Train on edited samples'
       if(running) {metrics();render()}
       running = false
       cancelAnimationFrame(frame)
@@ -431,12 +495,76 @@
         lastPaint=performance.now()
       }
       if (epoch >= maxEpoch) {
-        if(samples.length > Number(batch.value)) added.textContent = 'Validation accuracy '+(evaluateNetwork(model,holdout).accuracy*100).toFixed(1)+'%.'
+        if(edited) added.textContent = 'Validation accuracy '+(evaluateNetwork(model,holdout).accuracy*100).toFixed(1)+'%.'
         milestone('complete')
         pause()
         status.textContent = 'Training complete. ' + (camera.hidden ? 'Compare training and validation accuracy.' : 'Try a different shutter speed above.')
       } else frame = requestAnimationFrame(tick)
     }
+    function showPoint(index:number){
+      selected=index
+      jump.max=String(samples.length)
+      jump.value=String(index+1)
+      find('[data-position]').textContent=jump.value+' / '+samples.length
+      const start=pageStart()
+      const end=Math.min(start+points.length,samples.length)
+      find('[data-page]').textContent=(start+1)+' to '+end+' of '+samples.length
+      find('[data-current]').textContent='Edit sample '+(index+1)
+      previousPage.disabled=start===0
+      nextPage.disabled=end===samples.length
+      earlier.disabled=index===0
+      later.disabled=index===samples.length-1
+      remove.disabled=samples.length===1
+      const current=samples[index]
+      editX.value=String(+current.x.toFixed(5))
+      editY.value=String(+current.y.toFixed(5))
+      editLabel.value=String(current.label)
+      points.forEach((button,i)=>{
+        const n=start+i, item=samples[n]
+        button.hidden=!item
+        button.setAttribute('aria-pressed',String(index===n))
+        if(item)button.textContent='#'+(n+1)+' · '+(item.label?'Teal 1':'Orange 0')+'\nx '+item.x.toFixed(3)+' · y '+item.y.toFixed(3)
+      })
+      probe.max=String(samples.length)
+      probe.value=String(selected+1)
+      drawSamples()
+      drawNetwork()
+    }
+    function changeBatch(next:Sample[], index:number, message:string){
+      pause()
+      samples=next
+      edited=true
+      model=createNetwork()
+      epoch=0
+      retrain.disabled=false
+      train.textContent=replay.textContent='Train model'
+      added.textContent=message+' '+samples.length+' samples. Ready to train.'
+      status.textContent=added.textContent
+      showPoint(index)
+      metrics()
+      drawModel()
+    }
+    function revise(edit:Parameters<typeof reviseSamples>[2]){
+      try{
+        const next=reviseSamples(samples,selected,edit)
+        changeBatch(next.samples,next.index,edit==='remove'?'Sample removed.':typeof edit==='string'?'Moved to position '+(next.index+1)+'.':'Sample saved.')
+      }catch(error){
+        added.textContent=error instanceof Error?error.message:'Check the selected point.'
+      }
+    }
+    jump.oninput=()=>showPoint(jump.valueAsNumber-1)
+    points.forEach((button,i)=>button.onclick=()=>showPoint(pageStart()+i))
+    previousPage.onclick=()=>showPoint(pageStart()-points.length)
+    nextPage.onclick=()=>showPoint(pageStart()+points.length)
+    earlier.onclick=()=>revise('earlier')
+    later.onclick=()=>revise('later')
+    remove.onclick=()=>revise('remove')
+    find<HTMLButtonElement>('[data-save]').onclick=()=>{
+      const current=samples[selected]
+      const coordinate=(field:HTMLInputElement,n:number)=>field.valueAsNumber===+n.toFixed(5)?n:field.valueAsNumber
+      revise({x:coordinate(editX,current.x),y:coordinate(editY,current.y),label:Number(editLabel.value) as 0|1})
+    }
+    editor.ontoggle=drawSamples
     const resetAll = () => {
       pause()
       samples = trainingSamples(dataset.value as Dataset,Number(batch.value))
@@ -444,6 +572,8 @@
       model = createNetwork()
       epoch = 0
       added.textContent=''
+      edited=false
+      showPoint(0)
       retrain.disabled=true
       probe.value='1'
       replay.textContent = train.textContent = 'Train model'
@@ -454,30 +584,18 @@
     }
     const addSample = (x: number, y: number) => {
       if (!Number.isFinite(x) || !Number.isFinite(y) || x < -1 || x > 1 || y < -1 || y > 1) {
-        status.textContent = 'Enter x and y between −1 and 1.'
+        added.textContent = status.textContent = 'Enter x and y between -1 and 1.'
         return
       }
-      pause()
-      samples.push({ x, y, label: Number(label.value) as 0 | 1 })
       xInput.value = x.toFixed(2)
       yInput.value = y.toFixed(2)
-      if (epoch >= maxEpoch) {
-        epoch = 0
-        replay.textContent = train.textContent = 'Resume training'
-      }
-      probe.max=String(samples.length)
-      probe.value=probe.max
-      retrain.disabled=false
-      added.textContent='Samples added: '+(samples.length-Number(batch.value))
-      status.textContent = 'Sample added. Train or resume to include it.'
-      metrics()
-      render()
+      changeBatch([...samples,{x,y,label:Number(label.value) as 0|1}],samples.length,'Sample added.')
     }
     up.disabled = down.disabled = replay.disabled = train.disabled = reset.disabled = add.disabled = left.disabled = right.disabled = false
     train.addEventListener('click', () => {
       if (running) { pause(); status.textContent = 'Training paused.'; return }
       if (epoch >= maxEpoch) { model = createNetwork(); epoch = 0; metrics(); render() }
-      if(samples.length > Number(batch.value)) {
+      if(edited) {
         retrain.textContent='Pause training'
         added.textContent='Training…'
       }
@@ -501,7 +619,7 @@
     }
     retrain.addEventListener('click',()=>train.click())
     replay.addEventListener('click',()=>train.click())
-    probe.addEventListener('input',drawNetwork)
+    probe.addEventListener('input',()=>showPoint(probe.valueAsNumber-1))
     unit.addEventListener('input',drawNetwork)
     traceCanvas.addEventListener('click',event=>{
       const rect=traceCanvas.getBoundingClientRect()
@@ -546,6 +664,7 @@
     left.addEventListener('click', () => { yaw -= .3; drawModel() })
     right.addEventListener('click', () => { yaw += .3; drawModel() })
     configureTask()
+    showPoint(0)
     for (const slider of [speed, shutter]) {
       slider.addEventListener('input', () => {
         updateShot()

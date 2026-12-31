@@ -18,7 +18,7 @@ const lessons = [
   <p class="setup" data-setup>{lessons[0].setup}</p>
   <aside data-pack>
     <h3>No bananas handy?</h3>
-    <p>Start with nine drawings, train the model, then test it on a new drawing. These examples share a background and shape. Clear them before teaching the model with photos of real fruit.</p>
+    <p>Start with 72 drawings (24 per label), train the model, then test it on a new drawing. Each peel appears at several angles, sizes and positions against the same background. Clear them before teaching the model with photos of real fruit.</p>
     <div class="buttons">
       <button data-samples disabled>Load example drawings</button>
       <button data-challenge disabled>Try a fresh drawing</button>
@@ -44,13 +44,29 @@ const lessons = [
     </div>
     <div>
       <h3>02 / Collect examples</h3>
-      <p>Use Files beside a label to add several photos at once. For live capture, tap the label and move slightly after the countdown. Aim for 10 varied views per label. Save a few fresh views for testing.</p>
+      <p>Use Files beside a label to add several photos at once. For live capture, tap the label and move slightly after the countdown. Aim for 20 varied views per label. Save a few fresh views for testing.</p>
       <label class="burst">Frames per camera burst
         <select data-burst><option>3</option><option selected>8</option><option>16</option><option>24</option></select>
       </label>
       <input type="file" multiple accept="image/jpeg,image/png,image/webp" data-batch hidden />
       <div data-classes></div>
       <p data-balance></p>
+      <details data-review hidden>
+        <summary>Review saved examples</summary>
+        <p>This is the 32 × 32 view the model learns from. Browse with the slider, then correct a label or remove a blurry frame. Train again after a change.</p>
+        <label>Browse label<select data-group></select></label>
+        <div class="film">
+          <canvas width="32" height="32" data-frame aria-label="Saved training image"></canvas>
+          <label>Example <strong data-index></strong>
+            <input type="range" min="1" value="1" data-position/>
+          </label>
+        </div>
+        <label>New label<select data-target></select></label>
+        <div class="buttons">
+          <button data-move>Move example</button>
+          <button data-remove>Remove example</button>
+        </div>
+      </details>
       <button data-cancel hidden>Stop collecting</button>
       <p role="status" data-status>Start your camera or choose a photo.</p>
       <div class="buttons">
@@ -107,6 +123,13 @@ const lessons = [
   .vs [data-balance],.vs [data-check]{color:#ffbc91;font-size:.88rem}
   .vs :is([data-balance],[data-check]):empty{display:none}
   @media(max-width:500px){.vs :global([data-classes]>div){grid-template-columns:30px minmax(0,1fr) auto auto;gap:.3rem}}
+  .vs [data-review]{margin:1rem 0;border-block:1px solid #594949;padding:.15rem 0}
+  .vs [data-review] label{display:grid;gap:.4rem;font-size:.875rem;min-width:0}
+  .vs [data-review] select{width:100%}
+  .vs .film{display:grid;grid-template-columns:min(36%,8rem) 1fr;align-items:center;gap:1rem;margin:1rem 0}
+  .film canvas{image-rendering:pixelated;width:100%;border-radius:.55rem}
+  .film strong{color:var(--fire)}
+  .film input{width:100%;min-width:0;min-height:44px;accent-color:var(--fire)}
   .vs [data-status]{min-height:3em;font-size:.875rem}
   .result{background:#242024;padding:1rem;border-radius:.8rem;font-weight:600;overflow-wrap:anywhere}
   meter{width:100%;height:12px;accent-color:var(--fire)}
@@ -171,6 +194,75 @@ const lessons = [
     let filter=new DirectionFilter()
     const playable=()=>['finger','paper'].includes(lesson.id)
     const live=()=>!!stream && video.readyState>=2 && !video.hidden
+    const review=find<HTMLDetailsElement>('[data-review]')
+    const group=find<HTMLSelectElement>('[data-group]')
+    const target=find<HTMLSelectElement>('[data-target]')
+    const position=find<HTMLInputElement>('[data-position]')
+    const frame=find<HTMLCanvasElement>('[data-frame]')
+    const move=find<HTMLButtonElement>('[data-move]')
+    const remove=find<HTMLButtonElement>('[data-remove]')
+    function paint(image:HTMLCanvasElement,sample?:number[]){
+      const painter=image.getContext('2d')!
+      painter.clearRect(0,0,32,32)
+      if(!sample)return
+      const data=painter.createImageData(32,32)
+      for(let j=0;j<1024;j++){
+        for(let c=0;c<3;c++)data.data[j*4+c]=sample.length===1024?128+45*sample[j]:255*sample[j*3+c]
+        data.data[j*4+3]=255
+      }
+      painter.putImageData(data,0,0)
+    }
+    function showFrame(){
+      const i=Number(group.value)
+      const n=samples[i].length
+      position.max=String(n)
+      position.disabled=n===1
+      const index=position.valueAsNumber
+      const description=names[i]+' · '+index+' of '+n
+      find('[data-index]').textContent=index+' of '+n
+      position.setAttribute('aria-valuetext',description)
+      frame.setAttribute('aria-label',description)
+      paint(frame,samples[i][index-1])
+    }
+    function refreshReview(){
+      review.hidden=busy||!samples.some(g=>g.length)
+      if(review.hidden){
+        paint(frame)
+        if(!busy){
+          review.open=false
+          group.replaceChildren()
+          target.replaceChildren()
+          position.value='1'
+          find('[data-index]').textContent=''
+          frame.setAttribute('aria-label','Saved training image')
+          position.removeAttribute('aria-valuetext')
+        }
+        return
+      }
+      const from=group.value,to=target.value
+      const options=(allowed:(i:number)=>boolean)=>names.flatMap((name,i)=>allowed(i)?[new Option(name+' · '+samples[i].length,String(i))]:[])
+      group.replaceChildren(...options(i=>!!samples[i].length))
+      if(from&&samples[Number(from)]?.length)group.value=from
+      target.replaceChildren(...options(i=>i!==Number(group.value)&&samples[i].length<limit))
+      if(Array.from(target.options).some(option=>option.value===to))target.value=to
+      target.disabled=move.disabled=!target.options.length
+      if(target.disabled)target.add(new Option('Other labels are full',''))
+      showFrame()
+    }
+    group.onchange=()=>{position.value='1';refreshReview()}
+    position.oninput=showFrame
+    function editSample(destination?:number){
+      if(busy||review.hidden)return
+      const i=Number(group.value)
+      if(destination!==undefined&&(destination===i||samples[destination].length>=limit))return
+      const [sample]=samples[i].splice(position.valueAsNumber-1,1)
+      if(destination!==undefined)samples[destination].push(sample)
+      invalidate()
+      status.textContent=(destination===undefined?'Removed from '+names[i]:'Moved to '+names[destination])+'. '+status.textContent
+      if(review.hidden)browse.focus()
+    }
+    move.onclick=()=>editSample(Number(target.value))
+    remove.onclick=()=>editSample()
     function update(){
       cancel.hidden=!busy
       cam.disabled=busy&&!stream
@@ -196,18 +288,9 @@ const lessons = [
         capture.disabled=busy||(!live()&&photo.hidden)||samples[i].length>=limit
         undo.disabled=busy||!samples[i].length
         undo.setAttribute('aria-label','Undo last '+names[i]+' example')
-        const image=row.querySelector('canvas')!
-        const painter=image.getContext('2d')!
-        painter.clearRect(0,0,32,32)
-        const last=samples[i].at(-1)
-        if(!last)return
-        const data=painter.createImageData(32,32)
-        for(let j=0;j<1024;j++){
-          for(let c=0;c<3;c++) data.data[j*4+c]=last.length===1024?128+45*last[j]:255*last[j*3+c]
-          data.data[j*4+3]=255
-        }
-        painter.putImageData(data,0,0)
+        paint(row.querySelector('canvas')!,samples[i].at(-1))
       })
+      refreshReview()
     }
     function stop(){
       generation++
@@ -222,6 +305,7 @@ const lessons = [
       video.srcObject=null
       video.hidden=photo.hidden=true
       photo.getContext('2d')?.clearRect(0,0,480,480)
+      ctx.clearRect(0,0,32,32)
       find('[data-empty]').hidden=false
       filter=new DirectionFilter()
       meter.value=0
@@ -296,6 +380,7 @@ const lessons = [
     function loadLesson(id:string){
       stop()
       demo=false
+      review.open=false
       lesson=lessons.find(l=>l.id===id)??lessons[0]
       select.value=lesson.id
       find('[data-pack]').hidden=lesson.id!=='banana'
@@ -345,13 +430,18 @@ const lessons = [
       samples=names.map(()=>[])
       invalidate()
     }
-    function banana(kind:number){
+    function banana(kind:number,view?:number){
       const brush=photo.getContext('2d')!
       brush.fillStyle='#251d27'
       brush.fillRect(0,0,480,480)
       brush.save()
-      brush.translate(240+Math.random()*12-6,240+Math.random()*12-6)
-      brush.rotate((Math.random()-.5)*.16)
+      // Balance all three labels over the same poses. Fresh tests interpolate.
+      const angle=view===undefined?Math.random():(view%4)/3
+      const size=view===undefined?Math.random():(Math.floor(view/4)%3)/2
+      const offset=view===undefined?Math.random():Math.floor(view/12)
+      brush.translate(240+12*(offset-.5),240-14*(offset-.5))
+      brush.rotate((angle-.5)*.20)
+      brush.scale(.92+.08*size,.92+.08*size)
       brush.fillStyle=kind===0?'#94ce32':kind===1?'#ffdf32':'#db9d36'
       const peel=new Path2D('M-178 -129 Q-79 98 145 -33 L174 -84 L193 -72 L166 -18 C140 166 -141 208 -193 -124 Z')
       brush.fill(peel)
@@ -376,12 +466,12 @@ const lessons = [
     pack.onclick=()=>{
       stop()
       demo=true
-      samples=names.map((_,kind)=>Array.from({length:3},()=>{
-        banana(kind)
+      samples=names.map((_,kind)=>Array.from({length:24},(_,i)=>{
+        banana(kind,i)
         return features()
       }))
       invalidate()
-      status.textContent='Nine examples loaded. Select Train model to learn from each set of drawings.'
+      status.textContent='72 drawings loaded. Select Train model to learn from each set of drawings.'
     }
     challenge.onclick=()=>{
       if(!model)return

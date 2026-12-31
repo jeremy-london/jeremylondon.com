@@ -1,6 +1,28 @@
 ---
 import Layout from '@layouts/Layout.astro'
 import {training,holdout} from '@utils/review'
+const scenarios = [
+  ['Add a small component',5,120,40],
+  ['Fix a typo',1,1,1],
+  ['Small patch',1,8,2],
+  ['Large feature',24,800,316],
+  ['Remove a stale route',3,0,170],
+  ['Split a long article',2,450,430],
+  ['Delete an old integration',18,20,1320],
+  ['Rename a color variable',55,65,65],
+  ['Update the lockfile',1,1130,990],
+  ['Add a keyboard shortcut',3,28,6],
+  ['Adjust mobile spacing',6,12,10],
+  ['Add unit tests',4,210,0],
+  ['Change an API response',11,96,88],
+  ['Replace a font',7,34,44],
+  ['Move the lab directory',36,420,415],
+  ['Publish a photo essay',2,140,0],
+  ['Remove generated output',72,0,1800],
+  ['Regenerate a data table',1,1700,1700],
+  ['Rewrite a form',5,260,165],
+  ['Refresh dependencies',3,390,525],
+]
 const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines removed',0,2000,40]]
 ---
 <Layout title="Second pass · Jeremy London" desc="Explore change size and review priorities with a nearest-neighbor model trained on numeric summaries from this site’s Git history.">
@@ -14,6 +36,7 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
     <p>Adjust the size of a proposed commit. Compare a small patch with a larger feature. The model looks for the eleven closest changes among {training.length} earlier examples.</p>
     <div class="desk">
       <div>
+        <label>Example change<select id="scenario">{scenarios.map(([name,...values])=><option value={values.join(',')}>{name}</option>)}<option value="">Custom change</option></select></label>
         {controls.map(([title,min,max,value])=><label>{title}<output>{value}</output><input type="range" min={min} max={max} value={value}/></label>)}
         <div class="buttons"><button data-preset="1,8,2">Small patch</button><button data-preset="24,800,316">Large feature</button></div>
       </div>
@@ -68,6 +91,8 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
   button,summary,input{cursor:pointer}
   output{float:right;padding-inline:.5rem}
   input{display:block;width:100%;height:44px;accent-color:var(--notebook-blue)}
+  #scenario{display:block;width:100%;min-width:0;margin:.45rem 0 1rem}
+  .desk>div{min-width:0}
   .buttons{display:flex;flex-wrap:wrap;gap:.5rem}
   button,summary{min-height:44px}
   button{padding:.5rem .9rem;border:1px solid currentColor;border-radius:2rem}
@@ -109,10 +134,16 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
       square.setAttribute('aria-label',square.title)
     })
   }
-  for(const control of inputs)control.oninput=draw
+  const scenario=root.querySelector<HTMLSelectElement>('#scenario')!
+  scenario.onchange=()=>{
+    if(scenario.value)scenario.value.split(',').forEach((value,i)=>inputs[i].value=value)
+    draw()
+  }
+  inputs.forEach((control,i)=>control.oninput=()=>{if(i<3)scenario.value='';draw()})
   root.querySelectorAll<HTMLButtonElement>('button[data-preset]').forEach(b=>{
     b.onclick=()=>{
-      b.dataset.preset!.split(',').forEach((value,i)=>inputs[i].value=value)
+      scenario.value=b.dataset.preset!
+      scenario.value.split(',').forEach((value,i)=>inputs[i].value=value)
       draw()
     }
   })

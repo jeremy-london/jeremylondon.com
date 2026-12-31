@@ -26,3 +26,14 @@ it('recovers heating response and compares plans on identical inputs', () => {
 it('reports an infeasible cold start', () => {
   expect(plan(74, 5, 10, 45).best.penalty).toBeGreaterThan(0)
 })
+it('offers a balanced evaluation set with ambiguous addresses', () => {
+  for (const label of [0, 1])
+    expect(
+      urls.filter((row) => row[1] === label).length,
+    ).toBeGreaterThanOrEqual(10)
+  expect(
+    urls.some(([url, y]) =>
+      urls.some(([other, z]) => y !== z && urlScore(url) === urlScore(other)),
+    ),
+  ).toBe(true)
+})

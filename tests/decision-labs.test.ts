@@ -27,3 +27,15 @@ it('computes costs at both threshold extremes', () => {
   expect(none.cost).toBe(5 * none.missed)
   expect(all.cost).toBe(all.extra)
 })
+it('gives each zero-shot pack 20 distinct runnable requests and audits 20+ messages', () => {
+  expect(records.length).toBeGreaterThanOrEqual(20)
+  for (const pack of packs) {
+    expect(new Set(pack.requests).size).toBeGreaterThanOrEqual(20)
+    const winners = new Set(
+      pack.requests.map(
+        (query) => matchTopic(embed, query, pack.labels).winner,
+      ),
+    )
+    for (const i of [0, 1, 2]) expect(winners.has(i)).toBe(true)
+  }
+})

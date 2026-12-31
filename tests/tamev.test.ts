@@ -48,7 +48,7 @@ it('runs each starter through the local WASM graph', async () => {
       'My guitar is perfectly in tune.',
       'Snow covers the entire mountain.',
     ]
-    for (const [i, c] of scenarios[1].entries()) {
+    for (const [i, c] of scenarios[1].slice(0, reversed.length).entries()) {
       expect(c.options).toEqual(['Yes', 'No'])
       const p = await infer(
         ort,
@@ -60,7 +60,7 @@ it('runs each starter through the local WASM graph', async () => {
       )
       expect(decision('noul', p)).toBe(i !== 0)
     }
-    expect(scenarios.map((group) => group.length)).toEqual([3, 3, 3])
+    expect(scenarios.map((group) => group.length)).toEqual([20, 20, 20])
     for (const group of scenarios) {
       for (const c of group.slice(1)) {
         const p = await infer(
@@ -74,8 +74,9 @@ it('runs each starter through the local WASM graph', async () => {
         expect(p).toHaveLength(c.options.length)
         expect(p.reduce((a, b) => a + b)).toBeCloseTo(1)
         const answer = decision(c.mode, p)
-        if (c.mode === 'choice') expect(answer).toBe(0)
-        if (c.mode === 'noul') expect(answer).toBe(false)
+        if (c.mode === 'choice' && group.indexOf(c) < 3) expect(answer).toBe(0)
+        if (c.mode === 'noul' && group.indexOf(c) < 3)
+          expect(answer).toBe(false)
         if (c.name === 'Wine sentiment') expect(answer).toBeLessThan(2.5)
         if (c.name === 'Concert review') expect(answer).toBeCloseTo(3, 0)
         expect(p.every((x) => x > 0 && x <= 1)).toBe(true)

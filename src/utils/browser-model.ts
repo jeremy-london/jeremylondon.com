@@ -138,3 +138,32 @@ export function evaluateNetwork(model: Network, samples: Sample[]) {
   }
   return { accuracy: correct / samples.length, loss: loss / samples.length }
 }
+
+// Keep the batch held by an in-flight GPU step intact while editing.
+export function reviseSamples(
+  current: readonly Sample[],
+  index: number,
+  edit: Sample | 'earlier' | 'later' | 'remove',
+) {
+  const samples = current.slice()
+  if (!Number.isInteger(index) || !samples[index])
+    throw Error('Choose an existing sample.')
+  if (edit === 'remove') {
+    if (samples.length === 1) throw Error('Keep at least one sample.')
+    samples.splice(index, 1)
+    index = Math.min(index, samples.length - 1)
+  } else if (typeof edit === 'string') {
+    const adjacent = index + (edit === 'earlier' ? -1 : 1)
+    if (!samples[adjacent]) throw Error('That sample is already at the edge.')
+    ;[samples[index], samples[adjacent]] = [samples[adjacent], samples[index]]
+    index = adjacent
+  } else {
+    if (
+      ![edit.x, edit.y].every((n) => Number.isFinite(n) && Math.abs(n) <= 1) ||
+      ![0, 1].includes(edit.label)
+    )
+      throw Error('Choose a class and enter x and y between -1 and 1.')
+    samples[index] = edit
+  }
+  return { samples, index }
+}

@@ -12,7 +12,26 @@ import Layout from '@layouts/Layout.astro'
     <section class="workbench">
       <div>
         <h2>01 / Predict a busy day</h2>
-        <p>Train on 160 simulated mornings labeled busy or quiet. Start with advance bookings, then add overnight snowfall. Does it help?</p>
+        <p>Start with 160 simulated mornings labeled busy or quiet. Train with advance bookings, then add overnight snowfall. Does it help?</p>
+        <details>
+          <summary>Edit training days</summary>
+          <fieldset data-days>
+            <label>Morning<select data-row></select></label>
+            <label>Bookings <strong data-booking-count></strong>
+              <input type="range" min="10" max="90" data-bookings/>
+            </label>
+            <label>Overnight snow <strong data-snow-count></strong>
+              <input type="range" min="0" max="20" data-depth/>
+            </label>
+            <label>Observed demand
+              <select data-demand><option value="quiet">Quiet</option><option value="busy">Busy</option></select>
+            </label>
+            <button data-save>Save changes</button><button data-add>Add as new day</button>
+            <button data-remove>Remove day</button><button data-reset>Restore all</button>
+            <p>Keep 20 to 300 days. Saving retrains any model you’ve tried. The validation and test days stay separate.</p>
+            <p data-notice role="status"></p>
+          </fieldset>
+        </details>
         <button data-fit>Train with bookings</button>
         <button data-snow disabled>Retrain with snowfall</button>
         <p role="status" data-training>Training runs in your browser.</p>
@@ -80,6 +99,9 @@ import Layout from '@layouts/Layout.astro'
   .rush .lead{font-size:clamp(1.15rem,2vw,1.7rem);line-height:1.35;max-width:52ch;letter-spacing:-.025em}
   section{margin-top:clamp(2rem,4vw,4rem);padding-top:2rem;border-top:1px solid #564336}
   .workbench,.review{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6vw}
+  .rush fieldset{min-width:0;padding:0}
+  .rush fieldset label{margin:.75rem 0}
+  .rush fieldset select{width:100%}
   .rush button{cursor:pointer;border:1px solid var(--hot);color:var(--paper);padding:.85rem 1rem;border-radius:2rem;font:600 .92rem Inter,sans-serif;margin:.3rem .2rem .2rem 0}
   .rush button:not(:disabled):hover,.rush button[aria-pressed=true],.rush button[data-final]:enabled{background:var(--hot);color:#181314}
   .rush :disabled{opacity:.56;cursor:default}
@@ -146,18 +168,70 @@ import Layout from '@layouts/Layout.astro'
     snow.setAttribute('aria-pressed',String(weather))
     snow.disabled=cutoff.disabled=final.disabled=false
     find('.veil').hidden=true
-    find('[data-training]').textContent='Trained on 160 days with '+(weather?'bookings and snowfall.':'bookings alone.')
+    find('[data-training]').textContent='Trained on '+training.length+' days with '+(weather?'bookings and snowfall.':'bookings alone.')
     scores(validation,weather).sort((a,b)=>a.score-b.score).forEach((day,index)=>{
       bars[index].style.setProperty('--height',day.score*100+'%')
       bars[index].classList.toggle('busy',day.rush)
     })
     update()
   }
+  const editor=find<HTMLFieldSetElement>('[data-days]')
+  const row=find<HTMLSelectElement>('[data-row]')
+  const bookings=find<HTMLInputElement>('[data-bookings]')
+  const depth=find<HTMLInputElement>('[data-depth]')
+  const demand=find<HTMLSelectElement>('[data-demand]')
+  const add=find<HTMLButtonElement>('[data-add]')
+  const remove=find<HTMLButtonElement>('[data-remove]')
+  function preview(){
+    find('[data-booking-count]').textContent=bookings.value
+    find('[data-snow-count]').textContent=depth.value+' cm'
+  }
+  function read(){
+    const day=training[row.selectedIndex]
+    bookings.value=String(day.bookings)
+    depth.value=String(day.snow)
+    demand.value=day.rush?'busy':'quiet'
+    preview()
+  }
+  function refresh(index:number,message=''){
+    row.replaceChildren(...training.map((day,i)=>new Option((i+1)+' · '+day.bookings+' bookings · '+day.snow+' cm · '+(day.rush?'Busy':'Quiet'),String(i))))
+    row.selectedIndex=Math.min(index,training.length-1)
+    remove.disabled=training.length<=20
+    add.disabled=training.length>=300
+    read()
+    if(models.size){
+      if(models.has(!weather))models.set(!weather,fitRush(training,!weather))
+      train(weather)
+    }
+    find('[data-notice]').textContent=message+' '+training.length+' training days.'
+  }
+  const draft=()=>({bookings:bookings.valueAsNumber,snow:depth.valueAsNumber,rush:demand.value==='busy'})
+  let nextId=training.length+validation.length+test.length
+  bookings.oninput=depth.oninput=preview
+  row.onchange=read
+  find('[data-save]').onclick=()=>{
+    Object.assign(training[row.selectedIndex],draft())
+    refresh(row.selectedIndex,'Saved.')
+  }
+  add.onclick=()=>{
+    training.push({...draft(),id:nextId++})
+    refresh(training.length-1,'Added.')
+  }
+  remove.onclick=()=>{
+    training.splice(row.selectedIndex,1)
+    refresh(row.selectedIndex,'Removed.')
+  }
+  find('[data-reset]').onclick=()=>{
+    training.splice(0,training.length,...rentalDays().training)
+    refresh(0,'Restored the original sample.')
+  }
+  refresh(0)
   fit.onclick=()=>train(false)
   snow.onclick=()=>train(true)
   cutoff.oninput=update
   final.onclick=()=>{
     const result=evaluateRush(scores(test,weather),Number(cutoff.value)/100)
+    editor.disabled=true
     fit.disabled=snow.disabled=cutoff.disabled=final.disabled=true
     find('[data-result]').textContent='With '+(weather?'both inputs':'bookings alone')+' at '+cutoff.value+'%, you caught '+result.tp+' of '+(result.tp+result.fn)+' busy mornings and called in help unnecessarily '+result.fp+' times. Total mistake cost was '+money(result.cost)+'. Reload to start over.'
   }

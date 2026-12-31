@@ -19,15 +19,15 @@ import {runs,validation} from '@utils/regression'
       </div>
       <p>Regression / Snowboard telemetry</p>
       <h1>Glide Lab</h1>
-      <div>How far will a snowboarder glide on flat snow? Use nine simulated runs to predict a distance from an entry speed. That’s regression. The answer is a number.</div>
+      <div>How far will a snowboarder glide on flat snow? Use {runs.length} simulated runs to predict a distance from an entry speed. That’s regression. The answer is a number.</div>
     </header>
     <section aria-label="Fit the model" class="bench">
       <div class="plot">
         <div class="legend"><span>● Training</span><span>◇ Held out</span><span>┄ Outside range</span></div>
         <svg viewBox="0 0 510 332" role="img" aria-labelledby="plot-title" data-chart>
           <title id="plot-title">Glide distance in metres by entry speed in kilometres per hour</title>
-          <path d="M374 12H484V288H374Z" fill="#ff813d11"/>
-          <path d="M374 12V288" stroke="#ff813d" stroke-dasharray="3 5"/>
+          <path data-zone d="M374 12H484V288H374Z" fill="#ff813d11"/>
+          <path data-limit d="M374 12V288" stroke="#ff813d" stroke-dasharray="3 5"/>
           <g data-grid></g>
           {[5,15,25,35,45,55,60].map(x=><text x={44+x*440/60} y="309" text-anchor="middle">{x}</text>)}
           <text x="265" y="330" text-anchor="middle">Entry speed (km/h)</text>
@@ -46,7 +46,7 @@ import {runs,validation} from '@utils/regression'
         <p>Predicted glide</p>
         <output for="speed" data-distance></output>
         <h2>02 / Compare models</h2>
-        <p>Pick the shape with the smaller average miss on the four diamonds. Training only sees the white dots.</p>
+        <p>Pick the shape with the smaller average miss on the {validation.length} diamonds. Training only sees the white dots.</p>
         <div class="choices">
           <button aria-pressed="true" data-model>Line <strong></strong></button>
           <button aria-pressed="false" data-model>Curve <strong></strong></button>
@@ -67,6 +67,11 @@ import {runs,validation} from '@utils/regression'
         <select id="run">{runs.map(([speed],i)=><option value={i} selected={i===runs.length-1}>{speed} km/h</option>)}</select>
         <label for="distance">Measured distance <strong data-reading></strong></label>
         <input id="distance" type="range" min="0" max="100" value="81"/>
+        <div class="actions">
+          <button data-toggle>Exclude run</button>
+          <button data-restore>Restore reading</button>
+        </div>
+        <p data-size role="status"></p>
         <p data-feedback role="status"></p>
         <p>Each change retrains both models. Try the same error at 25 km/h. Which reading moves the prediction at 60 km/h more?</p>
       </div>
@@ -74,7 +79,7 @@ import {runs,validation} from '@utils/regression'
     <details>
       <summary>What does training do?</summary>
       <p>The line fits a + bx. The curve adds cx². Both choose coefficients that minimize the sum of squared errors on the training runs. Squaring makes a large miss particularly expensive. A point at an extreme speed also has more leverage over the fit.</p>
-      <p>For comparison, mean absolute error (MAE) averages the size of each miss in metres. These four validation runs help choose a model. Once you use them to tune it, you’d need fresh runs for a final test.</p>
+      <p>For comparison, mean absolute error (MAE) averages the size of each miss in metres. These {validation.length} validation runs help choose a model. Once you use them to tune it, you’d need fresh runs for a final test.</p>
       <p>Held-out runs {validation.map(([x,y])=>x+' km/h → '+y+' m').join(' · ')}.</p>
       <p>Real snow, slope and technique vary. These invented runs illustrate model behavior and cannot predict safe stopping distances.</p>
     </details>
@@ -129,9 +134,19 @@ import {runs,validation} from '@utils/regression'
   const run=root.querySelector('select')!
   const models=root.querySelectorAll<HTMLButtonElement>('[data-model]')
   const samples:Run[]=runs.map(([x,y])=>[x,y])
+  const toggle=root.querySelector<HTMLButtonElement>('[data-toggle]')!
+  const excluded=new Set<number>()
   let selected=0
   function render(){
-    const fits=[fitGlide(samples,1),fitGlide(samples,2)]
+    const active=samples.filter((_,i)=>!excluded.has(i))
+    const first=active[0][0]
+    const last=active[active.length-1][0]
+    const skip=excluded.has(run.selectedIndex)
+    toggle.disabled=!skip&&active.length===3
+    toggle.textContent=skip?'Include run':'Exclude run'
+    distance.disabled=skip
+    get('size').textContent=active.length+' runs in training. '+(skip?'This run is excluded.':'Keep at least three to fit a curve.')
+    const fits=[fitGlide(active,1),fitGlide(active,2)]
     const errors=fits.map(f=>validationError(f,validation))
     const predict=fits[selected]
     const v=Number(speed.value)
@@ -146,15 +161,17 @@ import {runs,validation} from '@utils/regression'
       b.querySelector('strong')!.textContent=metres(errors[i])
     })
     get('verdict').textContent=(selected?'Curve':'Line')+' selected. '+(errors[0].toFixed(1)===errors[1].toFixed(1)?'Both are equally close at this precision.':(errors[0]<errors[1]?'Line':'Curve')+' has the smaller validation error.')
-    get('state').textContent=(v>45?'Extrapolation. No training runs above 45 km/h. Compare both predictions here before trusting either.':'Within the training range. Try 60 km/h to see the model extend beyond the data.')+(estimate<0?' Negative glide is impossible. This fit has no physical constraints.':'')
+    get('state').textContent=(v<first||v>last?'Extrapolation. Training speeds span '+first+' to '+last+' km/h. Compare both predictions here before trusting either.':'Within the training range. Try 60 km/h to see the model extend beyond the data.')+(estimate<0?' Negative glide is impossible. This fit has no physical constraints.':'')
     const values=Array.from({length:56},(_,i)=>predict(i+5))
     const low=Math.min(0,Math.floor(Math.min(...values)/20)*20)
     const high=Math.max(100,Math.ceil(Math.max(...values)/20)*20)
     const X=(x:number)=>44+x*440/60
     const Y=(y:number)=>288-(y-low)*276/(high-low)
     const points=values.map((y,i)=>X(i+5)+','+Y(y))
-    get('curve').setAttribute('d','M'+points.slice(0,41).join(' L'))
-    get('future').setAttribute('d','M'+points.slice(40).join(' L'))
+    get('curve').setAttribute('d','M'+points.slice(first-5,last-4).join(' L'))
+    get('future').setAttribute('d','M'+points.slice(0,first-4).join(' L')+' M'+points.slice(last-5).join(' L'))
+    get('zone').setAttribute('d','M'+X(5)+' 12H'+X(first)+'V288H'+X(5)+'Z M'+X(last)+' 12H484V288H'+X(last)+'Z')
+    get('limit').setAttribute('d',(first>5?'M'+X(first)+' 12V288 ':'')+'M'+X(last)+' 12V288')
     const grid=get('grid')
     grid.replaceChildren()
     for(let y=low;y<=high;y+=(high-low)/5){
@@ -169,6 +186,7 @@ import {runs,validation} from '@utils/regression'
       grid.append(mark,text)
     }
     root.querySelectorAll('[data-dot]').forEach((dot,i)=>{
+      dot.setAttribute('display',excluded.has(i)?'none':'inline')
       dot.setAttribute('cx',String(X(samples[i][0])))
       dot.setAttribute('cy',String(Y(samples[i][1])))
     })
@@ -180,10 +198,27 @@ import {runs,validation} from '@utils/regression'
   speed.oninput=render
   run.onchange=()=>{distance.value=String(samples[Number(run.value)][1]);render()}
   distance.oninput=()=>{samples[Number(run.value)][1]=Number(distance.value);render()}
-  get('bad').onclick=()=>{run.value='8';distance.value='8';distance.dispatchEvent(new Event('input'))}
+  function include(i:number,keep:boolean){
+    if(keep)excluded.delete(i)
+    else excluded.add(i)
+    run.options[i].text=samples[i][0]+' km/h'+(keep?'':' · excluded')
+  }
+  toggle.onclick=()=>{
+    include(run.selectedIndex,excluded.has(run.selectedIndex))
+    render()
+  }
+  function edit(i:number,measurement:number){
+    include(i,true)
+    run.selectedIndex=i
+    samples[i][1]=measurement
+    distance.value=String(measurement)
+    render()
+  }
+  get('restore').onclick=()=>edit(run.selectedIndex,runs[run.selectedIndex][1])
+  get('bad').onclick=()=>edit(runs.length-1,8)
   get('reset').onclick=()=>{
-    samples.forEach((sample,i)=>sample[1]=runs[i][1])
-    speed.value='32';run.value='8';distance.value='81';selected=0;render()
+    samples.forEach((sample,i)=>{sample[1]=runs[i][1];include(i,true)})
+    speed.value='32';run.value=String(runs.length-1);distance.value=String(runs[runs.length-1][1]);selected=0;render()
   }
   render()
 </script>

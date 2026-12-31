@@ -37,3 +37,11 @@ describe('ski rental classifier', () => {
     expect(evaluateRush(rows, 0).recall).toBe(1)
   })
 })
+it('lets a new morning change training without changing the held out days', () => {
+  const { training, validation, test } = rentalDays()
+  const changed = training.map((row) => ({ ...row, rush: !row.rush }))
+  const high = { bookings: 90, snow: 20 }
+  expect(scoreRush(fitRush(changed, true), high)).toBeLessThan(0.2)
+  expect(validation).toEqual(rentalDays().validation)
+  expect(test).toEqual(rentalDays().test)
+})

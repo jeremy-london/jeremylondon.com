@@ -1,8 +1,54 @@
 ---
 import Layout from '@layouts/Layout.astro'
 const examples = [
-  ['Rentals', 'Can I rent boots here?', 'I need a helmet', 'Do you carry snowboards for kids?', 'My bindings need adjusting', 'Where do I return this snowboard?', 'Do you have my boot size?'],
-  ['Tickets', 'How much is a lift pass?', 'Can I get a refund on my ticket?', 'What does a season pass cost?', 'Buy a day ticket online', 'My pass stopped scanning', 'Is there a student ticket discount?'],
+  [
+    'Rentals',
+    'Can I rent boots here?',
+    'I need a helmet',
+    'Do you carry snowboards for kids?',
+    'My bindings need adjusting',
+    'Where do I return this snowboard?',
+    'Can I swap to a shorter board?',
+    'I lost a strap on the rental bindings',
+    'How much to rent a snowboard for two days?',
+    'The heel lifts in my boots',
+    'Can I pick up my equipment tonight?',
+    'Is there a damage waiver for the board?',
+    'Do I have to reserve my gear?',
+    'Where is the rental shop?',
+    'Please extend my helmet rental',
+    'Can I change my binding stance?',
+    'I need a wide snowboard',
+    'The buckle on this boot broke',
+    'Is waxing included in the board rental?',
+    'My child needs a smaller helmet',
+    'What happens if I return my gear late?',
+    'Do you have my boot size?',
+  ],
+  [
+    'Tickets',
+    'How much is a lift pass?',
+    'Can I get a refund on my ticket?',
+    'What does a season pass cost?',
+    'Buy a day ticket online',
+    'My pass stopped scanning',
+    'Can I change the date on my lift ticket?',
+    'I lost my pass at the base',
+    'Where is the ticket window?',
+    'How do I activate a season pass?',
+    'Do kids ride free on the lifts?',
+    'Can I pay for afternoon access only?',
+    'Which days are blacked out on my pass?',
+    'How do I redeem a ticket voucher?',
+    'I need another day on my lift card',
+    'Can I transfer this ticket to a friend?',
+    'Is my pass valid at the other mountain?',
+    'Can I load a ticket on my phone?',
+    'The turnstile rejected my lift card',
+    'May I cancel a ticket purchased online?',
+    'Are there discounted passes for families?',
+    'Is there a student ticket discount?',
+  ],
 ]
 ---
 <Layout title="Lift dispatch · Text classification | Jeremy London" desc="Teach a model to send guest messages to the right desk. Compare two model sizes in your browser.">
@@ -118,6 +164,7 @@ const examples = [
     table.disabled=adapt.disabled=fit.disabled=restore.disabled=false
     guess.disabled=true
     correct.hidden=true
+    batches.forEach(batch=>batch.dispatchEvent(new Event('examples-updated')))
     batches.forEach((batch,i)=>counts[i].textContent='· '+batch.value.split('\n').filter(s=>s.trim()).length+' lines')
     result.textContent='Train the model first.'
     status.textContent='Ready to train.'

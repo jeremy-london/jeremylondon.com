@@ -13,7 +13,8 @@ const tuning=[64,59,55,50,45,40]
   <p data-positions>Open strings are in column 0. The thinnest string is at the top.</p>
   <div class="row">
     <button class="hot" data-start>Record my playing</button><button data-stop disabled>Stop</button>
-    <button data-demo>Test 110 Hz</button>
+    <label>Silent test frequency<select data-frequency>{Array.from({length:25},(_,i)=>110*2**((i-5)/12)).map((hz,i)=><option value={hz} selected={i===5}>{hz.toFixed(1)} Hz</option>)}</select></label>
+    <button data-demo>Test pitch</button>
   </div>
   <p role="status">Your mic stays off until you record. A new recording replaces the last take.</p>
   <div class="row"><button data-save disabled>Download MIDI</button><button data-clear disabled>Clear take</button><small data-count>0 notes</small></div>
@@ -66,8 +67,9 @@ const tuning=[64,59,55,50,45,40]
    history()
  }
  demo.onclick=()=>{
-   show(detectPitch(Float32Array.from({length:8192},(_,i)=>.2*Math.sin(2*Math.PI*110*i/48000)),48000))
-   status.textContent='Simulated open A. The test is silent and excluded from MIDI.'
+   const hz=Number(root.querySelector<HTMLSelectElement>('[data-frequency]')!.value)
+   show(detectPitch(Float32Array.from({length:8192},(_,i)=>.2*Math.sin(2*Math.PI*hz*i/48000)),48000))
+   status.textContent=hz.toFixed(1)+' Hz · This silent test is excluded from MIDI.'
  }
  start.onclick=async()=>{
    const id=++generation

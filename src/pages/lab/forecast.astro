@@ -69,6 +69,16 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
           </div>
         </div>
         <details>
+          <summary>Edit the training history</summary>
+          <p>Simulate a closure by setting one Saturday to zero. How does next Saturday’s forecast change? Edits stay inside this forecast. The five backtests use the original winter.</p>
+          <div class="controls">
+            <label>Past day<select data-day></select></label>
+            <label>Riders <strong data-count></strong><input type="range" min="0" max="1500" data-riders/></label>
+            <button data-save>Save count</button><button data-reset>Restore history</button>
+          </div>
+          <p role="status" data-edit-note></p>
+        </details>
+        <details>
           <summary>Daily breakdown</summary>
           <table>
             <thead><tr><th>Day</th><th>Repeat</th><th>Trend</th><th>Actual</th></tr></thead>
@@ -125,6 +135,9 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
   .controls {padding:1.2rem 0;border-top:1px solid #55443b}
   label {color:var(--dim);display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
   select {background:#231e1e;color:white;border:1px solid #72615b;padding:.55rem;border-radius:.45rem}
+  [data-riders]{accent-color:var(--sun);width:min(16rem,100%);height:44px}
+  .station [data-count]{min-width:4ch}
+  .station details .controls button{margin-left:0}
   button {background:var(--sun);padding:.8rem 1.3rem;border-radius:4rem;color:#171215}
   button:hover {background:#ffa971}
   .controls button {margin-left:auto}
@@ -178,6 +191,43 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
   const replay = find<HTMLButtonElement>('[data-replay]')
   const report = find('#season-report')
   const score = find('[data-score]')
+  const day=find<HTMLSelectElement>('[data-day]')
+  const count=find<HTMLInputElement>('[data-riders]')
+  const series=skiers.slice()
+  const dates=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+  function loadCount(){
+    count.value=String(series[Number(day.value)])
+    find('[data-count]').textContent=count.value
+  }
+  function loadDays(){
+    const end=(Number(week.value)-1)*7
+    const n=Number(history.value)*7
+    day.replaceChildren(...Array.from({length:n},(_,i)=>{
+      const j=end-1-i
+      return new Option('Week '+(Math.floor(j/7)+1)+' · '+dates[j%7]+' · '+series[j],String(j))
+    }))
+    day.selectedIndex=1
+    loadCount()
+  }
+  day.onchange=loadCount
+  count.oninput=()=>{find('[data-count]').textContent=count.value}
+  function restore(){
+    series.splice(0,series.length,...skiers)
+    find('[data-edit-note]').textContent='Original history loaded.'
+    loadDays()
+    render()
+  }
+  find('[data-reset]').onclick=restore
+  find('[data-save]').onclick=()=>{
+    const j=day.selectedIndex
+    series[Number(day.value)]=count.valueAsNumber
+    loadDays()
+    day.selectedIndex=j
+    loadCount()
+    find('[data-edit-note]').textContent='Updated '+day.selectedOptions[0].text+'. Changing the week or window restores the original counts.'
+    render()
+  }
+  loadDays()
   const takeaways = [
     'The crowd keeps growing. A copy of last week misses much of that rise.',
     'Demand levels off. Extending the previous rise now overshoots.',
@@ -189,11 +239,13 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
     const target = Number(week.value)
     const n = Number(history.value)
     const end = (target-1)*7
-    const past = skiers.slice(end-n*7,end)
+    const past = series.slice(end-n*7,end)
     const actual = skiers.slice(end,end+7)
-    const {trend,repeat,slope} = forecast(skiers,target-1,n)
+    const {trend,repeat,slope} = forecast(series,target-1,n)
     const x = (i:number) => 1000*i/(past.length+6)
-    const path = (values:number[],start:number) => values.map((y,i)=>(i?'L':'M')+x(start+i)+' '+(300-y/5)).join(' ')
+    const unit=Math.ceil(Math.max(1500,...trend)/300)*100
+    station.querySelectorAll('.chart span').forEach((tick,i)=>{tick.textContent=String((3-i)*unit)})
+    const path = (values:number[],start:number) => values.map((y,i)=>(i?'L':'M')+x(start+i)+' '+(300-y*100/unit)).join(' ')
     const future = (values:number[]) => path([past[past.length-1],...values],past.length-1)
     find('.chart').style.setProperty('--split',x(past.length-1)/10+'%')
     find('[data-past]').textContent='Weeks '+(target-n)+'-'+(target-1)
@@ -209,7 +261,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
     if(!score.hidden){
       find('[data-r]').textContent=mae(actual,repeat).toFixed(1)
       find('[data-t]').textContent=mae(actual,trend).toFixed(1)
-      find('[data-lesson]').textContent=takeaways[target-8]
+      find('[data-lesson]').textContent=series.some((v,i)=>v!==skiers[i])?'You changed the training history. Restore it to compare with the original winter.':takeaways[target-8]
     }
     station.querySelectorAll('details tbody tr').forEach((row,i)=>{
       const cells=row.querySelectorAll('td')
@@ -228,8 +280,8 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
     })
     find('[data-verdict]').textContent='Across 35 unseen days, '+(avg.trend<avg.repeat?'the '+n+'-week trend':'repeating the last week')+' cuts the average miss by '+Math.abs(avg.trend-avg.repeat).toFixed(1)+' riders a day. Try a different history window above.'
   }
-  week.onchange=()=>{score.hidden=true;render()}
-  history.onchange=render
+  week.onchange=()=>{score.hidden=true;restore()}
+  history.onchange=restore
   reveal.onclick=()=>{score.hidden=!score.hidden;render()}
   replay.onclick=()=>{
     report.hidden=!report.hidden
