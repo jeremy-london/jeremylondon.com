@@ -1,0 +1,50 @@
+# Source: .rulesync/workflows/quality.yml. Regenerate with pnpm rulesync.
+name: Site quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install -g pnpm@12.31.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check && pnpm test
+      - run: pnpm build && pnpm quality:static
+      - name: Check out the comparison revision
+        if: github.event_name != 'workflow_dispatch' && github.event.before != '0000000000000000000000000000000000000000'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+          path: previous-site
+          persist-credentials: false
+      - name: Build previous revision for visual comparison
+        if: hashFiles('previous-site/package.json') != ''
+        working-directory: previous-site
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          echo "QUALITY_BASE=previous-site/dist" >> "$GITHUB_ENV"
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm quality:browser
+      - name: Save comparison screenshots and accessibility results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-quality
+          path: .output/quality/
+          retention-days: 14
+          if-no-files-found: ignore

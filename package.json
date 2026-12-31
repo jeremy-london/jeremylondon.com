@@ -13,7 +13,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check": "biome check && rumdl check .",
-    "rulesync": "npx -y rulesync generate"
+    "quality:static": "cmp .rulesync/workflows/quality.yml .github/workflows/quality.yml && python3 -B scripts/test_budgets.py && python3 scripts/budgets.py && python3 scripts/audit-links.py",
+    "quality:browser": "playwright test --config=scripts/quality/playwright.config.mjs",
+    "rulesync": "npx -y rulesync generate && cp .rulesync/workflows/quality.yml .github/workflows/quality.yml"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
@@ -39,9 +41,11 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.12",
     "@iconify-json/heroicons-outline": "^1.2.1",
     "@iconify-json/uil": "^1.2.4",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/typography": "^0.5.20",
     "@vitest/coverage-v8": "^5.1.2",
     "rumdl": "^0.4.5",
