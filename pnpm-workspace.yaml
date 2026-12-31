@@ -30,6 +30,7 @@ minimumReleaseAgeExclude:
   - '@biomejs/cli-win32-x64@2.6.7'
   - astro@7.4.11
   - sanitize-html@2.18.2
+  - '@fontsource-variable/inter@6.0.2'
 overrides:
   # Patch transitive advisories until upstream packages accept the fixed releases.
   css-what@>=2.0.0 <8.1.0: ^8.1.0
