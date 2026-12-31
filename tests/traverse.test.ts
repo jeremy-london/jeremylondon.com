@@ -1,11 +1,6 @@
 import { expect, it } from 'vitest'
-import {
-  approach,
-  closestStop,
-  hitStop,
-  indexOfStop,
-  swipeEnd,
-} from '../src/utils/traverse'
+import { indexOfStop } from '../src/utils/range'
+import { approach, closestStop, hitStop, swipeEnd } from '../src/utils/traverse'
 
 it('reaches every post from either end without wrapping the camera', () => {
   for (const length of [1, 2, 3, 19, 159]) {

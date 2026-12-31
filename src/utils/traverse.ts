@@ -1,9 +1,4 @@
-import { createRange, spacing } from './range'
-
-// Keep the camera in continuous world coordinates. Only article lookup wraps.
-export function indexOfStop(stop: number, count: number) {
-  return count ? ((stop % count) + count) % count : -1
-}
+import { createRange, indexOfStop, spacing } from './range'
 
 export function closestStop(from: number, index: number, count: number) {
   return count ? index + count * Math.round((from - index) / count) : 0
@@ -54,7 +49,9 @@ export function mountRange() {
     if (e.key === 'Escape') hidePreview()
   })
   const buttons = picker.querySelectorAll<HTMLButtonElement>('[data-step]')
+  const total = archive.querySelectorAll('[data-blog-card]').length
   let articles: HTMLAnchorElement[] = []
+  let numbers: number[] = []
   let position = 0,
     selected = 0
   let frame = 0,
@@ -84,8 +81,15 @@ export function mountRange() {
       ?.closest('article')
       ?.querySelector('time')
       ?.textContent?.trim()
+    const number = numbers[index] ?? 0
+    const matches =
+      articles.length === 1
+        ? '1 match'
+        : articles.length < total
+          ? `${index + 1} of ${articles.length} matches`
+          : ''
     label.textContent = link
-      ? [`${index + 1} / ${articles.length}`, date].filter(Boolean).join(' · ')
+      ? [`Post ${number}`, date, matches].filter(Boolean).join(' · ')
       : '0 posts'
     if (link) feature.href = link.href
     else feature.removeAttribute('href')
@@ -94,7 +98,9 @@ export function mountRange() {
     canvas.setAttribute(
       'aria-valuetext',
       link
-        ? `${index + 1} of ${articles.length}: ${title}`
+        ? [`Post ${number} of ${total}`, matches, title]
+            .filter(Boolean)
+            .join(', ')
         : 'No matching posts',
     )
   }
@@ -116,7 +122,7 @@ export function mountRange() {
       position += (selected - position) * (1 - Math.exp(-elapsed / 85))
       if (Math.abs(selected - position) < 0.002) position = selected
     }
-    stops = terrain.draw(position, articles.length, selected)
+    stops = terrain.draw(position, numbers, selected)
     if (!drag && position !== selected) {
       last = time
       request()
@@ -135,6 +141,9 @@ export function mountRange() {
       archive.querySelectorAll<HTMLAnchorElement>(
         '[data-blog-card]:not([hidden]) h2 a',
       ),
+    )
+    numbers = articles.map((link) =>
+      Number(link.closest<HTMLElement>('[data-blog-card]')?.dataset.postNumber),
     )
     picker.hidden = false
     for (const button of buttons) button.disabled = articles.length < 2
@@ -243,11 +252,12 @@ export function mountRange() {
       }
       if (canvas.dataset.over === String(stop)) return
       const node = stops.find((item) => item.position === stop)
-      const link = articles[indexOfStop(stop, articles.length)]
+      const index = indexOfStop(stop, articles.length)
+      const link = articles[index]
       if (!node || !link) return
       const margin = Math.min(144, canvas.clientWidth / 2)
       canvas.dataset.over = String(stop)
-      peek.textContent = link.textContent?.trim() ?? ''
+      peek.textContent = `#${numbers[index]} · ${link.textContent?.trim() ?? ''}`
       peek.style.left = `${Math.max(margin, Math.min(canvas.clientWidth - margin, node.x))}px`
       peek.style.top = `${node.y - 26}px`
       peek.hidden = false

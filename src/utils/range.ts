@@ -32,12 +32,18 @@ function point(x: number, position: number, width: number, height: number) {
     y: height * Math.max(0.36, Math.min(0.82, slope(x, z))),
   }
 }
+// Keep the camera in continuous world coordinates. Only article lookup wraps.
+export function indexOfStop(stop: number, count: number) {
+  return count ? ((stop % count) + count) % count : -1
+}
+
 export function trailNodes(
   position: number,
-  count: number,
+  numbers: readonly number[],
   width: number,
   height: number,
 ) {
+  const count = numbers.length
   const n = Math.min(count, 2 * Math.ceil((width / spacing(width)) * 0.6) + 3)
   // With an even number of stops, switch ends between snap positions.
   // Fade the departing stop out completely before it returns on the other side.
@@ -45,6 +51,7 @@ export function trailNodes(
   const first = Math.round(phase - (n - 1) / 2)
   return Array.from({ length: n }, (_, i) => ({
     ...point(first + i, position, width, height),
+    number: numbers[indexOfStop(first + i, count)],
     opacity: Math.min(
       1,
       Math.max(0, (n / 2 - Math.abs(first + i - phase)) * 4),
@@ -193,7 +200,11 @@ export function createRange(canvas: HTMLCanvasElement) {
       }
     }
   }
-  function draw(position: number, count: number, selected: number) {
+  function draw(
+    position: number,
+    numbers: readonly number[],
+    selected: number,
+  ) {
     if (!w || !h) return []
     ctx.clearRect(0, 0, w, h)
     // Distant ridges move more slowly than the projected near slope.
@@ -259,8 +270,8 @@ export function createRange(canvas: HTMLCanvasElement) {
       }
     }
     forest(position)
-    const nodes = trailNodes(position, count, w, h)
-    if (count > 1) {
+    const nodes = trailNodes(position, numbers, w, h)
+    if (numbers.length > 1) {
       ctx.beginPath()
       const first = floor(position - w / (2 * unit)) - 1
       const last = Math.ceil(position + w / (2 * unit)) + 1
@@ -313,11 +324,7 @@ export function createRange(canvas: HTMLCanvasElement) {
       ctx.font = `bold ${active ? 13 : 11}px monospace`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillText(
-        String((((node.position % count) + count) % count) + 1),
-        x,
-        y + 1,
-      )
+      ctx.fillText(String(node.number), x, y + 1)
     }
     ctx.globalAlpha = 1
     return nodes.filter((node) => node.opacity > 0.35)
