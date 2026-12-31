@@ -1,5 +1,6 @@
 ---
 const lessons = [
+  ['Lift dispatch','Text','Route messages with a local Blink language model.', 'text', '#ff8755', 'M2 3h20v14H10l-5 5v-5H2zm4 4v2h12V7zm0 5v2h8v-2z'],
   ['Banameter', 'Images', 'Can a camera tell a green banana from a ripe one?', 'banana', '#ffd447', 'M18 3h3v5h1v5h-2v4h-3v3h-5v2H5v-2H2v-3h7v-2h4v-3h3V8h2z'],
   ['Snap, clap, whistle', 'Microphone', 'Teach a model the difference between three sounds.', 'sound', '#ff8450', 'M2 10h2v5H2zm4-4h2v13H6zm4-4h2v20h-2zm4 6h2v8h-2zm4-3h2v14h-2zm4 5h2v4h-2z'],
   ['Paper Snake', 'Camera + game', 'Draw an arrow, teach four directions, then steer a hungry snake.', 'paper', '#a6efad', 'M2 19h6v-6h5V8H9V3h11v2h2v5h-5v7h-5v6H2z M17 5v2h2V5z'],
@@ -10,11 +11,11 @@ const lessons = [
 ]
 ---
 <section class="arcade" aria-labelledby="lab-title">
-  <h1 id="lab-title">Model lab<span>.</span></h1>
-  <p>Pick a project. Train it here in your browser.</p>
+  <h2 id="lab-title">Pick a project</h2>
+  <p>Swipe through the cartridges. Train a model in your browser.</p>
   <div class="rack" aria-label="Training projects">
     {lessons.map(([title,kind,description,id,color,path],i)=>
-      <a href={id==='sound'?'/lab/sound':'/lab/vision?lesson='+id} style={'--label:'+color} class="tape" draggable="false" data-description={description}>
+      <a href={['sound','text','wine','guitar'].includes(id)?'/lab/'+id:'/lab/vision?lesson='+id} style={'--label:'+color} class="tape" draggable="false" data-description={description}>
         <div class="label">
           <small>JL / 0{i+1} <span>{kind}</span></small>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d={path}/></svg>
@@ -25,15 +26,15 @@ const lessons = [
   </div>
   <div class="switches" hidden>
     <button aria-label="Previous project">←</button>
-    <a class="launch" href="/lab/vision?lesson=banana">Start Banameter ↗</a>
+    <a class="launch" href="/lab/text">Start Lift dispatch ↗</a>
     <button aria-label="Next project">→</button>
   </div>
   <p class="caption" aria-live="polite"></p>
-  <nav aria-label="Lab shortcuts"><a href="#lessons">Classification · Regression · Time series ↓</a><a href="#guide">How it works</a><a href="#camera">Pose tracking</a><a href="#train">3D network</a><a href="/lab/extract">Text tools</a></nav>
+  <nav aria-label="Lab shortcuts"><a href="#lessons">Classification · Regression · Time series ↓</a><a href="/lab/text">Blink embeddings</a><a href="/lab/guitar">Guitar</a><a href="/lab/wine">Wine notes</a><a href="#guide">How it works</a><a href="#camera">Pose tracking</a><a href="#train">ONNX training</a><a href="/lab/viewfinder">Viewfinder</a><a href="/lab/extract">Text tools</a></nav>
 </section>
 <style>
 .arcade {overflow:hidden;text-align:center;padding:clamp(24px,5vh,72px) 0 1rem;background:radial-gradient(ellipse 52% 43% at 50% 52%,var(--sky),transparent)}
-.arcade h1 {font:600 clamp(3.5rem,7vw,7rem)/1 Inter,sans-serif;letter-spacing:-.08em}
+.arcade h2 {font:600 clamp(2rem,3.7vw,4rem)/1 Inter,sans-serif;letter-spacing:-.08em}
 .arcade h1 span {color:var(--notebook-blue)}
 .arcade p {font-size:clamp(.92rem,1.25vw,1.22rem);margin:1rem auto 0;max-width:38rem;padding-inline:1rem;color:var(--notebook-muted)}
 .rack {--w:clamp(210px,min(32vw,35vh),345px);display:flex;overflow:auto;gap:1rem;padding:2rem;perspective:1150px}

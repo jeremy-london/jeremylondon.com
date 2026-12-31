@@ -1,40 +1,48 @@
+---
+import MountainTown from './mountain-town.astro'
+import Cabin from './cabin.astro'
+import ThemeController from './theme-control.astro'
+---
 <header class="summit">
   <div class="poster">
     <div class="ski-bar">
       <a class="ski-mark" href="/about" aria-label="About Jeremy"><svg viewBox="0 0 52 32" fill="currentColor" aria-hidden="true"><path d="M0 29 17 3h8L8 29zm13 0L30 3h8L21 29zm13 0 12-18 12 18H40l-3-5-3 5z"/></svg></a>
       <span>Denver, CO<br/><time></time></span>
-      <nav aria-label="Main navigation"><a href="#work">Work</a><a href="/blog">Writing</a><a href="/lab">Model lab</a><a href="/about">About</a><a href="/contact">Contact ↗</a></nav>
+      <nav aria-label="Main navigation"><a href="#work">Work</a><a href="/blog">Writing</a><a href="/lab">Model lab</a><a href="/about">About</a><a href="/contact">Contact ↗</a></nav><ThemeController variant="icon" />
     </div>
     <h1>Jeremy <span>London</span></h1>
+    <div class="disc" aria-hidden="true"></div>
     <div class="ridge">
-      <img src="/peak/summit.webp" srcset="/peak/summit-sm.webp 1500w, /peak/summit.webp 3000w" sizes="(max-width: 700px) 1100px, 100vw" fetchpriority="high" alt="" width="3000" height="1120"/>
+      <div class="terrain"></div>
     </div>
-    <div class="lift" aria-hidden="true">
-      {[0,1,2].map(i=><svg style={'--delay:-'+(5+i*12)+'s'} viewBox="0 0 64 88">
-        <path d="M21 2H43M32 2 23 19 32 31" fill="none" stroke="#161313" stroke-width="4"/>
-        <path d="M9 30H55L62 47V71L53 82H11L2 71V47Z" fill="#ff5918" stroke="#161313" stroke-width="3"/>
-        <path d="M11 36H53L58 47V61H6V47Z" fill="#161313"/>
-        <path d="M18 35V63M45 35V63" stroke="#ff5918" stroke-width="3"/>
-        <path d="M25 57V48H28V45H36V48H39V57Z" fill="#fff8eb"/><path d="M29 50V54M35 50V54" stroke="#151310" stroke-width="2"/>
-        <path d="M23 70H41" stroke="white" stroke-width="3"/>
-      </svg>)}
+    <div class="lift">
+      {['Camera','Guitar','Laptop'].map((name,i)=><a class="cabin" href={'#stop-'+i} aria-label={name+' passenger, see their pass'} style={'--delay:-'+(6+i*12)+'s'}><Cabin index={i} /></a>)}
     </div>
+    <div class="run" aria-hidden="true">
+      <span class="trail-pin peak-pin">Parsenn Bowl</span>
+      <span class="trail-pin village-pin">Village Way</span>
+      <span class="trail-pin lunch-pin">Lunch Rock</span>
+      <svg class="track" viewBox="0 0 1000 600" preserveAspectRatio="none">
+        <path d="M523 44 C468 97 520 126 570 151 C646 188 437 243 451 280 C464 311 564 305 573 367 C579 414 493 417 516 466 C538 515 615 515 597 599" pathLength="1" fill="none" stroke="#ff5719" stroke-width="5" stroke-dasharray="1" stroke-dashoffset="1" />
+      </svg>
+      <svg class="snowkid" viewBox="0 0 60 64" fill="#171419" aria-hidden="true">
+        <path d="M18 41L12 56h10l4-10 9 1 3 7h10l-8-17Z"/>
+        <path class="board" d="M1 54q3 11 17 8l34-5 7-9-12 4-35 5z"/>
+        <path d="M2 33l17-11 18-2 19 7-2 7-13-2 1 12-25 3 1-14-15 6z" fill="#ff5b14" stroke="#161116" stroke-width="2"/>
+        <path d="M13 18V9h4V5h8V1h7v4h7v5h4v12h-5v5H19v-4h-5Z" fill="white" stroke="#161116" stroke-width="2"/>
+        <path d="M17 12h27v9H17z"/><path fill="#ffbe42" d="M21 14h4v5h-4zm13 0h4v5h-4z"/>
+      </svg>
+    </div>
+    <canvas class="powder" aria-hidden="true"></canvas>
+    <MountainTown />
     <div class="ski-bottom">
       <div><p>Engineering leader<br/>AI &amp; machine learning</p><a href="#lessons">Try three ML lessons ↓</a></div>
-      <a class="drop" href="#work"><span>Scroll to explore</span><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M24 5V42M7 25L24 42 41 25"/></svg></a>
+      <a class="drop" aria-label="Scroll to explore" href="#work"><span>Scroll to explore</span><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M24 5V42M7 25L24 42 41 25"/></svg></a>
     </div>
-    <button class="lift-toggle" aria-label="Pause lift" hidden>Ⅱ</button>
+    <button class="lift-toggle" aria-label="Pause motion" hidden>Ⅱ</button>
   </div>
 </header>
 <script>
-  const toggle=document.querySelector<HTMLButtonElement>('.lift-toggle')
-  const poster=document.querySelector<HTMLElement>('.poster')
-  if(toggle && poster && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-    toggle.hidden=false
-    toggle.onclick=()=>{
-      const paused=poster.classList.toggle('paused')
-      toggle.textContent=paused?'▶':'Ⅱ'
-      toggle.setAttribute('aria-label',paused?'Play lift':'Pause lift')
-    }
-  }
+  import { animateSummit } from '../utils/summit'
+  animateSummit()
 </script>

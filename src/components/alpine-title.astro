@@ -1,0 +1,43 @@
+---
+interface Props { title: string; number: string; caption: string }
+const {title,number,caption}=Astro.props
+---
+<header class="trailhead" data-route={number}>
+  <div class="trail-copy">
+    <p><span>JL / {number}</span> {caption}</p>
+    <h1>{title}</h1>
+  </div>
+  <div class="trail-range" aria-hidden="true"></div>
+  <div class="trail-sun" aria-hidden="true"></div>
+  <button class="rider" aria-label="Send the little snowboarder down the mountain" title="Drop in!">
+    <svg viewBox="0 0 96 98" fill="#171419" stroke="#171419" stroke-width="3" aria-hidden="true">
+      <path d="M18 36Q0 30 6 19Q1 7 18 8Q28-3 39 10Q69-2 68 23L58 48Z" fill="white"/>
+      <path d="M24 50L8 59M59 45L77 35M34 63L27 77M52 64L63 73" stroke-linecap="round" stroke-width="10"/>
+      <path d="M23 42Q43 33 61 41L63 64L20 68Z" fill="#ff621b"/>
+      <path d="M12 30Q15 13 41 15Q69 10 70 29Q73 45 44 46Q13 49 12 30" fill="#fff6de"/>
+      <path d="M27 27L66 22Q71 37 55 36L49 33Q35 44 27 27"/>
+      <path d="M39 27L44 34M45 26L48 30" stroke="white"/>
+      <path d="M7 77Q11 84 27 82L79 71L89 63Q94 75 78 79L20 90Q5 91 7 77" fill="#ff6314"/>
+    </svg>
+  </button>
+</header>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.rider').forEach(button=>{
+    button.onclick=()=>{
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+        button.classList.toggle('reverse')
+        return
+      }
+      if(button.getAnimations().length)return
+      button.animate([
+        {transform:'translate(0) rotate(-10deg)'},
+        {transform:'translate(-7vw,-65%) rotateY(165deg) rotate(15deg)',offset:.22},
+        {transform:'translate(-15vw,25%) rotateY(360deg) rotate(-16deg)',offset:.45},
+        {transform:'translate(-24vw,180%) rotate(-18deg)',offset:.75,opacity:1},
+        {transform:'translate(-26vw,230%)',opacity:0,offset:.8},
+        {transform:'translateY(-45%)',opacity:0,offset:.85},
+        {transform:'translateY(0)',opacity:1}
+      ],{duration:1750,easing:'ease-in-out'})
+    }
+  })
+</script>

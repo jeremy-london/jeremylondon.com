@@ -2,15 +2,17 @@
 import Footer from '@components/footer.astro'
 import Navbar from '@components/navbar.astro'
 import { checkImageUrl } from '@utils/all'
+import seasonScript from '@utils/season.js?raw'
 import { webmcpBlogIndex, webmcpPageTargets } from '@utils/webmcp'
 import { SEO } from 'astro-seo'
-import Themes from 'astro-themes'
+import daylightScript from '@utils/daylight.js?raw'
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
 import '@fontsource/inter/700.css'
 import '@styles/global.css'
 import '@styles/field-notes.css'
+import '@styles/alpine.css'
 
 export interface Props {
   title?: string
@@ -57,8 +59,9 @@ const siteName = 'Jeremy London'
 <!doctype html>
 <html lang="en">
   <head>
-    <Themes defaultTheme="dark" />
     <meta charset="UTF-8" />
+    <script is:inline set:html={daylightScript}></script>
+    <script is:inline set:html={seasonScript}></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -327,11 +330,11 @@ const siteName = 'Jeremy London'
             {
               name: "set_site_theme",
               title: "Set site theme",
-              description: "Changes the site theme to system, light, or dark by dispatching the existing theme switch event.",
+              description: "Choose day (light), night (dark), or auto based on Denver sunrise and sunset. System is an alias for auto.",
               inputSchema: {
                 type: "object",
                 properties: {
-                  theme: { type: "string", enum: ["system", "light", "dark"], description: "Theme preference to apply." },
+                  theme: { type: "string", enum: ["auto", "system", "light", "dark"], description: "Theme preference to apply." },
                 },
                 required: ["theme"],
               },

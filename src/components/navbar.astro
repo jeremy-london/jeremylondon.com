@@ -1,5 +1,5 @@
 ---
-import Pip from './pip.astro'
+
 import ThemeController from '@components/theme-control.astro'
 
 const links = [
@@ -18,7 +18,7 @@ const active = (href: string) => href === '/' ? path === '/' : path === href || 
   <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="site-header__inner">
     <a class="site-brand" href="/" aria-label="Jeremy London, home">
-      <span class="site-brand__mark"><Pip /></span>
+      <span class="site-brand__mark"><svg viewBox="0 0 52 32" fill="currentColor" aria-hidden="true"><path d="M0 29 17 3h8L8 29zm13 0L30 3h8L21 29zm13 0 12-18 12 18H40l-3-5-3 5z"/></svg></span>
       <span>Jeremy London</span>
     </a>
     <nav class="site-nav" aria-label="Main navigation">

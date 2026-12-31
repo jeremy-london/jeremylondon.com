@@ -1,4 +1,5 @@
 ---
+import AlpineTitle from '@components/alpine-title.astro'
 import SkiSchool from '@components/ski-school.astro'
 import Carousel from '@components/lesson-carousel.astro'
 import Layout from '@layouts/Layout.astro'
@@ -8,6 +9,7 @@ import DecisionSurface from '@components/decision-surface.astro'
 ---
 
 <Layout title="Model lab | Jeremy London" desc="Explore webcam inference, browser training and local text extraction.">
+  <AlpineTitle title="Model lab" number="02" caption="Interactive experiments" />
   <Carousel />
   <SkiSchool />
   <div class="lab-page">
@@ -27,7 +29,7 @@ import DecisionSurface from '@components/decision-surface.astro'
         <p>These exercises run in your tab. You choose when to turn on a sensor. The site doesn’t upload your recordings or photos. Leaving the page ends your session.</p>
       </details>
       <nav class="lab-jumps" aria-label="More experiments">
-        <a href="#camera">Pose prediction</a><a href="#train">3D neural network</a><a href="/lab/extract">Text extraction ↗</a>
+        <a href="#camera">Pose prediction</a><a href="#train">Train with ONNX</a><a href="/lab/extract">Text extraction ↗</a>
       </nav>
     </section>
     <div id="camera" class="lab-experiment">
@@ -38,13 +40,14 @@ import DecisionSurface from '@components/decision-surface.astro'
       <h2 id="train-heading">Train a tiny model</h2>
       <p class="primer"><strong>Start with Diagonal split.</strong> Press Train model. Each epoch is one pass over the dots. Watch the surface rise over the teal dots as the loss falls. Pause and drag the surface to look along the boundary.</p>
       <p class="primer"><strong>Now break the pattern.</strong> Add an orange dot deep in the teal region. Train again. Does the boundary bend enough to catch it? Try the rings dataset and see why a single straight line wouldn’t work.</p>
+      <p class="primer"><strong>Try a camera instead.</strong> Choose Ricoh · freeze motion and train again. Double the rider’s speed. How would you change the exposure to keep the shot sharp?</p>
       <BrowserTrainingLab />
     </section>
     <section class="lab-explanation lab-notes">
       <p class="section-note">Field notes</p>
       <h2>What’s learning?</h2>
-      <p>This small network takes two coordinates, passes them through six hidden neurons, and predicts the probability of class 1. Training adjusts its weights to reduce binary cross-entropy on the samples you see.</p>
-      <p>Try the crossed quadrants, then switch to the rings. The curved response shows how the network separates the two classes. Accuracy is measured on the training samples, so it doesn’t tell us how well the model generalizes.</p>
+      <p>This small network takes two coordinates, passes them through 16 hidden neurons using x, y, twice their product and the squared distance from the origin, and predicts the probability of class 1. Training adjusts its weights to reduce binary cross-entropy on the samples you see.</p>
+      <p>Try the crossed quadrants, then switch to the rings. The curved response shows how the network separates the two classes. Compare training accuracy with the score on 256 held-out points. A gap can mean the network learned quirks of the examples you gave it.</p>
       <details class="lab-example">
         <summary>Explore a fixed radial basis example</summary>
         <div class="lab-layout">

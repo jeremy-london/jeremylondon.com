@@ -1,0 +1,90 @@
+---
+const huts = [[20,34,.74],[54,26,.87],[155,30,.82],[182,26,1]]
+const trees = [[3,27,.9],[15,21,1],[50,16,1.18],[71,28,.85],[142,21,1],[177,11,1.25],[213,27,.87]]
+---
+<button type="button" class="village" title="Switch the stage lights" aria-label="Concert lights" aria-pressed="false">
+  <svg viewBox="0 0 220 68" shape-rendering="crispEdges" aria-hidden="true" fill="#191823">
+    <path d="M0 51H16V46H72V51H154V46H198V51H220L210 56H176L168 60H128L113 66H82L71 61H45L38 57H10Z"/>
+    <path fill="var(--ground)" d="M5 51H35V49H62V52H148V50H207L197 54H157L147 57H72L51 54H13Z"/>
+    {trees.map(([x,y,size])=>
+      <g transform={`translate(${x} ${y}) scale(${size})`}>
+        <path d="M-1 15H2V29H-1Z"/>
+        <path fill="var(--pine)" d="M0 0L-6 11H-3L-8 18H-5L-10 26H10L5 18H8L3 11H6Z"/>
+        <path fill="var(--cap)" d="M0 0L-6 11H-3L0 7L3 9ZM-3 12L-8 18H-5L-2 15ZM-5 19L-10 26H-8L-4 22Z"/>
+      </g>
+    )}
+    {huts.map(([x,y,size],i)=>
+      <g transform={`translate(${x} ${y}) scale(${size})`}>
+        <path d="M0 12L10 2H28L37 12H34V27H2V12ZM25 0H29V7H25Z"/>
+        <path fill={i%2?'#b14d32':'#a46b43'} d="M4 13L10 7L16 13V26H4Z"/>
+        <path fill="#613646" d="M17 13H32V26H17Z"/>
+        <path fill="var(--cap)" d="M-1 12L10 1H28L38 12H18L10 5L3 12Z"/>
+        <path class="glass" d="M8 11H12V14H8ZM6 18H9V22H6ZM11 18H14V22H11ZM20 15H23V19H20ZM26 15H29V19H26ZM26 21H29V25H26Z"/>
+        <path d="M18 21H23V27H18Z"/>
+      </g>
+    )}
+    <path d="M77 52V26H74V22H146V26H143V52H147V57H73V52Z"/>
+    <path fill="#533243" d="M81 27H139V51H81Z"/>
+    <path fill="#ff7d39" d="M74 21H146V23H74ZM77 52H143V54H77Z"/>
+    <g class="show">
+      <path class="beam" fill="#ff89e3" d="M77 49L49 3H75L81 49Z"/>
+      <path class="beam" fill="#6defe1" d="M139 49L149 3H177L143 49Z"/>
+      <path class="beam" fill="#ffa03b" d="M106 23L97 0H127L114 23Z"/>
+      <path fill="#ff9564" opacity=".35" d="M95 26L81 50H100ZM125 26L120 50H139Z"/>
+    </g>
+    {Array.from({length:10},(_,i)=>
+      <rect class="bulb" x={81+i*6} y="25" width="4" height="3" fill={['#ffcb54','#f688b4','#8cfcd9'][i%3]}/>
+    )}
+    {[91,110,129].map((x,i)=>
+      <g transform={`translate(${x} 33)`}>
+        <path d="M-4 12H4V18H1V15H-1V18H-4Z"/>
+        <g class="player" style={`animation-delay:-${i*.27}s`}>
+          <path fill={['#ff7c29','#86e2d2','#ff9aa2'][i]} d="M-5 9H-3V7H-5V2H-3V0H3V2H5V7H3V9H5V14H-5Z"/>
+          <path fill="#fff5da" d="M-5 3H5V8H-5Z"/>
+          <path d="M-3 4H-1V6H-3ZM1 4H3V6H1Z"/>
+          {i!==1 && <path fill="#ffde7b" d="M-7 12H-4V10H1V11H3V9H6V7H9V10H6V12H3V14H0V16H-7Z"/>}
+        </g>
+      </g>
+    )}
+    <circle cx="110" cy="46" r="5" fill="#ffefe0"/>
+    <path fill="#f1c15e" d="M99 41H105V43H99ZM115 41H121V43H115Z"/>
+    {[82,91,100,109,118,127,136].map((x,i)=>
+      <g transform={`translate(${x} ${i%2?54:51})`}>
+        <path d="M-2 0H2V5H3V10H-3V5H-2Z"/>
+        <path fill={['#ff641b','#ffcc66','#90cadc'][i%3]} d="M-2 0H2V1H3V3H-3V1H-2Z"/>
+      </g>
+    )}
+  </svg>
+</button>
+<script>
+  const town = document.querySelector<HTMLButtonElement>('.village')
+  if (town) {
+    const sync = () => town.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'))
+    sync()
+    new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+    town.onclick = () => town.setAttribute('aria-pressed',String(town.getAttribute('aria-pressed') !== 'true'))
+  }
+</script>
+<style>
+  .village{--pine:#183331;--cap:#fffae9;--ground:#dfe3ec;position:absolute;left:55%;bottom:3%;width:min(31vw,480px);translate:-50% 0;z-index:3;background:none;border:0;padding:0;cursor:pointer;min-height:44px}
+  .village svg{display:block;width:100%;overflow:visible}
+  :global([data-season=summer]) .village{--cap:#519876;--ground:#829f56}
+  :global([data-season=fall]) .village{--cap:#e67e31;--ground:#c28b4c}
+  :global([data-season=spring]) .village{--cap:#ace3af;--ground:#b0d97d}
+  .glass{fill:#241f2e}
+  :global([data-theme=dark]) .glass{fill:#ffdb71;filter:drop-shadow(0 0 3px #ff7518)}
+  .show{opacity:0;transition:opacity .4s}
+  .bulb{opacity:.45}
+  [aria-pressed=true] .show{opacity:1}
+  [aria-pressed=true] .bulb,.village:hover .bulb{opacity:1;filter:drop-shadow(0 0 2px #fff)}
+  .beam{opacity:.44;transform-box:fill-box;transform-origin:bottom center}
+  @media(prefers-reduced-motion:no-preference){
+    [aria-pressed=true] .beam{animation:sweep 3.4s ease-in-out infinite alternate}
+    [aria-pressed=true] .beam:nth-child(2){animation-direction:alternate-reverse}
+    [aria-pressed=true] .player{animation:bounce .68s steps(2,end) infinite alternate}
+    :global(.paused) .village *, :global(.rest) .village *{animation-play-state:paused!important}
+    @keyframes sweep{from{rotate:-14deg}to{rotate:14deg}}
+    @keyframes bounce{to{translate:0 -2px}}
+  }
+  @media(max-aspect-ratio:1/1){.village{left:50%;bottom:23%;width:46vw}}
+</style>

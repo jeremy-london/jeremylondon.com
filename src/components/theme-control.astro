@@ -1,123 +1,113 @@
 ---
-import { Icon } from 'astro-icon/components'
-
 interface Props {
-  variant?: 'icon' | 'dropdown'
-  size?: 'sm' | 'md' // icon button only
-  class?: string // extra classes on root/button wrapper
-  showLabel?: boolean // dropdown only
+  variant?: 'icon'
 }
-
-const {
-  variant = 'icon',
-  size = 'md',
-  class: className = '',
-  showLabel = true,
-} = Astro.props
-
-const tcId = `tc-${Math.random().toString(36).slice(2, 10)}`
-const tcSizeMap = { sm: 'h-11 w-11', md: 'h-11 w-11' } as const
-const tcBtnSize = tcSizeMap[size]
+const seasons = ['auto', 'winter', 'spring', 'summer', 'fall']
 ---
-
-<div data-tc-root data-tc-id={tcId} class={variant === "dropdown" ? `inline-flex items-center gap-3 ${className}` : className}>
-  {variant === "dropdown" ? (
-    <>
-      {showLabel && <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Theme</span>}
-      <div class="relative">
-        <label id={`theme-select-label-${tcId}`} for={`theme-select-${tcId}`} class="sr-only">Select theme</label>
-        <select
-          id={`theme-select-${tcId}`}
-          aria-labelledby={`theme-select-label-${tcId}`}
-          data-role="select"
-          class="peer motion-lift motion-glow h-11 w-36 appearance-none rounded-lg border border-gray-200 bg-white/70 pl-3 pr-9 text-sm text-gray-800 shadow-sm outline-none transition
-           hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:border-blue-400 cursor-pointer
-           dark:border-white/10 dark:bg-white/5 dark:text-gray-100 dark:hover:bg-white/10 dark:focus-visible:ring-orange-500/50 dark:focus-visible:border-orange-400"
-        >
-          <option value="system" aria-label="System theme">System</option>
-          <option value="dark" aria-label="Dark theme">Dark</option>
-          <option value="light" aria-label="Light theme">Light</option>
-        </select>
-        <Icon
-          name="heroicons-outline:chevron-down"
-          class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 transition peer-focus-visible:text-blue-500 dark:peer-focus-visible:text-orange-400"
-          aria-hidden="true"
-        />
-      </div>
-    </>
-  ) : (
-    <button
-      type="button"
-      aria-label="Toggle theme"
-      data-role="button"
-      data-resolved="light"
-      class={`tc-btn motion-lift motion-glow inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white/70 text-gray-700 shadow-sm outline-none transition
-              hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:border-blue-400 cursor-pointer
-              dark:border-white/10 dark:bg-white/5 dark:text-gray-100 dark:hover:bg-white/10 dark:focus-visible:ring-orange-500/50 dark:focus-visible:border-orange-400
-              ${tcBtnSize} ${className}`}
-    >
-      <Icon name="heroicons-outline:sun"  class="sun h-5 w-5" />
-      <Icon name="heroicons-outline:moon" class="moon h-5 w-5" />
-    </button>
-  )}
-</div>
-
-{variant === "icon" && (
-  <style>
-    .tc-btn .sun { display: inline-block; }
-    .tc-btn .moon { display: none; }
-    .tc-btn[data-resolved="dark"] .sun { display: none; }
-    .tc-btn[data-resolved="dark"] .moon { display: inline-block; }
-  </style>
-)}
-
-<script is:inline data-tc-id={tcId}>
-(() => {
-  const tcId = document.currentScript.getAttribute("data-tc-id");
-  const rootEl = document.querySelector(`[data-tc-id="${tcId}"]`);
-
-  const selectEl = rootEl.querySelector('[data-role="select"]');
-  const buttonEl = rootEl.querySelector('[data-role="button"]');
-  const htmlEl   = document.documentElement;
-
-  const getResolved   = () => htmlEl.getAttribute('data-theme') || 'light';        // 'light' | 'dark'
-  const getPreference = () => htmlEl.getAttribute('data-theme-preference') || '';  // 'light' | 'dark' | '' (system)
-
-  function dispatchSetTheme(mode) {
-    try {
-      if (mode == null) document.dispatchEvent(new CustomEvent('set-theme', null));
-      else document.dispatchEvent(new CustomEvent('set-theme', { detail: mode }));
-    } catch {
-      document.dispatchEvent(new CustomEvent('set-theme', mode == null ? {} : { detail: mode }));
+<details class="appearance">
+  <summary class="tc-btn" aria-label="Theme and season" title="Theme and season">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="6" />
+      <path d="M12 6a6 6 0 0 0 0 12Z" fill="currentColor"/>
+      <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5" />
+    </svg>
+  </summary>
+  <div class="settings">
+    <fieldset>
+      <legend>Theme</legend>
+      {[['auto', 'Auto (Denver)'], ['light', 'Day (light)'], ['dark', 'Night (dark)']].map(([mode, label]) => (
+        <label><input type="radio" name="theme" value={mode}/>{label}</label>
+      ))}
+    </fieldset>
+    <fieldset>
+      <legend>Season</legend>
+      {seasons.map(season => (
+        <label>
+          <input type="radio" name="season" value={season}/>{season[0].toUpperCase() + season.slice(1)}
+          {season === 'auto' && <small></small>}
+        </label>
+      ))}
+    </fieldset>
+  </div>
+</details>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.appearance')
+  if (menu) {
+    const html = document.documentElement
+    const state = html.dataset
+    const sync = () => {
+      for (const input of menu.querySelectorAll<HTMLInputElement>('input')) {
+        input.checked = input.value === (input.name === 'theme' ? state.themePreference : state.seasonPreference)
+      }
+      const hint = menu.querySelector('small')
+      if (hint) hint.textContent = state.autoSeason || ''
     }
+    const applySeason = (choice: string) => {
+      state.seasonPreference = choice
+      state.season = choice === 'auto' ? state.autoSeason : choice
+      window.dispatchEvent(new Event('season-change'))
+    }
+    // Back/forward cache can restore a document predating a selection.
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return
+      try {
+        const choice = localStorage.getItem('jl:season') || 'auto'
+        if (choice !== state.seasonPreference && [...menu.querySelectorAll<HTMLInputElement>('input[name="season"]')].some(input => input.value === choice)) {
+          applySeason(choice)
+        }
+      } catch {
+        // Restore the in-memory selection when stored settings are unavailable.
+      }
+      sync()
+    })
+    new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-theme-preference'] })
+    menu.addEventListener('toggle', sync)
+    menu.addEventListener('change', event => {
+      const input = event.target
+      if (!(input instanceof HTMLInputElement)) return
+      if (input.name === 'theme') {
+        document.dispatchEvent(new CustomEvent('set-theme', { detail: input.value }))
+        return
+      }
+      try {
+        if (input.value === 'auto') localStorage.removeItem('jl:season')
+        else localStorage.setItem('jl:season', input.value)
+      } catch {
+        // Keep the selection in memory for this page.
+      }
+      applySeason(input.value)
+    })
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        menu.open = false
+        menu.querySelector('summary')?.focus()
+      }
+    })
+    const closeOutside = (event: Event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    sync()
   }
-
-  function syncUI() {
-    const resolved = getResolved();
-    const pref = getPreference(); // '' => system
-    if (buttonEl) buttonEl.setAttribute('data-resolved', resolved);
-    if (selectEl) selectEl.value = pref || 'system';
-  }
-
-  // init
-  syncUI();
-
-  if (selectEl) {
-    selectEl.addEventListener('change', (ev) => {
-      const val = (ev.target && ev.target.value) || selectEl.value || 'system';
-      dispatchSetTheme(val === 'system' ? null : val);
-    });
-  }
-
-  if (buttonEl) {
-    buttonEl.addEventListener('click', () => {
-      const next = (buttonEl.getAttribute('data-resolved') === 'dark') ? 'light' : 'dark';
-      buttonEl.setAttribute('data-resolved', next); // instant feedback
-      dispatchSetTheme(next);
-    });
-  }
-
-  const observer = new MutationObserver(syncUI);
-  observer.observe(htmlEl, { attributes: true, attributeFilter: ['data-theme', 'data-theme-preference'] });
-})();
 </script>
+<style>
+  .appearance { position:relative; flex:none }
+  .tc-btn { width:44px; height:44px; display:grid; place-items:center; cursor:pointer; list-style:none }
+  .tc-btn::-webkit-details-marker { display:none }
+  .settings {
+    position:absolute; z-index:10; top:calc(100% + 10px); right:0;
+    width:min(202px,65vw); max-height:calc(93svh - 70px); overflow:auto;
+    color:var(--notebook-ink); background:var(--notebook-paper);
+    border:1px solid currentColor; border-radius:10px; padding:16px;
+    box-shadow:3px 4px 0 var(--print); font:600 15px/1.3 Inter,sans-serif;
+  }
+  fieldset + fieldset { margin-top:16px }
+  legend { font:600 12px/1.3 var(--font-mono); letter-spacing:.06em; text-transform:uppercase; margin-bottom:6px }
+  label { display:flex; align-items:center; gap:10px; cursor:pointer; min-height:42px; padding-inline:10px; border-radius:6px }
+  label:has(:checked) { background:var(--orange); color:var(--print) }
+  label:hover { text-decoration:underline; text-underline-offset:3px }
+  input { accent-color:var(--print); width:16px; height:16px; cursor:pointer }
+  small { text-transform:capitalize; margin-left:auto; font-size:12px }
+  .appearance summary:focus-visible, label:has(:focus-visible) { outline:2px solid currentColor; outline-offset:2px }
+</style>

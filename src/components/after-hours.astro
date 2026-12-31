@@ -1,0 +1,37 @@
+---
+import Cabin from './cabin.astro'
+const stops=[
+ ['Photography','I carry a Ricoh GR III. Frame the illustrated peak, change the light and make a postcard.','/lab/viewfinder','Open viewfinder'],
+ ['Guitar','I play guitar. Try plucking a virtual string, then teach a model to recognize your own playing.','/lab/guitar','Play a string'],
+ ['Software & AI','I build software and lead teams working on AI. See how a small model learns to route a question.','/lab/text','Train with Blink'],
+ ['Wine','How close is “red cherry” to “forest floor”? Compare the language of six wines.','/lab/wine','Compare notes']
+]
+---
+<section class="off-clock" id="after-hours">
+  <h2>Off the clock</h2>
+  <p>Denver is home. I snowboard, play guitar, take photos and occasionally turn a hobby into a machine learning experiment.</p>
+  <div class="passes">
+    {stops.map(([title,detail,url,action],i)=>
+      <a href={url} id={'stop-'+i}>
+        <small>JL / 0{i+1} <span>✳</span></small>
+        {i<3?<Cabin index={i}/>:<svg viewBox="0 0 96 105" fill="#19161a" aria-hidden="true"><path d="M27 20h42v33h-4v9h-6v5h-8v22h16v5H29v-5h16V67h-8v-5h-6v-9h-4z"/><path fill="#fff5de" d="M32 25h32v25H32z"/><path fill="#a62a41" d="M32 43h10v-3h13v3h9v9h-4v6h-6v4H42v-4h-6v-6h-4z"/><path fill="#fff" d="M36 46h4v8h-4z"/></svg>}
+        <h3>{title}</h3><p>{detail}</p><strong>{action} ↗</strong>
+      </a>
+    )}
+  </div>
+</section>
+<style>
+.off-clock{padding:clamp(3rem,8vw,9rem) 5vw;background:var(--orange);color:#171315}
+.off-clock h2{font:400 clamp(54px,9vw,176px)/1 Anton,sans-serif;letter-spacing:-.04em;text-transform:uppercase;transform:skew(-6deg)}
+.off-clock>p{margin:1.25rem 0;max-width:52ch;letter-spacing:-.03em;font-size:clamp(1.1rem,1.65vw,2rem)}
+.passes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vw;margin:4rem auto;perspective:1200px}
+.passes a{display:flex;flex-direction:column;gap:1rem;text-decoration:none;color:inherit;background:#fff5de;padding:1.5rem;box-shadow:0 6px 0 #161316;transform:rotate(-2deg);transition:transform .35s}
+.passes a:nth-child(even){transform:rotate(2deg);background:#ffd967}
+.passes a:is(:hover,:focus-visible,:target){transform:rotateX(5deg) translateZ(35px) translateY(-10px);z-index:1}
+.passes :global(svg){width:42%;align-self:center}
+.passes h3{font:400 clamp(24px,2.6vw,55px)/1 Anton,sans-serif;letter-spacing:-.025em;text-transform:uppercase}
+.passes small{display:flex;justify-content:space-between;font:600 13px var(--font-mono);border-bottom:1.5px dashed;padding-bottom:1rem}
+.passes strong{margin-top:auto}
+@media(max-width:960px){.passes{grid-template-columns:repeat(2,1fr);gap:24px}}
+@media(max-width:560px){.passes{grid-template-columns:1fr}.passes a{display:grid;grid-template-columns:1fr 28%;padding:1rem}.passes small,.passes p,.passes strong{grid-column:1/-1}.passes :global(svg){grid-column:2;grid-row:2;width:80%}.passes h3{align-self:center;font-size:32px}}
+</style>

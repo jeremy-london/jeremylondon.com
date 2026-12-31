@@ -1,6 +1,6 @@
 <header class="atlas">
   <div>
-    <h1>Writing<span>.</span></h1>
+    <h2>Spin the archive</h2>
     <div class="atlas-picker" hidden>
       <div aria-live="polite" aria-atomic="true">
         <p data-coordinate></p>
@@ -22,7 +22,7 @@
 
 <style>
   .atlas {display:grid;grid-template-columns:1fr 1.1fr;gap:2rem;align-items:center;padding:clamp(1rem,3vw,3.5rem) 0}
-  .atlas h1 {font:600 clamp(4rem,9vw,10rem)/1 var(--font-sans);letter-spacing:-.083em;margin:0 0 1.5rem}
+  .atlas h2 {font:600 clamp(2.5rem,5vw,6rem)/1 var(--font-sans);letter-spacing:-.083em;margin:0 0 1.5rem}
   .atlas span,.atlas-browse {color:var(--notebook-blue-ink)}
   .atlas-picker p,figcaption,.atlas-browse {font:500 .78rem/1.5 var(--font-mono);color:var(--notebook-muted)}
   .atlas-browse {display:inline-block;padding:.8rem 0;color:var(--notebook-blue-ink)}
@@ -40,7 +40,7 @@
   @media(max-width:720px){
     .atlas {grid-template-columns:1fr;gap:0;position:relative}
     .atlas figure {grid-row:1;width:100%;max-width:24rem;justify-self:center}
-    .atlas h1 {font-size:3.7rem;margin:1.25rem 0 1rem}
+    .atlas h2 {font-size:2.6rem;margin:1.25rem 0 1rem}
     figcaption {font-size:.7rem}
   }
 </style>

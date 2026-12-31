@@ -1,0 +1,33 @@
+---
+const { index } = Astro.props
+const board=['#78eedb','#ffa3cc','#ffe253'][index]
+---
+<svg viewBox="0 0 96 105" shape-rendering="crispEdges" aria-hidden="true" fill="#151217">
+  <path d="M28 0h24v5H42l-9 9v5l9 8h19v5H16v-5h20l-9-7v-8l8-7h-7z"/>
+  <path d="M9 30h56v5h5v7h5v46h-5v6h-6v4H10v-4H4v-6H0V42h4v-7h5z"/>
+  <path fill="#ff5b14" d="M11 34h52v5h5v7h3v39h-5v5H9v-5H4V46h3v-7h4z"/>
+  <path fill="#ffc569" d="M12 35h49v3H12z"/>
+  <path d="M11 40h52v6h4v30H7V46h4zM11 84h52v3H11z"/>
+  <path fill="#484759" d="M10 48h3v-5h48v5h3v24H10z"/>
+  <path fill="#fff9df" d="M18 51h3v-3h4v-3h4v3h6v3h3v4h3v12h-4v5H16v-5h-3V55h5z"/>
+  <path d="M17 55h20v9H17z"/>
+  <path fill={board} d="M21 57h3v5h-3zm9 0h3v5h-3zM17 68h21v5H17z"/>
+  {index===0&&<g>
+    <path d="M36 57h6v-4h10v4h11v16H36z"/>
+    <path fill="#eee" d="M39 59h4v2h-4zm11 0h7v2h3v7h-3v2h-7v-2h-3v-7h3z"/>
+    <path d="M50 62h7v5h-7z"/><path fill="#8edeee" d="M51 62h3v2h-3z"/>
+    <path class="flash" fill="white" d="M39 41h3v9h-3zm-6 4h15v2H33z"/>
+  </g>}
+  {index===1&&<g transform="rotate(28 51 58)">
+    <path fill="#ffcf85" d="M48 33h6v8h-2v24h-4z"/>
+    <path fill="#f43c1e" d="M44 52v5h10v-7h4v12h4v11H39V62h2V52z"/>
+    <path fill="white" d="M47 59h6v10h-9v-7h3z"/><path d="M46 62h7v2h-7z"/>
+  </g>}
+  {index===2&&<g><path fill="#bbbcc7" d="M35 52h27v18H35zM31 71h34v2H31z"/><path fill="white" d="M46 59h6v5h-6zm3-3h3v2h-3z"/></g>}
+  <path fill="#fff4d7" d="M27 78h20v3H27z"/>
+  <g transform="rotate(7 82 68)">
+    <path d="M79 28h8v4h4v65h-4v4h-8v-4h-4V32h4z"/>
+    <path fill={board} d="M80 32h6v3h2v59h-2v3h-6v-3h-2V35h2z"/>
+    <path d="M70 54h20v6H70zm0 24h20v6H70zM78 44l10-7v6l-10 7z"/>
+  </g>
+</svg>

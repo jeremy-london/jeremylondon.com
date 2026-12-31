@@ -1,0 +1,198 @@
+---
+import Layout from '@layouts/Layout.astro'
+---
+<Layout title="Viewfinder · Winter Park | Jeremy London" desc="Frame an illustrated Winter Park and save a local postcard.">
+  <article class="finder">
+    <a href="/#after-hours">← Off the clock</a>
+    <h1>Viewfinder<span>.</span></h1>
+    <p>I carry a Ricoh GR III. Here’s a framing exercise inspired by it. Drag the illustrated ridge until the summit sits on a grid intersection. Then switch the light.</p>
+    <div class="kit">
+      <figure>
+        <div class="frame">
+          <canvas width="1500" height="1000" aria-label="Illustrated Winter Park postcard. Use the framing sliders to change the composition."></canvas>
+          <div class="gridlines" aria-hidden="true"></div>
+        </div>
+      </figure>
+      <form>
+        <fieldset disabled>
+          <legend>Sky</legend>
+          <div class="looks">
+            {['Orange','Dusk','Mono','Night'].map((look,i)=><label><input type="radio" name="sky" checked={i===0} value={i} /><span>{look}</span></label>)}
+          </div>
+          {['Zoom','Pan','Light'].map((name,i)=><label class="dial">{name}<output></output>
+            <input type="range" aria-label={name} min={i===0?100:-100} max={i===0?220:100} value={i===0?110:0} />
+          </label>)}
+          <label class="guide"><input type="checkbox" checked /> Rule of thirds grid</label>
+          <div class="actions"><button type="submit">Save PNG ↓</button><button type="reset">Reset</button></div>
+        </fieldset>
+        <p role="status">Loading the ridge…</p>
+        <noscript>Enable JavaScript to compose a postcard.</noscript>
+      </form>
+    </div>
+  </article>
+</Layout>
+<style>
+  .finder{max-width:92rem;margin:auto;padding:clamp(1.2rem,5vw,5rem);background:#141214;color:#fff4df;--sun:#ff783d}
+  .finder a,.finder h1 span,.finder output{color:var(--sun)}
+  .finder a{text-decoration:underline;text-underline-offset:4px}
+  .finder h1{font:400 clamp(3.3rem,10vw,11rem)/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.035em;transform:skew(-5deg);margin:1.8rem 0 1rem}
+  .finder>p{max-width:62ch;font-size:clamp(1rem,1.45vw,1.35rem)}
+  .kit{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,28%);gap:clamp(1.5rem,4vw,4rem);margin-top:2rem;align-items:start}
+  .frame{position:relative;background:#2b2321}
+  canvas{width:100%;display:block;touch-action:pan-y;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .gridlines{position:absolute;inset:4% 2.6667% 12%;pointer-events:none;background:linear-gradient(90deg,transparent calc(100% - 1px),#fff8 0) 0 0/33.333% 100%,linear-gradient(transparent calc(100% - 1px),#fff8 0) 0 0/100% 33.333%}
+  .finder form p{font-size:.84rem;color:#d8ccc4;margin-top:1rem}
+  fieldset{min-width:0}
+  legend,.dial{font:600 .8rem var(--font-mono);text-transform:uppercase}
+  .looks,.actions{display:flex;gap:.5rem;margin:.7rem 0}
+  .looks{display:grid;grid-template-columns:1fr 1fr}.looks label{flex:1;position:relative}
+  .looks input{position:absolute;opacity:0}
+  .looks span,button{display:grid;place-items:center;min-height:44px;padding:.5rem .7rem;border:1px solid #836858;border-radius:2rem;cursor:pointer;font-size:.94rem}
+  .looks input:checked+span,button[type=submit]{background:var(--sun);color:#171214;font-weight:650}
+  .looks input:focus-visible+span{outline:2px solid white;outline-offset:3px}
+  .dial{display:block;margin-top:1rem}
+  .dial output{float:right}
+  .finder input{accent-color:var(--sun);cursor:pointer}
+  input[type=range]{width:100%;display:block;height:42px}
+  .guide{display:flex;gap:.6rem;align-items:center;min-height:44px}
+  button[type=submit]{flex:1}
+  @media(max-width:800px){.kit{grid-template-columns:1fr}.dial{margin-top:.5rem}.finder figure{position:sticky;top:0;z-index:1;background:#141214;padding:.5rem 0}}
+  @media(max-height:690px),(min-width:560px){.finder figure{position:static}}
+</style>
+<script>
+  const root=document.querySelector<HTMLElement>('.finder')!
+  const canvas=root.querySelector('canvas')!
+  const ctx=canvas.getContext('2d')!
+  const form=root.querySelector('form')!
+  const status=form.querySelector('p')!
+  const [zoom,pan,light]=form.querySelectorAll<HTMLInputElement>('input[type=range]')
+  const values=form.querySelectorAll('output')
+  const sky=[['#f64d14','#ffc27c'],['#201330','#f7776c'],['#474747','#fafafa'],['#080c21','#383965']]
+  const looks=form.querySelectorAll<HTMLInputElement>('input[name=sky]')
+  const autoLight=()=>{
+    const night=document.documentElement.dataset.theme==='dark'
+    looks[night?3:0].checked=true
+    if(!controls.disabled)redraw()
+  }
+  let peak=new Image()
+  const controls=form.querySelector('fieldset')!
+  let season='winter'
+  let pending=0
+  function draw(){
+    pending=0
+    const look=Number(new FormData(form).get('sky'))
+    const crop=zoom.valueAsNumber/100
+    const brightness=light.valueAsNumber
+    values[0].value=crop.toFixed(2)+'×'
+    values[1].value=pan.value
+    values[2].value=light.value
+    root.querySelector<HTMLElement>('.gridlines')!.hidden=!form.querySelector('input[type=checkbox]')!.matches(':checked')
+    ctx.fillStyle='#fff4df'
+    ctx.fillRect(0,0,1500,1000)
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(40,40,1420,840)
+    ctx.clip()
+    const gradient=ctx.createLinearGradient(0,40,0,880)
+    gradient.addColorStop(0,sky[look][0])
+    gradient.addColorStop(1,sky[look][1])
+    ctx.fillStyle=gradient
+    ctx.fillRect(40,40,1420,840)
+    if(look===3){
+      ctx.fillStyle='#fffbe4'
+      for(let i=1;i<=154;i++)ctx.fillRect(40+(i*421)%1420,40+(i*i*17)%800,2+i%3,2+i%3)
+    }
+    ctx.beginPath()
+    ctx.arc(1100,300,103,0,2*Math.PI)
+    ctx.fillStyle=look===2?'white':'#fff0ca'
+    ctx.fill()
+    const height=660*crop,width=height*peak.width/peak.height
+    const x=750-width/2+pan.valueAsNumber*(width-1420)/200
+    if(look===3)ctx.globalAlpha=.68
+    ctx.drawImage(peak,x,320-height*.134,width,height)
+    ctx.globalCompositeOperation='source-over'
+    ctx.fillStyle=brightness>0?'white':'black'
+    ctx.globalAlpha=Math.abs(brightness)/200
+    ctx.fillRect(40,40,1420,840)
+    ctx.restore()
+    if(look===2){
+      ctx.save()
+      ctx.globalCompositeOperation='saturation'
+      ctx.fillStyle='black'
+      ctx.fillRect(40,40,1420,840)
+      ctx.restore()
+    }
+    ctx.fillStyle='#171416'
+    ctx.font='bold 37px sans-serif'
+    ctx.fillText('WINTER PARK  /  COLORADO',40,952)
+    ctx.font='20px monospace'
+    ctx.textAlign='right'
+    ctx.fillText(season.toUpperCase()+'  /  ILLUSTRATION',1460,948)
+    ctx.textAlign='left'
+  }
+  function redraw(){if(!pending)pending=requestAnimationFrame(draw)}
+  form.oninput=redraw
+  form.onreset=redraw
+  let drag:{x:number,pan:number}|undefined
+  canvas.onpointerdown=e=>{
+    if(controls.disabled||!peak.naturalWidth)return
+    drag={x:e.clientX,pan:pan.valueAsNumber}
+    canvas.setPointerCapture(e.pointerId)
+  }
+  canvas.onpointermove=e=>{
+    if(!drag)return
+    const extra=660*zoom.valueAsNumber/100*peak.width/peak.height-1420
+    pan.valueAsNumber=drag.pan+(e.clientX-drag.x)*300000/(canvas.clientWidth*extra)
+    redraw()
+  }
+  canvas.onpointerup=canvas.onpointercancel=()=>{drag=undefined}
+  form.onsubmit=e=>{
+    e.preventDefault()
+    if(pending){cancelAnimationFrame(pending);draw()}
+    if(controls.disabled)return
+    const print=document.createElement('canvas')
+    print.width=canvas.width
+    print.height=canvas.height
+    const ink=print.getContext('2d')!
+    ink.drawImage(canvas,0,0)
+    ink.fillStyle='#171416'
+    ink.font='15px monospace'
+    ink.textAlign='right'
+    ink.fillText('USGS 3DEP · MAPZEN TERRAIN TILES',1460,976)
+    print.toBlob(blob=>{
+      if(!blob){status.textContent='PNG unavailable. Please retry.';return}
+      const link=document.createElement('a')
+      link.href=URL.createObjectURL(blob)
+      link.download='winter-park.png'
+      link.click()
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+      status.textContent='PNG ready. The grid stays out of the print.'
+    })
+  }
+  function changeSeason(){
+    const active=document.documentElement.dataset.season
+    season=active==='spring'||active==='summer'||active==='fall'?active:'winter'
+    const image=new Image()
+    peak=image
+    controls.disabled=true
+    drag=undefined
+    cancelAnimationFrame(pending)
+    pending=0
+    status.textContent='Loading the '+season+' ridge…'
+    image.onload=()=>{
+      if(image!==peak)return
+      controls.disabled=false
+      draw()
+      status.textContent='1500 × 1000 px · Rendered locally'
+    }
+    image.onerror=()=>{
+      if(image===peak)status.textContent='Couldn’t load the ridge. Change seasons or reload to retry.'
+    }
+    image.src='/peak/'+(season==='winter'?'summit':season)+'.webp'
+  }
+  new MutationObserver(autoLight).observe(document.documentElement,{attributeFilter:['data-theme']})
+  autoLight()
+  window.addEventListener('season-change',changeSeason)
+  changeSeason()
+</script>

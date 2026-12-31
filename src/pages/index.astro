@@ -1,4 +1,5 @@
 ---
+import AfterHours from '@components/after-hours.astro'
 import Summit from '@components/summit.astro'
 import SkiSchool from '@components/ski-school.astro'
 import Layout from '@layouts/Layout.astro'
@@ -35,6 +36,7 @@ const projects = [
       </div>
     </section>
     <SkiSchool />
+    <AfterHours />
     <section class="directory">
       <h2>More experiments<span>↘</span></h2>
       {projects.map(([number,title,detail,url])=><a href={url}><small>{number}</small><strong>{title}</strong><span>{detail}</span><b>↗</b></a>)}
