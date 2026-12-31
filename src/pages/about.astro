@@ -6,24 +6,24 @@ import Layout from '@layouts/Layout.astro'
 
 const chapters = [
   {
-    company: 'Keeper Security',
+    industry: 'Cybersecurity',
     role: 'Director of Engineering, AI & Threat Analytics',
-    body: 'I built and led a 15-person AI and threat analytics engineering team. The work spanned AI platforms, LLM and API gateways, MCP, governance, threat analytics, privacy-preserving inference, quality, planning, and regression testing across products used by 30M people.',
+    body: 'I built and led a 15-person AI and threat analytics engineering team. We built gateways that controlled how applications called AI models and tested changes before they reached products used by 30 million people.',
   },
   {
-    company: 'Vody',
+    industry: 'Machine learning startup',
     role: 'Head of Engineering / founding team',
-    body: 'I joined pre-seed and owned engineering end to end. We took the product from concept into production, worked directly with customers and investors, and built multimodal, embedding, and classification systems around real product constraints.',
+    body: 'I joined at the pre-seed stage. I worked with customers and investors as we turned a prototype into a product that could classify and search across different kinds of data.',
   },
   {
-    company: 'Lockheed Martin',
+    industry: 'Aerospace and manufacturing',
     role: 'AI/ML, edge, data, manufacturing, and platform engineering',
-    body: 'My Lockheed work moved through AI/ML platforms, secure 5G and edge systems, distributed model serving, data infrastructure, CI/CD at large scale, engineering mentorship, and manufacturing systems.',
+    body: 'I worked on manufacturing software, secure 5G networks and the infrastructure to run models across many machines. I also mentored engineers building those systems.',
   },
   {
-    company: 'U.S. Army / White House Communications Agency',
+    industry: 'Military and government',
     role: 'Critical communications and high-stakes operations',
-    body: 'That part of my career is one reason I care about reliability. Some systems have to work under pressure, with clear ownership and fewer excuses.',
+    body: 'I worked in military communications and supported the White House. It’s where I learned to ask who can get a system back online when something goes wrong.',
   },
 ]
 
@@ -86,8 +86,8 @@ const profileTopics = [
         <p class="section-note">Denver, Colorado</p>
         <h2>I’m Jeremy.</h2>
         <p class="about-notebook__lead">I’m an engineering leader and builder working across AI platforms, distributed systems, security and reliability.</p>
-        <p>My career has moved through military communications, aerospace, startups, AI platforms and security. Most of my work connects technical architecture with the teams and operating practices needed to ship it.</p>
-        <p>Outside work, I snowboard in Colorado, play guitar and carry a Ricoh GR III. I also like wine. A few of those interests made it into <a class="ink-link" href="/#village">London Village</a>.</p>
+        <p>I’ve worked on everything from military communications to software for the factory floor. These days I spend a lot of time thinking about what an AI agent should be allowed to do and how to tell when it gets something wrong.</p>
+        <p>I put a few things I love in <a href="/#village" style="white-space:nowrap;text-decoration:underline;text-underline-offset:.2em">London Village</a>. Follow the snowboard run to find my Ricoh GR III, wine notes and a stage where you can play guitar.</p>
         <a class="ink-link" href="/contact">Get in touch</a> · <a class="ink-link" href="/stack">How I built this site</a>
       </div>
       <figure class="about-portrait">
@@ -100,7 +100,7 @@ const profileTopics = [
       <div class="about-chapters">
         {chapters.map((chapter) => (
           <article>
-            <div><h3>{chapter.company}</h3><p class="about-chapters__role">{chapter.role}</p></div>
+            <div><h3>{chapter.industry}</h3><p class="about-chapters__role">{chapter.role}</p></div>
             <p>{chapter.body}</p>
           </article>
         ))}
