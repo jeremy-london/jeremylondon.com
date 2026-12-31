@@ -249,6 +249,7 @@ I take my camera to the studio.`
       const pieces=tokenize(next)
       if(pieces.length>240||new Set(pieces).size>64)throw Error('Remove a few lines to fit the new examples into the token budget.')
       notes.value=next
+      notes.dispatchEvent(new Event('examples-loaded'))
       notes.dispatchEvent(new Event('input',{bubbles:true}))
       result.textContent='Practice lines loaded. Train, then try “I take my strings” and compare it with “I pack my strings”.'
     }catch(error){result.textContent=(error as Error).message}
@@ -284,7 +285,7 @@ I take my camera to the studio.`
   root.querySelector<HTMLButtonElement>('#undo')!.onclick=()=>{prompt.value=seed;count=0;draw()}
   root.querySelector<HTMLButtonElement>('#reset')!.onclick=()=>{
     notes.value=notes.defaultValue
-    notes.dispatchEvent(new Event('examples-updated'))
+    notes.dispatchEvent(new Event('examples-loaded'))
     prompt.value=prompt.defaultValue
     topK.value='6'
     temp.value='1'

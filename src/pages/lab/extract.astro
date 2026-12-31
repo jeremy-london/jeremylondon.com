@@ -18,7 +18,7 @@ const notes=[example,...tasks.map((task,i)=>[
     <header class="lab-intro">
       <p class="section-note">Jeremy’s model lab / Text tools</p>
       <h1>Extract the details.</h1>
-      <p>Turn notes into structured JSON using explicit patterns for links, email addresses, ISO dates and open tasks. The text stays in this browser.</p>
+      <p>Turn notes into structured JSON using explicit patterns for links, email addresses, ISO dates and open tasks. This is a rule-based baseline. Try a valid leap day and a made-up one. The text stays in this browser.</p>
     </header>
     <section class="extractor" data-extractor>
       <label>Try a note <select style="margin:.5rem 0 1rem">{notes.map(note=><option value={note}>{note.split(' - ')[0]}</option>)}</select></label>
@@ -66,7 +66,7 @@ const notes=[example,...tasks.map((task,i)=>[
     picker.onchange=()=>{input.value=picker.value;extract()}
     run.disabled = false
     run.addEventListener('click', extract)
-    input.addEventListener('input', () => { copy.disabled = true; status.textContent = 'Run extraction to update the result.' })
+    input.addEventListener('input', () => { output.textContent='Waiting for extraction.'; copy.disabled = true; status.textContent = 'Run extraction to update the result.' })
     copy.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(result); status.textContent = 'JSON copied.' }
       catch { status.textContent = 'Could not copy JSON.' }

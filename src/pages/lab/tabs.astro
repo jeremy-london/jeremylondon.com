@@ -1,5 +1,6 @@
 ---
 import Bench from '@components/audio-bench.astro'
+import {movementCount} from '@utils/tab-effort'
 const exercise = ['e|---------8---|','B|---------3---|','G|-----5-------|','D|---5---------|','A|-5-----------|','E|-------------|'].join('\n')
 const drills=Array.from({length:20},(_,i)=>{
   const span=i%5+1
@@ -44,7 +45,7 @@ const drills=Array.from({length:20},(_,i)=>{
   </section>
   <Fragment slot="lesson">
     <section><h2>One move at a time</h2><p>Compare 96 and 144 BPM. A four-fret reach stays wide at either tempo. Three successive attacks on adjacent strings moving in one direction suggest a possible sweep. The tab alone can’t tell how you picked them.</p><p>Use standard six-line ASCII blocks, with optional string names and frets 0-24. Remove lyrics, bends, slides, muted notes and other symbols. Start each line with a bar after the string name.</p></section>
-    <section><h2>How the score works</h2><p>A three-class logistic model starts with 21 hand-rated movement examples. It learns from fret span, change in lowest fretted position, fretted note count, attacks per second and consecutive string crossings. Your ratings add training examples until you clear them or leave.</p><p>The model weights easy, moderate and hard by 0, 50 and 100. The highest estimated effort sets the passage score. Flags use separate rules. Treat this as a practice aid, not a validated playing grade.</p><a href="/lab/pitch">Track a single pitch</a></section>
+    <section><h2>How the score works</h2><p>A three-class logistic model starts with {movementCount} illustrative movement examples. It learns from fret span, change in lowest fretted position, fretted note count, attacks per second, adjacent crossings and how many strings you skip. Your ratings add training examples until you clear them or leave.</p><p>The model weights easy, moderate and hard by 0, 50 and 100. The highest estimated effort sets the passage score. Flags use separate rules. Treat this as a practice aid, not a validated playing grade.</p><a href="/lab/pitch">Track a single pitch</a></section>
   </Fragment>
 </Bench>
 <style>
@@ -54,7 +55,7 @@ const drills=Array.from({length:20},(_,i)=>{
  [data-flags]{color:#ffbd86}
 </style>
 <script>
- import {shiftRatings} from '@utils/tab-effort'
+ import {shiftRatings,movementCount} from '@utils/tab-effort'
  import {parseTab,estimate,fitEffort} from '@utils/tab-effort'
  const root=document.querySelector('.console')!
  const get=(key:string)=>root.querySelector<HTMLButtonElement>('[data-'+key+']')!
@@ -80,7 +81,7 @@ const drills=Array.from({length:20},(_,i)=>{
    get('flag').disabled=!steps.some(s=>s.flags.length)
    get('reset').disabled=!ratings.length&&!examples.length
    get('move').textContent='Attack '+(index+1)+' / '+steps.length+' - block '+step.block+', column '+step.column+' - effort '+step.score+'/100. '+step.notes.map(n=>'String '+n.string+' fret '+n.fret).join(' + ')+'.'
-   get('flags').textContent=(step.flags.join(' - ')||'No flags')+' - span '+step.span+' frets - shift '+step.shift+' frets'
+   get('flags').textContent=(step.flags.join(' - ')||'No flags')+' - span '+step.span+' frets - shift '+step.shift+' frets - strings skipped '+step.skipped
    root.querySelector('output')!.textContent=result.score+' / '+(result.score<33?'Easy':result.score<67?'Moderate':'Hard')
    const ctx=canvas.getContext('2d')
    if(!ctx)return
@@ -103,7 +104,7 @@ const drills=Array.from({length:20},(_,i)=>{
     slider.max=String(tab.length)
     select(keep?Math.min(slider.valueAsNumber-1,tab.length-1):result.peak)
     const flagged=result.steps.filter(s=>s.flags.length).length
-    status.textContent='Trained on '+(21+examples.length)+' example moves and '+ratings.length+' of your ratings. '+flagged+(flagged===1?' attack':' attacks')+' flagged.'
+    status.textContent='Trained on '+(movementCount+examples.length)+' example moves'+(ratings.length?' plus '+ratings.length+(ratings.length===1?' personal rating':' personal ratings'):'')+'. '+flagged+(flagged===1?' attack':' attacks')+' flagged.'
     report('complete')
    }catch(error){
     panel.hidden=true

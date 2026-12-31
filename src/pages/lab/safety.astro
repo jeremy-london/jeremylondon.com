@@ -95,11 +95,16 @@ li[data-mask] span{background:repeating-linear-gradient(-45deg,#201a19 0 6px,#36
  const rows=root.querySelectorAll('li')
  const hint=root.querySelector<HTMLElement>('#hint')!
  let started=false,done=false
+ const mode=root.querySelector('[data-mode]')!
+ const original=mode.textContent
+ const baseline=new Map(records.map(row=>[row.text,row.score]))
  let active=records
  function update(){
    const limit=threshold.valueAsNumber
    const cost=weight.valueAsNumber
    const result=audit(limit,cost,active)
+   const changes=active.filter(row=>(baseline.get(row.text)!>=limit)!==(row.score>=limit)).length
+   mode.textContent=active===records?original:'Trained on 60 messages. '+changes+(changes===1?' decision differs':' decisions differ')+' from the original at cutoff '+limit+'.'
    cut.value=String(limit)
    penalty.value=cost+' pt'
    root.querySelector('strong')!.textContent=result.cost+' points'
@@ -129,8 +134,6 @@ li[data-mask] span{background:repeating-linear-gradient(-45deg,#201a19 0 6px,#36
  update()
 
  const load=root.querySelector<HTMLButtonElement>('[data-load]')!
- const mode=root.querySelector('[data-mode]')!
- const original=mode.textContent
  load.onclick=()=>{
    const panel=root.querySelector<HTMLElement>('#challenge')!
    panel.hidden=!panel.hidden
@@ -151,7 +154,5 @@ li[data-mask] span{background:repeating-linear-gradient(-45deg,#201a19 0 6px,#36
    })
    hint.textContent=''
    update()
-   const changes=active.filter(row=>records.some(r=>r.text===row.text&&(r.score>=threshold.valueAsNumber)!==(row.score>=threshold.valueAsNumber))).length
-   mode.textContent=challenge?'Trained on 60 messages. '+changes+' decisions changed at cutoff '+threshold.value+'.':original
  }
 </script>

@@ -106,7 +106,7 @@ function clearResults(){
 for(const button of form.querySelectorAll<HTMLButtonElement>('[data-query]')) button.onclick=()=>{
  query.value=button.dataset.query!
  notes.value=button.dataset.notes!
- notes.dispatchEvent(new Event('examples-updated'))
+ notes.dispatchEvent(new Event('examples-loaded'))
  clearResults()
 }
 query.oninput=notes.oninput=clearResults

@@ -126,7 +126,7 @@ details{margin-top:2rem}
  const restore=get<HTMLButtonElement>('[data-restore]')
  practice.disabled=restore.disabled=false
  function fillBanks(data:string[],query:string){
-   banks.forEach((b,i)=>{b.value=data[i];b.dispatchEvent(new Event('examples-updated'))})
+   banks.forEach((b,i)=>{b.value=data[i];b.dispatchEvent(new Event('examples-loaded'))})
    request.value=query
    reset()
  }

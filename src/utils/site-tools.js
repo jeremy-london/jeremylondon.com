@@ -397,6 +397,29 @@
       },
     ]
 
+    const path = window.location.pathname?.replace(/\/+$/, '')
+    const lessons = webmcpExperiments.filter(
+      (item) => item.url.split('?')[0] === path,
+    )
+    if (lessons.length) {
+      tools.push(
+        read(
+          'describe_current_experiment',
+          'Explain this model lab project',
+          'Return the active lesson, input type, practice steps and a check for interpreting its output. Does not read samples, start devices or change the page.',
+          () => {
+            const selected =
+              lessons.length > 1
+                ? document.querySelector('select[data-lesson]')?.value
+                : undefined
+            const lesson =
+              lessons.find((item) => item.id === selected) ?? lessons[0]
+            return { ...lesson, ...experimentGuides[lesson.id] }
+          },
+        ),
+      )
+    }
+
     for (const tool of tools) {
       if (controller.signal.aborted) return
       const { execute, inputSchema } = tool

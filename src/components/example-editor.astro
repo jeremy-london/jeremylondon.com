@@ -1,11 +1,13 @@
 <dialog class="dataset" aria-labelledby="bank-title">
   <header><h2 id="bank-title">Your examples</h2><button type="button" data-cancel>Cancel</button></header>
-  <p>Each row is editable. Use the arrows to move a row, or remove it with ×. Save to update the dataset in this tab.</p>
+  <p>Each row is editable. Use the arrows to move a row, or remove it with ×. Restore missing puts back rows from the last set you loaded. Save applies edits in this tab.</p>
   <div class="rows"></div>
   <p role="status"></p>
   <footer><button type="button" data-new>Add row</button><button type="button" data-restore>Restore missing</button><button type="button" data-save>Save changes</button></footer>
 </dialog>
 <script>
+ import {restoreRows} from '@utils/workshop'
+ const sources=new WeakMap<HTMLTextAreaElement,string[]>()
  const dialog=document.querySelector<HTMLDialogElement>('dialog.dataset')!
  if(dialog){
  const rows=dialog.querySelector<HTMLElement>('.rows')!
@@ -51,6 +53,10 @@
    }
  }
  for(const field of fields){
+   const snapshot=()=>sources.set(field,getLines(field.value))
+   snapshot()
+   field.addEventListener('examples-loaded',snapshot)
+   field.form?.addEventListener('reset',()=>queueMicrotask(snapshot))
    const open=document.createElement('button')
    open.type='button'
    open.className='manage-examples'
@@ -62,6 +68,7 @@
    new MutationObserver(lock).observe(field,{attributes:true,attributeFilter:['disabled','readonly']})
    field.addEventListener('input',refresh)
    field.addEventListener('examples-updated',refresh)
+   field.addEventListener('examples-loaded',refresh)
    field.form?.addEventListener('reset',()=>queueMicrotask(refresh))
    const anchor=field.closest('label')??field
    if(field.matches('[data-bank],[data-simulation]')){
@@ -81,7 +88,7 @@
  }
  dialog.querySelector<HTMLButtonElement>('[data-new]')!.onclick=()=>{draft.push('');paint(draft.length-1)}
  dialog.querySelector<HTMLButtonElement>('[data-restore]')!.onclick=()=>{
-   for(const line of getLines(current.defaultValue))if(!draft.includes(line))draft.push(line)
+   draft=restoreRows(draft,sources.get(current)??getLines(current.defaultValue))
    paint()
  }
  dialog.querySelector<HTMLButtonElement>('[data-cancel]')!.onclick=()=>dialog.close()
@@ -115,4 +122,9 @@ footer{flex-wrap:wrap}
 .dataset :global(button:enabled:hover){background:var(--orange);color:#171315}
 .dataset p{font-size:.91rem;line-height:1.4}
 @media(max-width:580px){.rows :global(div){display:grid;grid-template-columns:2ch 1fr repeat(3,44px);gap:.2rem}.rows :global(input){grid-column:2/-1;width:100%}.rows :global(button:first-of-type){grid-column:3}.rows :global(input){flex:1 1 80%;min-width:0}.dataset{overflow:auto}.dataset[open]{max-height:94svh}.rows{min-height:8rem}}
+@media(max-height:430px){
+  .dataset[open]{gap:.35rem;padding:.6rem}
+  .dataset > p:first-of-type{display:none}
+  .dataset .rows{min-height:4rem}
+}
 </style>

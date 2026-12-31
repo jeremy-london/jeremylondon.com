@@ -44,7 +44,7 @@ export function parseTab(text: string) {
 
 // Hand-rated movement profiles: fret span, position shift, fretted notes,
 // attack rate (Hz), consecutive string crossings, and ordinal effort label.
-const profiles = [
+const basicMoves = [
   [0, 0, 1, 1, 0, 0],
   [0, 0, 1, 4, 0, 0],
   [1, 1, 2, 2, 0, 0],
@@ -67,7 +67,24 @@ const profiles = [
   [6, 0, 2, 1, 0, 2],
   [0, 12, 1, 4, 0, 2],
 ]
-function inputs([span, shift, fingers, rate, crossings]: number[]) {
+// An adjacent crossing can be part of a sweep. Skipping over a string
+// is a separate picking motion, even if the fret stays the same.
+const profiles = [
+  ...basicMoves.map((row) => [...row.slice(0, 5), 0, row[5]]),
+  ...[2, 4, 6].flatMap((rate) =>
+    [1, 2, 3, 4].map((skip) => [
+      0,
+      0,
+      1,
+      rate,
+      0,
+      skip,
+      skip + rate / 2 >= 5 ? 2 : skip + rate / 2 >= 3 ? 1 : 0,
+    ]),
+  ),
+]
+export const movementCount = profiles.length
+function inputs([span, shift, fingers, rate, crossings, skipped]: number[]) {
   return [
     1,
     Math.min(span / 4, 2),
@@ -75,6 +92,7 @@ function inputs([span, shift, fingers, rate, crossings]: number[]) {
     fingers / 5,
     rate / 8,
     Math.min(crossings / 3, 1),
+    skipped / 4,
   ]
 }
 function probabilities(weights: number[][], x: number[]) {
@@ -87,9 +105,9 @@ function probabilities(weights: number[][], x: number[]) {
 export function fitEffort(extra: number[][] = []) {
   const data = [...profiles, ...extra].map((row) => ({
     x: inputs(row),
-    label: row[5],
+    label: row[6],
   }))
-  const weights = Array.from({ length: 3 }, () => Array<number>(6).fill(0))
+  const weights = Array.from({ length: 3 }, () => Array<number>(7).fill(0))
   for (let epoch = 0; epoch < 450; epoch++) {
     const grad = weights.map((row) => row.map(() => 0))
     for (const { x, label } of data) {
@@ -137,10 +155,12 @@ export function estimate(
     if (shift >= 5) flags.push('Position jump')
     if (crossings >= 2) flags.push('Possible sweep')
     if (rate >= 7) flags.push('Fast tempo')
-    const features = [span, shift, frets.length, rate, crossings]
+    const skipped = Math.max(0, Math.abs(delta) - 1)
+    if (skipped >= 2) flags.push('Wide string skip')
+    const features = [span, shift, frets.length, rate, crossings, skipped]
     const p = probabilities(weights, inputs(features))
     const score = Math.round(50 * p[1] + 100 * p[2])
-    return { ...attack, span, shift, flags, features, score }
+    return { ...attack, span, shift, skipped, flags, features, score }
   })
   const peak = steps.reduce(
     (best, s, i) => (s.score > steps[best].score ? i : best),
@@ -159,6 +179,7 @@ export const shiftRatings = [2, 3.2, 5].flatMap((rate) =>
       1,
       rate,
       crossings,
+      0,
       shift >= 4 ? 2 : shift >= 2 || rate > 4 ? 1 : 0,
     ]
   }),

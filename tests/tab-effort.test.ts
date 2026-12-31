@@ -49,3 +49,17 @@ it('learns from the player’s own labels', () => {
   )
   expect(tuned.score).toBeLessThan(base.score)
 })
+
+it('distinguishes wider skips at the same tempo without calling them sweeps', () => {
+  const scores = [1, 2, 3, 4].map((gap) => {
+    const text = ['e', 'B', 'G', 'D', 'A', 'E']
+      .map((s, i) => `${s}|${i === 0 ? '2---' : i === gap ? '--2-' : '----'}|`)
+      .join('\n')
+    const step = estimate(parseTab(text), 96, 2).steps[1]
+    expect(step.flags.includes('Possible sweep')).toBe(false)
+    expect(step.skipped).toBe(gap - 1)
+    return step.score
+  })
+  expect(new Set(scores).size).toBe(4)
+  expect(scores).toEqual([...scores].sort((a, b) => a - b))
+})

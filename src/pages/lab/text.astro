@@ -132,13 +132,16 @@ import {guestExamples as examples} from '@utils/language-practice'
       if(labels.some((label,i)=>label.value!==starter[batches.length+i]))throw Error('These examples use Rentals and Tickets. Restore the starter set to try them.')
       const next=batches.map((batch,i)=>extendInbox(batch.value || starter[i],guestPractice[i]))
       splitExamples(next)
-      batches.forEach((batch,i)=>batch.value=next[i])
+      batches.forEach((batch,i)=>{
+        batch.value=next[i]
+        batch.dispatchEvent(new Event('examples-loaded'))
+      })
       message.value='My ticket is fine but the rental boots hurt.'
       reset()
       status.textContent='Mixed requests ready. Train locally, then route the message below.'
     }catch(e){status.textContent=error(e)}
   }
-  restore.onclick=()=>{message.value=message.defaultValue;fields.forEach((field,i)=>field.value=starter[i]);reset()}
+  restore.onclick=()=>{message.value=message.defaultValue;fields.forEach((field,i)=>field.value=starter[i]);batches.forEach(batch=>batch.dispatchEvent(new Event('examples-loaded')));reset()}
   fit.onclick=async()=>{
     const session=++generation
     const desks=names()

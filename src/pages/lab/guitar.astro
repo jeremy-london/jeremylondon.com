@@ -206,7 +206,20 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
       cells[next].scrollIntoView({inline:'center',block:'nearest'})
     }
   })
-  slider.oninput=()=>{mute();redraw();status.textContent='Pluck again to hear the new pitch.'}
+  const neck=root.querySelector<HTMLElement>('.neck')!
+  slider.oninput=()=>{
+    mute()
+    redraw()
+    // Pan only the fretboard, leaving the visitor's slider in view.
+    const fret=slider.valueAsNumber
+    const selected=cells[(5-string)*13+fret].getBoundingClientRect()
+    const edge=neck.getBoundingClientRect()
+    const start=edge.left+cells[0].offsetWidth
+    if (!fret) neck.scrollLeft=0
+    else if(selected.left<start || selected.right>edge.right)
+      neck.scrollLeft+=(selected.left+selected.right-start-edge.right)/2
+    status.textContent='Pluck again to hear the new pitch.'
+  }
   octave.onclick=()=>{slider.value=slider.value==='12'?'0':'12';slider.dispatchEvent(new Event('input'))}
   play.onclick=()=>void pluck()
   stop.onclick=()=>{mute();status.textContent='Muted.'}

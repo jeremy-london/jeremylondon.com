@@ -25,3 +25,11 @@ describe('text extraction', () => {
     )
   })
 })
+
+it('keeps balanced URL punctuation and checks real calendar dates', () => {
+  const fields = extractNotes(
+    '(https://example.com/notes_(music)). 2026-02-29 2024-02-29 2026-04-31 1900-02-29 2000-02-29',
+  )
+  expect(fields.dates).toEqual(['2024-02-29', '2000-02-29'])
+  expect(fields.urls).toEqual(['https://example.com/notes_(music)'])
+})

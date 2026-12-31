@@ -88,3 +88,13 @@ body.site-body .site-main.project :is(#ink,#zero,#roll) button:not(.frames butto
   .site-main.project .trail-nav{gap:.45rem;padding-inline:3.5vw}
   .site-main.project .trail-nav a{font-size:.82rem}
 }
+
+/* Keep standalone controls comfortable without changing links inside prose. */
+.site-main.project :is(.audio-bench aside section > a,.finder > a,.rush .finish > a,#ink label:has(input[type=checkbox])) {
+  display:inline-flex;
+  min-height:44px;
+  align-items:center;
+  gap:.6rem;
+}
+.site-main.project input#duplicate{min-height:44px;border:0;cursor:pointer}
+.site-main.project .looks input[type=radio]{inset:0;width:100%;height:100%;margin:0}

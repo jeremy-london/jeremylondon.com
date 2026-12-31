@@ -102,7 +102,7 @@ const demo=lab.run(lab.data,lab.query,lab.value)
         // Each lesson has its own limits. Keep edits intact if a combined set fails.
         const preview=lab.run(next,lab.extraQuery ?? lab.query,lab.extraValue ?? lab.value)
         examples.value=next
-        examples.dispatchEvent(new Event('examples-updated'))
+        examples.dispatchEvent(new Event('examples-loaded'))
         presets.value=''
         probe.value=lab.extraQuery ?? lab.query
         knob.value=String(lab.extraValue ?? lab.value)
