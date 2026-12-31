@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check": "biome check && rumdl check .",
-    "quality:static": "cmp .rulesync/workflows/quality.yml .github/workflows/quality.yml && cmp .rulesync/workflows/deploy.yml .github/workflows/deploy.yml && python3 -B scripts/test_budgets.py && python3 scripts/budgets.py && python3 scripts/audit-links.py",
+    "quality:static": "cmp .rulesync/workflows/quality.yml .github/workflows/quality.yml && cmp .rulesync/workflows/deploy.yml .github/workflows/deploy.yml && python3 -B scripts/test_budgets.py && python3 scripts/budgets.py && python3 scripts/audit-links.py && python3 scripts/discovery.py",
     "quality:browser": "playwright test --config=scripts/quality/playwright.config.mjs",
     "rulesync": "npx -y rulesync generate && cp .rulesync/workflows/*.yml .github/workflows/"
   },

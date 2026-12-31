@@ -92,7 +92,7 @@ const relatedPosts = latestPosts
   <div class="reader-progress" data-reader-progress role="progressbar" aria-label="Reading progress" aria-valuenow="0"><span></span><i aria-hidden="true"></i><b aria-hidden="true">0%</b></div>
   <div class="reader-shell" data-reader={post.id}>
     <header class="reader-header">
-      <a class="reader-category" href={`/blog?category=${category.slug}`}>
+      <a class="reader-category" href={`/blog/?category=${category.slug}`}>
         {category.title}
       </a>
       <h1>{post.data.title}</h1>
@@ -105,9 +105,9 @@ const relatedPosts = latestPosts
         <a href="/about">Jeremy London</a>
         <span aria-hidden="true">/</span>
         <time datetime={post.data.publishDate.toISOString()}>
-          <a href={`/blog?month=${monthParam}`} aria-label={`View posts from ${monthLabel} ${yearLabel}`}>{monthLabel}</a>
+          <a href={`/blog/?month=${monthParam}`} aria-label={`View posts from ${monthLabel} ${yearLabel}`}>{monthLabel}</a>
           {' '}{dayLabel},{' '}
-          <a href={`/blog?year=${yearLabel}`} aria-label={`View posts from ${yearLabel}`}>{yearLabel}</a>
+          <a href={`/blog/?year=${yearLabel}`} aria-label={`View posts from ${yearLabel}`}>{yearLabel}</a>
         </time>
         <span aria-hidden="true">/</span>
         <span>{readingTimeText}</span>
@@ -163,13 +163,13 @@ const relatedPosts = latestPosts
         </div>
         {trail && <nav aria-label="Reading trail" class="next-stop">
           <a href={'/trails#'+trail.id}>{trail.title} / {trail.posts.indexOf(post.id)+1} of {trail.posts.length}</a>
-          {nextStop?<a href={'/blog/'+nextStop.id} data-umami-event="article-open" data-umami-event-source="trail">Next on this trail - {nextStop.data.title}</a>:<a href="/trails">Explore another trail</a>}
+          {nextStop?<a href={'/blog/'+nextStop.id+'/'} data-umami-event="article-open" data-umami-event-source="trail">Next on this trail - {nextStop.data.title}</a>:<a href="/trails">Explore another trail</a>}
         </nav>}
         <nav class="reader-tags" aria-label="Article topics">
             {
               post.data.tags.map((tag: string) => (
                 <a
-                  href={`/tag/${slugifyTag(tag)}`}
+                  href={`/tag/${slugifyTag(tag)}/`}
                   class="not-prose inline-flex min-h-9 items-center rounded border border-gray-200 px-3 text-sm text-gray-600 transition hover:border-blue-300 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-gray-800 dark:text-gray-300 dark:hover:border-orange-700 dark:hover:text-orange-300 dark:focus-visible:ring-orange-500">
                   #{tag}
                 </a>
@@ -184,7 +184,7 @@ const relatedPosts = latestPosts
             {
               previousPost && (
                 <a
-                  href={`/blog/${previousPost.id}`}
+                  href={`/blog/${previousPost.id}/`}
                   data-umami-event="article-open" data-umami-event-source="previous"
                   class="reader-post-link"
                   style="--i: 0">
@@ -200,7 +200,7 @@ const relatedPosts = latestPosts
             {
               nextPost && (
                 <a
-                  href={`/blog/${nextPost.id}`}
+                  href={`/blog/${nextPost.id}/`}
                   data-umami-event="article-open" data-umami-event-source="next"
                   class="reader-post-link"
                   style="--i: 1">
@@ -216,7 +216,7 @@ const relatedPosts = latestPosts
           </div>
           <div class="mt-6">
             <a
-              href="/blog"
+              href="/blog/"
               class="text-sm font-medium text-blue-700 underline decoration-blue-300 underline-offset-4 transition hover:text-blue-900 dark:text-orange-300 dark:decoration-orange-700 dark:hover:text-orange-200">
               View all posts
             </a>
@@ -234,7 +234,7 @@ const relatedPosts = latestPosts
               <div class="mt-4 divide-y divide-gray-200 dark:divide-gray-800">
                 {relatedPosts.map(({ post: relatedPost }, index) => (
                   <a
-                    href={`/blog/${relatedPost.id}`}
+                    href={`/blog/${relatedPost.id}/`}
                     data-umami-event="article-open" data-umami-event-source="related"
                     class="motion-rise motion-lift group flex flex-col gap-1 py-4 text-sm transition sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                     style={`--i: ${index}`}>

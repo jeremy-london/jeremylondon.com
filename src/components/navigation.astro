@@ -6,13 +6,17 @@ const home = Astro.url.pathname === '/'
 const links = [
   { label: 'Home', href: '/' },
   { label: 'Work', href: home ? '#work' : '/#work' },
-  { label: 'Writing', href: '/blog' },
-  { label: 'Model lab', href: '/lab' },
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Writing', href: '/blog/' },
+  { label: 'Model lab', href: '/lab/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Contact', href: '/contact/' },
 ].filter(link => !home || link.href !== '/')
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/'
-const active = (href: string) => href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`)
+const active = (href: string) => {
+  if (href === '/') return path === '/'
+  const base = href.replace(/\/$/, '')
+  return path === base || path.startsWith(base + '/')
+}
 ---
 
 <nav class={home ? 'summit-nav' : 'site-nav'} aria-label="Main navigation">
@@ -20,7 +24,7 @@ const active = (href: string) => href === '/' ? path === '/' : path === href || 
 </nav>
 <div class="site-header__actions">
   <button class="quick" aria-label="Search site" title="Search site (Ctrl or Command K)" aria-keyshortcuts="Control+k Meta+k" data-find aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
-  <a class="pass-link" href="/passport" aria-current={active('/passport')?'page':undefined} data-umami-event="passport-open" data-umami-event-source="header" title="Village passport">
+  <a class="pass-link" href="/passport/" aria-current={active('/passport')?'page':undefined} data-umami-event="passport-open" data-umami-event-source="header" title="Village passport">
     <svg aria-hidden="true" width="26" height="30" viewBox="0 0 26 30">
       <rect x="3" y="2" width="21" height="26" rx="3" fill="#ff832f" stroke="#28161a" stroke-width="1.5"/>
       <path d="M7 3v24M10 12l4-5 2 3 2-2 3 4m-11 3h11" fill="none" stroke="#28161a" stroke-width="1.5"/>

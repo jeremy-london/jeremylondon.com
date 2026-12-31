@@ -14,13 +14,13 @@ const date = post.data.publishDate
 const dateLabel = new Intl.DateTimeFormat('en', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 }).format(date)
-const href = `/blog/${post.id}`
+const href = `/blog/${post.id}/`
 ---
 
 <article class="notebook-entry">
   <div class="notebook-entry__copy">
     <div class="notebook-entry__meta">
-      {category && <a href={`/category/${category.slug}`}>{category.title}</a>}
+      {category && <a href={`/category/${category.slug}/`}>{category.title}</a>}
       <time datetime={date.toISOString()}>{dateLabel}</time>
       <span>{readingTime.minutesRead}</span>
     </div>
@@ -28,7 +28,7 @@ const href = `/blog/${post.id}`
     {post.data.excerpt && <p>{post.data.excerpt}</p>}
     {post.data.tags?.length > 0 && (
       <div class="notebook-entry__tags">
-        {post.data.tags.slice(0, 4).map((tag: string) => <a href={`/tag/${slugifyTag(tag)}`}>#{tag}</a>)}
+        {post.data.tags.slice(0, 4).map((tag: string) => <a href={`/tag/${slugifyTag(tag)}/`}>#{tag}</a>)}
       </div>
     )}
   </div>

@@ -8,9 +8,9 @@ const { heading: Heading = 'h3' } = Astro.props
     <div class="transport"><Heading class="loop-heading">Loop desk</Heading><button data-toggle>Play loop</button><button data-clear>Clear</button></div>
     <p>Pluck a note above to load the lead and bass pads. Tap a step to place a sound, then play your loop and edit as it turns. Tap a filled pad to erase it.</p>
     <div class="settings">
-      <label>Tempo <strong data-tempo>104 BPM</strong><input data-bpm type="range" min="50" max="190" value="104"/></label>
-      <label>Swing <strong data-shuffle>0%</strong><input data-swing type="range" min="0" max="40" value="0"/></label>
-      <label>Level <strong data-level>55%</strong><input data-volume type="range" min="0" max="100" value="55"/></label>
+      <label>Tempo <strong data-tempo>104 BPM</strong><input name="jam-bpm" data-bpm type="range" min="50" max="190" value="104"/></label>
+      <label>Swing <strong data-shuffle>0%</strong><input name="jam-swing" data-swing type="range" min="0" max="40" value="0"/></label>
+      <label>Level <strong data-level>55%</strong><input name="jam-volume" data-volume type="range" min="0" max="100" value="55"/></label>
     </div>
     <div class="transport">
       <button data-bank="0" aria-pressed="true">Steps 1-8</button>
@@ -25,7 +25,7 @@ const { heading: Heading = 'h3' } = Astro.props
     <details>
       <summary>Live code editor</summary>
       <p>Write one line per track, up to 16 space-separated steps. Use a dot for a rest. Lead and bass accept notes from C1 to B6, including sharps like F#3. Kick and hat take x for a hit. Repeat a step with * and a count, like .*4 for four rests. Short lines end in rests. Apply with Ctrl or Command + Enter.</p>
-      <label>Pattern<textarea spellcheck="false" rows="5" maxlength="600" autocapitalize="off">{formatPattern(emptyPattern())}</textarea></label>
+      <label>Pattern<textarea name="loop-pattern" spellcheck="false" rows="5" maxlength="600" autocapitalize="off">{formatPattern(emptyPattern())}</textarea></label>
       <div class="transport"><button data-apply>Apply code</button><button data-discard>Revert edits</button></div>
       <p data-feedback role="status">Apply changes while the loop plays. The tempo stays in sync.</p>
     </details>

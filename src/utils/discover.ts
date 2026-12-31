@@ -30,3 +30,8 @@ export function match(docs: Entry[], input: string) {
     .sort((a, b) => b.score - a.score)
     .map(({ entry }) => entry)
 }
+
+// Pages serves directory routes. Preserve query-based lessons and fragment links.
+export function pagePath(path: string) {
+  return path.replace(/^([^?#]*[^/?#])(?=[?#]|$)/, '$1/')
+}

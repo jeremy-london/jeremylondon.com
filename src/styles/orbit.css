@@ -69,6 +69,9 @@
 [data-theme=dark] .ski-bar {color:var(--cream)}
 [data-theme=dark] .poster:before{content:'';position:absolute;inset:0;background:url(/peak/stars.svg),radial-gradient(ellipse at 17% 96%,#ff772588,transparent 56%);pointer-events:none}
 .lift .cabin{display:block;cursor:pointer;filter:drop-shadow(0 4px 6px #17111644)}
+.lift .cabin:nth-of-type(1){--delay:-6s}
+.lift .cabin:nth-of-type(2){--delay:-18s}
+.lift .cabin:nth-of-type(3){--delay:-30s}
 .lift .cabin svg{width:100%;transform-origin:top center;transition:transform .22s}
 .lift .cabin:is(:hover,:focus-visible) svg{transform:rotate(6deg) scale(1.35)}
 .lift:has(a:hover,a:focus) .cabin,.poster.rest .cabin{animation-play-state:paused}

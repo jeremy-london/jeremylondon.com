@@ -1,4 +1,5 @@
 ---
+import {pagePath} from '@utils/discover'
 import {projects} from '@utils/projects'
 import {stamp} from '@utils/covers'
 interface Props { home?: boolean; id?: string }
@@ -27,20 +28,22 @@ const originals = [
 const art=new Map(originals.map(row=>[row[3],row]))
 const lessons=projects.map(({id,name,group,title,url},i)=>{
  const design=art.get(id)
- return {id,name,url,kind:design?.[1]??group,description:design?.[2]??title,color:design?.[4]??originals[i%originals.length][4],path:design?.[5]??stamp(id)}
+ return {id,name,url:pagePath(url),kind:design?.[1]??group,description:design?.[2]??title,color:design?.[4]??originals[i%originals.length][4],path:design?.[5]??stamp(id)}
 })
+const palette=[...new Set(lessons.map(lesson=>lesson.color))]
 ---
+<style is:inline set:html={palette.map((color,i)=>`.arcade .tape.ink-${i}{--label:${color}}`).join('')} />
 <section id={sectionId} tabindex={home?-1:undefined} class:list={['arcade', { home }]} aria-labelledby="lab-title">
   {home ? (
     <header>
       <h2 id="lab-title">Model lab</h2>
-      <a href="/lab" data-umami-event="lab-directory">Open the lab</a>
+      <a href="/lab/" data-umami-event="lab-directory">Open the lab</a>
     </header>
   ) : <h2 id="lab-title">Pick a project</h2>}
   <p>Swipe or use the arrow keys. Open a cartridge to experiment.</p>
   <div class="rack" role="group" aria-label="Training projects">
     {lessons.map(({name,kind,description,id,color,path,url})=>
-      <a href={url} style={'--label:'+color} class="tape" data-umami-event="lab-open" data-umami-event-project={id} data-umami-event-source="carousel" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End" draggable="false" data-description={description}>
+      <a href={url} class={'tape ink-'+palette.indexOf(color)} data-umami-event="lab-open" data-umami-event-project={id} data-umami-event-source="carousel" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End" draggable="false" data-description={description}>
         <div class="label">
           <small>{kind}</small>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d={path}/></svg>
@@ -51,7 +54,7 @@ const lessons=projects.map(({id,name,group,title,url},i)=>{
   </div>
   <div class="switches" hidden>
     <button aria-label="Previous project">←</button>
-    <a class="launch" href="/lab/train" data-umami-event="lab-open" data-umami-event-project="train" data-umami-event-source="carousel">Start Neural playground</a>
+    <a class="launch" href="/lab/train/" data-umami-event="lab-open" data-umami-event-project="train" data-umami-event-source="carousel">Start Neural playground</a>
     <button aria-label="Next project">→</button>
   </div>
   <p class="caption" aria-atomic="true" aria-live="polite"></p>

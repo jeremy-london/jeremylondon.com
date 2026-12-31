@@ -1,18 +1,18 @@
 ---
 import Resident from './resident.astro'
 const stops = [
-  { key:'paper', title:'Writing', url:'/blog', wall:'#bd5136', roof:'#47334b' },
-  { key:'lens', title:'Photography', url:'/photography', wall:'#31758a', roof:'#145062' },
-  { key:'cellar', title:'Wine notes', url:'/lab/wine', wall:'#a13e51', roof:'#572345' },
-  { key:'lab', title:'Model lab', url:'/lab', wall:'#548477', roof:'#30505c' },
-  { key:'lodge', title:'About me', url:'/about', wall:'#cc7341', roof:'#613346' },
+  { key:'paper', title:'Writing', url:'/blog/', wall:'#bd5136', roof:'#47334b' },
+  { key:'lens', title:'Photography', url:'/photography/', wall:'#31758a', roof:'#145062' },
+  { key:'cellar', title:'Wine notes', url:'/lab/wine/', wall:'#a13e51', roof:'#572345' },
+  { key:'lab', title:'Model lab', url:'/lab/', wall:'#548477', roof:'#30505c' },
+  { key:'lodge', title:'About me', url:'/about/', wall:'#cc7341', roof:'#613346' },
 ]
 ---
 <div class="village">
   <Resident />
   <div class="square" aria-hidden="true"></div>
   {stops.map(({ key,title,url,wall,roof })=>
-    <a class={'shop '+key} href={url} data-umami-event="village-open" data-umami-event-stop={key} aria-label={title} style={`--wall:${wall};--roof:${roof}`}>
+    <a class={'shop '+key} href={url} data-umami-event="village-open" data-umami-event-stop={key} aria-label={title}>
       <svg viewBox="0 0 88 88" shape-rendering="crispEdges" aria-hidden="true" fill="#1b1925">
         <path d="M1 79H87V82H80V85H14V83H1Z"/>
         <path fill="var(--ground)" d="M0 78H88V80H77V82H12V81H0Z"/>
@@ -106,7 +106,7 @@ const stops = [
     {[91,110,129].map((x,i)=>
       <g transform={`translate(${x} 33)`}>
         <path d="M-4 12H4V18H1V15H-1V18H-4Z"/>
-        <g class="player" style={`animation-delay:-${i*.27}s`}>
+        <g class={'player player-'+i}>
           <path fill={['#ff7c29','#86e2d2','#ff9aa2'][i]} d="M-5 9H-3V7H-5V2H-3V0H3V2H5V7H3V9H5V14H-5Z"/>
           <path fill="#fff5da" d="M-5 3H5V8H-5Z"/>
           <path d="M-3 4H-1V6H-3ZM1 4H3V6H1Z"/>
@@ -182,6 +182,8 @@ const stops = [
     .village[data-open] .shop:is(:hover,:focus-visible){translate:0 -4%}
     .beam{animation:sweep 3.4s ease-in-out infinite alternate}
     .beam:nth-child(2){animation-direction:alternate-reverse}
+    .player.player-1{animation-delay:-.27s}
+    .player.player-2{animation-delay:-.54s}
     .player{animation:bounce .68s steps(2,end) infinite alternate}
     :global(.rest) .village *{animation-play-state:paused!important}
     @keyframes sweep{from{rotate:-14deg}to{rotate:14deg}}

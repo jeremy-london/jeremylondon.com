@@ -2,6 +2,7 @@
 import gzip
 from pathlib import Path
 import sys
+import re
 
 KIB = 1024
 MIB = 1024 * KIB
@@ -38,8 +39,27 @@ def audit(root, verbose=False):
     return failures
 
 
+def home_budget(root):
+    html = (root / "index.html").read_text()
+    failures = []
+    for file, limit in [("grain.webp", 6), ("summit-sm.webp", 137)]:
+        path = root / "peak" / file
+        if not path.is_file() or path.stat().st_size > limit * KIB:
+            failures.append(f"{file} missing or over {limit} KiB")
+    if html.count('rel="stylesheet"') > 1:
+        failures.append("Unexpected blocking homepage stylesheets")
+    if 'rel="modulepreload"' not in html or "inter-latin-wght-normal" not in html:
+        failures.append("Missing homepage module or font preloads")
+    for field in re.findall(r"<(?:input|textarea|select)\b[^>]*>", html):
+        if not re.search(r'\s(?:id|name)="[^"]+"', field):
+            failures.append(f"Unnamed homepage control: {field}")
+    return failures
+
+
 if __name__ == "__main__":
     problems = audit(Path("dist"), verbose=True)
+    if not problems:
+        problems.extend(home_budget(Path("dist")))
     for message in problems:
         print(message, file=sys.stderr)
     sys.exit(bool(problems))

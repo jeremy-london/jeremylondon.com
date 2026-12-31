@@ -11,6 +11,7 @@ import { socialCard } from '@utils/social-card'
 import seasonScript from '@utils/season.js?raw'
 import { SEO } from 'astro-seo'
 import daylightScript from '@utils/daylight.js?raw'
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
 import '@styles/inter.css'
 import '@styles/global.css'
 import '@styles/field-notes.css'
@@ -61,6 +62,24 @@ const defaultDescription =
 const imageAlt = ogimage ? makeTitle : card.alt
 const metaDescription = desc || defaultDescription
 const siteName = 'Jeremy London'
+const author = {
+  '@type': 'Person',
+  '@id': new URL('/about/#jeremy', Astro.site).href,
+  name: siteName,
+  url: new URL('/about/', Astro.site).href,
+  sameAs: ['https://github.com/jeremy-london', 'https://www.linkedin.com/in/jeremyclondon/'],
+}
+const page = { '@context': 'https://schema.org', url: canonicalURL, description: metaDescription, inLanguage: 'en' }
+const home = Astro.url.pathname === '/'
+const schema = home
+  ? { ...page, '@type': 'WebSite', name: siteName, author }
+  : /^\/about\/?$/.test(Astro.url.pathname)
+    ? { ...page, '@type': 'ProfilePage', mainEntity: author }
+    : type === 'article'
+      ? { ...page, '@type': 'BlogPosting', headline: makeTitle, author, image: resolvedOGImage,
+          datePublished: publishedTime, dateModified: modifiedTime, articleSection: section,
+          keywords: tags, mainEntityOfPage: canonicalURL }
+      : null
 ---
 
 <!doctype html>
@@ -69,6 +88,7 @@ const siteName = 'Jeremy London'
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href="/peak/anton.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    {Astro.url.pathname === '/' && <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin="anonymous" />}
     <script is:inline set:html={daylightScript}></script>
     <script is:inline set:html={seasonScript}></script>
     {Astro.url.pathname === '/' && <script is:inline>
@@ -98,6 +118,9 @@ const siteName = 'Jeremy London'
       title={makeTitle}
       href={`${Astro.site}rss.xml`}
     />
+    {home && <link rel="alternate" type="text/markdown" href="/home.md" title="Jeremy London in Markdown" />}
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Site directory" />
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
     <meta name="generator" content={Astro.generator} />
     <SEO
       title={makeTitle}
@@ -166,6 +189,7 @@ const siteName = 'Jeremy London'
     </script>
     {import.meta.env.PROD && <script is:inline defer
       src="https://cloud.umami.is/script.js"
+      data-performance="true"
       data-exclude-search="true"
       data-exclude-hash="true"
       data-do-not-track="true"

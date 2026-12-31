@@ -19,7 +19,9 @@ import HiddenLayers from "@components/blog/HiddenLayers.jsx";
   outputRows={32}
 />
 
-The word hidden suggests a sealed box. In a small network, it is simply the layer between input and output.
+A hidden layer sits between the inputs and the output of a neural network. In a multilayer perceptron (MLP), each neuron in that layer takes a weighted sum of its inputs, adds a bias, then applies an activation function.
+
+[Train a network with 16 hidden neurons](/lab/train/). After training, move the Sample slider and watch which neurons light up. Now pick a different neuron. How much does it contribute to the answer?
 
 Its values are not the final answer, but they are easy to inspect. The layer gives the network a chance to rewrite the input before the output layer makes a decision.
 

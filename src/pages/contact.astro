@@ -12,7 +12,7 @@ const email='jeremy.c.london@gmail.com'
       <p>What are you building? If you’re stuck on something, tell me what you tried and where it went sideways.</p>
       <p>I’m also happy to talk about guitar pedals, compare GR III settings or hear what you broke in the model lab.</p>
       <div class="address">
-        <a href={'mailto:'+email}><span>{email}</span> ↗</a>
+        <a href={'mailto:'+email} data-umami-event="contact-channel" data-umami-event-channel="email"><span>{email}</span> ↗</a>
         <button hidden type="button" id="copy-email">
           <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg>
           Copy email
@@ -20,8 +20,8 @@ const email='jeremy.c.london@gmail.com'
       </div>
       <div role="status" id="email-status"></div>
       <nav aria-label="Social profiles">
-      <a href="https://github.com/jeremy-london">GitHub ↗</a>
-      <a href="https://www.linkedin.com/in/jeremyclondon/">LinkedIn ↗</a>
+      <a href="https://github.com/jeremy-london" data-umami-event="contact-channel" data-umami-event-channel="github">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/jeremyclondon/" data-umami-event="contact-channel" data-umami-event-channel="linkedin">LinkedIn ↗</a>
       </nav>
     </div>
     <ContactForm />

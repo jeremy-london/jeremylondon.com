@@ -40,7 +40,7 @@ test('village controls take taps after zooming',async({page},info)=>{
  await page.locator('.town-exits').getByText('Passport').click()
  await page.getByRole('button',{name:'Look behind tree 5'}).click()
  await expect(page.locator('[data-award] b')).toHaveText('Side hit')
- await expect(page.locator('[data-award] a')).toHaveAttribute('href','/passport')
+ await expect(page.locator('[data-award] a')).toHaveAttribute('href','/passport/')
  await page.reload()
  await expect(page.locator('#residents output')).toHaveText('1 / 6')
  await expect(page.locator('[data-friend=yeti] time')).toContainText('Met ')

@@ -27,7 +27,7 @@ const guides = trails.map(trail => ({
     </header>
     <p>I picked three posts for each trail. Read them in order or cut across.</p>
     <nav aria-label="Reading shortcuts">
-      <a href="/blog">All writing</a>
+      <a href="/blog/">All writing</a>
       <a href="#bookmarks">Bookmarks</a>
       <a href="#history">History</a>
     </nav>
@@ -38,12 +38,12 @@ const guides = trails.map(trail => ({
           <p>{note}</p>
           <ol>
             {stops.map(post =>
-              <li><a href={'/blog/'+post.id} data-stop={post.id} data-umami-event="article-open" data-umami-event-source="trail">
+              <li><a href={'/blog/'+post.id+'/'} data-stop={post.id} data-umami-event="article-open" data-umami-event-source="trail">
                 <strong>{post.title}</strong><small>{post.time} <span></span></small>
               </a></li>
             )}
           </ol>
-          <a data-start href={'/blog/'+stops[0].id}>Start trail</a>
+          <a data-start href={'/blog/'+stops[0].id+'/'}>Start trail</a>
         </section>
       )}
     </div>
@@ -76,7 +76,7 @@ const guides = trails.map(trail => ({
     try {
       const shelf = readShelf()
       const progress = new Map(shelf.history.map(row => [row.id, row.position]))
-      const target = (id: string) => '/blog/' + id + (progress.get(id) && progress.get(id)! < 100 ? '#continue' : '')
+      const target = (id: string) => '/blog/' + id + '/' + (progress.get(id) && progress.get(id)! < 100 ? '#continue' : '')
       const status = (id: string) => progress.get(id) === 100 ? 'Finished' : progress.get(id) ? progress.get(id)+'%' : ''
       for (const trail of document.querySelectorAll('[data-trail]')) {
         const links = Array.from(trail.querySelectorAll<HTMLAnchorElement>('[data-stop]'))

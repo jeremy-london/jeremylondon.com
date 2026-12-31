@@ -20,24 +20,24 @@ import '@styles/orbit.css'
         <Image src={portrait} width={460} alt="Jeremy London" loading="lazy"/>
       </figure>
       <div>
-        <h2 id="my-work">I’m Jeremy.<br/>I build AI systems<span>.</span></h2>
+        <h2 id="my-work">I’m Jeremy. <br/>I build AI systems<span>.</span></h2>
         <p>I lead teams that build AI and security tools. One question I keep coming back to is how much trouble an agent can get into with the permissions we give it.</p>
         <p>I started in military communications and went on to build software for aerospace and manufacturing. Since then, I’ve helped take a machine learning startup from prototype to production and led a 15-person AI and threat analytics team in cybersecurity.</p>
-        <p>Most weekends I’m on a snowboard, playing guitar or walking around with my Ricoh GR III. I turned a few of those obsessions into <a href="/lab#projects" data-umami-event="lab-directory">experiments you can try</a>.</p>
+        <p>Most weekends I’m on a snowboard, playing guitar or walking around with my Ricoh GR III. I turned a few of those obsessions into <a href="/lab/#projects" data-umami-event="lab-directory">experiments you can try</a>.</p>
         <nav aria-label="Meet Jeremy">
-          <a href="/about" data-umami-event="profile-open" data-umami-event-source="home">My background</a>
-          <a href="/work">Case studies</a>
-          <a href="/workbench">Workbench</a>
-          <a href="/contact" data-umami-event="contact-open" data-umami-event-source="home">Get in touch</a>
+          <a href="/about/" data-umami-event="profile-open" data-umami-event-source="home">My background</a>
+          <a href="/work/">Case studies</a>
+          <a href="/workbench/">Workbench</a>
+          <a href="/contact/" data-umami-event="contact-open" data-umami-event-source="home">Get in touch</a>
         </nav>
       </div>
     </section>
     <LessonCarousel home id="projects" />
     <section class="directory">
       <h2>Writing</h2>
-      {latestPosts.slice(0,4).map(({data,id})=><a data-umami-event="article-open" data-umami-event-source="home" href={'/blog/'+id}><small>{data.publishDate.toISOString().slice(5,10)}</small><strong>{data.title}</strong></a>)}
-      <a href="/trails">Reading trails <small>Four routes through the archive</small></a>
-      <a href="/blog">All writing</a>
+      {latestPosts.slice(0,4).map(({data,id})=><a data-umami-event="article-open" data-umami-event-source="home" href={'/blog/'+id+'/'}><small>{data.publishDate.toISOString().slice(5,10)}</small><strong>{data.title}</strong></a>)}
+      <a href="/trails/">Reading trails <small>Four routes through the archive</small></a>
+      <a href="/blog/">All writing</a>
     </section>
   </div>
 </Layout>

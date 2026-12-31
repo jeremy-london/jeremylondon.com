@@ -1,4 +1,4 @@
-import type { Entry } from '@utils/discover'
+import { type Entry, pagePath } from '@utils/discover'
 import { projects } from '@utils/projects'
 import { webmcpBlogIndex, webmcpPageTargets } from '@utils/webmcp'
 export function GET() {
@@ -41,11 +41,13 @@ export function GET() {
       (p) =>
         [
           p.title,
-          `/blog/${p.id}`,
+          `/blog/${p.id}/`,
           'Writing',
           `${p.categoryLabel} ${p.tags.map((t) => t.label).join(' ')} ${p.year}`,
         ] as Entry,
     ),
   ]
-  return Response.json(entries)
+  return Response.json(
+    entries.map(([title, path, ...rest]) => [title, pagePath(path), ...rest]),
+  )
 }

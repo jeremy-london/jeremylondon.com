@@ -8,32 +8,9 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import icon from "astro-icon";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { copyFileSync } from "node:fs";
+import { homeAssets } from "./scripts/home-assets.mjs";
 import { remarkReadingTime } from "./remark-reading-time.mjs";
-
-const siteLastmod = new Date().toISOString().slice(0, 10);
-
-const dateOnlySitemapLastmod = () => ({
-  name: "date-only-sitemap-lastmod",
-  hooks: {
-    "astro:build:done": ({ dir }) => {
-      const outDir = fileURLToPath(dir);
-      const sitemapFiles = readdirSync(outDir).filter((file) =>
-        /^sitemap.*\.xml$/.test(file),
-      );
-
-      for (const file of sitemapFiles) {
-        const path = `${outDir}/${file}`;
-        const xml = readFileSync(path, "utf8").replace(
-          /<lastmod>(\d{4}-\d{2}-\d{2})T00:00:00\.000Z<\/lastmod>/g,
-          "<lastmod>$1</lastmod>",
-        );
-        writeFileSync(path, xml);
-      }
-    },
-  },
-});
 
 const highlighting = {
   syntaxHighlight: "shiki",
@@ -52,14 +29,15 @@ export default defineConfig({
     icon(),
     react(),
     mdx(highlighting),
-    sitemap({
-      serialize(item) {
-        item.changefreq = "always";
-        item.lastmod = siteLastmod;
-        return item;
+    sitemap(),
+    {
+      name: "sitemap-alias",
+      hooks: {
+        "astro:build:done": ({ dir }) =>
+          copyFileSync(new URL("sitemap-index.xml", dir), new URL("sitemap.xml", dir)),
       },
-    }),
-    dateOnlySitemapLastmod(),
+    },
+    homeAssets(),
     partytown(),
   ],
 
