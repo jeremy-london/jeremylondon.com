@@ -96,3 +96,13 @@ it('associates sliders with their labels when an output comes first', () => {
     }
   }
 })
+
+it('shares the mobile menu and appearance controls across both headers', () => {
+  for (const header of ['navbar', 'summit']) {
+    expect(read(`components/${header}.astro`)).toContain('<Navigation')
+  }
+  const navigation = read('components/navigation.astro')
+  expect(navigation).toContain('Menu <svg')
+  expect(navigation).toContain('<ThemeController')
+  expect(navigation).toContain("label: 'Work'")
+})

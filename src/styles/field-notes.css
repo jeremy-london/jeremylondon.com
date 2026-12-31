@@ -295,7 +295,10 @@ body.site-body {
     position: absolute;
     right: 0;
     top: calc(100% + .4rem);
-    min-width: 11rem;
+    min-width: min(12rem, 90vw);
+    max-height: calc(100svh - 6rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: .5rem;
     background: var(--notebook-paper);
     border: 1px solid var(--notebook-rule);

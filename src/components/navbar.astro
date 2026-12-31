@@ -1,17 +1,5 @@
 ---
-
-import ThemeController from '@components/theme-control.astro'
-
-const links = [
-  { label: 'Home', href: '/' },
-  { label: 'Work', href: '/#work' },
-  { label: 'Writing', href: '/blog' },
-  { label: 'Model lab', href: '/lab' },
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
-]
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/'
-const active = (href: string) => href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`)
+import Navigation from './navigation.astro'
 ---
 
 <header class="site-header">
@@ -21,34 +9,10 @@ const active = (href: string) => href === '/' ? path === '/' : path === href || 
       <span class="site-brand__mark"><svg viewBox="0 0 52 32" fill="currentColor" aria-hidden="true"><path d="M0 29 17 3h8L8 29zm13 0L30 3h8L21 29zm13 0 12-18 12 18H40l-3-5-3 5z"/></svg></span>
       <span>Jeremy London</span>
     </a>
-    <nav class="site-nav" aria-label="Main navigation">
-      {links.map(({ label, href }) => <a href={href} data-umami-event="navigate" data-umami-event-section={label} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
-    </nav>
-    <div class="site-header__actions">
-      <ThemeController variant="icon" />
-      <details class="site-menu">
-        <summary>Menu <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-        <nav aria-label="Mobile navigation">
-          {links.map(({ label, href }) => <a href={href} data-umami-event="navigate" data-umami-event-section={label} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
-        </nav>
-      </details>
-    </div>
+    <Navigation />
   </div>
 </header>
 <script>
-  const menu = document.querySelector<HTMLDetailsElement>('.site-menu')
-  if (menu) {
-    menu.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !menu.open) return
-      menu.open = false
-      menu.querySelector('summary')?.focus()
-    })
-    const closeOutside = (event: Event) => {
-      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
-    }
-    document.addEventListener('pointerdown', closeOutside)
-    document.addEventListener('focusin', closeOutside)
-  }
   {
     const main = document.querySelector<HTMLElement>('.site-main')
     let pending = false

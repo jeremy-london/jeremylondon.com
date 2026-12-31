@@ -16,10 +16,10 @@
 .ski-bar,.ski-bottom{position:absolute;inset-inline:4vw;display:flex;align-items:center;z-index:4}
 .ski-bar{top:3.3%;gap:1rem;color:#140f0c}
 .ski-mark{width:clamp(48px,4.4vw,88px)}
-.ski-bar span,.drop span{font:600 11px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
-.ski-bar nav{margin-left:auto;display:flex;align-items:center;gap:clamp(16px,2.6vw,58px)}
-.ski-bar nav a,.ski-bottom a{text-decoration:none;color:inherit;display:flex;align-items:center;min-height:44px;font-size:clamp(14px,1.1vw,20px);font-weight:600;letter-spacing:-.035em}
-.ski-bar nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.drop span{font:600 11px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.summit-nav{margin-left:auto;display:flex;align-items:center;gap:clamp(16px,2.6vw,58px)}
+.summit-nav a,.ski-bottom a{text-decoration:none;color:inherit;display:flex;align-items:center;min-height:44px;font-size:clamp(14px,1.1vw,20px);font-weight:600;letter-spacing:-.035em}
+.summit-nav a:hover{text-decoration:underline;text-underline-offset:5px}
 .poster h1{font:400 15.9vw/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.044em;text-align:center;margin:0}
 .poster h1{position:absolute;top:14%;width:100%;white-space:nowrap;word-spacing:-.03em;transform:skew(-6deg)}
 .ridge{position:absolute;inset:31% 0 0;pointer-events:none}
@@ -40,10 +40,6 @@
  .ridge{top:25%}
 }
 @media(max-aspect-ratio: 1/1) {
- .ski-bar span{display:none}
- .ski-bar nav{gap:2vw}
- .ski-bar nav a{font-size:clamp(12px,2.8vw,18px)}
- .ski-mark{width:9vw}
  .poster h1{font-size:min(28vw,17svh);line-height:.97;top:12%}
  .poster h1 span{display:block}
  .ridge{top:37%}
@@ -54,8 +50,6 @@
  .ski-bottom p{font-size:clamp(26px,6vw,42px)}
 }
 @media(max-width:540px){
- .ski-bar nav a:first-child{display:none}
- .ski-bar nav{gap:3.6vw}
  .ridge{top:34%}
  .ridge .terrain{width:260%;left:-80%}
  .poster h1{font-size:min(30vw,16svh);top:14%}
@@ -87,8 +81,8 @@
 .ski-bottom a,.ski-bottom div a{pointer-events:auto}
 @media(min-aspect-ratio:1/1){.ski-bottom div{pointer-events:none}.lift{top:60%}}
 @media(max-aspect-ratio:3/2){.run{top:25%;height:75%;width:145%;left:-22.5%}}
-@media(max-aspect-ratio:1/1){.run{top:37%;height:63%;width:200%;left:-50%}.ski-bar{gap:2vw}.ski-bar .tc-btn{width:36px;height:36px}}
-@media(max-width:540px){.run{top:34%;height:66%;width:260%;left:-80%}.ski-bar nav{gap:2.8vw}.ski-mark{width:8vw}.ski-bar nav a{font-size:clamp(12px,3.25vw,14px)}}
+@media(max-aspect-ratio:1/1){.run{top:37%;height:63%;width:200%;left:-50%}.ski-bar{gap:2vw}}
+@media(max-width:540px){.run{top:34%;height:66%;width:260%;left:-80%}}
 
 
 .trail-pin{position:absolute;background:#151619;color:#fff9e8;padding:.4em .7em;font:600 clamp(10px,.84vw,16px)/1.2 var(--font-mono);letter-spacing:.05em;text-transform:uppercase;transform:rotate(-4deg);border:1px solid #fff9e8;border-radius:3px}
@@ -190,14 +184,8 @@
  .ski-bottom div a{margin-top:.6rem}
  .lift{top:55%}
 }
-@media(max-width:360px){
- .ski-bar{inset-inline:2%;gap:1vw}
- .ski-bar nav{gap:2.1vw}
-}
 @media(max-height:599px) and (orientation:landscape){
  .lift{top:55%}
- .ski-bar nav{gap:1.5vw}
- .ski-bar span{display:none}
 }
 @media(min-aspect-ratio:21/10){
  .ski-bottom p{font-size:min(3vw,7svh)}
@@ -216,3 +204,19 @@
 .intro nav a{font-weight:600;text-underline-offset:.3em;display:inline-flex;align-items:center;min-height:44px}
 .intro nav a:first-child{background:var(--orange);color:var(--print);border-radius:2rem;text-decoration:none;padding:.65rem 1.1rem}
 @media(max-width:730px){.intro{grid-template-columns:1fr}.intro figure{width:min(54vw,230px);padding:2%}.intro h2{font-size:10.6vw}.intro nav{gap:.65rem;font-size:.9rem}}
+
+@media(max-width:53rem){
+  .summit-nav{display:none}
+  .ski-bar{inset-inline:4vw;top:clamp(8px,2.4svh,24px)}
+  .ski-mark{width:44px;min-height:44px;display:grid;align-items:center}
+  .ski-mark svg{width:40px}
+  .ski-bar .site-header__actions{margin-left:auto;gap:.35rem}
+  .ski-bar .tc-btn{width:44px;height:44px;border:0}
+  .ski-bar .tc-btn svg{width:19px;height:19px}
+  .ski-bar .site-menu summary{border:1px solid currentColor;padding-inline:.9rem}
+  .ski-bar .site-menu summary:is(:hover,:focus-visible),.ski-bar .site-menu[open] summary{
+    background:var(--notebook-paper);color:var(--notebook-ink)
+  }
+  .ski-bar .site-menu nav{box-shadow:var(--surface-shadow)}
+  .poster .ski-bar :focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
+}
