@@ -36,7 +36,20 @@ const active = (href: string) => href === '/' ? path === '/' : path === href || 
   </div>
 </header>
 <script>
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const menu = document.querySelector<HTMLDetailsElement>('.site-menu')
+  if (menu) {
+    menu.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !menu.open) return
+      menu.open = false
+      menu.querySelector('summary')?.focus()
+    })
+    const closeOutside = (event: Event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+  }
+  {
     const main = document.querySelector<HTMLElement>('.site-main')
     let pending = false
     window.addEventListener('pointermove', event => {

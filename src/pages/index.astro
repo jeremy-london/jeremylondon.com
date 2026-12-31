@@ -1,9 +1,8 @@
 ---
-import AfterHours from '@components/after-hours.astro'
 import Summit from '@components/summit.astro'
 import SkiSchool from '@components/ski-school.astro'
 import Layout from '@layouts/Layout.astro'
-import Pip from '@components/pip.astro'
+import LessonCarousel from '@components/lesson-carousel.astro'
 import { latestPosts } from '@utils/content'
 import '@styles/orbit.css'
 
@@ -17,26 +16,11 @@ const projects = [
 ]
 ---
 <Layout title="Jeremy London | AI systems and engineering">
+  <a class="skip-link" href="#work">Skip to model lab</a>
   <div class="orbit">
     <Summit />
-    <section class="sky still" id="work" aria-label="Machine learning lessons">
-      <canvas aria-hidden="true"></canvas>
-      <div class="sky-top">
-        <button class="pause" hidden aria-label="Pause motion"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
-      </div>
-      <div class="identity">
-        <button class="pip" aria-label="Remix the landscape" title="Remix the landscape"><Pip /><svg class="scribble" viewBox="0 0 105 55" fill="none" aria-hidden="true">
-          <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M62 32C44 55 23 35 37 31C49 28 35 53 5 45M14 40L4 45l9 7"/>
-            <path d="M32 14l9-3m-5-4c-2 15 2 16 6 10m2-7 1 8q2-12 6-9m2-2q4 17 7-1c4 22-10 24-6 17M70 6l2 9q2-18 6-2q3-18 6-1m4-4q9-2 5-6c-7-2-9 17 4 9"/>
-          </g>
-        </svg></button>
-        <h2>Learn by doing.</h2>
-        <a class="lesson-jump" href="#lessons">Pick an experiment ↓</a>
-      </div>
-    </section>
+    <LessonCarousel home id="work" />
     <SkiSchool />
-    <AfterHours />
     <section class="directory">
       <h2>More experiments<span>↘</span></h2>
       {projects.map(([number,title,detail,url])=><a href={url}><small>{number}</small><strong>{title}</strong><span>{detail}</span><b>↗</b></a>)}
@@ -48,7 +32,3 @@ const projects = [
     </section>
   </div>
 </Layout>
-<script>
-  import { startSky } from '../utils/sky'
-  startSky()
-</script>

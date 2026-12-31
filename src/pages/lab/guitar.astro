@@ -170,7 +170,7 @@ const tuning = ['E₂','A₂','D₃','G₃','B₃','E₄']
       node.start()
       stop.disabled=false
       status.textContent=name+' · '+hz.toFixed(2)+' Hz. Move the fret slider and pluck again.'
-      if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+      {
         wires[string].querySelector('span')?.animate([0,4,-3,2,-1,0].map(y=>({transform:'translateY('+y+'px)'})),{duration:320})
       }
     }catch{status.textContent='Audio unavailable. You can still explore pitch with the fret slider and waveform.'}

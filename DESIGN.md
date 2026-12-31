@@ -2,32 +2,38 @@
 
 The homepage opens on an original alpine poster. The ridge uses [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) with U.S. Geological Survey 3DEP elevation data. The offline render looks south over Winter Park, Colorado, using Terrarium zoom 14 tiles x 3375–3380 and y 6208–6213. Relief is exaggerated. The painted runs, forest, cabins and rider are illustrative. Parsenn Bowl, Lunch Rock and the bends of Village Way reference the [Winter Park trail map](https://www.winterparkresort.com/-/media/winter-park/winter/wpr-winter-uphill-map.pdf?rev=708785e4016143edad4ba7037d42fe7b). Never use this illustration for navigation.
 
-Each season has two WebP sizes. Auto uses Denver’s month once per tab session, with seasons beginning in March, June, September and December. Day and night follow estimated sunrise and sunset at Denver coordinates, calculated in the browser with [NOAA solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF). Explicit season and theme choices persist in local storage. A CSS scroll timeline moves the ridge, lift and type at different speeds. The second scene uses WebGL only while visible.
+Each season has two WebP sizes. Auto uses Denver’s month once per tab session, with seasons beginning in March, June, September and December. Day and night follow estimated sunrise and sunset at Denver coordinates, calculated in the browser with [NOAA solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF). Explicit season and theme choices persist in local storage. Scrolling follows a rider down Village Way and zooms into London Village. The next scene is an interactive carousel of model lab cartridges.
 
 ## Visual direction
 
 - Locally hosted Anton display type and white Inter lettering over charcoal, with orange accents and an optional light theme on interior pages.
-- A procedural point grid responds to the pointer and scrolling. Taps create ripples. The robot folds the surface into a spinning ring.
-- Visitors can pause the animation. Reduced motion starts the landscape paused.
+- The shops link to writing, photography, the model lab and the about page. The daytime wine shop becomes a playable six-string stage after dark.
+- Motion stays active independently of device preferences. The keyboard skip link jumps to the cartridge shelf.
 - Navigation, identity and links remain usable without WebGL.
 
 ## Lab and reading
 
-Three linked lessons use simulated ski data. Morning Rush trains logistic regression and scores a staffing decision on unseen days. Glide Lab compares linear and quadratic fits with a bad sensor reading. First Chair evaluates a weekly baseline and a trend model using rolling forecast origins.
+Three linked lessons use simulated snowboard and resort data. Morning Rush trains logistic regression and scores a staffing decision on unseen days. Glide Lab compares linear and quadratic fits with a bad sensor reading. First Chair evaluates a weekly baseline and a trend model using rolling forecast origins.
 
 A shelf of illustrated cartridges opens guided browser exercises. The vision projects compare 32 × 32 image grids. The sound studio compares frequency bands, tone and duration. Both cluster similar samples within each class locally and forget samples on page exit. Paper and finger directions steer Comet Trail after two consistent predictions. Eye gaze is a close-up image comparison and needs careful alignment.
 
-The writing archive maps filtered posts to a draggable globe. Readers can change type size or use focus mode. Native cross-document view transitions preserve ordinary page navigation and respect reduced motion.
+The writing archive maps filtered posts to a draggable globe. Readers can change type size or use focus mode. Native cross-document view transitions preserve ordinary page navigation.
 
 The camera studio loads self-hosted MediaPipe models on demand. Visitors can teach two pose classes, see a short movement forecast, or classify a camera frame or local image. Frames and examples remain in browser memory. The latent predictor is a small JEPA-inspired experiment using a fixed projection and an online linear predictor.
 
-The browser training experiment fits a small neural network to editable, synthetic samples. Its rotatable perspective plot shows predicted probabilities. Training and validation scores are separate. A fixed ONNX graph performs forward propagation, gradient calculation and weight updates via ONNX Runtime Web with CPU WASM by default, optional WebGPU and a JavaScript fallback. The Ricoh example simulates motion blur at constant speed.
+The browser training experiment fits a small neural network to editable, synthetic samples. Its rotatable perspective plot shows predicted probabilities. Training and validation scores are separate. A fixed ONNX graph performs forward propagation, gradient calculation and weight updates via ONNX Runtime Web with WebGPU when available, CPU WASM as the first fallback and JavaScript as the final fallback. The Ricoh example simulates motion blur at constant speed.
 
-The text and wine projects load [Blink-8M-int8](https://huggingface.co/minishlab/blink-8M-int8) locally on demand. Text classification learns a linear head on fixed embeddings. Wine matching compares cosine similarity with six fictional notes.
+The text and wine projects load [Blink-8M-int8](https://huggingface.co/minishlab/blink-8M-int8) locally on demand. Text classification learns a linear head and an optional diagonal adapter on Blink or a locally quantized [Potion base 2M](https://huggingface.co/minishlab/potion-base-2M) table. Switchboard routes text to three local tools. Next token demonstrates a small causal attention model. The motion lesson compares the pose predictor with copying the last embedding on a simulated orbit. Wine matching compares cosine similarity with six fictional notes.
 
 The text tool extracts explicit links, email addresses, ISO dates and open TODOs locally. It offers an optional read-only WebMCP tool where the browser supports registration.
 
 Articles include section navigation, reading progress, copy-link feedback and related writing. The mobile section menu uses a native disclosure.
+
+## WebMCP
+
+On supported secure pages, start with `get_site_directory`, `list_experiments`, `get_site_preferences` or `search_blog_posts`. These read public metadata and appearance settings. Pass a returned ID to `open_experiment` or `open_blog_post` to navigate. For example, `open_site_page` accepts `{"page":"village"}` and `open_experiment` accepts `{"id":"finger"}`. Opening a new page can discard unsaved samples.
+
+The `set_site_theme` and `set_site_season` tools share the menu’s preference handlers. Each accepts `auto` to restore its default. No tool activates the camera, microphone, playback or model training. On the extraction page, `extract_note_fields` processes only the text passed to it.
 
 ## Reference review
 

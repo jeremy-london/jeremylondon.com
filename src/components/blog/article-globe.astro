@@ -55,10 +55,9 @@
   .site-container:has(.atlas) [data-blog-card] article {max-width:none}
   .site-container:has(.atlas) [data-blog-card] h2 {font-size:clamp(1.65rem,3.2vw,3.4rem);line-height:1.09;letter-spacing:-.055em}
   .site-container:has(.atlas) [data-blog-card]:is(:hover,:focus-within) h2 a {color:var(--notebook-blue-ink)}
-  @media(prefers-reduced-motion:no-preference){
-    .site-container:has(.atlas) [data-blog-card] article {transition:transform .25s ease-out}
+      .site-container:has(.atlas) [data-blog-card] article {transition:transform .25s ease-out}
     .site-container:has(.atlas) [data-blog-card]:is(:hover,:focus-within) article {transform:translateX(.55rem)}
-  }
+
 </style>
 
 <script>
@@ -71,7 +70,6 @@
     const canvas = figure?.querySelector('canvas')
     const ctx = canvas?.getContext('2d')
     if (!archive || !picker || !feature || !figure || !canvas || !ctx || !label) return
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
     let articles: HTMLAnchorElement[] = []
     let selected = 0
     let angle = .6
@@ -80,7 +78,7 @@
     let dots: {x:number; y:number; index:number; z:number}[] = []
     const draw = () => {
       frame = 0
-      angle += (target - angle) * (reduce.matches ? 1 : .16)
+      angle += (target - angle) * .16
       const w = canvas.clientWidth, h = canvas.clientHeight
       if (!w || !h) return
       const ratio = Math.min(2, devicePixelRatio)

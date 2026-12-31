@@ -37,3 +37,102 @@ export const buildWebmcpBlogIndex = (
     readingTimeMinutes: getReadingTimeDetails(cleanMDXContent(post.body))
       .readingTimeMinutes,
   }))
+
+export const webmcpPageTargets = {
+  home: '/',
+  summit: '/#summit',
+  village: '/#village',
+  work: '/#work',
+  blog: '/blog',
+  lab: '/lab',
+  lessons: '/lab#lessons',
+  guide: '/lab#guide',
+  about: '/about',
+  contact: '/contact',
+  rss: '/rss/',
+  privacy: '/privacy-policy',
+  terms: '/terms-of-service',
+}
+
+export const webmcpExperiments = [
+  [
+    'classification',
+    'Classification: rental shop demand',
+    '/lab/classification',
+    'simulated data',
+  ],
+  [
+    'regression',
+    'Regression: snowboard glide distance',
+    '/lab/regression',
+    'simulated data',
+  ],
+  [
+    'forecast',
+    'Time series: forecast rider arrivals',
+    '/lab/forecast',
+    'simulated data',
+  ],
+  [
+    'train',
+    'Neural networks: ONNX and JavaScript, including Ricoh freeze motion',
+    '/lab#train',
+    'simulated data',
+  ],
+  [
+    'motion',
+    'Latent motion prediction versus persistence',
+    '/lab#motion',
+    'simulation',
+  ],
+  ['camera', 'Pose prediction', '/lab#camera', 'camera'],
+  [
+    'text',
+    'Lift dispatch: classify messages with Blink or Potion',
+    '/lab/text',
+    'text',
+  ],
+  ['extract', 'Extract note fields as JSON', '/lab/extract', 'text'],
+  ['tokens', 'Train a tiny attention language model', '/lab/tokens', 'text'],
+  ['agent', 'Train a local tool router', '/lab/agent', 'text'],
+  ['wine', 'Compare wine notes with embeddings', '/lab/wine', 'text'],
+  ['guitar', 'Play a virtual guitar', '/lab/guitar', 'instrument'],
+  [
+    'viewfinder',
+    'Ricoh viewfinder and postcard',
+    '/lab/viewfinder',
+    'illustration',
+  ],
+  [
+    'sound',
+    'Classify snaps, claps, whistles or guitar',
+    '/lab/sound',
+    'microphone',
+  ],
+  [
+    'banana',
+    'Banameter: banana ripeness',
+    '/lab/vision?lesson=banana',
+    'drawings, photos or camera',
+  ],
+  [
+    'custom',
+    'Train your own image labels',
+    '/lab/vision?lesson=custom',
+    'photos or camera',
+  ],
+  ['gaze', 'Eye gaze', '/lab/vision?lesson=gaze', 'photos or camera'],
+  ['tilt', 'Head tilt', '/lab/vision?lesson=tilt', 'photos or camera'],
+  [
+    'paper',
+    'Play Snake with paper arrows',
+    '/lab/vision?lesson=paper',
+    'camera',
+  ],
+  [
+    'finger',
+    'Play Snake with finger directions',
+    '/lab/vision?lesson=finger',
+    'camera',
+  ],
+].map(([id, title, url, input]) => ({ id, title, url, input }))

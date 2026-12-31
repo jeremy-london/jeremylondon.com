@@ -169,7 +169,6 @@ const gear = (radius: number, teeth: number) => {
       cancelAnimationFrame(animation)
       const start = angle
       const target = start + Math.PI * 2 / 3
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { angle = target; drawKnot(target); return }
       const began = performance.now()
       const animate = (now: number) => {
         const t = Math.min(1, (now - began) / 550)
@@ -204,7 +203,7 @@ const gear = (radius: number, teeth: number) => {
       stage.textContent = stages[step]
       gear.style.transform = `rotate(${turns * 120}deg)`
       turnKnot()
-      if (eyes && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (eyes) {
         eyes.animate(
           [{ transform: 'scaleY(1)' }, { transform: 'scaleY(.08)' }, { transform: 'scaleY(1)' }],
           { duration: 320, easing: 'ease-in-out' },

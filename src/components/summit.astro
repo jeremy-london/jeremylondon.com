@@ -1,9 +1,10 @@
 ---
 import MountainTown from './mountain-town.astro'
+import Concert from './concert.astro'
 import Cabin from './cabin.astro'
 import ThemeController from './theme-control.astro'
 ---
-<header class="summit">
+<header class="summit" id="summit">
   <div class="poster">
     <div class="ski-bar">
       <a class="ski-mark" href="/about" aria-label="About Jeremy"><svg viewBox="0 0 52 32" fill="currentColor" aria-hidden="true"><path d="M0 29 17 3h8L8 29zm13 0L30 3h8L21 29zm13 0 12-18 12 18H40l-3-5-3 5z"/></svg></a>
@@ -16,7 +17,7 @@ import ThemeController from './theme-control.astro'
       <div class="terrain"></div>
     </div>
     <div class="lift">
-      {['Camera','Guitar','Laptop'].map((name,i)=><a class="cabin" href={'#stop-'+i} aria-label={name+' passenger, see their pass'} style={'--delay:-'+(6+i*12)+'s'}><Cabin index={i} /></a>)}
+      {['Photography','Guitar','Text lab'].map((name,i)=><a class="cabin" href={['/lab/viewfinder','/lab/guitar','/lab/text'][i]} aria-label={name} style={'--delay:-'+(6+i*12)+'s'}><Cabin index={i} /></a>)}
     </div>
     <div class="run" aria-hidden="true">
       <span class="trail-pin peak-pin">Parsenn Bowl</span>
@@ -34,14 +35,28 @@ import ThemeController from './theme-control.astro'
       </svg>
     </div>
     <canvas class="powder" aria-hidden="true"></canvas>
-    <MountainTown />
+    <div class="town-scene" role="region" aria-label="London Village">
+      <div class="town-sign">
+        <p>Colorado · <time></time></p>
+        <h2>London Village</h2>
+      </div>
+      <div class="street">
+        <MountainTown />
+        <a class="enter-town" href="#village" aria-label="Explore the village"></a>
+      </div>
+      <nav class="town-exits" aria-label="Leave the village">
+        <a href="#summit">↑ Summit</a>
+        <a href="#work">Model lab ↓</a>
+      </nav>
+    </div>
     <div class="ski-bottom">
       <div><p>Engineering leader<br/>AI &amp; machine learning</p><a href="#lessons">Try three ML lessons ↓</a></div>
-      <a class="drop" aria-label="Scroll to explore" href="#work"><span>Scroll to explore</span><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M24 5V42M7 25L24 42 41 25"/></svg></a>
+      <a class="drop" aria-label="Explore town" href="#village"><span>Explore town</span><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M24 5V42M7 25L24 42 41 25"/></svg></a>
     </div>
-    <button class="lift-toggle" aria-label="Pause motion" hidden>Ⅱ</button>
   </div>
+  <span id="village" aria-hidden="true"></span>
 </header>
+<Concert />
 <script>
   import { animateSummit } from '../utils/summit'
   animateSummit()

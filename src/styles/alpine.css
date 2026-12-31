@@ -17,10 +17,6 @@ body.site-body{background-color:var(--notebook-paper)}
 [data-theme=dark] .trail-copy p{color:var(--cream)}
 .trail-copy p span{padding:.35em .6em;border:1px solid;border-radius:3px;transform:rotate(-3deg)}
 .site-main .trailhead h1{font:400 clamp(69px,11.6vw,232px)/1 Anton,sans-serif;letter-spacing:-.035em;transform:skew(-6deg);margin:.13em 0 0;text-transform:uppercase;color:var(--cream)}
-.rider{position:absolute;right:27%;top:40%;width:clamp(64px,6.4vw,130px);cursor:pointer;perspective:500px;filter:drop-shadow(0 4px 1px #0004)}
-.rider svg{transition:transform .4s}.rider:hover svg{transform:rotate(-12deg) translateY(-8px)}
-.rider.reverse{scale:-1 1}
-@media(prefers-reduced-motion:no-preference){
  @supports(animation-timeline:view()){
   .trailhead{view-timeline-name:--trail}
   .trail-range,.trail-sun{animation:drift linear both;animation-timeline:--trail;animation-range:exit 0% exit 100%}
@@ -28,13 +24,11 @@ body.site-body{background-color:var(--notebook-paper)}
   @keyframes drift{to{translate:0 14%;transform:scale(1.12)}}
   @keyframes sunset{to{translate:0 70%}}
  }
-}
 @media(max-width:680px){
  .trailhead{height:260px;align-items:start;padding-top:22px}
  .site-main .trailhead h1{font-size:min(19vw,95px)}
  .trail-range{width:142%;right:-46%;height:73%;bottom:-16%}
  .trail-sun{width:26%;top:53%;right:5%}
- .rider{right:19%;top:59%}
 }
 .site-main .about-portrait{border:0;max-width:370px;justify-self:center;background:#fff5dc;color:#1c1614;padding:14px 14px 20px;border-radius:2px;rotate:3deg;box-shadow:0 16px 35px #160d0b33;position:relative;transition:rotate .35s}
 .about-portrait:before{content:"";position:absolute;top:-15px;left:30%;width:40%;height:32px;background:#ffc367a6;rotate:-9deg;clip-path:polygon(0 0,100% 0,97% 25%,100% 50%,97% 90%,100% 100%,0 100%,4% 70%,1% 55%,4% 30%)}

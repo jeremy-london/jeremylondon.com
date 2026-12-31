@@ -1,0 +1,148 @@
+---
+const strings = ['E2','A2','D3','G3','B3','E4']
+const colors = ['#ff722d','#ffbd4c','#ff94a7','#bd99ff','#62e0e0','#b8ee88']
+---
+<dialog class="gig" aria-labelledby="gig-title" aria-describedby="gig-guide">
+  <header>
+    <h2 id="gig-title">Night set<span>.</span></h2>
+    <form method="dialog"><button aria-label="Leave the concert">×</button></form>
+  </header>
+  <p id="gig-guide">Tap the strings or press 1–6 to light the stage.</p>
+  <svg viewBox="0 0 240 66" shape-rendering="crispEdges" aria-hidden="true" fill="#100d1c">
+    <path d="M0 26L14 17L22 23L51 4L63 16L72 10L103 34L145 33L170 14L177 19L193 6L230 32L240 28V66H0Z" fill="#352a50"/>
+    <path fill="#907390" d="M33 16L51 4L63 16L51 10L50 14L46 12ZM180 17L193 6L210 20L193 12L192 16L189 13Z"/>
+    <path d="M0 55H240V66H0ZM0 0H240V3H0Z"/>
+    {colors.map((color,i)=>
+      <g transform={'translate('+(20+i*40)+' 3)'} fill={color}>
+        <path d="M-5 0H5V5H-5Z"/>
+        <g class="spot">
+          <path opacity=".3" d="M-4 5H4L18 52H-18Z"/>
+          <ellipse cx="0" cy="52" rx="18" ry="2"/>
+        </g>
+      </g>
+    )}
+    {[62,162].map(x=><g transform={'translate('+x+' 30)'}>
+      <path d="M0 0H16V26H0Z"/>
+      <path fill="#fb9050" d="M2 2H14V5H2Z"/>
+      {[11,20].map(y=><circle cx="8" cy={y} r="4" stroke="#afa6ad"/>)}
+    </g>)}
+    <g class="solo">
+      <path d="M110 34H130V52H134V56H122V49H118V56H106V52H110Z"/>
+      <path fill="#ff6325" d="M104 41V35H109V30H130V34H135V40H130V46H110V41Z"/>
+      <path fill="#fff4dc" d="M106 26V16H110V12H115V9H124V12H130V16H134V26H130V31H110V26Z"/>
+      <path d="M106 18H134V26H106Z"/>
+      <path fill="#71e4da" d="M113 20H116V24H113ZM124 20H127V24H124Z"/>
+      <g class="axe">
+        <path d="M101 47V40H105V36H113V38H117V35H123V38L139 30V27H147V32L123 44V48H117V46H114V50H105V47Z"/>
+        <path fill="#ffc348" d="M103 46V41H107V38H112V40H119V37H121V41L141 31V29H145V31L121 43V46H119V44H112V48H107V46Z"/>
+        <path fill="#fff7de" d="M110 38H115V43H110ZM130 33H135V38H130Z"/>
+      </g>
+    </g>
+    {Array.from({length:18},(_,i)=><path transform={'translate('+(i*14)+' '+(i%3===1?55:58)+')'} d="M-6 8V5H-4V0H4V5H6V14H-6Z" fill="#493651"/>)}
+  </svg>
+  <div class="deck">
+    {strings.map((note,i)=>
+      <button class="string" aria-label={'Play '+note} aria-keyshortcuts={String(i+1)} style={'--light:'+colors[i]+';--wire:'+(3.5-i*.5)+'px'}>
+        <kbd>{i+1}</kbd><i></i><strong>{note}</strong>
+      </button>
+    )}
+  </div>
+  <footer><output>0 / 6 lights</output><a href="/lab/guitar">Explore the fretboard ↗</a></footer>
+</dialog>
+<style>
+  .gig{position:fixed;inset:0;margin:auto;width:min(92vw,41rem);max-height:92dvh;overflow:auto;padding:clamp(14px,3vw,28px);background:#171320;color:#fff6df;border:2px solid;border-radius:12px;box-shadow:6px 6px #ff6419;overscroll-behavior:contain}
+  .gig::backdrop{background:#0e0915da}
+  :global(html:has(.gig[open])){overflow:hidden}
+  header,footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+  .gig h2{font:400 clamp(42px,9vw,78px)/1 Anton,sans-serif;transform:skew(-6deg);text-transform:uppercase;margin:0;color:inherit}
+  span,a{color:#ff985f}
+  button{cursor:pointer;color:inherit;background:none;border:0;min-height:44px;padding:0;touch-action:manipulation}
+  form button{font-size:2rem;width:44px;border-radius:50%;border:1px solid}
+  p{font:500 1rem/1.4 Inter,sans-serif;margin:1rem 0}
+  svg{display:block;width:100%;background:#241c33}
+  .spot{opacity:0;transition:opacity .35s}
+  .lit{opacity:1}
+  .deck{background:repeating-linear-gradient(90deg,#382127 0 calc(16.666% - 2px),#805a4c calc(16.666% - 2px) 16.666%);border-block:4px solid #120d11}
+  .string{display:flex;align-items:center;width:100%;height:clamp(44px,5.8vh,58px);font:600 15px var(--font-mono)}
+  .string :is(kbd,strong){width:16.666%}
+  .string i{flex:1;height:var(--wire);background:#d5b69e;box-shadow:0 3px 1px #100e13}
+  .string:is(:hover,:focus-visible,[data-played]){color:var(--light)}
+  .string[data-played] i{background:var(--light);box-shadow:0 0 8px var(--light)}
+  .gig :focus-visible{outline:3px solid white;outline-offset:1px}
+  footer{padding-top:1rem;font:600 .87rem/1.4 Inter,sans-serif}
+  footer a{text-decoration:underline;text-underline-offset:3px}
+  .string[data-played] kbd::before{content:"✓ ";font-size:.75em}
+  .string[data-played] strong{text-decoration:underline;text-underline-offset:3px}
+
+</style>
+<script>
+  const gig=document.querySelector<HTMLDialogElement>('.gig')!
+  const keys=Array.from(gig.querySelectorAll<HTMLButtonElement>('.string'))
+  const lamps=gig.querySelectorAll('.spot')
+  const score=gig.querySelector('output')!
+  let audio:AudioContext|undefined
+  const voices=new Map<number,GainNode>()
+  function silence(){
+    voices.clear()
+    void audio?.close()
+    audio=undefined
+  }
+  async function pluck(index:number){
+    const button=keys[index]
+    lamps[index].classList.add('lit')
+    button.dataset.played=''
+    const count=gig.querySelectorAll('.lit').length
+    score.value=button.querySelector('strong')!.textContent+' · '+(count===6?'Full house!':count+' / 6 lights')
+    {
+      button.querySelector('i')!.animate([0,5,-4,3,-2,0].map(y=>({transform:'translateY('+y+'px)'})),{duration:260})
+      gig.querySelector('.solo')!.animate([{transform:'translateY(-4px)'},{transform:'translateY(0)'}],{duration:230,easing:'steps(3)'})
+    }
+    try{
+      const ctx=audio??=new AudioContext()
+      if(ctx.state!=='running')await ctx.resume()
+      if(ctx!==audio||!gig.open||document.hidden)return
+      const t=ctx.currentTime
+      const old=voices.get(index)
+      old?.gain.cancelScheduledValues(t)
+      old?.gain.setTargetAtTime(0,t,.004)
+      const envelope=ctx.createGain()
+      voices.set(index,envelope)
+      envelope.connect(ctx.destination)
+      envelope.gain.setValueAtTime(0,t)
+      envelope.gain.linearRampToValueAtTime(.075,t+.004)
+      envelope.gain.exponentialRampToValueAtTime(.0001,t+1.55)
+      const osc=ctx.createOscillator()
+      const frequency=[82.41,110,146.83,196,246.94,329.63][index]
+      osc.frequency.setValueAtTime(frequency*1.009,t)
+      osc.frequency.exponentialRampToValueAtTime(frequency,t+.04)
+      osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(8),new Float32Array([0,1,.45,.32,.15,.09,.08,.05])))
+      osc.connect(envelope)
+      osc.onended=()=>{
+        envelope.disconnect()
+        if(voices.get(index)===envelope)voices.delete(index)
+      }
+      osc.start(t)
+      osc.stop(t+1.56)
+    }catch{if(gig.open)score.value='Audio unavailable. Tap again to retry.'}
+  }
+  keys.forEach((button,i)=>button.onclick=()=>void pluck(i))
+  gig.onkeydown=event=>{
+    if(event.defaultPrevented)return
+    if(!event.altKey&&!event.metaKey&&!event.ctrlKey&&!event.repeat&&/^[1-6]$/.test(event.key)){
+      event.preventDefault()
+      void pluck(Number(event.key)-1)
+    }
+  }
+  const night=()=>document.documentElement.dataset.theme==='dark'
+  window.addEventListener('play-stage',()=>{
+    if(!night()||gig.open)return
+    lamps.forEach(lamp=>lamp.classList.remove('lit'))
+    keys.forEach(key=>delete key.dataset.played)
+    score.value='0 / 6 lights'
+    gig.showModal()
+  })
+  gig.onclose=silence
+  new MutationObserver(()=>{if(!night())gig.close()}).observe(document.documentElement,{attributeFilter:['data-theme']})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
+  window.addEventListener('pagehide',()=>gig.close())
+</script>

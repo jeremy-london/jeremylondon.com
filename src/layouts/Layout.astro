@@ -3,7 +3,7 @@ import Footer from '@components/footer.astro'
 import Navbar from '@components/navbar.astro'
 import { checkImageUrl } from '@utils/all'
 import seasonScript from '@utils/season.js?raw'
-import { webmcpBlogIndex, webmcpPageTargets } from '@utils/webmcp'
+import { webmcpBlogIndex, webmcpPageTargets, webmcpExperiments } from '@utils/webmcp'
 import { SEO } from 'astro-seo'
 import daylightScript from '@utils/daylight.js?raw'
 import '@fontsource/inter/400.css'
@@ -13,6 +13,7 @@ import '@fontsource/inter/700.css'
 import '@styles/global.css'
 import '@styles/field-notes.css'
 import '@styles/alpine.css'
+import '@styles/combobox.css'
 
 export interface Props {
   title?: string
@@ -143,7 +144,7 @@ const siteName = 'Jeremy London'
       data-website-id="76b886eb-f3ac-40ff-8dff-f9c46bb085b6"></script>
     <script
       is:inline
-      define:vars={{ webmcpBlogIndex, webmcpPageTargets }}>
+      define:vars={{ webmcpBlogIndex, webmcpPageTargets, webmcpExperiments }}>
       (() => {
         const modelContext = document.modelContext || navigator.modelContext;
         if (!window.isSecureContext || !modelContext?.registerTool) return;
@@ -158,9 +159,6 @@ const siteName = 'Jeremy London'
           linkedin: "https://www.linkedin.com/in/jeremyclondon/",
         };
 
-        const escapeRegExp = (value) =>
-          value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
         const normalizeList = (value) => {
           if (!value) return [];
           return String(value)
@@ -172,11 +170,17 @@ const siteName = 'Jeremy London'
         const wildcardMatch = (haystack, term) => {
           if (!term) return true;
           if (!term.includes("*")) return haystack.includes(term);
-          const pattern = term
-            .split("*")
-            .map((part) => escapeRegExp(part))
-            .join(".*");
-          return new RegExp(`^${pattern}$`, "i").test(haystack);
+          const pieces = term.split("*");
+          const prefix = pieces.shift();
+          if (!haystack.startsWith(prefix)) return false;
+          let offset = prefix.length;
+          const tail = pieces.pop();
+          for (const piece of pieces) {
+            offset = haystack.indexOf(piece, offset);
+            if (offset < 0) return false;
+            offset += piece.length;
+          }
+          return offset <= haystack.length - tail.length && haystack.endsWith(tail);
         };
 
         const matchesQuery = (text, query) => {
@@ -253,7 +257,52 @@ const siteName = 'Jeremy London'
           const controller = new AbortController();
           window.__jeremyWebMcpAbortController = controller;
 
+          const read = (name, title, description, execute) => ({
+            name, title, description,
+            inputSchema: { type: "object", properties: {} },
+            annotations: { readOnlyHint: true },
+            execute: async () => execute(),
+          });
+          const action = (name, title, description, key, values, execute) => ({
+            name, title, description,
+            inputSchema: {
+              type: "object",
+              properties: { [key]: { type: "string", enum: values } },
+              required: [key],
+            },
+            annotations: { readOnlyHint: false },
+            execute: async (input) => execute(input[key]),
+          });
+          const navigate = (url) => {
+            window.location.assign(url);
+            return { success: true, url };
+          };
+          const preferences = () => {
+            const state = document.documentElement.dataset;
+            return {
+              theme: state.theme, themePreference: state.themePreference,
+              season: state.season, seasonPreference: state.seasonPreference,
+              autoSeason: state.autoSeason,
+            };
+          };
+          const preferenceTool = (key, values, description) =>
+            action("set_site_" + key, "Set site " + key, description, key, values, (value) => {
+              document.dispatchEvent(new CustomEvent("set-" + key, { detail: value === "system" ? "auto" : value }));
+              return { success: true, preferences: preferences() };
+            });
+
           const tools = [
+            read("get_site_directory", "Site directory", "List public pages, mountain sections, contact links and feeds without opening them.",
+              () => ({ pages: pageTargets, contact: contactTargets, feed: "/rss.xml", experiments: webmcpExperiments.length, articles: blogIndex.length })),
+            read("get_site_preferences", "Read appearance", "Read selected and resolved day and season settings without changing them.", preferences),
+            read("list_experiments", "Browse experiments", "List the available lessons, input types, IDs and URLs. Does not open lessons or access samples.",
+              () => ({ experiments: webmcpExperiments })),
+            action("open_experiment", "Open experiment", "Navigate to a lesson by ID. Does not start a camera, microphone, audio or training. Leaving an experiment can discard unsaved samples.",
+              "id", webmcpExperiments.map(item => item.id), id => navigate(webmcpExperiments.find(item => item.id === id).url)),
+            action("open_blog_post", "Open an article", "Navigate to a published article by ID from search_blog_posts.",
+              "id", blogIndex.map(post => post.id), id => navigate(pageTargets.blog + "/" + id + "/")),
+            preferenceTool("theme", ["auto", "system", "light", "dark"], "Save day (light), night (dark), or auto by Denver sunrise and sunset. System is an alias for auto."),
+            preferenceTool("season", ["auto", "winter", "spring", "summer", "fall"], "Save a seasonal landscape or return to automatic Denver seasons."),
             {
               name: "search_blog_posts",
               title: "Search blog posts",
@@ -273,14 +322,18 @@ const siteName = 'Jeremy London'
               annotations: { readOnlyHint: true, untrustedContentHint: true },
               execute: async (input = {}) => {
                 const limit = Number.isFinite(Number(input.limit)) ? Math.max(1, Math.min(20, Number(input.limit))) : 10;
-                const results = filterPosts(input).slice(0, limit).map((post) => ({
+                const matches = filterPosts(input);
+                const results = matches.slice(0, limit).map((post) => ({
+                  id: post.id,
+                  excerpt: post.excerpt,
+                  readingTimeMinutes: post.readingTimeMinutes,
                   title: post.title,
                   url: `${pageTargets.blog}/${post.id}/`,
                   date: post.date,
                   category: post.categoryLabel,
                   tags: post.tags.map((tag) => tag.label),
                 }));
-                return { total: filterPosts(input).length, returned: results.length, posts: results };
+                return { total: matches.length, returned: results.length, posts: results };
               },
             },
             {
@@ -328,24 +381,6 @@ const siteName = 'Jeremy London'
               },
             },
             {
-              name: "set_site_theme",
-              title: "Set site theme",
-              description: "Choose day (light), night (dark), or auto based on Denver sunrise and sunset. System is an alias for auto.",
-              inputSchema: {
-                type: "object",
-                properties: {
-                  theme: { type: "string", enum: ["auto", "system", "light", "dark"], description: "Theme preference to apply." },
-                },
-                required: ["theme"],
-              },
-              annotations: { readOnlyHint: false },
-              execute: async ({ theme } = {}) => {
-                if (!theme) return { error: "theme is required" };
-                document.dispatchEvent(new CustomEvent("set-theme", { detail: theme === "system" ? null : theme }));
-                return { success: true, theme };
-              },
-            },
-            {
               name: "open_rss_feed",
               title: "Open RSS feed",
               description: "Opens Jeremy London's RSS feed. Changes the current page.",
@@ -385,7 +420,33 @@ const siteName = 'Jeremy London'
           ];
 
           for (const tool of tools) {
-            await modelContext.registerTool(tool, { signal: controller.signal });
+            if (controller.signal.aborted) return;
+            const { execute, inputSchema } = tool;
+            inputSchema.additionalProperties = false;
+            for (const field of Object.values(inputSchema.properties)) {
+              if (field.type === "string") field.maxLength = 256;
+            }
+            // Also enforce the schema for clients that bypass browser validation.
+            tool.execute = async (input = {}) => {
+              if (!input || typeof input !== "object" || Array.isArray(input)) return { error: "Expected an object" };
+              for (const key of inputSchema.required || []) {
+                if (!Object.hasOwn(input, key)) return { error: key + " is required" };
+              }
+              for (const [key, value] of Object.entries(input)) {
+                if (!Object.hasOwn(inputSchema.properties, key)) return { error: "Unknown parameter" };
+                const field = inputSchema.properties[key];
+                const valid = field.type === "integer"
+                  ? Number.isInteger(value) && value >= field.minimum && value <= field.maximum
+                  : typeof value === "string" && value.length <= field.maxLength && (!field.enum || field.enum.includes(value));
+                if (!valid) return { error: "Invalid " + key };
+              }
+              return execute(input);
+            };
+            try {
+              await modelContext.registerTool(tool, { signal: controller.signal });
+            } catch (error) {
+              if (!controller.signal.aborted) console.warn("WebMCP registration failed for " + tool.name, error);
+            }
           }
         };
 
@@ -401,6 +462,9 @@ const siteName = 'Jeremy London'
           start();
         }
 
+        window.addEventListener("pageshow", (event) => {
+          if (event.persisted) start();
+        });
         window.addEventListener("pagehide", () => {
           window.__jeremyWebMcpAbortController?.abort();
           window.__jeremyWebMcpAbortController = undefined;

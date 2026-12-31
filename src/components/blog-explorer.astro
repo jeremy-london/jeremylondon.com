@@ -685,7 +685,7 @@ const readingTimes = new Map<
       const selectedSet = new Set(selectedValues);
       refs.optionList.forEach((option) => {
         const selected =
-          option.dataset.value !== "" && selectedSet.has(option.dataset.value);
+          option.dataset.value === "" ? selectedSet.size === 0 : selectedSet.has(option.dataset.value);
         option.setAttribute("aria-selected", String(selected));
         option.classList.toggle("bg-blue-50", selected);
         option.classList.toggle("text-blue-700", selected);

@@ -6,11 +6,4 @@ export { buildWebmcpBlogIndex }
 
 export const webmcpBlogIndex = buildWebmcpBlogIndex(latestPosts, categories)
 
-export const webmcpPageTargets = {
-  home: '/',
-  blog: '/blog',
-  lab: '/lab',
-  about: '/about',
-  contact: '/contact',
-  rss: '/rss/',
-}
+export { webmcpExperiments, webmcpPageTargets } from './webmcp-core'

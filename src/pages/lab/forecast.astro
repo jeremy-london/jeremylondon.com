@@ -2,7 +2,7 @@
 import Layout from '@layouts/Layout.astro'
 const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
 ---
-<Layout title="First chair · Time series forecasting | Jeremy London" desc="Forecast the next seven days at a ski resort and test two models on a simulated winter.">
+<Layout title="First chair · Time series forecasting | Jeremy London" desc="Forecast the next seven days at a mountain resort and test two models on a simulated winter.">
   <div class="winter">
     <div class="station">
       <header>
@@ -21,7 +21,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
         </div>
         <p class="tag">Time series / Simulated winter</p>
         <h1>First chair<span>.</span></h1>
-        <p>How many skiers will turn up next week? Use the past to plan staffing, then open the gates and see how close you got.</p>
+        <p>How many riders will turn up next week? Use the past to plan staffing, then open the gates and see how close you got.</p>
       </header>
       <noscript>Enable JavaScript to run this simulation in your browser.</noscript>
       <section data-station hidden aria-label="Forecast simulator">
@@ -36,14 +36,14 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
         </div>
         <figure>
           <figcaption>
-            <b>Daily skiers</b>
+            <b>Daily riders</b>
             <span>━━ Observed</span>
             <span class="repeat">┄┄ Repeat last week</span>
             <span class="trend">━━ Fitted trend</span>
           </figcaption>
           <div class="chart">
             <div class="future"></div>
-            <svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Daily skier counts with both forecasts. Exact predictions are in the daily breakdown below.">
+            <svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Daily rider counts with both forecasts. Exact predictions are in the daily breakdown below.">
               <defs><linearGradient id="snow" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffeada" stop-opacity=".22"/><stop offset="1" stop-color="#ffeada" stop-opacity="0"/></linearGradient></defs>
               <path data-area fill="url(#snow)"/>
               <g stroke-width="3" fill="none" stroke-linejoin="round">
@@ -91,7 +91,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
             <button data-replay aria-expanded="false" aria-controls="season-report">Run five backtests ↗</button>
             <div id="season-report" hidden>
               <table>
-                <caption>Average daily error in skiers</caption>
+                <caption>Average daily error in riders</caption>
                 <thead><tr><th>Week</th><th>Repeat</th><th>Trend</th></tr></thead>
                 <tbody>{[8,9,10,11,12,'All'].map(week=><tr><th scope="row">{week}</th><td></td><td></td></tr>)}</tbody>
               </table>
@@ -139,7 +139,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
   .chart small {position:absolute;top:calc(100% + .8rem);white-space:nowrap}
   [data-future] {right:0;color:var(--sun)}
   .future {position:absolute;inset:0 0 0 var(--split);border-left:1px dashed var(--sun);background:linear-gradient(#ff893c24,transparent)}
-  @media(prefers-reduced-motion:no-preference){[data-actual]:not([d=""]){stroke-dasharray:1;animation:trace .7s ease-out both}@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}}
+  [data-actual]:not([d=""]){stroke-dasharray:1;animation:trace .7s ease-out both}@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
   .commentary {padding:1.45rem 0;border-top:1px solid #514036}
   .metrics {margin:.7rem 0}
   .metrics b {font:600 clamp(2rem,4vw,3.5rem) Inter,sans-serif;letter-spacing:-.07em;display:block}
@@ -204,7 +204,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
     find('[data-actual]').setAttribute('d',score.hidden?'':future(actual))
     reveal.textContent=score.hidden?'Reveal the week ↓':'Hide the results ↑'
     find('[data-reading]').textContent=score.hidden?
-      'Over the last '+n+' weeks, the fitted line '+(slope>0?'climbs':'falls')+' by '+Math.abs(Math.round(slope))+' daily skiers per week. For Saturday that gives '+trend[5]+' skiers, versus '+repeat[5]+' if we repeat last week. Which would you staff for?':''
+      'Over the last '+n+' weeks, the fitted line '+(slope>0?'climbs':'falls')+' by '+Math.abs(Math.round(slope))+' daily riders per week. For Saturday that gives '+trend[5]+' riders, versus '+repeat[5]+' if we repeat last week. Which would you staff for?':''
     if(!score.hidden){
       find('[data-r]').textContent=mae(actual,repeat).toFixed(1)
       find('[data-t]').textContent=mae(actual,trend).toFixed(1)
@@ -225,7 +225,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
       cells[0].textContent=result.repeat.toFixed(1)
       cells[1].textContent=result.trend.toFixed(1)
     })
-    find('[data-verdict]').textContent='Across 35 unseen days, '+(avg.trend<avg.repeat?'the '+n+'-week trend':'repeating the last week')+' cuts the average miss by '+Math.abs(avg.trend-avg.repeat).toFixed(1)+' skiers a day. Try a different history window above.'
+    find('[data-verdict]').textContent='Across 35 unseen days, '+(avg.trend<avg.repeat?'the '+n+'-week trend':'repeating the last week')+' cuts the average miss by '+Math.abs(avg.trend-avg.repeat).toFixed(1)+' riders a day. Try a different history window above.'
   }
   week.onchange=()=>{score.hidden=true;render()}
   history.onchange=render

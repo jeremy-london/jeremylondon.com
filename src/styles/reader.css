@@ -169,9 +169,7 @@
   .reader-toc-label { color: var(--reader-muted); margin: .3rem 0 .75rem; }
   .reader-mobile-toc { display: none; }
 }
-@media (prefers-reduced-motion: no-preference) {
   :root:has(.reader-shell) { scroll-behavior: smooth; }
-}
 .reader-copy {
   min-height: 2.75rem;
   padding-inline: .7rem;
@@ -239,7 +237,5 @@
 .reading-focus .reader-layout { display: block; max-width: 68ch; }
 .reading-focus .reader-content { line-height: 1.9; }
 .reader-progress span { box-shadow: 0 0 12px var(--reader-accent); }
-@media (prefers-reduced-motion: no-preference) {
   .reader-scribble path { stroke-dasharray: 600; animation: ink-stroke 1.2s ease-out both; }
   @keyframes ink-stroke { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
-}

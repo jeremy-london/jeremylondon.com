@@ -1,13 +1,13 @@
 ---
 const lessons = [
   ['Classification','Will the rental shop be busy?', 'classification','Find the cutoff between a false alarm and a missed rush.'],
-  ['Regression','How far will a ski glide?', 'regression','Fit a curve, add a bad reading and see how far the estimate moves.'],
-  ['Time series','How many skiers will arrive?', 'forecast','Forecast next week, then reveal what actually happened.'],
+  ['Regression','How far will a snowboard glide?', 'regression','Fit a curve, add a bad reading and see how far the estimate moves.'],
+  ['Time series','How many riders will arrive?', 'forecast','Forecast next week, then reveal what actually happened.'],
 ]
 ---
 <section class="school" id="lessons">
   <h2>Three ways to predict</h2>
-  <p>Train on simulated ski data. No camera or account needed.</p>
+  <p>Train on simulated mountain data. No camera or account needed.</p>
   <div class="slopes">
     {lessons.map(([title,question,path,hint],i)=>
       <a href={'/lab/'+path}>

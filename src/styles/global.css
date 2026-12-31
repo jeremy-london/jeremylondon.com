@@ -627,7 +627,6 @@ pre,
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
   .motion-rise {
     animation: rise-in 520ms var(--ease-out-quint) both;
     animation-delay: calc(var(--i, 0) * 65ms);
@@ -653,7 +652,6 @@ pre,
   .motion-lift:active {
     transform: translateY(0) scale(0.99);
   }
-}
 
 [data-combobox-list] {
   transform-origin: top left;
@@ -694,30 +692,4 @@ pre,
 .emoji-wiggle:hover,
 .group:hover .emoji-wiggle {
   animation: emoji-wiggle 520ms var(--ease-out-quart) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cool-profile {
-    animation: none;
-  }
-  .cool-profile__orbit,
-  .cool-profile__image {
-    animation: none !important;
-    transition: none !important;
-  }
-  [data-combobox-list] {
-    transition: none !important;
-  }
-  .emoji-wiggle:hover,
-  .group:hover .emoji-wiggle {
-    animation: none !important;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
 }

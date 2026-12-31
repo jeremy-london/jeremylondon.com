@@ -37,28 +37,32 @@ const seasons = ['auto', 'winter', 'spring', 'summer', 'fall']
     const state = html.dataset
     const sync = () => {
       for (const input of menu.querySelectorAll<HTMLInputElement>('input')) {
-        input.checked = input.value === (input.name === 'theme' ? state.themePreference : state.seasonPreference)
+        input.checked = input.value === (state[input.name+'Preference'])
       }
       const hint = menu.querySelector('small')
       if (hint) hint.textContent = state.autoSeason || ''
     }
-    const applySeason = (choice: string) => {
+    const applySeason = (choice: string, save=true) => {
+      if (!Array.from(menu.querySelectorAll<HTMLInputElement>('input[name="season"]')).some(input => input.value === choice)) return
+      if (save) try {
+        if (choice === 'auto') localStorage.removeItem('jl:season')
+        else localStorage.setItem('jl:season', choice)
+      } catch { /* Apply in memory if storage is unavailable. */ }
       state.seasonPreference = choice
       state.season = choice === 'auto' ? state.autoSeason : choice
       window.dispatchEvent(new Event('season-change'))
+      sync()
     }
-    // Back/forward cache can restore a document predating a selection.
+    document.addEventListener('set-season', e=>applySeason((e as CustomEvent).detail))
+    window.addEventListener('storage', e=>{
+      if(e.key==='jl:season'||e.key===null)applySeason(e.newValue||'auto',false)
+    })
     window.addEventListener('pageshow', event => {
       if (!event.persisted) return
       try {
         const choice = localStorage.getItem('jl:season') || 'auto'
-        if (choice !== state.seasonPreference && [...menu.querySelectorAll<HTMLInputElement>('input[name="season"]')].some(input => input.value === choice)) {
-          applySeason(choice)
-        }
-      } catch {
-        // Restore the in-memory selection when stored settings are unavailable.
-      }
-      sync()
+        if (choice !== state.seasonPreference) applySeason(choice,false)
+      } catch { sync() }
     })
     new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-theme-preference'] })
     menu.addEventListener('toggle', sync)
@@ -69,13 +73,7 @@ const seasons = ['auto', 'winter', 'spring', 'summer', 'fall']
         document.dispatchEvent(new CustomEvent('set-theme', { detail: input.value }))
         return
       }
-      try {
-        if (input.value === 'auto') localStorage.removeItem('jl:season')
-        else localStorage.setItem('jl:season', input.value)
-      } catch {
-        // Keep the selection in memory for this page.
-      }
-      applySeason(input.value)
+      if(input.name==='season')applySeason(input.value)
     })
     menu.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
@@ -97,7 +95,7 @@ const seasons = ['auto', 'winter', 'spring', 'summer', 'fall']
   .tc-btn::-webkit-details-marker { display:none }
   .settings {
     position:absolute; z-index:10; top:calc(100% + 10px); right:0;
-    width:min(202px,65vw); max-height:calc(93svh - 70px); overflow:auto;
+    width:min(246px,79vw); max-height:calc(93svh - 70px); overflow:auto;
     color:var(--notebook-ink); background:var(--notebook-paper);
     border:1px solid currentColor; border-radius:10px; padding:16px;
     box-shadow:3px 4px 0 var(--print); font:600 15px/1.3 Inter,sans-serif;

@@ -294,14 +294,7 @@ body.site-body {
   .site-footer__inner { align-items: flex-start; flex-direction: column; }
   .site-footer nav { flex-wrap: wrap; gap: 1rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .site-body *, .site-body *::before, .site-body *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-}
+
 
 .lab-page, .about-notebook {
   max-width: var(--notebook-max);
@@ -575,7 +568,6 @@ body.site-body {
   .training-lab__views { grid-template-columns: minmax(0, 1fr); }
   .training-lab__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .notebook-entry, .practice-index > div {
       animation: ink-settle linear both;
@@ -587,7 +579,6 @@ body.site-body {
       to { transform: translateY(0); }
     }
   }
-}
 
 .extractor {
   border-top: 1px solid var(--notebook-rule);
@@ -641,9 +632,7 @@ body.site-body {
   letter-spacing: -.055em;
   margin: .4rem 0 1.5rem;
 }
-@media (prefers-reduced-motion: no-preference) {
   :root { scroll-behavior: smooth; }
-}
 
 .site-footer {
   background: radial-gradient(ellipse 60% 130% at 50% 160%, var(--sky), transparent);
@@ -702,7 +691,6 @@ body.site-body {
 
 /* Cross-document transitions keep camera and microphone lifetimes tied to the page. */
 @view-transition { navigation: auto; }
-@media (prefers-reduced-motion:no-preference) {
   ::view-transition-old(root) { animation: launch .48s ease both; }
   ::view-transition-new(root) { animation: aperture .56s cubic-bezier(.24,.78,.15,1) both; }
   @keyframes launch { to {transform:scale(.92);opacity:.25} }
@@ -715,8 +703,7 @@ body.site-body {
     }
     @keyframes approach {from{opacity:.4;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
   }
-}
-@media (prefers-reduced-motion:reduce) { ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*) {animation:none!important} }
+
 .site-body {isolation:isolate}
 .site-header ~ .site-main::before {
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;

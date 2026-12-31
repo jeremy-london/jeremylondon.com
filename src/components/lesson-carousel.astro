@@ -1,6 +1,10 @@
 ---
+interface Props { home?: boolean; id?: string }
+const { home=false, id:sectionId }=Astro.props
 const lessons = [
-  ['Lift dispatch','Text','Route messages with a local Blink language model.', 'text', '#ff8755', 'M2 3h20v14H10l-5 5v-5H2zm4 4v2h12V7zm0 5v2h8v-2z'],
+  ['Lift dispatch','Text','Compare Blink and Potion on messages you label.', 'text', '#ff8755', 'M2 3h20v14H10l-5 5v-5H2zm4 4v2h12V7zm0 5v2h8v-2z'],
+  ['Tool dispatcher','Agent','Teach a router when to use a tool and when to ask for more detail.', 'agent','#89ded6','M4 3h16v12h-7v3h5v-2h4v6h-4v-2H6v2H2v-6h4v2h5v-3H4z M7 6v5h3V6zm7 0v5h3V6z'],
+  ['Next token','Language','Train a tiny attention model, then sample a word at a time.', 'tokens','#ffc578','M2 4h20v16H2z M5 7v3h3v4H5v3h3v-3h3v-4H8V7zm8 7v3h6v-3z'],
   ['Banameter', 'Images', 'Can a camera tell a green banana from a ripe one?', 'banana', '#ffd447', 'M18 3h3v5h1v5h-2v4h-3v3h-5v2H5v-2H2v-3h7v-2h4v-3h3V8h2z'],
   ['Snap, clap, whistle', 'Microphone', 'Teach a model the difference between three sounds.', 'sound', '#ff8450', 'M2 10h2v5H2zm4-4h2v13H6zm4-4h2v20h-2zm4 6h2v8h-2zm4-3h2v14h-2zm4 5h2v4h-2z'],
   ['Paper Snake', 'Camera + game', 'Draw an arrow, teach four directions, then steer a hungry snake.', 'paper', '#a6efad', 'M2 19h6v-6h5V8H9V3h11v2h2v5h-5v7h-5v6H2z M17 5v2h2V5z'],
@@ -8,16 +12,22 @@ const lessons = [
   ['Side eye', 'Camera', 'Hold still and test whether a small change in gaze is enough.', 'gaze', '#a6caff', 'M1 10h3V7h4V5h9v2h3v3h3v5h-3v3h-4v2H8v-2H4v-3H1zm12-2v2h-2v5h2v2h5v-2h2v-5h-2V8z'],
   ['Finger controls', 'Camera + game', 'Use your index finger as the controller. Can you turn a corner?', 'finger', '#dfa7ff', 'M1 9h4V6h7V3h3v4h-2v2h10v4h-8v2h2v3h-3v3H5v-2H1z'],
   ['Your own labels', 'Files or camera', 'Pick two objects within reach and invent your own test.', 'custom', '#ff9860', 'M9 1h6v8h8v6h-8v8H9v-8H1V9h8z'],
+  ['Freeze motion', 'ONNX', 'Choose Ricoh · freeze motion. Train a network to predict blur from the shutter speed and rider speed.', 'train', '#ff763b', 'M2 7h4V4h11v3h5v13H2zm7 2v2H7v5h2v2h6v-2h2v-5h-2V9zm1 3h4v3h-4zm8-4h2v2h-2z'],
 ]
 ---
-<section class="arcade" aria-labelledby="lab-title">
-  <h2 id="lab-title">Pick a project</h2>
-  <p>Swipe through the cartridges. Train a model in your browser.</p>
-  <div class="rack" aria-label="Training projects">
+<section id={sectionId} tabindex={home?-1:undefined} class:list={['arcade', { home }]} aria-labelledby="lab-title">
+  {home ? (
+    <header>
+      <h2 id="lab-title">Model lab</h2>
+      <a href="/lab">Open the lab ↗</a>
+    </header>
+  ) : <h2 id="lab-title">Pick a project</h2>}
+  <p>Swipe or use the arrow keys to browse. Open a cartridge to train a model.</p>
+  <div class="rack" role="group" aria-label="Training projects">
     {lessons.map(([title,kind,description,id,color,path],i)=>
-      <a href={['sound','text','wine','guitar'].includes(id)?'/lab/'+id:'/lab/vision?lesson='+id} style={'--label:'+color} class="tape" draggable="false" data-description={description}>
+      <a href={id==='train'?'/lab#train':['sound','text','agent','tokens'].includes(id)?'/lab/'+id:'/lab/vision?lesson='+id} style={'--label:'+color} class="tape" aria-keyshortcuts="ArrowLeft ArrowRight Home End" draggable="false" data-description={description}>
         <div class="label">
-          <small>JL / 0{i+1} <span>{kind}</span></small>
+          <small>JL / {String(i+1).padStart(2,'0')} <span>{kind}</span></small>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d={path}/></svg>
           <strong>{title}</strong>
         </div>
@@ -30,39 +40,53 @@ const lessons = [
     <button aria-label="Next project">→</button>
   </div>
   <p class="caption" aria-live="polite"></p>
-  <nav aria-label="Lab shortcuts"><a href="#lessons">Classification · Regression · Time series ↓</a><a href="/lab/text">Blink embeddings</a><a href="/lab/guitar">Guitar</a><a href="/lab/wine">Wine notes</a><a href="#guide">How it works</a><a href="#camera">Pose tracking</a><a href="#train">ONNX training</a><a href="/lab/viewfinder">Viewfinder</a><a href="/lab/extract">Text tools</a></nav>
+  {!home && <nav aria-label="Lab shortcuts"><a href="#lessons">Classification · Regression · Time series ↓</a><a href="/lab/text">Blink &amp; Potion</a><a href="/lab/agent">Tool routing</a><a href="/lab/tokens">Next token</a><a href="/lab/guitar">Guitar</a><a href="/lab/wine">Wine notes</a><a href="#guide">How it works</a><a href="#motion">Latent prediction</a><a href="#camera">Pose tracking</a><a href="#train">ONNX training</a><a href="/lab/viewfinder">Viewfinder</a><a href="/lab/extract">Text tools</a></nav>}
 </section>
 <style>
 .arcade {overflow:hidden;text-align:center;padding:clamp(24px,5vh,72px) 0 1rem;background:radial-gradient(ellipse 52% 43% at 50% 52%,var(--sky),transparent)}
 .arcade h2 {font:600 clamp(2rem,3.7vw,4rem)/1 Inter,sans-serif;letter-spacing:-.08em}
-.arcade h1 span {color:var(--notebook-blue)}
+.home {position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;min-height:min(100svh,68rem);padding-block:clamp(2.5rem,7svh,6rem);background:var(--notebook-paper);border-bottom:1px dashed var(--notebook-rule)}
+.home::before {content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 44%,var(--sky),transparent),radial-gradient(circle at center,var(--notebook-rule) 1px,transparent 1.2px) 50% 50% / 16px 16px;mask-image:linear-gradient(transparent 10%,#000 32%,#000 66%,transparent 91%)}
+.home header {display:flex;align-items:center;justify-content:center;gap:clamp(1rem,3vw,4rem);flex-wrap:wrap}
+.home header h2 {font:400 clamp(3.5rem,min(11vw,15svh),10rem)/1 Anton,Impact,sans-serif;letter-spacing:-.035em;text-transform:uppercase;transform:skew(-6deg)}
+.home header a {display:grid;place-items:center;min-height:44px;font:600 clamp(.75rem,1.05vw,1.1rem)/1.1 var(--font-mono);text-transform:uppercase;text-decoration:none;color:var(--print);background:var(--orange);padding:.8em 1.1em;transform:rotate(-5deg);box-shadow:3px 3px 0 var(--notebook-ink)}
+.home header a:hover {transform:rotate(0)}
+.home .caption {min-height:3em;text-wrap:balance;color:inherit}
+.home .launch {background:var(--orange);color:var(--print)}
+.home .switches button {border-color:currentColor}
+.home .switches button:hover {background:var(--notebook-ink);color:var(--notebook-paper)}
+.arcade :is(a,button):focus-visible {outline:3px solid var(--notebook-blue-ink);outline-offset:5px}
+@media(max-width:425px){.home header{gap:.75rem}.home header h2{font-size:14vw}.home header a{font-size:.72rem}}
 .arcade p {font-size:clamp(.92rem,1.25vw,1.22rem);margin:1rem auto 0;max-width:38rem;padding-inline:1rem;color:var(--notebook-muted)}
 .rack {--w:clamp(210px,min(32vw,35vh),345px);display:flex;overflow:auto;gap:1rem;padding:2rem;perspective:1150px}
 .tape {width:var(--w);flex:none;display:block;aspect-ratio:.96;background:linear-gradient(118deg,#484446,#252429 43%,#373538);color:white;padding:3.5% 5% 0;border-radius:7% 7% 4% 4%;border:1px solid #777;box-shadow:inset 0 3px #ffffff35,inset 0 -6px #111,0 5px #08080a,0 22px 38px #0006;text-decoration:none;position:relative;user-select:none;padding:calc(var(--w)*.054)}
 .label {background:var(--label);height:84%;color:#221718;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:5%;padding:6% 5%;box-shadow:0 0 0 4px #141317,inset 1px 2px #fff5;transform:rotate(-.8deg);background-image:repeating-linear-gradient(0deg,#00000008 0 1px,transparent 1px 4px)}
 .tape:nth-child(even) .label {transform:rotate(.8deg)}
-.label small {width:100%;display:flex;justify-content:space-between;font:700 calc(var(--w)*.037) var(--font-mono);text-transform:uppercase}
+.label small {width:100%;display:flex;justify-content:space-between;font:700 max(10px,calc(var(--w)*.037)) var(--font-mono);text-transform:uppercase}
 .label svg {width:49%;transform:rotate(-11deg);filter:drop-shadow(4px 4px 0 #fff7)}
 .label strong {font:700 calc(var(--w)*.083)/1 Inter,sans-serif;letter-spacing:-.06em}
 .grip {margin:6% auto 0;background:repeating-linear-gradient(#151518 0 2px,#494749 2px 4px);font-size:calc(var(--w)*.05);color:#d4d0cb}
-.rack.ready {height:calc(var(--w)*1.43);position:relative;overflow:visible;touch-action:pan-y;display:grid;place-items:center;padding:0}
-.ready .tape {position:absolute;transform:translateX(calc(var(--i)*83%)) translateZ(calc(var(--d)*-100px)) rotateY(calc(var(--i)*-18deg)) rotateZ(calc(var(--i)*5deg));filter:brightness(calc(1 - var(--d)*.17));transition:transform .55s cubic-bezier(.19,.8,.19,1),filter .4s;z-index:calc(5 - var(--d))}
+.rack.ready {height:calc(var(--w)*1.43);position:relative;overflow:visible;touch-action:pan-y pinch-zoom;display:grid;place-items:center;padding:0}
+.ready .tape {position:absolute;transform:translateX(calc(var(--i)*83%)) translateZ(calc(var(--d)*-100px)) rotateY(calc(var(--i)*-18deg)) rotateZ(calc(var(--i)*5deg));filter:brightness(calc(1 - var(--d)*.07));transition:transform .55s cubic-bezier(.19,.8,.19,1),filter .4s;z-index:calc(5 - var(--d))}
 .ready .tape[data-center]:hover {transform:translateY(-8px) rotateX(-7deg) rotateY(5deg)}
 .switches:not([hidden]),.arcade nav {display:flex;align-items:center;justify-content:center;gap:1rem}
 .switches button,.launch {display:grid;place-items:center;min-height:48px;border-radius:48px;cursor:pointer;font-weight:600;text-decoration:none}
-.switches button {width:48px;border:1px solid var(--notebook-rule);font-size:22px}
+.switches button {width:48px;border:1px solid currentColor;font-size:22px}
 .switches button:hover {background:var(--sky)}
 .launch {background:var(--notebook-blue);color:var(--notebook-paper);min-width:min(15rem,59vw);padding:0 .7rem;font-size:clamp(.85rem,2vw,1rem)}
 .arcade nav {margin:2.2rem auto 0;flex-wrap:wrap;gap:.4rem 1.4rem;padding:0 1rem}
 .arcade nav a {font:500 .85rem var(--font-mono);padding:.65rem 0;text-underline-offset:.35rem}
 @media(max-width:600px){.rack{--w:min(61vw,265px)}.switches:not([hidden]){gap:.5rem}.caption{min-height:3rem}}
+.arcade .tape:focus-visible {outline:3px solid white;outline-offset:-5px}
+
 </style>
 <script>
-  const rack=document.querySelector<HTMLElement>('.rack')!
+  const arcade=document.querySelector<HTMLElement>('.arcade')!
+  const rack=arcade.querySelector<HTMLElement>('.rack')!
   const tapes=Array.from(rack.querySelectorAll<HTMLAnchorElement>('.tape'))
-  const switches=document.querySelector<HTMLElement>('.switches')!
+  const switches=arcade.querySelector<HTMLElement>('.switches')!
   const launch=switches.querySelector('a')!
-  const caption=document.querySelector<HTMLElement>('.caption')!
+  const caption=arcade.querySelector<HTMLElement>('.caption')!
   let index=0
   function select(next:number){
     index=(next+tapes.length)%tapes.length
@@ -78,7 +102,7 @@ const lessons = [
     })
     launch.href=tapes[index].href
     launch.textContent='Start '+tapes[index].querySelector('strong')?.textContent+' ↗'
-    caption.textContent=tapes[index].dataset.description ?? ''
+    caption.textContent=(index+1)+' / '+tapes.length+' · '+tapes[index].querySelector('strong')?.textContent+' — '+tapes[index].dataset.description
   }
   rack.classList.add('ready')
   switches.hidden=false
@@ -100,9 +124,9 @@ const lessons = [
     if(index!==i){e.preventDefault();select(i)}
   })
   rack.onkeydown=e=>{
-    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+    if(e.altKey||e.metaKey||e.ctrlKey||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
     e.preventDefault()
-    select(index+(e.key==='ArrowLeft'?-1:1))
+    select(e.key==='Home'?0:e.key==='End'?tapes.length-1:index+(e.key==='ArrowLeft'?-1:1))
     tapes[index].focus({preventScroll:true})
   }
 </script>

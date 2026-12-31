@@ -1,0 +1,196 @@
+/* Keep the actual form control, including type-ahead, validation and mobile
+   pickers. Browsers with base-select can also draw the full option menu. */
+:root {
+  --choice-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6' fill='%23ff681f'/%3E%3Cpath fill='%23171315' d='M5 9h4v2h2v2h2v-2h2V9h4v4h-2v2h-2v2H9v-2H7v-2H5z'/%3E%3C/svg%3E");
+  --choice-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23171315' d='M3 0h14v3h3v14h-3v3H3v-3H0V3h3z'/%3E%3Cpath fill='%23fff8e9' d='M3 9h3v2h2v2h1v-2h2V9h2V7h2V5h2v5h-2v2h-2v2h-2v2H7v-2H5v-2H3z'/%3E%3C/svg%3E");
+}
+
+body.site-body .site-main select:not([multiple]):not([size]),
+body.site-body [data-combobox-input] {
+  min-height: 44px;
+  max-width: 100%;
+  padding-inline: .8rem 2.65rem;
+  border: 1px solid color-mix(in srgb, var(--notebook-ink) 50%, var(--notebook-paper));
+  border-radius: .6rem;
+  background-color: var(--notebook-paper);
+  color: var(--notebook-ink);
+  font: 600 max(1rem, 16px)/1.25 Inter, sans-serif;
+  text-transform: none;
+  letter-spacing: -.025em;
+  cursor: pointer;
+}
+
+body.site-body .site-main select:not([multiple]):not([size]) {
+  appearance: none;
+  background-image: var(--choice-chevron);
+  background-position: right .6rem center;
+  background-size: 1.4rem 1.4rem;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+
+.site-body [data-combobox-toggle] [data-combobox-arrow] {
+  width: 1.4rem;
+  height: 1.4rem;
+  background: var(--choice-chevron) center / contain no-repeat;
+  color: transparent;
+}
+
+body.site-body .site-main select:not([multiple]):not([size]):hover:enabled,
+body.site-body [data-combobox-input]:is(:hover,[aria-expanded="true"]) {
+  border-color: var(--notebook-blue);
+  box-shadow: 0 2px 0 var(--notebook-blue);
+}
+
+body.site-body .site-main select:focus-visible,
+body.site-body [data-combobox-input]:focus-visible {
+  outline: 3px solid var(--notebook-blue-ink);
+  outline-offset: 3px;
+}
+
+body.site-body .site-main select:not([multiple]):not([size]):disabled { opacity: .58; cursor: not-allowed; }
+
+/* Blog filters are searchable and can select several options at once. */
+.site-body [data-combobox-list] {
+  border: 1px solid var(--notebook-ink);
+  border-radius: .75rem;
+  background: var(--notebook-paper);
+  color: var(--notebook-ink);
+  box-shadow: 0 4px 0 var(--orange), 0 12px 28px #14111833;
+}
+
+.site-body :is([data-combobox-header], [data-combobox-search], [data-combobox-clear], [data-combobox-all]) {
+  color: var(--notebook-ink);
+  background: var(--notebook-paper);
+  border-color: var(--notebook-rule);
+}
+
+.site-body [data-combobox-option] {
+  min-height: 44px;
+  border-radius: .4rem;
+  padding: .55rem .65rem;
+  color: var(--notebook-ink);
+  background: transparent;
+}
+
+.site-body [data-combobox-option] [data-option-count] { color: inherit; }
+.site-body [data-combobox-option]::before {
+  content: "";
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-right: .6rem;
+}
+
+.site-body [data-combobox-option] [data-option-label] {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.site-body [data-combobox-option]:hover { background: var(--sky); }
+.site-body [data-combobox-option][aria-selected="true"] {
+  background: var(--orange);
+  color: var(--print);
+  font-weight: 650;
+}
+
+.site-body [data-combobox-option][aria-selected="true"]::before {
+  background: var(--choice-check) center / contain no-repeat;
+}
+
+.site-body [data-combobox-option]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  body.site-body .site-main select:not([multiple]):not([size]),
+  select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+
+  body.site-body .site-main select:not([multiple]):not([size]) {
+    padding-inline-end: .6rem;
+    background-image: none;
+    align-items: center;
+    gap: .65rem;
+  }
+
+  select::picker-icon {
+    content: "";
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    background: var(--choice-chevron) center / contain no-repeat;
+  }
+
+  select:open::picker-icon { rotate: 180deg; }
+  select::picker(select) {
+    min-width: anchor-size(width);
+    width: max-content;
+    max-width: calc(100vw - 1rem);
+    max-height: min(22rem, 60svh);
+    margin-block: .35rem;
+    padding: .35rem;
+    border: 1px solid var(--notebook-ink);
+    border-radius: .75rem;
+    background: var(--notebook-paper);
+    color: var(--notebook-ink);
+    box-shadow: 0 4px 0 var(--orange), 0 12px 28px #14111833;
+    overscroll-behavior: contain;
+  }
+
+  select:not([multiple]):not([size]) option {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 44px;
+    padding: .55rem .75rem;
+    border-radius: .4rem;
+    color: var(--notebook-ink);
+    font: 500 1rem/1.25 Inter, sans-serif;
+    cursor: pointer;
+  }
+
+  select option::checkmark { display: none; }
+  select option::before {
+    content: "";
+    flex: none;
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  select option:hover { background: var(--sky); }
+  body.site-body select:not([multiple]):not([size]) option:checked {
+    background: var(--orange);
+    color: var(--print);
+    font-weight: 650;
+  }
+  select option:checked::before { background: var(--choice-check) center / contain no-repeat; }
+  select option:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+  select option:disabled { opacity: .58; cursor: not-allowed; }
+}
+
+@media (forced-colors: none) {
+  .site-body .appearance .settings input[type="radio"] {
+    appearance: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1px solid currentColor;
+    color: inherit;
+    border-radius: .25rem;
+    flex: none;
+  }
+  .site-body .appearance .settings input[type="radio"]:checked {
+    border-color: transparent;
+    background: var(--choice-check) center / contain no-repeat border-box;
+  }
+}
+
+@media (forced-colors: active) {
+  body.site-body .site-main select:not([multiple]):not([size]) {
+    appearance: auto;
+    background-image: none;
+  }
+  .site-body [data-combobox-toggle] [data-combobox-arrow] { color: ButtonText; }
+  .site-body [data-combobox-option][aria-selected="true"]::before { content: "✓"; }
+}
