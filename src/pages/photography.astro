@@ -1,0 +1,274 @@
+---
+import { readFile } from 'node:fs/promises'
+import Layout from '@layouts/Layout.astro'
+import { prints, sourceFile } from '@data/gallery'
+import { cameraSettings } from '@utils/gallery'
+const frames=await Promise.all(prints.map(async print=>({
+  ...print,
+  settings: print.file ? cameraSettings(await readFile(sourceFile(print))).join(' / ') : 'Winter Park illustration',
+  url:'/prints/'+print.id+'-1600.webp',
+  thumb:'/prints/'+print.id+'-360.webp',
+})))
+const first=frames[0]
+---
+<Layout title="Photography | Jeremy London" desc="A photographic sketchbook. Explore four illustrated seasons at Winter Park, or bring your own photos to the contact sheet.">
+  <article class="darkroom">
+    <header>
+      <h1>Contact sheet<span>.</span></h1>
+      <p>I carry a Ricoh GR III. One little camera, one fixed lens. Here’s how I’d frame Winter Park in four seasons. Try a print recipe on the illustrations or bring your own shots.</p>
+    </header>
+    <div class="bench">
+      <div class="viewer">
+        <div class="paper">
+          <div class="view" data-ridge={!!first.sky?'yes':'no'} style={`--sky:linear-gradient(${first.sky});--pan:${first.position}`}>
+            <img src={first.url} alt={first.alt} width="1600" height="1067" fetchpriority="high" />
+          </div>
+          <div class="caption" aria-live="polite"><strong>{first.title}</strong><span>{first.season}</span></div>
+        </div>
+        <div class="strip">
+          <button type="button" aria-label="Previous frame" data-prev>←</button>
+          <div role="group" aria-label="Contact sheet" class="sheet">
+            {frames.map((frame,i)=>
+              <button type="button" aria-pressed={i===0?'true':'false'} aria-label={frame.season+', '+frame.title} data-umami-event="photo-frame">
+                <img loading="lazy" alt="" width="120" height="80" src={frame.thumb} style={`background:linear-gradient(${frame.sky});object-position:${frame.position}`} />
+              </button>
+            )}
+          </div>
+          <button type="button" aria-label="Next frame" data-next>→</button>
+        </div>
+        <p class="warning" role="status"></p>
+      </div>
+      <section>
+        <p class="details">{first.settings}</p>
+        <p class="note">{first.note}</p>
+        <h2>Print recipes</h2>
+        <div class="choices">
+          {['Original','Amber','Silver','Cool'].map((name,i)=><button type="button" aria-pressed={i===0?'true':'false'} data-umami-event="photo-recipe">{name}</button>)}
+        </div>
+        <p class="recipe">Straight from the frame. Choose a look to compare.</p>
+        <div class="local">
+          <input type="file" multiple hidden accept="image/jpeg,image/png,image/webp" />
+          <button type="button" data-import>Add photos</button>
+          <button type="button" data-clear hidden>Clear mine</button>
+          <p>Up to 8 JPEG, PNG or WebP files, 16 MB each. I’ll show camera settings when available. Your photos stay in this tab until you leave or reload.</p>
+          <p class="report" role="status"></p>
+        </div>
+        <a href="/lab/viewfinder">Frame a Winter Park postcard</a>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to browse the frames and try the print recipes.</noscript>
+    <script type="application/json" id="contact-sheet" set:html={JSON.stringify(frames).replaceAll('<','\\u003c')}></script>
+  </article>
+</Layout>
+<style>
+  .darkroom{color:var(--notebook-ink);padding:clamp(1rem,4vw,4rem);max-width:90rem;margin:auto}
+  header{display:flex;align-items:end;flex-wrap:wrap;gap:1rem 4vw;margin-bottom:clamp(1.5rem,4vw,3rem)}
+  h1,h2{text-transform:uppercase;transform:skew(-5deg);font:400 clamp(2.75rem,10vw,9rem)/1.06 Anton,sans-serif;letter-spacing:-.03em}
+  h1 span{color:var(--orange)}
+  header p{max-width:52ch;flex:1 1 18rem;font-size:clamp(1rem,1.5vw,1.3rem)}
+  .bench{display:grid;align-items:start;gap:clamp(1rem,4vw,4rem);grid-template-columns:minmax(0,1fr)}
+  @media(min-width:850px){.bench{grid-template-columns:minmax(0,1.8fr) minmax(18rem,1fr)}}
+  .viewer{scroll-margin-top:1rem}
+  .viewer,.bench section{min-width:0}
+  .paper{padding:clamp(.5rem,1.3vw,1rem);background:#fff7e5;box-shadow:var(--surface-shadow);rotate:-.7deg;color:#201817}
+  .view{isolation:isolate;position:relative;overflow:hidden;aspect-ratio:3/2;background:#211a19;transition:filter .25s ease;touch-action:pan-y pinch-zoom}
+  .view img{width:100%;height:100%;object-fit:contain;display:block}
+  .view[data-ridge=yes]{background:var(--sky)}
+  .view[data-ridge=yes]::before{content:'';position:absolute;right:16%;top:12%;width:17%;aspect-ratio:1;border-radius:50%;background:#fff3cc;box-shadow:0 0 40px #fff2ae88;z-index:-1}
+  .view[data-ridge=yes] img{object-fit:cover;object-position:var(--pan) bottom;position:absolute;bottom:0;height:78%}
+  .caption,.strip{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+  .caption{padding:.7rem .25rem 0;flex-wrap:wrap}
+  .caption span,.details{font:600 .78rem/1.6 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;overflow-wrap:anywhere}
+  .strip{margin-top:1.5rem;padding:.8rem .4rem;background:#1a1719;color:#fff6e7;position:relative}
+  .strip:before,.strip:after{content:'';position:absolute;height:5px;inset-inline:.4rem;top:3px;background:repeating-linear-gradient(90deg,#d9ba89 0 7px,transparent 7px 14px)}
+  .strip:after{bottom:3px;top:auto}
+  button{font-weight:600;cursor:pointer;border-radius:4rem;border:1px solid var(--notebook-rule);min-height:44px;min-width:44px;padding:.45rem .95rem}
+  button:disabled{opacity:.55;cursor:wait}
+  button[hidden]{display:none}
+  button:hover{border-color:currentColor}
+  .strip button{padding:0;border:none;font-size:1.3rem}
+  .strip button:hover{background:#ffffff25}
+  .strip button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+  .sheet{display:flex;gap:.4rem;overflow:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;padding-block:.3rem}
+  .sheet button{border-radius:0;flex:0 0 clamp(66px,10vw,124px);aspect-ratio:3/2;scroll-snap-align:center;position:relative}
+  .sheet button[aria-pressed=true]:after{content:'';position:absolute;inset:0;border:3px solid #ff793f;pointer-events:none}
+  .sheet button:focus-visible{outline-offset:1px}
+  .sheet img{width:100%;height:100%;object-fit:cover;display:block}
+  .details,.report,.warning{color:var(--notebook-blue)}
+  .note{font-size:clamp(1.05rem,1.65vw,1.35rem);margin:.65rem 0 1.4rem;line-height:1.4}
+  h2{font-size:clamp(1.8rem,3vw,2.8rem)}
+  .choices{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 .65rem}
+  .choices button[aria-pressed=true],[data-import]{background:var(--orange);color:var(--print);border-color:transparent}
+  .recipe,.local p{font-size:.92rem;line-height:1.5;color:var(--notebook-muted)}
+  .local{margin-block:1.5rem}
+  .local p{margin-top:.55rem}
+  a{text-decoration:underline;text-underline-offset:.2em;color:var(--notebook-blue);font-weight:600}
+</style>
+<script>
+  import { cameraSettings } from '@utils/gallery'
+  type Frame = {
+    season:string; title:string; alt:string; note:string; settings:string
+    sky?:string; position?:string; url:string; thumb:string
+  }
+  const root=document.querySelector<HTMLElement>('.darkroom')!
+  const find=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!
+  const frames:Frame[]=JSON.parse(find('#contact-sheet').textContent!)
+  const count=frames.length
+  const sheet=find('.sheet')
+  const view=find('.view')
+  const photo=find<HTMLImageElement>('.view img')
+  const buttons=Array.from(sheet.querySelectorAll('button'))
+  const warning=find('.warning')
+  const stamp=()=>window.dispatchEvent(new CustomEvent('village-stamp',{detail:'photo'}))
+  let current=0
+  photo.onerror=()=>{warning.textContent='This frame didn’t load. Tap its thumbnail to retry.'}
+  photo.onload=()=>{warning.textContent=''}
+  if(photo.complete && !photo.naturalWidth)warning.textContent='Tap a thumbnail to retry the preview.'
+  function show(index:number,award=true){
+    current=(index+frames.length)%frames.length
+    const frame=frames[current]
+    buttons.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===current)))
+    const selected=buttons[current]
+    sheet.scrollLeft+=selected.getBoundingClientRect().left-sheet.getBoundingClientRect().left+(selected.offsetWidth-sheet.clientWidth)/2
+    view.dataset.ridge=frame.sky?'yes':'no'
+    view.style.setProperty('--sky',frame.sky?`linear-gradient(${frame.sky})`:'none')
+    view.style.setProperty('--pan',frame.position??'50%')
+    photo.alt=frame.alt
+    photo.src=frame.url
+    warning.textContent=photo.complete?'':'Loading frame…'
+    photo.animate?.([{opacity:.4},{opacity:1}],{duration:250})
+    find('.caption strong').textContent=frame.title
+    find('.caption span').textContent=frame.season
+    find('.details').textContent=frame.settings || 'No camera settings in this file'
+    find('.note').textContent=frame.note
+    if(award)stamp()
+  }
+  find('[data-prev]').onclick=()=>show(current-1)
+  find('[data-next]').onclick=()=>show(current+1)
+  sheet.onclick=(event)=>{
+    const button=(event.target as Element).closest('button')
+    if(button)show(buttons.indexOf(button))
+  }
+  find('.strip').onkeydown=(event)=>{
+    if(event.altKey||event.ctrlKey||event.metaKey)return
+    const index=({Home:0,End:frames.length-1,ArrowLeft:current-1,ArrowRight:current+1,ArrowUp:current-1,ArrowDown:current+1} as Record<string,number>)[event.key]
+    if(index===undefined)return
+    event.preventDefault()
+    show(index)
+    buttons[current].focus({preventScroll:true})
+  }
+  let touch:Touch|undefined
+  view.ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:undefined}
+  view.ontouchend=e=>{
+    if(!touch)return
+    const dx=e.changedTouches[0].clientX-touch.clientX
+    const dy=e.changedTouches[0].clientY-touch.clientY
+    if(Math.abs(dx)>Math.max(42,Math.abs(dy)*2))show(current-Math.sign(dx))
+    touch=undefined
+  }
+  const choices=root.querySelectorAll<HTMLButtonElement>('.choices button')
+  const looks=[
+    ['none','Straight from the frame. Choose a look to compare.'],
+    ['sepia(.32) saturate(1.28) contrast(1.08)','Amber / 32% sepia, 28% more saturation and 8% more contrast.'],
+    ['grayscale(1) contrast(1.28)','Silver / Remove all color, then raise contrast by 28%.'],
+    ['hue-rotate(12deg) saturate(.74) brightness(1.08)','Cool / Rotate hue by 12°, cut saturation by 26% and lift brightness by 8%.'],
+  ]
+  choices.forEach((button,i)=>button.onclick=()=>{
+    choices.forEach((option,j)=>option.setAttribute('aria-pressed',String(i===j)))
+    view.style.filter=looks[i][0]
+    find('.recipe').textContent=looks[i][1]
+    stamp()
+  })
+
+  const picker=find<HTMLInputElement>('input[type=file]')
+  const add=find<HTMLButtonElement>('[data-import]')
+  const clear=find<HTMLButtonElement>('[data-clear]')
+  const report=find('.report')
+  add.onclick=()=>picker.click()
+  let generation=0
+  function forget(){
+    generation++
+    if(current>=count)show(0,false)
+    for(const frame of frames.splice(count))URL.revokeObjectURL(frame.url)
+    for(const button of buttons.splice(count))button.remove()
+    clear.hidden=true
+    add.disabled=false
+    report.textContent=''
+  }
+  window.addEventListener('pagehide',forget)
+  clear.onclick=()=>{
+    forget()
+    add.focus()
+    report.textContent='Your frames are cleared.'
+  }
+
+  // Decode one file at a time, then retain only a bounded, metadata-free preview.
+  async function preview(file:File,index:number):Promise<Frame>{
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>16_000_000)throw Error()
+    const url=URL.createObjectURL(file)
+    const image=new Image()
+    const canvas=document.createElement('canvas')
+    try{
+      image.src=url
+      await image.decode()
+      const scale=Math.min(1,1280/Math.max(image.naturalWidth,image.naturalHeight))
+      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale))
+      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale))
+      const ctx=canvas.getContext('2d')!
+      ctx.fillStyle='#fff7e5'
+      ctx.fillRect(0,0,canvas.width,canvas.height)
+      ctx.drawImage(image,0,0,canvas.width,canvas.height)
+      const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/jpeg',.91))
+      if(!blob)throw Error()
+      const settings=cameraSettings(new Uint8Array(await file.slice(0,131072).arrayBuffer())).join(' / ')
+      const src=URL.createObjectURL(blob)
+      return {url:src,thumb:src,title:'My frame '+index,alt:'Your local photo '+index,season:'Local',settings,
+        note:'Try Silver first. Where does your eye go without the color? Switch back to Original and see if that changes.'}
+    }finally{
+      URL.revokeObjectURL(url)
+      image.removeAttribute('src')
+      canvas.width=canvas.height=0
+    }
+  }
+  picker.onchange=async()=>{
+    const files=Array.from(picker.files??[])
+    picker.value=''
+    if(!files.length)return
+    add.disabled=clear.disabled=true
+    const roll=++generation
+    const start=frames.length
+    const batch=files.slice(0,8+count-start)
+    for(const [index,file] of batch.entries()){
+      report.textContent=`Preparing ${index+1} of ${batch.length}…`
+      try{
+        const frame=await preview(file,frames.length-count+1)
+        if(roll!==generation){
+          URL.revokeObjectURL(frame.url)
+          return
+        }
+        const button=buttons[0].cloneNode(true) as HTMLButtonElement
+        button.removeAttribute('data-umami-event')
+        button.setAttribute('aria-label',frame.title)
+        button.setAttribute('aria-pressed','false')
+        const img=button.querySelector('img')!
+        img.removeAttribute('style')
+        img.src=frame.thumb
+        frames.push(frame)
+        buttons.push(button)
+        sheet.append(button)
+      }catch{
+        if(roll!==generation)return
+        // Keep the rest of the batch even when one photo is unreadable.
+      }
+    }
+    const loaded=frames.length-start
+    if(loaded){
+      show(start)
+      if(view.getBoundingClientRect().top<0)find('.viewer').scrollIntoView({block:'start'})
+    }
+    clear.hidden=frames.length===count
+    add.disabled=frames.length>=count+8
+    clear.disabled=false
+    report.textContent=`${loaded} of ${files.length} added.`+(batch.length<files.length?' The sheet fits eight photos.':'')+(loaded<batch.length?' Try exporting skipped photos as smaller JPEGs.':'')
+  }
+</script>
