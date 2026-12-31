@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import {collections} from '@utils/workshops'
 export function getStaticPaths(){
@@ -40,11 +41,13 @@ const demo=lab.run(lab.data,lab.query,lab.value)
         <ol>{demo.trace.map(step=><li>{step}</li>)}</ol>
       </section>
     </div>
+    <ProjectFiles>Restore the examples, test input and slider, then rerun the lesson. {lab.id==='sampling'?'The same odds can produce different words.':''}</ProjectFiles>
     <aside><strong>Try this</strong><p>{lab.challenge}</p></aside>
     <footer>{group} - Runs in this tab. No connected devices or outside services.</footer>
   </article>
 </Layout>
 <script>
+  import {exercise,projectFiles} from '@utils/lab-project'
   import {extendLines} from '@utils/workshop'
   import {workshops} from '@utils/workshops'
   import {progress} from '@utils/analytics'
@@ -85,7 +88,10 @@ const demo=lab.run(lab.data,lab.query,lab.value)
       }))
       status.textContent=reset?'Example output':'Run '+(++runs)
       announcement.textContent=status.textContent+' - '+out.headline
-      if(!reset)progress('complete')
+      if(!reset){
+        progress('complete')
+        if(['merges','markup','languages','dictionary','sampling','presence','lights','leak','scenes','injection','intent'].includes(lab.id))window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
+      }
     }catch(error){
       message.textContent=error instanceof Error?error.message:'Check your examples and try again.'
       status.textContent='Previous result'
@@ -93,6 +99,15 @@ const demo=lab.run(lab.data,lab.query,lab.value)
     }
   }
   const presets=form.querySelector('select')!
+  projectFiles(studio,lab.id,()=>({data:examples.value,query:probe.value,value:knob.valueAsNumber}),state=>exercise(state,lab),state=>{
+    examples.value=state.data
+    examples.dispatchEvent(new Event('examples-loaded'))
+    presets.value=''
+    probe.value=state.query
+    knob.value=String(state.value)
+    knob.dispatchEvent(new Event('input',{bubbles:true}))
+    status.textContent='Project opened - run again'
+  })
   const practice=form.querySelector<HTMLButtonElement>('[data-practice]')
   if(practice && lab.extraData){
     practice.disabled=false

@@ -106,6 +106,7 @@ const drills=Array.from({length:20},(_,i)=>{
     const flagged=result.steps.filter(s=>s.flags.length).length
     status.textContent='Trained on '+(movementCount+examples.length)+' example moves'+(ratings.length?' plus '+ratings.length+(ratings.length===1?' personal rating':' personal ratings'):'')+'. '+flagged+(flagged===1?' attack':' attacks')+' flagged.'
     report('complete')
+    window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
    }catch(error){
     panel.hidden=true
     status.textContent=error instanceof Error?error.message:'Check your tab and try again.'

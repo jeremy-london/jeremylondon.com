@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import {runs,validation} from '@utils/regression'
 ---
@@ -54,6 +55,7 @@ import {runs,validation} from '@utils/regression'
         <p data-verdict></p>
       </div>
     </section>
+    <ProjectFiles>Keep your distances, excluded runs, speed and choice of curve. Opening fits both models again.</ProjectFiles>
     <noscript>Enable JavaScript to fit the models and explore predictions.</noscript>
     <section class="edit">
       <div>
@@ -127,6 +129,7 @@ import {runs,validation} from '@utils/regression'
   }
 </style>
 <script>
+  import {projectFiles,glideSetup} from '@utils/lab-project'
   import {slushRuns} from '@utils/model-challenges'
   import {fitGlide,validationError,runs,validation,type Run} from '@utils/regression'
   const root=document.querySelector<HTMLElement>('.glide')!
@@ -200,6 +203,7 @@ import {runs,validation} from '@utils/regression'
   speed.oninput=render
   run.onchange=()=>{distance.value=String(samples[Number(run.value)][1]);render()}
   distance.oninput=()=>{samples[Number(run.value)][1]=Number(distance.value);render()}
+  distance.onchange=()=>window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
   function include(i:number,keep:boolean){
     if(keep)excluded.delete(i)
     else excluded.add(i)
@@ -229,5 +233,19 @@ import {runs,validation} from '@utils/regression'
     samples.forEach((sample,i)=>{sample[1]=runs[i][1];include(i,true)})
     speed.value='32';run.value=String(runs.length-1);distance.value=String(runs[runs.length-1][1]);selected=0;render()
   }
+  projectFiles(root,'regression',()=>({
+    speed:speed.valueAsNumber,curve:selected===1,index:run.selectedIndex,
+    measurements:samples.map(s=>s[1]),included:samples.map((_,i)=>!excluded.has(i))
+  }),state=>glideSetup(state,runs.length),state=>{
+    speed.value=String(state.speed)
+    selected=Number(state.curve)
+    samples.forEach((sample,i)=>{
+      sample[1]=state.measurements[i]
+      include(i,state.included[i])
+    })
+    run.selectedIndex=state.index
+    distance.value=String(samples[state.index][1])
+    render()
+  })
   render()
 </script>

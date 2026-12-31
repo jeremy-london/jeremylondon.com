@@ -301,6 +301,7 @@ import {soundBands} from '@utils/sound-learning'
         model=train(tracks.map(t=>t.samples))
         result.textContent='Model trained. Tap Test a sound, then make any of your three sounds within 1.5 seconds.'
         labProgress('complete')
+        window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
         ranks.textContent=''
         update()
       }

@@ -134,6 +134,7 @@ import Bench from '@components/audio-bench.astro'
    button('score').textContent=report
    controls()
    reportProgress('complete')
+   window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
    output.textContent='Trained'
    status.textContent='Press Listen live and switch between your two sounds.'
  }

@@ -1,3 +1,6 @@
+---
+import ProjectFiles from './lab-project-files.astro'
+---
 <figure class="training-lab" data-training-lab>
   <h2>01 / Fit the pattern</h2>
   <div class="training-lab__toolbar">
@@ -29,6 +32,7 @@
   <p class="engine-info" role="status" data-engine-status>Auto tries ONNX WebGPU (27 MB), then ONNX CPU (14 MB) if needed. Choose JavaScript to skip the download. Switching engines keeps your weights.</p>
   <button type="button" class="ink-link" data-skip-download hidden>Continue in JavaScript now</button>
   <p data-lab-status role="status">Ready to train. Everything runs in this browser.</p>
+  <ProjectFiles>Keep your samples, weights and epoch. You can resume on a different training engine.</ProjectFiles>
   <div class="epoch-track"><i aria-hidden="true"></i><progress data-training-progress max="600" value="0" aria-label="Epochs trained"></progress></div>
   <fieldset hidden data-camera-test>
     <legend>Freeze a snowboarder</legend>
@@ -72,6 +76,12 @@
     <div><span>Samples</span><strong data-count>256</strong></div>
   </div>
   <p class="engine-info">Validation accuracy <strong data-validation>Pending</strong> on 256 separate points from the original pattern. <span data-errors></span> If this trails training accuracy, the model may have learned quirks of the original dots.</p>
+  <section class="summit-test">
+    <h3>One hundred fresh guesses</h3>
+    <p>Train, then test on 100 points outside the training and validation sets. <span data-goal></span></p>
+    <button type="button" class="ink-button" data-challenge disabled>Check my model</button>
+    <p role="status" data-score></p>
+  </section>
   <details data-compare hidden>
     <summary>Compare steady and shaky shots</summary>
     <p>Same 256 scenes, same model. This time the camera moves a little during each exposure. Can the network tell?</p>
@@ -151,6 +161,11 @@
 </figure>
 
 <style>
+  .summit-test{padding:1.2rem;margin:1rem 0;border-radius:1rem;background:color-mix(in srgb,var(--plot-accent) 12%,transparent)}
+  .summit-test h3{font:400 clamp(1.5rem,4vw,2rem)/1.12 Anton,sans-serif;text-transform:uppercase}
+  .summit-test p:not(:empty){margin-block:.8rem;line-height:1.55}
+  .summit-test button{min-height:44px}
+  .summit-test button:disabled{opacity:.55}
   [data-compare]{margin-bottom:2rem}
   [data-compare] summary{font-weight:650;padding:.8rem 0}
   .paired-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:1rem;margin:1rem 0}
@@ -204,6 +219,7 @@
   .camera-inputs span {font:500 .92rem var(--font-mono)}
 </style>
 <script>
+  import {challenge,challengeGoals,checkpoint,projectFiles} from '@utils/lab-project'
   import {shakyFrames,withCameraShake} from '@utils/model-challenges'
   import {drawTrace} from './neuron-trace'
   import {createTrainer, type Engine} from '@utils/onnx-training'
@@ -499,7 +515,19 @@
         : 'Train the model to score both sets. These scenes are separate from the training examples.'
     }
     comparison.ontoggle=compareShots
+    const testButton=find<HTMLButtonElement>('[data-challenge]')
+    const score=find<HTMLElement>('[data-score]')
+    testButton.onclick=()=>{
+      if(!epoch)return
+      pause()
+      const {correct,target,passed}=challenge(model,dataset.value as Dataset)
+      score.textContent=correct+' of 100 correct. '+(passed?'Goal met! Try fewer training samples and see how much you can keep.':(target-correct)+' short. '+(epoch<maxEpoch?'Resume training, then test again.':'Try a larger set or check labels near the boundary.'))+' This test always uses the same points. Tuning on them can inflate your score.'
+      status.textContent='Checked the model at epoch '+epoch+'.'
+    }
     const metrics = () => {
+      testButton.disabled=!epoch
+      if(!epoch||running)score.textContent=''
+      find('[data-goal]').textContent='Aim for '+challengeGoals[dataset.value as Dataset]+' correct.'
       progress.value=epoch
       progress.parentElement!.style.setProperty('--read',100*progress.position+'%')
       const result = evaluateNetwork(model, samples)
@@ -569,6 +597,7 @@
       if (epoch >= maxEpoch) {
         if(edited) added.textContent = 'Validation accuracy '+(evaluateNetwork(model,holdout).accuracy*100).toFixed(1)+'%.'
         milestone('complete')
+        window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
         pause()
         status.textContent = 'Training complete. ' + (camera.hidden ? 'Compare training and validation accuracy.' : 'Try a different shutter speed above.')
       } else frame = requestAnimationFrame(tick)
@@ -654,11 +683,29 @@
       metrics()
       render()
     }
+    projectFiles(root,'train',()=>({dataset:dataset.value as Dataset,batch:Number(batch.value),edited,samples,epoch,model}),checkpoint,state=>{
+      pause()
+      dataset.value=state.dataset
+      batch.value=String(state.batch)
+      samples=state.samples
+      model=state.model
+      edited=state.edited
+      epoch=state.epoch
+      holdout=makeSamples(state.dataset,256,991)
+      added.textContent=score.textContent=''
+      configureTask()
+      showPoint(0)
+      pause()
+      metrics()
+      render()
+      status.textContent='Opened '+samples.length+' examples at epoch '+epoch+'.'
+    })
     const addSample = (x: number, y: number) => {
       if (!Number.isFinite(x) || !Number.isFinite(y) || x < -1 || x > 1 || y < -1 || y > 1) {
         added.textContent = status.textContent = 'Enter x and y between -1 and 1.'
         return
       }
+      if(samples.length>=4096){added.textContent=status.textContent='Remove a sample before adding another. The limit is 4096.';return}
       xInput.value = x.toFixed(2)
       yInput.value = y.toFixed(2)
       changeBatch([...samples,{x,y,label:Number(label.value) as 0|1}],samples.length,'Sample added.')

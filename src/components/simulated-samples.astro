@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from './lab-project-files.astro'
 import {practiceSets} from '@utils/sensor-practice'
 interface Props { kind:keyof typeof practiceSets }
 const {kind}=Astro.props
@@ -22,6 +23,7 @@ const set=practiceSets[kind]
       <label>{set.units}<input maxlength="40" value={set.queries[0]}/></label>
     </div>
   </div>
+  <ProjectFiles>Keep the simulated readings and test pair. Train again after opening. No recordings are saved.</ProjectFiles>
 </details>
 <style>
 details{background:var(--notebook-paper);color:var(--notebook-ink);padding:1rem;border-radius:1rem;border:1px solid var(--notebook-rule);margin-block:1.2rem}
@@ -37,6 +39,7 @@ details[data-practice] .ink-button{color:#171315;background:var(--orange)}
 details[data-practice] :focus-visible{outline:3px solid var(--notebook-blue-ink);outline-offset:3px}
 </style>
 <script>
+ import {projectFiles,sensorSetup} from '@utils/lab-project'
  import {fitPractice} from '@utils/sensor-practice'
  import {progress} from '@utils/analytics'
  for(const card of document.querySelectorAll<HTMLElement>('[data-practice]')){
@@ -48,10 +51,17 @@ details[data-practice] :focus-visible{outline:3px solid var(--notebook-blue-ink)
    function test(){
      if(!model)return
      try{
-       const score=model.total?model.correct+' / '+model.total+' held-out readings correct before refitting.':'Use at least five per label for a separate test.'
+       const score=model.total?model.correct+' / '+model.total+' held-out readings correct before refitting. '+(model.correct/model.total>=.85?'85% goal met. Try a trickier pair.':'Aim for 85%. Check overlapping readings and train again.'):'Use at least five per label for a separate test.'
        status.textContent='Prediction - '+model.predict(query.value)+'. '+score+' Final model uses '+model.count+' examples.'
      }catch(error){status.textContent=error instanceof Error?error.message:'Check the test pair.'}
    }
+   projectFiles(card,'practice-'+card.dataset.practice,()=>({bank:bank.value,query:query.value}),sensorSetup,state=>{
+     bank.value=state.bank
+     bank.dispatchEvent(new Event('examples-loaded'))
+     bank.dispatchEvent(new Event('input',{bubbles:true}))
+     preset.selectedIndex=Array.from(preset.options).findIndex(o=>o.value===state.query)
+     query.value=state.query
+   })
    bank.oninput=()=>{model=undefined;status.textContent='Train again to test the new readings.'}
    query.oninput=test
    preset.onchange=()=>{query.value=preset.value;test()}
@@ -68,6 +78,7 @@ details[data-practice] :focus-visible{outline:3px solid var(--notebook-blue-ink)
        model=fitPractice(card.dataset.practice!,bank.value)
        test()
        progress('complete')
+       window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
      }catch(error){
        status.textContent=error instanceof Error?error.message:'Check your readings.'
        progress('error')

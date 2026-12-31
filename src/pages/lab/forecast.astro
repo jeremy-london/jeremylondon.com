@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
 ---
@@ -80,6 +81,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
           </div>
           <p role="status" data-edit-note></p>
         </details>
+        <ProjectFiles>Keep the forecast week and its training window, including edited counts. Test days stay untouched.</ProjectFiles>
         <details>
           <summary>Daily breakdown</summary>
           <table>
@@ -184,6 +186,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
   @media(max-width:429px){.controls{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>
+  import {projectFiles,forecastSetup} from '@utils/lab-project'
   import {holidayHistory} from '@utils/model-challenges'
   import { backtest, forecast, mean, mae, skiers } from '@utils/forecast'
   const station = document.querySelector<HTMLElement>('[data-station]')!
@@ -235,6 +238,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
     loadDays()
     day.selectedIndex=j
     loadCount()
+    window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
     find('[data-edit-note]').textContent='Updated '+day.selectedOptions[0].text+'. Changing the week or window restores the original counts.'
     render()
   }
@@ -301,5 +305,19 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
     render()
   }
   render()
+  projectFiles(station,'forecast',()=>{
+    const target=Number(week.value),weeks=Number(history.value)
+    const end=(target-1)*7
+    return {week:target,weeks,past:series.slice(end-weeks*7,end)}
+  },forecastSetup,state=>{
+    week.value=String(state.week)
+    history.value=String(state.weeks)
+    series.splice(0,series.length,...skiers)
+    series.splice((state.week-1-state.weeks)*7,state.past.length,...state.past)
+    score.hidden=true
+    find('[data-edit-note]').textContent='Training history restored.'
+    loadDays()
+    render()
+  })
   station.hidden=false
 </script>

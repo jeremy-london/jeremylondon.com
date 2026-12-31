@@ -173,6 +173,7 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
    ranking()
    paint()
    progress('complete')
+   window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
  }
  toggle.onclick=()=>{
    const show=frames.classList.toggle('map')

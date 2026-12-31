@@ -501,6 +501,7 @@ const lessons = [
       model=trainImages(samples)
       status.textContent='Trained on '+samples.flat().length+' examples. Show a new view or choose another photo.'
       labProgress('complete')
+      window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
       prediction.textContent='Waiting for a test image'
       update()
       if(demo){

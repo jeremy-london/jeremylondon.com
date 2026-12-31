@@ -25,7 +25,11 @@ import ProjectDirectory from '@components/project-directory.astro'
         <p>A classifier can only choose among the labels it knows. Include everyday background noise or an empty frame as a class. Aim for roughly equal numbers of examples per label.</p>
       </details>
       <details class="lab-example"><summary>What happens to my samples?</summary>
-        <p>These exercises run in your tab. You choose when to turn on a sensor. The site doesn’t upload your recordings or photos. Leaving the page ends your session.</p>
+        <p>These exercises run in your tab. You choose when to turn on a sensor. The site doesn’t upload your recordings or photos. Leaving the page ends your session. Only an explicit save keeps your project here.</p>
+      </details>
+      <details class="lab-example"><summary>Can I take a model home?</summary>
+        <p>Try <a class="ink-link" href="/lab/train">Neural playground</a>. Train on the rings, pause, then open “Save or open a project.” Your download includes the learned weights. Import it on another device to pick up where you left off.</p>
+        <p>Other lessons with this menu save the setup so you can run it again. A save is readable by anyone using that browser profile. Use “Delete save” to clear it and share files only if you’re happy sharing the examples too.</p>
       </details>
       <nav class="lab-jumps" aria-label="More experiments">
         <a href="/lab/motion">Latent prediction</a><a href="/lab/camera">Pose prediction</a><a href="/lab/train">Train with ONNX</a><a href="/lab/extract">Text extraction</a>

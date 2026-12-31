@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 ---
 <Layout title="Morning rush - Classification | Jeremy London" desc="Train a snowboard rental classifier, change its decision threshold and see how many busy days it catches.">
@@ -58,6 +59,7 @@ import Layout from '@layouts/Layout.astro'
         </dl>
       </figure>
     </section>
+    <ProjectFiles>Keep the training days, input choice and threshold. Opening fits the model again on those days.</ProjectFiles>
     <noscript>Enable JavaScript to run the classifier.</noscript>
     <section class="review">
       <div>
@@ -77,7 +79,7 @@ import Layout from '@layouts/Layout.astro'
     </section>
     <section class="finish">
       <h2>04 / Open the last envelope</h2>
-      <p>You’ve used the validation days to choose a model and threshold. Commit to a decision and score it once on 40 untouched test days. Repeatedly tuning on those days would turn them into another validation set.</p>
+      <p>You’ve used the validation days to choose a model and threshold. Commit to a decision and score it once on 40 untouched test days. Can you beat the cost of calling for help every day? Repeatedly tuning on those days would turn them into another validation set.</p>
       <button data-final disabled>Reveal test results</button>
       <p data-result role="status"></p>
       <details>
@@ -132,6 +134,7 @@ import Layout from '@layouts/Layout.astro'
   @media(max-width:780px){.workbench,.review{grid-template-columns:1fr;gap:1rem}.rush h1{font-size:11vw}.rush dt{font-size:.68rem}}
 </style>
 <script>
+  import {projectFiles,rushSetup} from '@utils/lab-project'
   import {progress as labProgress} from '@utils/analytics'
   import {drySpell} from '@utils/model-challenges'
   import {rentalDays,fitRush,scoreRush,evaluateRush} from '@utils/classification'
@@ -167,6 +170,7 @@ import Layout from '@layouts/Layout.astro'
     labProgress('start')
     models.set(weather,fitRush(training,weather))
     labProgress('complete')
+    window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
     fit.setAttribute('aria-pressed',String(!weather))
     snow.setAttribute('aria-pressed',String(weather))
     snow.disabled=cutoff.disabled=final.disabled=false
@@ -235,6 +239,17 @@ import Layout from '@layouts/Layout.astro'
     refresh(0,'Restored the original sample.')
   }
   refresh(0)
+  projectFiles(document.querySelector<HTMLElement>('.rush')!,'classification',()=>({
+    training:training.map(({bookings,snow,rush})=>({bookings,snow,rush})),weather,cutoff:cutoff.valueAsNumber
+  }),rushSetup,state=>{
+    if(editor.disabled)throw Error('Reload the lesson before opening another project. This test is finished.')
+    training.splice(0,training.length,...state.training.map(d=>({...d,id:nextId++})))
+    models.clear()
+    find('[data-comparison]').textContent=''
+    cutoff.value=String(state.cutoff)
+    refresh(0,'Opened project.')
+    train(state.weather)
+  })
   fit.onclick=()=>train(false)
   snow.onclick=()=>train(true)
   cutoff.oninput=update
@@ -242,6 +257,8 @@ import Layout from '@layouts/Layout.astro'
     const result=evaluateRush(scores(test,weather),Number(cutoff.value)/100)
     dry.disabled=editor.disabled=true
     fit.disabled=snow.disabled=cutoff.disabled=final.disabled=true
-    find('[data-result]').textContent='With '+(weather?'both inputs':'bookings alone')+' at '+cutoff.value+'%, you caught '+result.tp+' of '+(result.tp+result.fn)+' busy mornings and called in help unnecessarily '+result.fp+' times. Total mistake cost was '+money(result.cost)+'. Reload to start over.'
+    const baseline=60*(result.fp+result.tn)
+    const feedback=result.cost<baseline?'You beat the daily call by '+money(baseline-result.cost)+'.':result.cost===baseline?'That ties the daily call.':'Calling every day would save '+money(result.cost-baseline)+'. Which mistakes cost more?'
+    find('[data-result]').textContent='With '+(weather?'both inputs':'bookings alone')+' at '+cutoff.value+'%, you caught '+result.tp+' of '+(result.tp+result.fn)+' busy mornings and called in help unnecessarily '+result.fp+' times. Total mistake cost was '+money(result.cost)+'. '+feedback+' Reload to start over.'
   }
 </script>

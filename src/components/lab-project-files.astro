@@ -1,0 +1,37 @@
+<details hidden data-project-files>
+  <summary>
+    <svg width="28" height="26" viewBox="0 0 28 26" fill="currentColor" aria-hidden="true">
+      <path d="M2 2h10v2h12v2h2v4H6v2H4v8H2z"/>
+      <path fill="#ff701e" d="M7 11h21v4h-1v4h-1v4H4v-4h1v-4h2z"/>
+      <path fill="#271816" d="M14 13h4v3h3v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h3z"/>
+    </svg>
+    Save or open a project
+  </summary>
+  <p><slot /> Save one copy in this browser or download a JSON file to open in this lesson on another device. Files include your examples. Keep private data out.</p>
+  <div>
+    <button type="button" data-file-save>Save here</button>
+    <button type="button" data-file-open disabled>Open save</button>
+    <button type="button" data-file-download>Download</button>
+    <button type="button" data-file-import>Import file</button>
+    <button type="button" data-file-remove disabled>Delete save</button>
+    <input hidden type="file" accept=".json,application/json" aria-label="Import lab project"/>
+  </div>
+  <output aria-live="polite"></output>
+</details>
+<style>
+  details[data-project-files]{margin-block:1.2rem;color:var(--notebook-ink);background:color-mix(in srgb,var(--notebook-ink) 6%,var(--notebook-paper));border-radius:1.2rem;padding:.45rem 1rem;overflow-wrap:anywhere}
+  details[hidden],input[hidden]{display:none!important}
+  summary{cursor:pointer;display:flex;gap:.65rem;align-items:center;min-height:44px;font:650 1rem/1.4 var(--font-sans)}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:'+';margin-left:auto;font-size:1.4rem}
+  details[open] summary::after{content:'−'}
+  svg{flex:none;transition:transform .25s}
+  summary:hover svg,details[open] svg{transform:rotate(-9deg)}
+  p,output{display:block;font:500 .94rem/1.5 var(--font-sans);margin-block:.65rem;max-width:68ch}
+  div{display:flex;flex-wrap:wrap;gap:.55rem}
+  div button{flex:auto;min-height:44px;border-radius:2rem;font:650 .94rem/1.2 var(--font-sans);padding:.65rem .85rem;border:1px solid var(--notebook-rule);cursor:pointer;color:inherit}
+  div button:hover:enabled{border-color:currentColor}
+  button:disabled{opacity:.55;cursor:default}
+  button[data-file-save]{color:#19171c;background:var(--orange)}
+  :focus-visible{outline:3px solid var(--notebook-blue-ink);outline-offset:2px}
+</style>

@@ -1,4 +1,5 @@
 ---
+import ProjectFiles from '@components/lab-project-files.astro'
 import Layout from '@layouts/Layout.astro'
 import {guestExamples as examples} from '@utils/language-practice'
 ---
@@ -28,8 +29,9 @@ import {guestExamples as examples} from '@utils/language-practice'
       </div>
       <div class="actions"><button type="button" data-practice disabled>Load sample examples</button><button data-fit disabled>Train locally</button><button data-restore disabled>Restore starter set</button></div>
       <p class="note">Load mixed requests about gear and lift tickets. Your last row in each desk stays out of training.</p>
-      <p class="note">The compact model downloads less data. Your text stays in this tab. Leaving clears the model you train.</p>
+      <p class="note">The compact model downloads less data. Leaving clears the trained weights. Save your setup below to train again.</p>
       <p role="status" data-status>Start with the example messages above.</p>
+      <ProjectFiles>Keep the desk names, messages, test input and model settings. Open the file and press Train locally to rebuild the classifier.</ProjectFiles>
       <noscript>Enable JavaScript to run the classifier.</noscript>
     </section>
     <section>
@@ -87,6 +89,7 @@ import {guestExamples as examples} from '@utils/language-practice'
   @media(max-width:760px){.groups{grid-template-columns:1fr}.signal{position:static;width:95%;height:4rem;margin:1.5rem 0}small{margin-top:1.5rem}header p{width:100%}}
 </style>
 <script>
+  import {projectFiles,textSetup} from '@utils/lab-project'
   import {guestPractice,extendInbox} from '@utils/language-practice'
   import {progress as labProgress} from '@utils/analytics'
   import {encoder,trainHead,score,splitExamples} from '@utils/blink'
@@ -125,6 +128,20 @@ import {guestExamples as examples} from '@utils/language-practice'
     tests.textContent='Train to see the predictions for the two unseen messages.'
   }
   fields.forEach(field=>field.oninput=reset)
+  projectFiles(root,'text',()=>({batches:batches.map(f=>f.value),labels:labels.map(f=>f.value),message:message.value,table:table.value,adapt:adapt.value}),textSetup,state=>{
+    if(fit.disabled)throw Error('Wait for training to finish, then try opening again.')
+    if(table.value!==state.table)embed=undefined
+    table.value=state.table
+    adapt.value=state.adapt
+    message.value=state.message
+    batches.forEach((batch,i)=>{
+      batch.value=state.batches[i]
+      batch.dispatchEvent(new Event('examples-loaded'))
+      labels[i].value=state.labels[i]
+    })
+    reset()
+    status.textContent='Setup restored. Press Train locally to rebuild the classifier.'
+  })
   table.onchange=()=>{embed=undefined;reset()}
   adapt.onchange=reset
   practice.onclick=()=>{
@@ -169,6 +186,7 @@ import {guestExamples as examples} from '@utils/language-practice'
       const data=groups.map(g=>g.map(encode))
       model=trainHead(data.map(g=>g.slice(0,-1)),adapt.value==='adapter')
       labProgress('complete')
+      window.dispatchEvent(new CustomEvent('village-stamp',{detail:'model'}))
       tests.replaceChildren()
       let hits=0
       data.forEach((group,i)=>{
