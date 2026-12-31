@@ -4,6 +4,7 @@ import ExampleEditor from '@components/example-editor.astro'
 import LabNavigation from '@components/lab-navigation.astro'
 import Navbar from '@components/navbar.astro'
 import { checkImageUrl } from '@utils/all'
+import { socialCard } from '@utils/social-card'
 import seasonScript from '@utils/season.js?raw'
 import { SEO } from 'astro-seo'
 import daylightScript from '@utils/daylight.js?raw'
@@ -34,7 +35,7 @@ const canonicalURL = new URL(/^\/404\/?$/.test(Astro.url.pathname) ? '/404.html'
 const {
   title,
   desc,
-  ogimage = '/opengraph.png',
+  ogimage,
   load_pyodide = false,
   load_mathjax = false,
   type = 'website',
@@ -45,7 +46,8 @@ const {
   noindex = false,
 } = Astro.props
 
-const resolvedOGImage = checkImageUrl(ogimage, Astro.site)
+const card = socialCard(Astro.url.pathname)
+const resolvedOGImage = checkImageUrl(ogimage || card.image, Astro.site)
 
 const makeTitle = title?.trim()
   ? title.trim()
@@ -53,6 +55,7 @@ const makeTitle = title?.trim()
 
 const defaultDescription =
   'Engineering leader and builder working across AI platforms, distributed systems, security, and reliability.'
+const imageAlt = ogimage ? makeTitle : card.alt
 const metaDescription = desc || defaultDescription
 const siteName = 'Jeremy London'
 ---
@@ -103,7 +106,7 @@ const siteName = 'Jeremy London'
         title: makeTitle,
         description: metaDescription,
         image: resolvedOGImage,
-        imageAlt: `${siteName} website preview`,
+        imageAlt,
       }}
       openGraph={{
         basic: {
@@ -118,7 +121,7 @@ const siteName = 'Jeremy London'
           siteName,
         },
         image: {
-          alt: `${siteName} website preview`,
+          alt: imageAlt,
         },
         article:
           type === "article"
@@ -132,9 +135,13 @@ const siteName = 'Jeremy London'
             : undefined,
       }}
     />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/png" />
+    {!ogimage && (
+      <>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:type" content="image/jpeg" />
+      </>
+    )}
     <meta property="og:logo" content={new URL('/apple-touch-icon.png', Astro.site).toString()} />
     <script is:inline>
       (() => {

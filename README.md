@@ -1,81 +1,55 @@
-# jeremylondon.com
+# [jeremylondon.com](https://jeremylondon.com/)
 
-Personal website and blog for Jeremy London. The site focuses on engineering leadership, AI platforms, security, distributed systems, reliability, homelab work, and hands-on technical notes.
+My personal site, writing archive and browser-based model lab. I live in Denver, so the mountain follows Denver’s sunrise, sunset and seasons.
 
-![Deployment](https://github.com/jeremy-london/jeremylondon.com/actions/workflows/deploy.yml/badge.svg)
+<a href="https://jeremylondon.com/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="artifacts/home-night.jpg">
+    <img src="artifacts/home-day.jpg" width="100%" alt="Jeremy London’s homepage with a Colorado mountain, pixel gondolas and London Village.">
+  </picture>
+</a>
 
-## About jeremylondon.com
+## Take a run
 
-jeremylondon.com is an Astro site with an MDX blog, RSS feed, interactive React examples, and static deployment.
+- [London Village](https://jeremylondon.com/#village) is the little town at the bottom of the hill. The wine shop turns into a concert at night. You can sit in on guitar.
+- [Model Lab](https://jeremylondon.com/lab/) has 50 experiments. Start with [Morning Rush](https://jeremylondon.com/lab/classification/). Train on snowboard rental bookings, add snowfall and see whether you’d call in another person for the morning shift.
+- [Writing](https://jeremylondon.com/blog/) puts each post on a mountain trail. Pick a stop, search the archive or [subscribe over RSS](https://jeremylondon.com/rss.xml).
 
-## [Live Site](https://jeremylondon.com/)
+## Run it locally
 
-## Features
+Use Node.js 24 and pnpm 12.31.0. No environment variables are required to build or browse the site.
 
-- **Technical writing**: Notes on AI systems, model behavior, agents, MCP, reliability, and engineering quality.
-- **Interactive examples**: React islands and Pyodide-backed demos for selected deep learning posts.
-- **RSS**: Feed support for readers who still prefer owning their subscriptions.
-- **Static site**: Astro build output designed for fast deployment.
-
-## How to Navigate
-
-jeremylondon.com is designed for ease of navigation, allowing you to delve into the topics that interest you the most:
-
-### Categories
-
-The blog is organized around:
-
-- **Deep Learning Basics**: Neural network fundamentals and interactive examples.
-- **AI Systems**: Model serving, routing, local inference, and production constraints.
-- **AI Platforms**: RAG, agents, MCP, evals, governance, and guardrails.
-- **Engineering Quality**: Testing, observability, queues, caching, and data quality.
-
-Choose a category to delve deeper into the fascinating world of deep learning.
-
-## Getting Started
-
-To run the blog locally, you'll need Node.js and pnpm installed on your system. Follow these steps to get started:
-
-1. Clone this repository to your local machine.
-2. Install the project dependencies with `pnpm install`.
-3. Start the development server with `pnpm dev`.
-4. Open your browser and visit <http://localhost:4321> to see the blog in action.
-
-## Project Structure
-
-Inside of your Astro project, you'll find the following directories and files:
-
-```text
-/
-├── public/
-│   └── ...
-├── src/
-│   ├── components/
-│   │   └── ...
-│   ├── layouts/
-│   │   └── ...
-│   └── pages/
-│       └── ...
-└── package.json
+```sh
+git clone https://github.com/jeremy-london/jeremylondon.com.git
+cd jeremylondon.com
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Open the URL Astro prints, usually <http://localhost:4321>. Try the lab on localhost or HTTPS so the browser can ask for camera and microphone access. The [contact form](src/components/contact-form.astro) sends real messages through Web3Forms. Replace the form key and analytics settings if you deploy a fork.
 
-Any static assets, like images, can be placed in the `public/` directory. These files will be copied into the final build.
+## How it works
 
-## Markdown linting
+Astro builds static HTML from [routes](src/pages/) and [MDX posts](src/content/blog/). Most interactions use TypeScript, SVG and canvas. Selected demos use React. The lab loads model files when an experiment needs them. ONNX Runtime Web uses WebGPU where available and falls back to CPU execution through WebAssembly.
 
-Run `pnpm markdown:check` to lint Markdown and MDX with rumdl.
-Run `pnpm markdown:fix` to apply supported fixes.
+| If you want to change               | Start here                                                                                     |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Mountain, gondolas and town         | [Summit](src/components/summit.astro) and [London Village](src/components/mountain-town.astro) |
+| Writing and reading                 | [Archive](src/components/blog-explorer.astro) and [reader styles](src/styles/reader.css)       |
+| Experiments                         | [Lab routes](src/pages/lab/), [model assets](public/ml/) and [test notes](LAB-AUDIT.md)        |
+| Typography, colors and interactions | [Design notes](DESIGN.md) and [styles](src/styles/)                                            |
+| Link previews                       | [Card selection](src/utils/social-card.ts) and [1200 × 630 JPEGs](public/social/)              |
 
-## Reporting Issues
+## Check a change
 
-If you come across a bug or have a suggestion, open an issue in the GitHub repository.
+```sh
+pnpm check
+pnpm test
+pnpm build
+python3 scripts/audit-links.py
+pnpm preview
+```
 
-## Follow My Journey
+The link audit reads the built site in `dist/`. [GitHub Actions](.github/workflows/deploy.yml) builds and publishes it to GitHub Pages on pushes to `main`.
 
-Subscribe to the RSS feed at `/rss.xml` for new posts.
-
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+[MIT license](LICENSE). Bundled models, runtimes and fonts have their own licenses and notices under [public](public/).
