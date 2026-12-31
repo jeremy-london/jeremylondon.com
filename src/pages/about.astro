@@ -1,4 +1,5 @@
 ---
+import Workbench from '@components/workbench.astro'
 import AlpineTitle from '@components/alpine-title.astro'
 import { Image } from 'astro:assets'
 import jeremyImg from '@assets/jeremy.webp'
@@ -7,54 +8,27 @@ import Layout from '@layouts/Layout.astro'
 const chapters = [
   {
     industry: 'Cybersecurity',
+    employers: [['Keeper Security', 'https://www.keepersecurity.com/']],
     role: 'Director of Engineering, AI & Threat Analytics',
     body: 'I built and led a 15-person AI and threat analytics engineering team. We built gateways that controlled how applications called AI models and tested changes before they reached products used by 30 million people.',
   },
   {
     industry: 'Machine learning startup',
+    employers: [['Vody', 'https://vody.com/']],
     role: 'Head of Engineering / founding team',
     body: 'I joined at the pre-seed stage. I worked with customers and investors as we turned a prototype into a product that could classify and search across different kinds of data.',
   },
   {
     industry: 'Aerospace and manufacturing',
+    employers: [['Lockheed Martin', 'https://www.lockheedmartin.com/']],
     role: 'AI/ML, edge, data, manufacturing, and platform engineering',
     body: 'I worked on manufacturing software, secure 5G networks and the infrastructure to run models across many machines. I also mentored engineers building those systems.',
   },
   {
     industry: 'Military and government',
+    employers: [['U.S. Army', 'https://www.army.mil/'], ['White House Communications Agency', 'https://www.dvidshub.net/unit/WHCA']],
     role: 'Critical communications and high-stakes operations',
     body: 'I worked in military communications and supported the White House. It’s where I learned to ask who can get a system back online when something goes wrong.',
-  },
-]
-
-const stack = [
-  ['Languages', 'Rust, Python, TypeScript / JavaScript, Go, Java, SQL'],
-  ['Platforms', 'AWS, Azure, GCP, Docker, Kubernetes, Terraform'],
-  [
-    'AI and data',
-    'LLM gateways, model serving, MCP, agent systems, evaluation, MLOps, PostgreSQL, Redis / Valkey, Kafka',
-  ],
-  [
-    'Engineering systems',
-    'GitHub Actions, GitLab CI/CD, OpenTelemetry, Prometheus, REST, gRPC, GraphQL',
-  ],
-]
-
-const workingStyle = [
-  {
-    title: 'Make the boundary visible',
-    body: 'Good systems name ownership, failure modes, permissions, and the places where people need to make a decision.',
-    note: 'Ownership // failure modes // permissions',
-  },
-  {
-    title: 'Measure before arguing',
-    body: 'Evals, traces, regression baselines, and product feedback beat long debates about what probably works.',
-    note: 'Evidence // baselines // product feedback',
-  },
-  {
-    title: 'Keep the operator in the loop',
-    body: 'AI and platform work fails when the demo hides what production users will have to debug later.',
-    note: 'Recovery paths // real users // later debugging',
   },
 ]
 
@@ -65,7 +39,7 @@ const workingStyle = [
   <div class="about-notebook">
     <header class="about-notebook__intro">
       <div>
-        <p class="section-note">Denver, Colorado</p>
+        <p class="print-contact">Jeremy London · jeremy.c.london@gmail.com · jeremylondon.com</p>
         <h2>I’m Jeremy.</h2>
         <p class="about-notebook__lead">I’m an engineering leader and builder working across AI platforms, distributed systems, security and reliability.</p>
         <p>I’ve worked on everything from military communications to software for the factory floor. These days I spend a lot of time thinking about what an AI agent should be allowed to do and how to tell when it gets something wrong.</p>
@@ -74,33 +48,58 @@ const workingStyle = [
       </div>
       <figure class="about-portrait">
         <Image src={jeremyImg} alt="Jeremy London" width={360} height={360} />
-        <figcaption>Jeremy London / Denver</figcaption>
       </figure>
     </header>
     <section class="notebook-section" id="experience">
-      <div class="notebook-section__heading"><div><p class="section-note">Career</p><h2>Experience</h2></div></div>
+      <div class="notebook-section__heading"><h2>Experience</h2>
+        <button hidden type="button" id="resume" data-umami-event="resume-print">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6z"/></svg>
+          Print résumé
+        </button></div>
       <div class="about-chapters">
         {chapters.map((chapter) => (
           <article>
-            <div><h3>{chapter.industry}</h3><p class="about-chapters__role">{chapter.role}</p></div>
+            <div>
+              <p class="section-note">{chapter.industry}</p>
+              <h3>{chapter.employers.map(([name,url]) => (
+                <a href={url} data-umami-event="employer-open" data-umami-event-employer={name}>{name}<span aria-hidden="true">&nbsp;↗</span></a>
+              ))}</h3><p class="about-chapters__role">{chapter.role}</p></div>
             <p>{chapter.body}</p>
           </article>
         ))}
       </div>
     </section>
-    <section class="notebook-section">
-      <div class="notebook-section__heading"><div><p class="section-note">Working style</p><h2>How I approach systems</h2></div></div>
-      <div class="practice-index">
-        {workingStyle.map((item) => (
-          <div class="practice-index__item"><h3>{item.title}</h3><p>{item.body}</p></div>
-        ))}
-      </div>
-    </section>
-    <section class="notebook-section">
-      <div class="notebook-section__heading"><div><p class="section-note">Tools</p><h2>Technical stack</h2></div></div>
-      <dl class="about-chapters">
-        {stack.map(([title, body]) => <div><dt>{title}</dt><dd>{body}</dd></div>)}
-      </dl>
-    </section>
+    <Workbench />
   </div>
 </Layout>
+<script>
+  const printButton = document.getElementById('resume')!
+  printButton.hidden = false
+  printButton.addEventListener('click', () => window.print())
+</script>
+<style>
+  .print-contact {display:none}
+  #resume:not([hidden]) {display:inline-flex;align-items:center;gap:.6rem;padding:.8rem 1.2rem;background:var(--orange);color:var(--print);border-radius:3rem;font-weight:650;cursor:pointer;transition:transform .2s}
+  #resume:hover {transform:rotate(-3deg)}
+  .notebook-section__heading {flex-wrap:wrap;gap:1rem}
+  .about-chapters article:last-child {border-bottom:0;padding-bottom:0}
+  .about-chapters .section-note {font-size:.7rem}
+  .about-chapters h3 a {display:block;width:fit-content;font-size:clamp(1.4rem,2vw,2rem);line-height:1.12;letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere}
+  h3 a + a {margin-top:.35rem}
+  h3 span {font-size:.7em;color:var(--notebook-blue-ink)}
+  h3 a:hover {text-decoration:underline;text-underline-offset:.14em}
+  .about-chapters__role {line-height:1.4;margin-top:.6rem}
+  @media print {
+    :global(body:has(.about-notebook)), .about-notebook :global(*) {color:black!important;background:white!important;animation:none!important;transform:none!important}
+    :global(body:has(.about-notebook) > :not(main)), :global(.trailhead), .about-portrait,
+    .about-notebook__intro :is(h2,a,p:last-of-type), .about-chapters span, #resume:not([hidden]) {display:none}
+    .about-notebook, .about-notebook__intro, .notebook-section, .notebook-section__heading {display:block;padding:0;margin:0;border:0;font-size:10pt}
+    .about-notebook__intro > div {font-size:0}
+    .about-notebook__intro > div > p:not(.section-note), .about-chapters article > p {font:10pt/1.35 sans-serif;margin:4pt 0;max-width:none}
+    .about-notebook__intro > div > p.print-contact {display:block;font:bold 13pt/1.4 sans-serif}
+    .notebook-section h2 {font:bold 15pt sans-serif!important;margin:10pt 0 3pt}
+    .about-chapters article {display:grid;grid-template-columns:34% 1fr;gap:12pt;padding:5pt 0;break-inside:avoid}
+    .about-chapters h3 a {font:bold 11pt/1.2 sans-serif;letter-spacing:0}
+    .about-chapters__role, .about-chapters .section-note {font:9pt/1.25 sans-serif;margin:2pt 0}
+  }
+</style>

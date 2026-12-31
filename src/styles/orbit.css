@@ -209,7 +209,6 @@
 .intro figure:before{rotate:-33deg}
 .intro p a{color:var(--notebook-blue-ink);text-decoration:underline;text-underline-offset:3px}
 .intro img{width:100%;aspect-ratio:1;object-fit:cover}
-.intro figcaption{font:600 clamp(10px,1vw,15px) var(--font-mono);margin-top:.8rem}
 .intro h2{font:400 clamp(42px,6vw,96px)/1.05 Anton,sans-serif;transform:skew(-5deg);letter-spacing:-.03em;text-transform:uppercase}
 .intro h2 span{color:var(--orange)}
 .intro p{font-size:clamp(1rem,1.45vw,1.4rem);margin-top:1.15rem;line-height:1.55;max-width:58ch}

@@ -1,0 +1,139 @@
+---
+const practices = [
+  {
+    title: 'Draw the line',
+    copy: 'An agent can draft a reply. Can it send one? I want the team to agree on where a person takes over before we connect the first tool.',
+    link: '/lab/agent', action: 'Watch an agent choose a tool',
+  },
+  {
+    title: 'Count the misses',
+    copy: 'When someone tells me a model is 98% accurate, I want to see the other 2%. Missing a phone number and hiding a lunch order have very different costs.',
+    link: '/lab/safety', action: 'Tune a redaction filter',
+  },
+  {
+    title: 'Rehearse the failure',
+    copy: 'Say a print job fails halfway through. Can the person on call tell which photos made it to the printer? Can they restart just the missing ones?',
+    link: '/lab/workflow', action: 'Build a photo print queue',
+  },
+]
+const pedals = [
+  ['Languages', '#ff7236', 'Rust, Python, TypeScript, JavaScript, Go, Java, SQL'],
+  ['Platforms', '#9aded1', 'AWS, Azure, GCP, Docker, Kubernetes, Terraform'],
+  ['AI & data', '#c6afff', 'LLM gateways, model serving, MCP, agents, evaluation, MLOps, PostgreSQL, Redis / Valkey, Kafka'],
+  ['Delivery', '#ffcf51', 'GitHub Actions, GitLab CI/CD, OpenTelemetry, Prometheus, REST, gRPC, GraphQL'],
+]
+---
+<section class="notebook-section" id="working-style">
+  <h2>How I work</h2>
+  <div class="prints">
+    {practices.map(({title,copy,link,action},i) => (
+      <a href={link} data-umami-event="lab-open" data-umami-event-source="about" data-umami-event-project={link.split('/').pop()}>
+        <svg viewBox="0 0 160 84" fill="#201b25" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill={pedals[i][1]} d="M0 0h160v84H0z"/>
+          <path fill="#24132d" opacity=".14" d="M0 62l29-29 21 21 36-36 22 22 15-15 37 37v22H0z"/>
+          <path d="M0 69h160v2H0zM0 74h45v2H0zm100 3h60v1h-60z" opacity=".35"/>
+          {i===0 ? <>
+            <path d="M101 25h7v45h-7zM39 43h12v27H39z"/>
+            <g class="gate">
+              <path d="M41 37h68v12H41z"/>
+              <path fill="#fff2cb" d="M43 39h64v8H43z"/>
+              {[50,66,82,98].map(x=><path fill="#fa4b1c" d={'M'+x+' 39h7l-5 8h-7z'}/>)}
+            </g>
+            <path d="M36 35h16v16H36zm52-17h7v-5h17v5h7v14H88z"/>
+            <path fill="#fcf6d7" d="M91 21h25v8H91zM41 40h6v6h-6z"/>
+            <path d="M96 22h3v5h-3zm11 0h3v5h-3z"/>
+          </> : i===1 ? <>
+            <path d="M46 12h69v47h-23v6h9v5H59v-5h9v-6H46z"/>
+            <path fill="#fff2cd" d="M49 15h63v41H49z"/>
+            <path d="M52 18h56v31H52zm45 34h9v2h-9z"/>
+            <path stroke="#87ffc4" stroke-width="2" fill="none" d="M54 37h12v-5h5V22h4v21h5v-9h5v-5h6v8h15"/>
+            <path class="sweep" fill="#ff6422" d="M60 19h2v29h-2z"/>
+          </> : <>
+            <path d="M58 15h44v15h10v6h5v26H43V36h5v-6h10z"/>
+            <path fill="#fff2cb" d="M61 18h38v12H61zM46 38h68v21H46z"/>
+            <path d="M51 45h58v10H51zM99 40h9v3h-9z"/>
+            <g class="printout">
+              <path d="M55 50h50v24H55z"/>
+              <path fill="#fff2cb" d="M58 50h44v21H58z"/>
+              <path fill="#fa6632" d="M62 67l10-10 5 5 9-9 13 14z"/>
+            </g>
+          </>}
+          <path fill="#fffbe9" d="M22 12h2v5h5v2h-5v5h-2v-5h-5v-2h5zm111 22h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>
+        </svg>
+        <h3>{title}</h3><p>{copy}</p><span>{action}</span>
+      </a>
+    ))}
+  </div>
+</section>
+<section class="notebook-section" id="toolkit">
+  <h2>My tech stack</h2>
+  <fieldset>
+    <legend>Step on a pedal to see what I use.</legend>
+    <div class="board">
+      {pedals.map(([name,color,tools],i) => (
+        <>
+          <label style={{'--paint':color}}>
+            <input type="radio" name="toolkit" checked={i===0} aria-controls={'gear-'+i} aria-describedby={'tools-'+i} data-umami-event="toolkit-select" data-umami-event-toolkit={name}/>
+            <span class="knobs" aria-hidden="true"><i></i><i></i><i></i></span>
+            {name}
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+          <div class="output" id={'gear-'+i}>
+            <strong>{name}</strong>
+            <p id={'tools-'+i}>{tools}</p>
+          </div>
+        </>
+      ))}
+    </div>
+  </fieldset>
+  <a class="ink-link" href="/stack">Inside this website</a>
+</section>
+<style>
+  .prints {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.2rem,3vw,3rem);margin-top:2rem}
+  .prints a {display:flex;flex-direction:column;color:inherit}
+  .prints svg {width:100%;border-radius:4px;transition:transform .3s}
+  .prints a:is(:hover,:focus-visible) svg {transform:rotate(-2deg) translateY(-4px)}
+  .gate {transform-origin:44px 43px;transition:transform .55s}
+  a:is(:hover,:focus-visible) .gate {transform:rotate(-25deg)}
+  a:is(:hover,:focus-visible) .sweep {animation:scan 1s infinite alternate}
+  a:is(:hover,:focus-visible) .printout {animation:feed .8s steps(6)}
+  @keyframes scan {to{transform:translateX(43px)}}
+  @keyframes feed {from{transform:translateY(-15px)}}
+  h3 {font-size:clamp(1.4rem,2.3vw,2rem);font-weight:720;letter-spacing:-.045em;line-height:1.1;margin:1.2rem 0 .6rem}
+  .prints p, legend {color:var(--notebook-muted);line-height:1.6}
+  .prints span {margin-top:auto;padding-top:1rem;color:var(--notebook-blue-ink);font-weight:650;text-decoration:underline;text-underline-offset:.24em}
+  fieldset {min-width:0;margin:1rem 0 1.5rem}
+  .board {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,3vw,40px);margin-top:1.25rem;padding:clamp(16px,4vw,56px);border-radius:1.2rem;background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 5px),#231f24;border:2px solid #574c49}
+  label {display:flex;position:relative;align-items:center;justify-content:space-between;flex-direction:column;gap:1rem;padding:12% 0;background:var(--paint);color:#1d171b;font:400 clamp(1.1rem,3vw,2.5rem)/1.1 Anton,Impact,sans-serif;text-transform:uppercase;cursor:pointer;border-radius:8px;box-shadow:inset 0 3px #fff6,0 6px color-mix(in srgb,var(--paint),black 45%),0 9px 0 #100e12;transition:transform .2s}
+  label:hover {transform:translateY(-3px)}
+  input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+  label:has(:focus-visible) {outline:3px solid white;outline-offset:6px}
+  .knobs {display:flex;gap:9%;width:80%;justify-content:center}
+  i,.switch {display:block;aspect-ratio:1;border-radius:50%;width:22%;background:#211d21;box-shadow:0 3px #0005;transition:rotate .4s}
+  i:before {content:'';display:block;height:40%;width:10%;margin:auto;background:#fff6d8}
+  i:first-child {rotate:-60deg}
+  i:last-child {rotate:30deg}
+  label:has(:checked) i {rotate:115deg}
+  .switch {width:24%;border:3px solid #252328;background:radial-gradient(circle,#ccc 35%,#888 36% 45%,#fff 46% 57%,#999 58%);position:relative;pointer-events:none}
+  .switch:before {content:'';position:absolute;left:-90%;top:30%;width:40%;aspect-ratio:1;border:2px solid #282026;border-radius:100%;background:#6f3431}
+  label:has(:checked) .switch:before {background:#fff9bf;box-shadow:0 0 9px 4px #fff0a5}
+  label:has(:checked) .switch {transform:translateY(3px);box-shadow:none}
+  .output {display:none;order:1;grid-column:1/-1;color:#fff6d8;line-height:1.55;font-size:clamp(1rem,1.7vw,1.35rem);min-height:6.5em}
+  label:has(:checked) + .output {display:block;animation:plug .25s ease-out}
+  strong {display:block;color:#ff9553;font:600 .9rem var(--font-mono);text-transform:uppercase;margin:.6rem 0}
+  @keyframes plug {from{opacity:.3;transform:translateY(5px)}}
+  @media(max-width:700px){
+    .prints {grid-template-columns:1fr;gap:2.3rem}
+    .board {grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+    label {font-size:clamp(1.1rem,5vw,1.6rem);padding:9% 0;gap:.7rem}
+    .knobs {width:65%}
+    .switch {width:20%}
+  }
+  @media print {
+    .prints,fieldset legend,.board label,.ink-link,#working-style {display:none}
+    #toolkit,fieldset,.board,.board .output {display:block!important;min-height:0;border:none;margin:0;padding:0;font:10pt/1.4 sans-serif}
+    #toolkit h2 {font:bold 15pt sans-serif!important;margin:10pt 0 4pt}
+    .output strong,.output p {display:inline;font:inherit}
+    .output strong {text-transform:none;font-weight:bold;margin-right:6pt}
+  }
+</style>

@@ -31,7 +31,6 @@ body.site-body{background-color:var(--notebook-paper)}
 .intro figure:before,.about-portrait:before{content:"";position:absolute;z-index:2;pointer-events:none;top:1%;left:-8%;width:40%;height:clamp(28px,2.8vw,42px);background:repeating-linear-gradient(90deg,#fff2cf22 0 1px,transparent 1px 4px),#ffc367bf;rotate:-37deg;clip-path:polygon(0 0,100% 0,97% 25%,100% 50%,97% 90%,100% 100%,0 100%,4% 70%,1% 55%,4% 30%)}
 .site-main .about-portrait:hover{rotate:-1deg}
 .site-main .about-portrait img{border-radius:0}
-.site-main .about-portrait figcaption{color:#211819;margin-top:.45rem}
 .about-notebook__intro h2,.contact-grid h2,.directory h2,.site-main .notebook-section h2,.site-main .school h2,.site-main .lab-intro h1{font:400 clamp(38px,5vw,96px)/1.08 Anton,sans-serif;letter-spacing:-.024em;text-transform:uppercase;transform:skew(-4deg);transform-origin:left bottom}
 .contact-grid{display:grid;grid-template-columns:.85fr 1fr;gap:6vw;max-width:90rem;margin:auto;padding:clamp(2rem,6vw,6rem) 5vw}
 .contact-grid p{margin:1rem 0 1.6rem;line-height:1.6;max-width:39ch;color:var(--notebook-muted)}

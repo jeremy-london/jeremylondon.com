@@ -15,6 +15,6 @@ export const authors: Props[] = [
     name: 'Jeremy London',
     slug: 'jeremy-london',
     image: jeremyImg,
-    bio: 'Engineering leader and builder in Denver. I write about AI platforms, agents, security, reliability, homelab infrastructure, and the parts of engineering work that have to survive production.',
+    bio: 'I write about AI platforms, agents, security, reliability, homelab infrastructure, and the parts of engineering work that have to survive production.',
   },
 ]

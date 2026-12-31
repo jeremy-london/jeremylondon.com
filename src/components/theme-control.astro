@@ -15,7 +15,7 @@ const seasons = ['auto', 'winter', 'spring', 'summer', 'fall']
   <div class="settings">
     <fieldset>
       <legend>Theme</legend>
-      {[['auto', 'Auto (Denver)'], ['light', 'Day (light)'], ['dark', 'Night (dark)']].map(([mode, label]) => (
+      {[['auto', 'Auto (Mountain time)'], ['light', 'Day (light)'], ['dark', 'Night (dark)']].map(([mode, label]) => (
         <label><input type="radio" name="theme" value={mode}/>{label}</label>
       ))}
     </fieldset>

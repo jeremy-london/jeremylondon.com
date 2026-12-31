@@ -34,3 +34,31 @@ it('keeps the narrow menu chevron independent of text baselines', () => {
     /\.site-menu nav a \{[^}]*border-radius/,
   )
 })
+
+it('links all five employers and keeps a printable profile', () => {
+  const about = read('pages/about.astro')
+  for (const name of [
+    'Keeper Security',
+    'Vody',
+    'Lockheed Martin',
+    'U.S. Army',
+    'White House Communications Agency',
+  ]) {
+    expect(about).toContain(name)
+  }
+  expect(about).toContain('@media print')
+  expect(about).toContain('window.print()')
+})
+
+it('keeps the recurring location label in the footer', () => {
+  for (const file of [
+    'pages/index',
+    'pages/about',
+    'components/summit',
+    'components/theme-control',
+    'pages/lab/wine',
+  ]) {
+    expect(read(`${file}.astro`)).not.toContain('Denver')
+  }
+  expect(read('components/footer.astro')).toContain('Built in Denver')
+})
