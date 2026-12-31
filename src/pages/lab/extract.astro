@@ -1,0 +1,86 @@
+---
+import Layout from '@layouts/Layout.astro'
+const example = `Planning notes · 2026-12-30
+TODO: Review the model evaluation
+- [ ] Check the data contract
+Reference: https://example.com/evals
+Owner: team@example.com`
+---
+<Layout title="Text extraction lab | Jeremy London" desc="Extract structured fields from notes locally in your browser.">
+  <div class="lab-page">
+    <header class="lab-intro">
+      <p class="section-note">Jeremy’s model lab / Text tools</p>
+      <h1>Extract the details.</h1>
+      <p>Turn notes into structured JSON using explicit patterns for links, email addresses, ISO dates and open tasks. The text stays in this browser.</p>
+    </header>
+    <section class="extractor" data-extractor>
+      <div class="extractor__columns">
+        <label>Source text
+          <textarea data-extract-input maxlength="20000" rows="10">{example}</textarea>
+        </label>
+        <div>
+          <p class="extractor__label">JSON output</p>
+          <pre tabindex="0" aria-label="Extracted JSON"><code data-extract-output>Run extraction to see the result.</code></pre>
+        </div>
+      </div>
+      <div class="extractor__actions">
+        <button type="button" class="ink-button" data-extract-run disabled>Extract fields ↗</button>
+        <button type="button" class="ink-link" data-extract-copy disabled>Copy JSON</button>
+        <span data-extract-status role="status"></span>
+      </div>
+      <noscript><p>JavaScript is required for extraction.</p></noscript>
+    </section>
+    <a class="ink-link" href="/lab">← Back to the model lab</a>
+  </div>
+</Layout>
+<script>
+  import { extractNotes, extractionLimit } from '@utils/text-extraction'
+  const root = document.querySelector<HTMLElement>('[data-extractor]')
+  if (root) {
+    const input = root.querySelector<HTMLTextAreaElement>('[data-extract-input]')!
+    const output = root.querySelector<HTMLElement>('[data-extract-output]')!
+    const run = root.querySelector<HTMLButtonElement>('[data-extract-run]')!
+    const copy = root.querySelector<HTMLButtonElement>('[data-extract-copy]')!
+    const status = root.querySelector<HTMLElement>('[data-extract-status]')!
+    let result = ''
+    const extract = () => {
+      try {
+        result = JSON.stringify(extractNotes(input.value), null, 2)
+        output.textContent = result
+        copy.disabled = typeof navigator.clipboard?.writeText !== 'function'
+        status.textContent = 'Fields extracted locally.'
+      } catch {
+        status.textContent = `Keep the text under ${extractionLimit} characters.`
+        copy.disabled = true
+      }
+    }
+    run.disabled = false
+    run.addEventListener('click', extract)
+    input.addEventListener('input', () => { copy.disabled = true; status.textContent = 'Run extraction to update the result.' })
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(result); status.textContent = 'JSON copied.' }
+      catch { status.textContent = 'Could not copy JSON.' }
+    })
+    extract()
+    const context = (document as Document & { modelContext?: { registerTool: (tool: unknown, options: { signal: AbortSignal }) => unknown } }).modelContext
+      ?? (navigator as Navigator & { modelContext?: { registerTool: (tool: unknown, options: { signal: AbortSignal }) => unknown } }).modelContext
+    if (window.isSecureContext && context?.registerTool) {
+      const controller = new AbortController()
+      window.addEventListener('pagehide', () => controller.abort(), { once: true })
+      try {
+        const registration = context.registerTool({
+          name: 'extract_note_fields',
+          title: 'Extract note fields',
+          description: 'Extract explicit URLs, emails, ISO dates and open TODO tasks from supplied text. Runs locally without changing the page.',
+          inputSchema: { type: 'object', properties: { text: { type: 'string', maxLength: extractionLimit } }, required: ['text'] },
+          annotations: { readOnlyHint: true, untrustedContentHint: true },
+          execute: async ({ text }: { text: string }) => {
+            if (typeof text !== 'string' || text.length > extractionLimit) return { error: 'Provide text up to 20,000 characters.' }
+            return extractNotes(text)
+          },
+        }, { signal: controller.signal })
+        void Promise.resolve(registration).catch(() => {})
+      } catch { /* Optional browser integration. */ }
+    }
+  }
+</script>

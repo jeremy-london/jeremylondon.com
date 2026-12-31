@@ -1,0 +1,52 @@
+---
+interface Props { kind: 'model' | 'tools' | 'site' }
+const { kind } = Astro.props
+---
+
+<svg class="work-illustration" viewBox="0 0 320 175" aria-hidden="true">
+  <defs>
+    <pattern id={`work-grid-${kind}`} width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M12 0H0V12" fill="none" stroke="#30251f" stroke-opacity=".14" />
+    </pattern>
+  </defs>
+  <rect width="320" height="175" fill={kind === 'model' ? '#e8aa84' : kind === 'tools' ? '#9fbba7' : '#e9ce8f'} />
+  <rect width="320" height="175" fill={`url(#work-grid-${kind})`} />
+  <g stroke="#30251f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    {kind === 'model' && (
+      <>
+        <path d="M51 117l104-41 112 35-108 44Z" fill="#c58261" />
+        <path d="M51 117l108 38 108-44v8l-108 43-108-36Z" fill="#a76348" />
+        <path d="M62 114q21-10 37-35t39-37q24-12 45 20t33 30q18 4 42 18l-99 40Z" fill="#65a08f" />
+        <g fill="none" stroke-width="1" opacity=".75">
+          <path d="M74 111q22-6 40-34t33-34m-57 73q22-10 41-39t30-29m-54 75q26-16 43-42t25-21m-48 70q28-18 45-42t17-19m-40 70q29-23 43-43t10-15m-36 65q29-26 40-43t7-10m-33 58q33-29 39-44m-23 38q29-28 34-34" />
+          <path d="M76 102l96 36m-85-50 101 42m-91-54 107 47m-94-58 108 49m-94-59 109 49m-94-60 106 50" />
+        </g>
+        <circle cx="147" cy="44" r="4" fill="#f7dc83" />
+      </>
+    )}
+    {kind === 'tools' && (
+      <>
+        <path d="M59 59l85-26 110 34-86 34Z" fill="#d7e0b5" />
+        <path d="M59 59v52l109 36v-46Z" fill="#79a390" />
+        <path d="M168 101l86-34v51l-86 29Z" fill="#4e8275" />
+        <path d="M74 74l79 26v30l-79-26Z" fill="#e2c791" />
+        <path d="M87 84l10 10-10 3m18 8 29 10" fill="none" />
+        <path d="M177 108l64-24m-64 33 64-24m-64 33 64-24" fill="none" stroke-width="1.5" />
+        <path d="M93 58l51-15 71 22-52 17Z" fill="#e5cc95" />
+        <circle cx="153" cy="61" r="6" fill="#dc8056" />
+      </>
+    )}
+    {kind === 'site' && (
+      <>
+        <path d="M69 47l112-19 74 35-111 24Z" fill="#f4e3b7" />
+        <path d="M69 47v69l75 39V87Z" fill="#d59e64" />
+        <path d="M144 87l111-24v65l-111 27Z" fill="#e4ad70" />
+        <path d="M79 56v54l55 29V84Z" fill="#e9c88f" />
+        <path d="M89 72l34 18m-34-8 34 18m-34-8 23 12" fill="none" stroke-width="1.6" />
+        <path d="M155 95l87-19v42l-87 22Z" fill="#79a390" />
+        <path d="M167 107l26-6m-26 14 55-12m-55 20 40-9" fill="none" stroke-width="1.6" />
+        <path d="M96 47l77-13 54 25-77 16Z" fill="#dd8059" />
+      </>
+    )}
+  </g>
+</svg>

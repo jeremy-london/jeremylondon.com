@@ -1,0 +1,284 @@
+<figure class="training-lab" data-training-lab>
+  <div class="training-lab__toolbar">
+    <label>Training set
+      <select data-dataset>
+        <option value="xor">Crossed quadrants</option>
+        <option value="line">Diagonal split</option>
+        <option value="rings">Inner and outer rings</option>
+      </select>
+    </label>
+    <div class="training-lab__actions">
+      <button type="button" class="ink-button" data-train disabled>Train model <span aria-hidden="true">↗</span></button>
+      <button type="button" class="ink-link" data-reset disabled>Reset</button>
+    </div>
+  </div>
+  <div class="training-lab__views">
+    <div class="training-view">
+      <div class="training-view__heading"><span>01 / Samples</span><span>2D</span></div>
+      <canvas data-samples-canvas role="img" aria-label="Training samples and current model classifications"></canvas>
+      <p>Choose a class below, then tap the plot to add a sample.</p>
+    </div>
+    <div class="training-view">
+      <div class="training-view__heading"><span>02 / Model response</span><span>3D</span></div>
+      <canvas data-model-canvas role="img" aria-label="Perspective plot of the model's predicted probability"></canvas>
+      <div class="training-view__rotate">
+        <span>Drag to rotate</span>
+        <button type="button" data-rotate-left aria-label="Rotate model left" disabled>←</button>
+        <button type="button" data-rotate-right aria-label="Rotate model right" disabled>→</button>
+      </div>
+    </div>
+  </div>
+  <div class="training-lab__metrics">
+    <div><span>Epoch</span><strong data-epoch>0</strong></div>
+    <div><span>Training accuracy</span><strong data-accuracy>—</strong></div>
+    <div><span>Loss</span><strong data-loss>—</strong></div>
+    <div><span>Samples</span><strong data-count>64</strong></div>
+  </div>
+  <div class="training-lab__add">
+    <fieldset>
+      <legend>Add a labeled sample</legend>
+      <div class="training-lab__sample-controls">
+        <label>Class
+          <select data-class><option value="0">Clay · 0</option><option value="1">Teal · 1</option></select>
+        </label>
+        <label>x <input data-sample-x type="number" min="-1" max="1" step=".01" value="0" /></label>
+        <label>y <input data-sample-y type="number" min="-1" max="1" step=".01" value="0" /></label>
+        <button type="button" class="machine-button" data-add disabled>Add sample</button>
+      </div>
+    </fieldset>
+    <p data-lab-status role="status">Ready to train. Everything runs in this browser.</p>
+  </div>
+  <noscript><p>JavaScript is required to train the model.</p></noscript>
+</figure>
+
+<script>
+  import { createNetwork, evaluateNetwork, makeSamples, predict, trainStep, type Dataset, type Sample } from '@utils/browser-model'
+
+  document.querySelectorAll<HTMLElement>('[data-training-lab]').forEach((root) => {
+    const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!
+    const dataset = find<HTMLSelectElement>('[data-dataset]')
+    const label = find<HTMLSelectElement>('[data-class]')
+    const xInput = find<HTMLInputElement>('[data-sample-x]')
+    const yInput = find<HTMLInputElement>('[data-sample-y]')
+    const train = find<HTMLButtonElement>('[data-train]')
+    const reset = find<HTMLButtonElement>('[data-reset]')
+    const add = find<HTMLButtonElement>('[data-add]')
+    const left = find<HTMLButtonElement>('[data-rotate-left]')
+    const right = find<HTMLButtonElement>('[data-rotate-right]')
+    const samplesCanvas = find<HTMLCanvasElement>('[data-samples-canvas]')
+    const modelCanvas = find<HTMLCanvasElement>('[data-model-canvas]')
+    const sampleCtx = samplesCanvas.getContext('2d')
+    const modelCtx = modelCanvas.getContext('2d')
+    const status = find<HTMLElement>('[data-lab-status]')
+    if (!sampleCtx || !modelCtx) {
+      status.textContent = 'Canvas is unavailable in this browser.'
+      return
+    }
+    let samples: Sample[] = makeSamples('xor')
+    let model = createNetwork()
+    let epoch = 0
+    let running = false
+    let frame = 0
+    let yaw = -.65
+    let pitch = .57
+    let drag: { x: number; y: number; id: number } | null = null
+    const colors = ['#c36343', '#398278']
+    const maxEpoch = 1800
+
+    const size = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
+      const rect = canvas.getBoundingClientRect()
+      const ratio = Math.min(window.devicePixelRatio || 1, 2)
+      const width = Math.max(1, Math.round(rect.width * ratio))
+      const height = Math.max(1, Math.round(rect.height * ratio))
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width
+        canvas.height = height
+      }
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+      ctx.clearRect(0, 0, rect.width, rect.height)
+      return { w: rect.width, h: rect.height }
+    }
+    const sampleBounds = (w: number, h: number) => {
+      const side = Math.min(w - 50, h - 42)
+      return { x: (w - side) / 2, y: (h - side) / 2, side }
+    }
+    const mix = (p: number) => {
+      const a = [211, 119, 79], b = [70, 142, 130]
+      return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * p)).join(',')})`
+    }
+    const drawSamples = () => {
+      const { w, h } = size(samplesCanvas, sampleCtx)
+      if (w < 60 || h < 60) return
+      const box = sampleBounds(w, h)
+      const cell = box.side / 30
+      for (let i = 0; i < 30; i++) for (let j = 0; j < 30; j++) {
+        const p = predict(model, -1 + (i + .5) / 15, 1 - (j + .5) / 15)
+        sampleCtx.fillStyle = mix(p)
+        sampleCtx.globalAlpha = .32
+        sampleCtx.fillRect(box.x + i * cell, box.y + j * cell, cell + .5, cell + .5)
+      }
+      sampleCtx.globalAlpha = 1
+      sampleCtx.strokeStyle = '#745d49'
+      sampleCtx.lineWidth = 1
+      sampleCtx.strokeRect(box.x, box.y, box.side, box.side)
+      for (const s of samples) {
+        const x = box.x + (s.x + 1) * box.side / 2
+        const y = box.y + (1 - s.y) * box.side / 2
+        sampleCtx.beginPath()
+        sampleCtx.arc(x, y, 4.5, 0, Math.PI * 2)
+        sampleCtx.fillStyle = colors[s.label]
+        sampleCtx.fill()
+        sampleCtx.strokeStyle = '#30251f'
+        sampleCtx.stroke()
+      }
+      sampleCtx.fillStyle = '#59483b'
+      sampleCtx.font = '12px Georgia, serif'
+      sampleCtx.fillText('x', box.x + box.side + 7, box.y + box.side)
+      sampleCtx.fillText('y', box.x - 12, box.y + 9)
+    }
+    const drawModel = () => {
+      const { w, h } = size(modelCanvas, modelCtx)
+      if (w < 60 || h < 60) return
+      const scale = Math.min(w * .29, h * .37)
+      const project = (x: number, z: number, height: number) => {
+        const rx = x * Math.cos(yaw) - z * Math.sin(yaw)
+        const rz = x * Math.sin(yaw) + z * Math.cos(yaw)
+        const ry = height * Math.cos(pitch) - rz * Math.sin(pitch)
+        const depth = rz * Math.cos(pitch) + height * Math.sin(pitch)
+        const perspective = 4.5 / (4.5 - depth)
+        return { x: w / 2 + rx * scale * perspective, y: h * .53 - ry * scale * perspective, depth }
+      }
+      const n = 22
+      const grid: ReturnType<typeof project>[][] = []
+      const values: number[][] = []
+      for (let i = 0; i <= n; i++) {
+        grid[i] = []
+        values[i] = []
+        for (let j = 0; j <= n; j++) {
+          const x = -1 + 2 * i / n, z = -1 + 2 * j / n
+          const p = predict(model, x, z)
+          values[i][j] = p
+          grid[i][j] = project(x, z, (p - .5) * 1.8)
+        }
+      }
+      const faces: { points: ReturnType<typeof project>[]; depth: number; p: number }[] = []
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const points = [grid[i][j], grid[i+1][j], grid[i+1][j+1], grid[i][j+1]]
+        faces.push({ points, depth: points.reduce((s, p) => s + p.depth, 0) / 4,
+          p: (values[i][j] + values[i+1][j] + values[i+1][j+1] + values[i][j+1]) / 4 })
+      }
+      faces.sort((a, b) => a.depth - b.depth)
+      for (const face of faces) {
+        modelCtx.beginPath()
+        face.points.forEach((p, i) => i ? modelCtx.lineTo(p.x, p.y) : modelCtx.moveTo(p.x, p.y))
+        modelCtx.closePath()
+        modelCtx.fillStyle = mix(face.p)
+        modelCtx.fill()
+        modelCtx.strokeStyle = 'rgba(48,37,31,.32)'
+        modelCtx.lineWidth = .65
+        modelCtx.stroke()
+      }
+      const origin = project(-1, -1, -.95)
+      for (const [x, z, text] of [[1, -1, 'x'], [-1, 1, 'y'], [-1, -1, 'p']] as const) {
+        const end = project(x, z, text === 'p' ? .95 : -.95)
+        modelCtx.beginPath()
+        modelCtx.moveTo(origin.x, origin.y)
+        modelCtx.lineTo(end.x, end.y)
+        modelCtx.strokeStyle = '#745d49'
+        modelCtx.lineWidth = 1
+        modelCtx.stroke()
+        modelCtx.fillStyle = '#59483b'
+        modelCtx.font = 'italic 14px Georgia, serif'
+        modelCtx.fillText(text, end.x + 4, end.y - 4)
+      }
+    }
+    const render = () => { drawSamples(); drawModel() }
+    const metrics = () => {
+      const result = evaluateNetwork(model, samples)
+      find<HTMLElement>('[data-epoch]').textContent = String(epoch)
+      find<HTMLElement>('[data-accuracy]').textContent = epoch ? `${Math.round(result.accuracy * 100)}%` : '—'
+      find<HTMLElement>('[data-loss]').textContent = epoch ? result.loss.toFixed(3) : '—'
+      find<HTMLElement>('[data-count]').textContent = String(samples.length)
+    }
+    const pause = () => {
+      running = false
+      cancelAnimationFrame(frame)
+      train.textContent = epoch ? 'Resume training' : 'Train model ↗'
+    }
+    const tick = () => {
+      if (!running) return
+      for (let i = 0; i < 5 && epoch < maxEpoch; i++) { trainStep(model, samples); epoch++ }
+      metrics()
+      render()
+      if (epoch >= maxEpoch) {
+        pause()
+        train.textContent = 'Train again ↗'
+        status.textContent = 'Training complete. Reset to start a new run.'
+      } else frame = requestAnimationFrame(tick)
+    }
+    const resetAll = () => {
+      pause()
+      samples = makeSamples(dataset.value as Dataset)
+      model = createNetwork()
+      epoch = 0
+      train.textContent = 'Train model ↗'
+      status.textContent = 'Ready to train. Everything runs in this browser.'
+      metrics()
+      render()
+    }
+    const addSample = (x: number, y: number) => {
+      if (!Number.isFinite(x) || !Number.isFinite(y) || x < -1 || x > 1 || y < -1 || y > 1) {
+        status.textContent = 'Enter x and y between −1 and 1.'
+        return
+      }
+      pause()
+      samples.push({ x, y, label: Number(label.value) as 0 | 1 })
+      xInput.value = x.toFixed(2)
+      yInput.value = y.toFixed(2)
+      if (epoch >= maxEpoch) epoch = 0
+      status.textContent = 'Sample added. Train or resume to include it.'
+      metrics()
+      render()
+    }
+    train.disabled = reset.disabled = add.disabled = left.disabled = right.disabled = false
+    train.addEventListener('click', () => {
+      if (running) { pause(); status.textContent = 'Training paused.'; return }
+      if (epoch >= maxEpoch) { model = createNetwork(); epoch = 0 }
+      running = true
+      train.textContent = 'Pause training'
+      status.textContent = 'Training in this browser.'
+      frame = requestAnimationFrame(tick)
+    })
+    reset.addEventListener('click', resetAll)
+    dataset.addEventListener('change', resetAll)
+    add.addEventListener('click', () => addSample(xInput.valueAsNumber, yInput.valueAsNumber))
+    samplesCanvas.addEventListener('pointerup', (event) => {
+      const rect = samplesCanvas.getBoundingClientRect()
+      const b = sampleBounds(rect.width, rect.height)
+      const x = (event.clientX - rect.left - b.x) / b.side * 2 - 1
+      const y = 1 - (event.clientY - rect.top - b.y) / b.side * 2
+      if (x >= -1 && x <= 1 && y >= -1 && y <= 1) addSample(x, y)
+    })
+    modelCanvas.addEventListener('pointerdown', (event) => {
+      drag = { x: event.clientX, y: event.clientY, id: event.pointerId }
+      modelCanvas.setPointerCapture(event.pointerId)
+    })
+    modelCanvas.addEventListener('pointermove', (event) => {
+      if (!drag || drag.id !== event.pointerId) return
+      yaw += (event.clientX - drag.x) * .012
+      pitch = Math.max(.15, Math.min(1.15, pitch + (event.clientY - drag.y) * .008))
+      drag = { x: event.clientX, y: event.clientY, id: event.pointerId }
+      drawModel()
+    })
+    const endDrag = () => { drag = null }
+    modelCanvas.addEventListener('pointerup', endDrag)
+    modelCanvas.addEventListener('pointercancel', endDrag)
+    left.addEventListener('click', () => { yaw -= .3; drawModel() })
+    right.addEventListener('click', () => { yaw += .3; drawModel() })
+    const observer = new ResizeObserver(render)
+    observer.observe(samplesCanvas)
+    observer.observe(modelCanvas)
+    render()
+    metrics()
+  })
+</script>

@@ -1,8 +1,6 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content'
 import Authorcard from '@components/author-card.astro'
-import Container from '@components/container.astro'
-import Label from '@components/ui/label.astro'
 import type { Author } from '@data/authors'
 import { authors } from '@data/authors'
 import type { Category } from '@data/category'
@@ -13,6 +11,7 @@ import { cleanMDXContent } from '@utils/content'
 import { latestPosts } from '@utils/content'
 import { getReadingTimeDetails } from '@utils/reading-time'
 import { slugifyTag } from '@utils/tags'
+import '@styles/reader.css'
 
 interface Props {
   post: CollectionEntry<'blog'>
@@ -29,7 +28,8 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props
 
-const { Content } = await render(post)
+const { Content, headings } = await render(post)
+const sections = headings.filter(({ depth }) => depth === 2 || depth === 3)
 const readingTimeText = getReadingTimeDetails(cleanMDXContent(post.body)).minutesRead
 
 const author = authors.find((item) => item.slug === post.data.author) as Author
@@ -83,72 +83,60 @@ const relatedPosts = latestPosts
   ogimage={postImage}
   load_pyodide={post.data.load_pyodide}
   load_mathjax={post.data.load_mathjax}>
-  <div
-    data-reading-progress-shell
-    class="pointer-events-none fixed left-3 top-1/2 z-40 hidden -translate-y-1/2 opacity-0 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none sm:block"
-    aria-hidden="true">
-    <div class="flex items-center gap-1">
-      <div class="relative h-56 w-1.5 overflow-hidden rounded-full bg-gray-200/80 shadow-sm shadow-gray-950/5 dark:bg-gray-800/80">
-        <div
-          data-reading-progress
-          class="absolute left-0 top-0 h-0 w-full rounded-full bg-blue-600 transition-[height] duration-200 ease-out dark:bg-orange-400"></div>
+  <div class="reader-progress" data-reader-progress aria-hidden="true"><span></span></div>
+  <div class="reader-shell" data-reader>
+    <header class="reader-header">
+      <a class="reader-category" href={`/category/${category.slug}`}>
+        <span aria-hidden="true">↗</span> {category.title}
+      </a>
+      <h1>{post.data.title}</h1>
+      <p class="reader-deck">{post.data.excerpt}</p>
+      <div class="reader-meta">
+        <a href="/about">Jeremy London</a>
+        <span aria-hidden="true">/</span>
+        <time datetime={post.data.publishDate.toISOString()}>
+          <a href={`/blog?month=${monthParam}`} aria-label={`View posts from ${monthLabel} ${yearLabel}`}>{monthLabel}</a>
+          {' '}{dayLabel},{' '}
+          <a href={`/blog?year=${yearLabel}`} aria-label={`View posts from ${yearLabel}`}>{yearLabel}</a>
+        </time>
+        <span aria-hidden="true">/</span>
+        <span>{readingTimeText}</span>
+        <button type="button" class="reader-copy" data-reader-copy hidden>Copy link</button>
+        <span class="reader-copy-status" data-reader-copy-status role="status"></span>
       </div>
-      <div
-        data-reading-progress-label
-        class="text-[10px] font-normal tabular-nums leading-none text-gray-500 dark:text-gray-400">
-        0%
-      </div>
-    </div>
-  </div>
+    </header>
 
-  <div class="relative">
-    <Container>
-      <div class="max-w-full w-full">
-        <div>
-          <a
-            href={`/category/${category.slug}`}
-            class="inline-flex min-h-11 items-center rounded px-1 transition hover:[&_span]:text-blue-700 dark:hover:[&_span]:text-orange-300">
-            <Label theme={category.color}>{category.title}</Label>
-          </a>
-        </div>
-
-        <h1
-          class="mt-2 mb-3 text-3xl font-semibold tracking-tight text-brand-primary text-balance lg:leading-snug lg:text-4xl dark:text-white">
-          {post.data.title}
-        </h1>
-
-        <div class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-gray-500 dark:text-gray-400">
-          <time datetime={post.data.publishDate.toISOString()} class="type-meta whitespace-nowrap text-gray-500 dark:text-gray-400">
-            <a
-              href={`/blog?month=${monthParam}`}
-              aria-label={`View posts from ${monthLabel} ${yearLabel}`}
-              class="transition hover:text-blue-700 dark:hover:text-orange-300">
-              {monthLabel}
-            </a>
-            {' '}
-            <span>{dayLabel}</span>
-            {' '}
-            <a
-              href={`/blog?year=${yearLabel}`}
-              aria-label={`View posts from ${yearLabel}`}
-              class="transition hover:text-blue-700 dark:hover:text-orange-300">
-              {yearLabel}
-            </a>
-          </time>
-          <span aria-hidden="true" class="type-meta text-gray-300 dark:text-gray-600">//</span>
-          <span class="type-meta whitespace-nowrap text-gray-500 dark:text-gray-400">{readingTimeText}</span>
-        </div>
-      </div>
-    </Container>
-
-    <Container>
-      <article class="w-full max-w-full" data-reading-article>
-        <div
-          data-reading-content
-          class="prose prose-base mx-auto my-3 w-full max-w-none dark:prose-invert prose-a:text-blue-600 hover:prose-a:text-blue-800 dark:prose-a:text-orange-500 dark:hover:prose-a:text-orange-400">
+    <div class:list={['reader-layout', { 'reader-layout--with-sections': sections.length > 1 }]}>
+      {sections.length > 1 && (
+        <>
+          <aside class="reader-sidebar">
+            <nav aria-label="Article sections" data-reader-toc>
+              <p class="reader-toc-label">In this article</p>
+              <ol>
+                {sections.map(({ depth, slug, text }) => (
+                  <li class:list={{ 'reader-toc-sub': depth === 3 }}><a href={`#${slug}`}>{text}</a></li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
+          <details class="reader-mobile-toc" data-reader-toc>
+            <summary>In this article <span aria-hidden="true">⌄</span></summary>
+            <nav aria-label="Article sections">
+              <ol>
+                {sections.map(({ depth, slug, text }) => (
+                  <li class:list={{ 'reader-toc-sub': depth === 3 }}><a href={`#${slug}`}>{text}</a></li>
+                ))}
+              </ol>
+            </nav>
+          </details>
+        </>
+      )}
+      <article class="reader-article" data-reading-article>
+        <div data-reading-content class="reader-content prose prose-base w-full max-w-none dark:prose-invert">
           <Content />
 
-          <div class="flex w-full flex-wrap items-center gap-3 md:w-auto">
+        </div>
+        <div class="reader-tags" aria-label="Article topics">
             {
               post.data.tags.map((tag: string) => (
                 <a
@@ -158,18 +146,17 @@ const relatedPosts = latestPosts
                 </a>
               ))
             }
-          </div>
         </div>
 
         <nav
-          class="mt-10 border-t border-gray-200 py-4 dark:border-gray-800"
+          class="reader-post-navigation"
           aria-label="Post navigation">
           <div class="grid gap-4 sm:grid-cols-2">
             {
               previousPost && (
                 <a
                   href={`/blog/${previousPost.id}`}
-                  class="motion-rise motion-lift group block rounded-md border border-gray-200 p-4 transition hover:border-blue-300 dark:border-gray-800 dark:hover:border-orange-700"
+                  class="reader-post-link"
                   style="--i: 0">
                   <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
                     Previous
@@ -184,7 +171,7 @@ const relatedPosts = latestPosts
               nextPost && (
                 <a
                   href={`/blog/${nextPost.id}`}
-                  class="motion-rise motion-lift group block rounded-md border border-gray-200 p-4 transition hover:border-blue-300 dark:border-gray-800 dark:hover:border-orange-700 sm:text-right"
+                  class="reader-post-link"
                   style="--i: 1">
                   <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
                     Next
@@ -207,7 +194,7 @@ const relatedPosts = latestPosts
 
         {
           relatedPosts.length > 0 && (
-            <section class="mt-10" aria-labelledby="related-posts-heading">
+            <section class="reader-related" aria-labelledby="related-posts-heading">
               <h2
                 id="related-posts-heading"
                 class="text-xl font-semibold text-gray-950 dark:text-white">
@@ -234,57 +221,71 @@ const relatedPosts = latestPosts
 
         {author && <Authorcard author={author} />}
       </article>
-    </Container>
+    </div>
   </div>
 </Layout>
 
-<script is:inline>
-  const progress = document.querySelector("[data-reading-progress]");
-  const progressShell = document.querySelector("[data-reading-progress-shell]");
-  const progressLabel = document.querySelector("[data-reading-progress-label]");
-  const content = document.querySelector("[data-reading-content]");
+<script>
+  const reader = document.querySelector<HTMLElement>('[data-reader]')
+  const content = document.querySelector<HTMLElement>('[data-reading-content]')
+  const progress = document.querySelector<HTMLElement>('[data-reader-progress] span')
+  const tocs = [...document.querySelectorAll<HTMLElement>('[data-reader-toc]')]
+  const links = tocs.flatMap((toc) => [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')])
+  const targets = [...new Set(links.map((link) => link.hash.slice(1)))]
+    .map((id) => document.getElementById(decodeURIComponent(id)))
+    .filter((element): element is HTMLElement => element !== null)
 
-  if (progress && content && progressShell && progressLabel) {
-    const updateProgress = () => {
-      const contentRect = content.getBoundingClientRect();
-      const contentTop = window.scrollY + contentRect.top;
-      const contentBottom = contentTop + contentRect.height;
-      const scrollStart = contentTop - window.innerHeight * 0.18;
-      const scrollEnd = Math.max(contentBottom - window.innerHeight, scrollStart + 1);
-      const ratio = (window.scrollY - scrollStart) / (scrollEnd - scrollStart);
-      const value = Math.max(0, Math.min(100, ratio * 100));
-      progress.style.height = `${value}%`;
-      progressLabel.textContent = `${Math.round(value)}%`;
+  const copy = document.querySelector<HTMLButtonElement>('[data-reader-copy]')
+  const copyStatus = document.querySelector<HTMLElement>('[data-reader-copy-status]')
+  if (copy && copyStatus && typeof navigator.clipboard?.writeText === 'function') {
+    copy.hidden = false
+    let reset: ReturnType<typeof setTimeout> | undefined
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(new URL(location.pathname, location.origin).href)
+        copyStatus.textContent = 'Link copied'
+      } catch {
+        copyStatus.textContent = 'Could not copy link'
+      }
+      clearTimeout(reset)
+      reset = setTimeout(() => { copyStatus.textContent = '' }, 3000)
+    })
+  }
 
-      const fadeInStart = contentTop - 72;
-      const fadeInDistance = 120;
-      const fadeOutStart = contentBottom - window.innerHeight * 0.2;
-      const fadeOutDistance = 120;
-      const fadeIn = Math.max(
-        0,
-        Math.min(1, (window.scrollY - fadeInStart) / fadeInDistance),
-      );
-      const fadeOut = Math.max(
-        0,
-        Math.min(1, (fadeOutStart - window.scrollY) / fadeOutDistance),
-      );
-      const completionFadeStart = scrollEnd + 500;
-      const completionFadeDistance = 220;
-      const completionFade = Math.max(
-        0,
-        Math.min(
-          1,
-          1 - (window.scrollY - completionFadeStart) / completionFadeDistance,
-        ),
-      );
-      const visibility = Math.min(fadeIn, fadeOut, completionFade);
-
-      progressShell.style.opacity = `${visibility}`;
-      progressShell.style.transform = `translateY(${(1 - visibility) * -0.35}rem) translateX(${(1 - visibility) * -0.15}rem)`;
-    };
-
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
+  if (reader && content && progress) {
+    let pending = false
+    const update = () => {
+      pending = false
+      const bounds = content.getBoundingClientRect()
+      const distance = Math.max(1, bounds.height - window.innerHeight)
+      const ratio = Math.max(0, Math.min(1, -bounds.top / distance))
+      progress.style.transform = `scaleX(${ratio})`
+      const active = targets.filter((heading) => heading.getBoundingClientRect().top <= 120).at(-1)
+      for (const link of links) {
+        if (active && decodeURIComponent(link.hash.slice(1)) === active.id) {
+          link.setAttribute('aria-current', 'location')
+        } else {
+          link.removeAttribute('aria-current')
+        }
+      }
+    }
+    const schedule = () => {
+      if (!pending) {
+        pending = true
+        requestAnimationFrame(update)
+      }
+    }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    window.addEventListener('load', schedule, { once: true })
+    if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(content)
+    for (const toc of tocs) {
+      if (toc instanceof HTMLDetailsElement) {
+        toc.addEventListener('click', (event) => {
+          if (event.target instanceof Element && event.target.closest('a')) toc.open = false
+        })
+      }
+    }
   }
 </script>

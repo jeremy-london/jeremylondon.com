@@ -1,14 +1,15 @@
 ---
 import Layout from '@layouts/Layout.astro'
-import DecisionSurface from '@components/decision-surface.astro'
+import LearningMachine from '@components/learning-machine.astro'
+import WorkIllustration from '@components/work-illustration.astro'
 import { latestPosts } from '@utils/content'
 import { categories } from '@data/category'
 
 const recent = latestPosts.slice(0, 4)
-const practices = [
-  { title: 'AI platforms', detail: 'Model routing, evaluation, retrieval and agent workflows.', href: '/blog?category=advance-deep-learning' },
-  { title: 'Systems & security', detail: 'Permissions, privacy, reliability and the systems around inference.', href: '/blog?category=security-trust' },
-  { title: 'Engineering practice', detail: 'Testing, observability and tools that make quality visible.', href: '/blog?category=deep-learning-principals' },
+const work = [
+  { kind: 'model' as const, title: 'Browser model lab', detail: 'Train a neural network, add samples and rotate its response in 3D.', href: '/lab', link: 'Open the lab', type: 'Interactive experiment' },
+  { kind: 'tools' as const, title: 'Blog tools for agents', detail: 'A read-only search tool and explicit navigation for the writing archive.', href: '/blog/a-blog-search-tool-can-stay-read-only', link: 'Read the notes', type: 'Developer tools' },
+  { kind: 'site' as const, title: 'This website', detail: 'An Astro publishing system with MDX, search, feeds and agent workflows.', href: 'https://github.com/jeremy-london/jeremylondon.com', link: 'View source', type: 'Open source' },
 ]
 const formatDate = (date: Date) => new Intl.DateTimeFormat('en', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
@@ -19,17 +20,37 @@ const formatDate = (date: Date) => new Intl.DateTimeFormat('en', {
   <div class="notebook-home">
     <section class="home-hero" aria-labelledby="home-heading">
       <div class="home-hero__copy">
-        <p class="notebook-kicker"><span class="ink-dot" aria-hidden="true"></span> Engineering notebook <span class="kicker-divider">/</span> Denver, CO</p>
-        <h1 id="home-heading">AI systems,<br />with human<br /><span class="ink-underline">judgment
+        <p class="notebook-kicker"><span class="ink-dot" aria-hidden="true"></span> Jeremy London <span class="kicker-divider">/</span> Denver, CO</p>
+        <h1 id="home-heading">Making AI<br />work in the<br /><span class="ink-underline">real world.
           <svg viewBox="0 0 300 15" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8C74 2 169 1 297 6M22 12c89-6 182-7 261-4" /></svg>
         </span></h1>
         <p class="home-hero__intro">I’m Jeremy London, an engineering leader working across machine learning, AI platforms, security and distributed systems.</p>
         <div class="home-hero__actions">
-          <a class="ink-button" href="/blog">Explore the writing <span aria-hidden="true">↗</span></a>
-          <a class="ink-link" href="/about">About Jeremy <span aria-hidden="true">→</span></a>
+          <a class="ink-button" href="/lab#train">Train a model <span aria-hidden="true">↗</span></a>
+          <a class="ink-link" href="/blog">Read the writing <span aria-hidden="true">→</span></a>
         </div>
       </div>
-      <DecisionSurface />
+      <LearningMachine />
+    </section>
+
+    <section class="notebook-section selected-work" id="work" aria-labelledby="work-heading">
+      <div class="notebook-section__heading">
+        <div><p class="section-note">From the workshop</p><h2 id="work-heading">Selected work</h2></div>
+        <a class="ink-link" href="/about">About Jeremy <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="work-grid">
+        {work.map((item, index) => (
+          <article class="work-piece">
+            <a class="work-piece__art" href={item.href} aria-label={item.title}>
+              <WorkIllustration kind={item.kind} />
+            </a>
+            <p class="work-piece__type">0{index + 1} / {item.type}</p>
+            <h3>{item.title}</h3>
+            <p>{item.detail}</p>
+            <a class="ink-link" href={item.href}>{item.link} <span aria-hidden="true">↗</span></a>
+          </article>
+        ))}
+      </div>
     </section>
 
     <section class="notebook-section" aria-labelledby="recent-heading">
@@ -52,16 +73,6 @@ const formatDate = (date: Date) => new Intl.DateTimeFormat('en', {
       </div>
     </section>
 
-    <section class="notebook-section practice-section" aria-labelledby="practice-heading">
-      <div class="notebook-section__heading"><div><p class="section-note">Areas of practice</p><h2 id="practice-heading">What I work on</h2></div></div>
-      <div class="practice-index">
-        {practices.map((practice) => (
-          <a href={practice.href}>
-            <h3>{practice.title} <span aria-hidden="true">↗</span></h3>
-            <p>{practice.detail}</p>
-          </a>
-        ))}
-      </div>
-    </section>
+
   </div>
 </Layout>

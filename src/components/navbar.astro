@@ -3,6 +3,7 @@ import ThemeController from '@components/theme-control.astro'
 
 const links = [
   { label: 'Home', href: '/' },
+  { label: 'Work', href: '/#work' },
   { label: 'Writing', href: '/blog' },
   { label: 'Model lab', href: '/lab' },
   { label: 'About', href: '/about' },
@@ -17,8 +18,9 @@ const active = (href: string) => href === '/' ? path === '/' : path === href || 
   <div class="site-header__inner">
     <a class="site-brand" href="/" aria-label="Jeremy London, home">
       <svg class="site-brand__mark" viewBox="0 0 42 42" aria-hidden="true">
-        <path d="M2 3 39 2l1 37-37 1z" fill="currentColor" />
-        <path d="M16 11v15c0 5-3 7-7 5m13-20v20l12-1" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M20 1.8l4 1.1 4-.5 3.1 2.7 4 1.2 1.5 3.8 3 3-.2 4 1.1 4-1.7 3.6-.4 4.2-3.3 2.4-2.2 3.5-4.1.5-3.8 1.8-3.9-.9-4 .3-3.1-2.7-4-1.2-1.5-3.8-3-3 .2-4-1.1-4 1.7-3.6.4-4.2 3.3-2.4 2.2-3.5 4.1-.5z" fill="currentColor" />
+        <circle cx="21" cy="21" r="14" fill="none" stroke="white" stroke-opacity=".55" stroke-width="1" />
+        <path d="M17 12v13c0 5-3 7-7 5m13-18v18l9-1" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
       <span>Jeremy London</span>
     </a>

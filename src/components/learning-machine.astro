@@ -1,0 +1,216 @@
+---
+import { knotFaces } from '@utils/machine-knot'
+
+const gear = (radius: number, teeth: number) => {
+  const points: string[] = []
+  for (let i = 0; i < teeth; i++) {
+    for (const [offset, scale] of [[0, .82], [.18, .82], [.27, 1], [.68, 1], [.8, .82]] as const) {
+      const angle = (i + offset) * Math.PI * 2 / teeth
+      points.push(`${(Math.cos(angle) * radius * scale).toFixed(2)},${(Math.sin(angle) * radius * scale).toFixed(2)}`)
+    }
+  }
+  return `M${points.join(' L')} Z`
+}
+---
+
+<figure class="learning-machine" data-learning-machine>
+  <svg class="learning-machine__art" viewBox="0 0 600 455" role="img" aria-labelledby="machine-title machine-description">
+    <title id="machine-title">The learning machine</title>
+    <desc id="machine-description">A mechanical model with gears and a shaded three-dimensional signal sculpture. Drag the sculpture or turn the crank to rotate it.</desc>
+    <defs>
+      <pattern id="machine-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+        <path d="M0 0V5" stroke="#30251f" stroke-width="1" opacity=".55" />
+      </pattern>
+      <pattern id="machine-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1" fill="#b45d43" opacity=".45" />
+      </pattern>
+      <pattern id="machine-paper" width="7" height="7" patternUnits="userSpaceOnUse">
+        <path d="M1 2l2-1m2 4 1-.5" stroke="#30251f" stroke-width=".55" opacity=".26" />
+      </pattern>
+    </defs>
+    <g aria-hidden="true">
+      <path d="M93 179C111 97 204 45 306 52c110 4 199 70 215 167 15 91-54 159-167 174-113 16-220-20-253-96-17-40-19-78-8-118Z" fill="#f1bb98" />
+      <path d="M93 179C111 97 204 45 306 52c110 4 199 70 215 167 15 91-54 159-167 174-113 16-220-20-253-96-17-40-19-78-8-118Z" fill="url(#machine-dots)" />
+      <g fill="none" stroke="#30251f" stroke-width="1.7" stroke-linecap="round">
+        <path d="M64 198l-16-6m21-9-11-11m23 0-5-16M495 94l8-15m2 24 17-8m-12 21 18-1M112 355l-13 11m23-3-7 16m18-9-1 13" />
+        <path d="M52 246c10-9 22-13 37-15m-31 22c8-5 15-8 25-10" stroke-dasharray="3 4" />
+      </g>
+      <g stroke="#30251f" stroke-width="2.7" stroke-linejoin="round">
+        <!-- The wooden plinth -->
+        <path d="M75 295l260-88 210 72-260 99Z" fill="#e4a65e" />
+        <path d="M75 295v18l210 77v-12Z" fill="#bc7547" />
+        <path d="M285 378l260-99v19l-260 92Z" fill="#ca8854" />
+        <path d="M75 295v18l210 77v-12Z M285 378l260-99v19l-260 92Z" fill="url(#machine-hatch)" />
+        <path d="M89 294l197 73 244-88M95 301l179 65m24 16 233-84" fill="none" stroke-width="1.25" />
+        <path d="M111 303l35 13m23 8 32 12m117 40 47-18m47-16 72-27" fill="none" stroke-width="1.1" />
+        <!-- Feet -->
+        <path d="M143 267l21 7v16l-21-8Zm151 50 22-8v16l-22 8Zm144-57 21-8v15l-21 8Z" fill="#4e8c80" />
+        <!-- Main machine casing -->
+        <path d="M135 163l160-58 169 54-160 58Z" fill="#f8e0ad" />
+        <path d="M135 163l169 54v94l-169-55Z" fill="#e0774f" />
+        <path d="M304 217l160-58v94l-160 58Z" fill="#6da394" />
+        <path d="M135 163l169 54v94l-169-55Z M304 217l160-58v94l-160 58Z" fill="url(#machine-paper)" stroke="none" />
+        <path d="M145 166l158 50 152-54m-309 87 148 49m17 3 143-52" fill="none" stroke-width="1.2" />
+        <path d="M154 157l139-47 153 49-143 51Z" fill="url(#machine-paper)" stroke-width="1" />
+      </g>
+      <!-- The front gear is drawn in the plane of the front face. -->
+      <g transform="translate(135 163) skewY(17.7)" stroke="#30251f" stroke-linejoin="round">
+        <path d="M12 12h145v68H12Z" fill="#f2bd79" stroke-width="2" />
+        <path d="M17 17h135v58H17Z" fill="url(#machine-hatch)" stroke-width="1" />
+        <g transform="translate(52 46)">
+          <g data-machine-gear class="machine-gear">
+            <path d={gear(32, 12)} fill="#f5d391" stroke-width="2.2" />
+            <circle r="19" fill="#e0774f" stroke-width="2" />
+            <path d="M-13 0h26M0-13v26m-9-22 18 18m0-18-18 18" stroke-width="2.5" />
+            <circle r="5" fill="#30251f" stroke-width="1" />
+          </g>
+        </g>
+        <g transform="translate(111 47)">
+          <path d={gear(22, 9)} fill="#8ab7a2" stroke-width="2" />
+          <circle r="11" fill="#f2bd79" stroke-width="1.8" />
+          <circle r="3" fill="#30251f" />
+        </g>
+        <g fill="#30251f" stroke="none"><circle cx="7" cy="7" r="2" /><circle cx="162" cy="7" r="2" /><circle cx="7" cy="86" r="2" /><circle cx="162" cy="86" r="2" /></g>
+      </g>
+      <g transform="translate(304 217) skewY(-20)" stroke="#30251f" stroke-width="2" stroke-linejoin="round">
+        <path d="M12 12h135v65H12Z" fill="#88b8a6" />
+        <path d="M21 24h49m-49 7h49m-49 7h49m-49 7h49m-49 7h49m-49 7h49" stroke-width="2.8" stroke-linecap="round" />
+        <circle cx="104" cy="34" r="12" fill="#f6d99e" />
+        <circle cx="104" cy="34" r="5" fill="#e0774f" />
+        <circle data-machine-light cx="130" cy="34" r="5" fill="#f9dd72" />
+        <path d="M91 58h44" stroke-linecap="round" stroke-width="3" />
+      </g>
+      <!-- A projected, shaded trefoil sits on a brass spindle. -->
+      <g stroke="#30251f" stroke-width="2.3" stroke-linejoin="round">
+        <path d="M257 148v9c0 11 70 12 70 0v-9Z" fill="#bd7547" />
+        <ellipse cx="292" cy="148" rx="35" ry="10" fill="#f2bd79" />
+        <path d="M286 133v15q7 5 14 0v-15Z" fill="#d9955c" />
+      </g>
+      <g data-machine-knot stroke="#30251f" stroke-width=".48" stroke-linejoin="round">
+        {knotFaces().map(face => <polygon data-face-id={face.id} points={face.points} fill={face.fill} />)}
+      </g>
+      <g stroke="#30251f" stroke-width="2.7" stroke-linejoin="round">
+        <!-- Hand crank -->
+        <path d="M460 218l24-9 17 8v-20l-18-7-23 9Z" fill="#d9955c" />
+        <g data-machine-crank class="machine-crank" transform="translate(501 197)">
+          <path d="M0 0l20-13" stroke-width="7" stroke-linecap="round" />
+          <path d="M0 0l20-13" stroke="#f3c585" stroke-width="3" stroke-linecap="round" />
+          <circle cx="21" cy="-14" r="7" fill="#e0774f" />
+        </g>
+      </g>
+      <!-- A small wind-up companion on the plinth. -->
+      <g class="machine-buddy" stroke="#30251f" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="113" cy="295" rx="19" ry="5" fill="#a76348" stroke="none" opacity=".65" />
+        <path d="M106 280l-3 11-6 1m23-13 4 10 6 1" fill="none" stroke-width="3" />
+        <path d="M96 268l-7 8 5 3m34-10 7 7-4 4" fill="none" stroke-width="2.5" />
+        <path d="M113 256l-3-7" fill="none" stroke-width="2" />
+        <circle cx="109" cy="248" r="3.5" fill="#e0774f" stroke-width="1.7" />
+        <path d="M95 273c-1-11 7-18 18-18s19 7 19 18-8 16-19 16-17-5-18-16Z" fill="#f5cf79" stroke-width="2.3" />
+        <path d="M98 267q5-9 15-9" fill="none" stroke="#fff0b5" stroke-width="2" />
+        <g class="machine-buddy__eyes" fill="#30251f" stroke="none">
+          <ellipse cx="107" cy="272" rx="2.2" ry="3.4" />
+          <ellipse cx="119" cy="272" rx="2.2" ry="3.4" />
+        </g>
+        <path d="M109 279q4 4 8 0" fill="none" stroke-width="1.6" />
+      </g>
+      <!-- Pencil annotations -->
+      <g class="machine-pencil" fill="none" stroke="#8c3826" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M170 79q30-20 65 2m-5-10 6 11-12 1" />
+        <path d="M489 152q19-18 33-12m-2-7 3 7-8 5" />
+        <path d="M172 408q48 12 98 8" />
+      </g>
+      <g class="machine-annotation" fill="#783520" font-family="Georgia, serif" font-style="italic">
+        <text x="75" y="66" font-size="19" transform="rotate(-9 75 66)">signal sculpture</text>
+        <text x="460" y="132" font-size="18" transform="rotate(8 460 132)">crank</text>
+        <text x="175" y="405" font-size="18" transform="rotate(4 175 405)">fig. 01 / learning machine</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption class="learning-machine__caption">
+    <div class="learning-machine__readout">
+      <span class="machine-caption-label">Drag the sculpture · Signal stage</span>
+      <span data-machine-stage aria-live="polite">01 / Input</span>
+    </div>
+    <button class="machine-button" type="button" data-machine-turn disabled>
+      <span aria-hidden="true">↻</span> Turn the crank
+    </button>
+  </figcaption>
+  <noscript><p class="machine-noscript">Enable JavaScript to turn the crank.</p></noscript>
+</figure>
+
+<script>
+  import { knotFaces } from '@utils/machine-knot'
+
+  document.querySelectorAll<HTMLElement>('[data-learning-machine]').forEach((machine) => {
+    const button = machine.querySelector<HTMLButtonElement>('[data-machine-turn]')
+    const stage = machine.querySelector<HTMLElement>('[data-machine-stage]')
+    const gear = machine.querySelector<SVGGElement>('[data-machine-gear]')
+    const knot = machine.querySelector<SVGGElement>('[data-machine-knot]')
+    const light = machine.querySelector<SVGCircleElement>('[data-machine-light]')
+    const eyes = machine.querySelector<SVGGElement>('.machine-buddy__eyes')
+    if (!button || !stage || !gear || !knot || !light) return
+    const stages = ['01 / Input', '02 / Processing', '03 / Output']
+    const polygons = new Map(Array.from(knot.querySelectorAll<SVGPolygonElement>('polygon'), p => [Number(p.dataset.faceId), p]))
+    let angle = 0
+    let animation = 0
+    let dragX: number | null = null
+    const drawKnot = (value: number) => {
+      const fragment = document.createDocumentFragment()
+      for (const face of knotFaces(value)) {
+        const polygon = polygons.get(face.id)
+        if (!polygon) continue
+        polygon.setAttribute('points', face.points)
+        polygon.setAttribute('fill', face.fill)
+        fragment.append(polygon)
+      }
+      knot.append(fragment)
+    }
+    const turnKnot = () => {
+      cancelAnimationFrame(animation)
+      const start = angle
+      const target = start + Math.PI * 2 / 3
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { angle = target; drawKnot(target); return }
+      const began = performance.now()
+      const animate = (now: number) => {
+        const t = Math.min(1, (now - began) / 550)
+        const eased = 1 - (1 - t) ** 3
+        angle = start + (target - start) * eased
+        drawKnot(angle)
+        if (t < 1) animation = requestAnimationFrame(animate)
+      }
+      animation = requestAnimationFrame(animate)
+    }
+    knot.addEventListener('pointerdown', (event) => {
+      cancelAnimationFrame(animation)
+      dragX = event.clientX
+      knot.setPointerCapture(event.pointerId)
+    })
+    knot.addEventListener('pointermove', (event) => {
+      if (dragX === null) return
+      angle += (event.clientX - dragX) * .014
+      dragX = event.clientX
+      drawKnot(angle)
+      stage.textContent = 'Free rotation'
+    })
+    const endDrag = () => { dragX = null }
+    knot.addEventListener('pointerup', endDrag)
+    knot.addEventListener('pointercancel', endDrag)
+    let step = 0
+    let turns = 0
+    button.disabled = false
+    button.addEventListener('click', () => {
+      step = (step + 1) % stages.length
+      turns += 1
+      stage.textContent = stages[step]
+      gear.style.transform = `rotate(${turns * 120}deg)`
+      turnKnot()
+      if (eyes && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        eyes.animate(
+          [{ transform: 'scaleY(1)' }, { transform: 'scaleY(.08)' }, { transform: 'scaleY(1)' }],
+          { duration: 320, easing: 'ease-in-out' },
+        )
+      }
+      light.setAttribute('fill', ['#f9dd72', '#e0774f', '#b9df9d'][step])
+    })
+  })
+</script>

@@ -1,22 +1,96 @@
-# Jeremy London · 2027 design
+# Jeremy London · 2027
 
-The site is a technical notebook for AI systems and engineering. The homepage introduces the work through an interactive model-response illustration. Writing stays readable and the model lab gives the illustration room for explanation.
+The site combines a personal engineering portfolio, a technical publication and a small interactive model lab. The homepage introduces a hand-drawn mechanical sculpture and links directly to the lab and writing.
 
-## Visual system
+## Visual direction
 
-- Paper `#f3f4ee`, ink `#18231f`, muted text `#4d5a52`.
-- Blue `#2446d8` marks links, actions and the model plot. Yellow `#dcf456` marks the sampled point.
-- Dark mode uses `#151c26` paper, light ink and a lighter blue for links.
-- Inter handles reading and headings. Monospace is reserved for dates, labels and model notation.
-- A subtle local SVG texture, hand-drawn marks and offset print edges provide character. The layout remains flat and legible.
-- Content uses a fluid gutter and a maximum width of 94rem. Article prose stays within 74 characters per line.
+- Warm paper, dark brown ink, clay orange, teal and brass carry the illustration system.
+- Georgia provides the display face. Inter handles interface text and reading. Monospace is reserved for technical labels.
+- The machine is an original SVG illustration. Its trefoil is projected and shaded in three dimensions, and responds to dragging or the crank.
+- Dark mode uses warm charcoal and light ink. Focus indicators remain visible in both themes.
+- Motion follows scrolling or direct interaction. Reduced-motion preferences disable decorative transitions.
+- The site uses fluid gutters, narrow-screen navigation and a comfortable article measure.
 
-## Interaction
+## Lab and reading
 
-The model surface is an illustrative sum of two radial basis responses. Its native sliders update the sampled point and score without a rendering library. The plot and controls remain usable with keyboard input and reduced motion.
+The camera studio loads self-hosted MediaPipe models on demand. Visitors can teach two pose classes, see a short movement forecast, or classify a camera frame or local image. Frames and examples remain in browser memory. The latent predictor is a small JEPA-inspired experiment using a fixed projection and an online linear predictor.
 
-Navigation collapses to a native disclosure on narrow screens. Theme selection, search, filters, RSS and contact remain available. Focus indicators are visible in both themes.
+The browser training experiment fits a small neural network to editable, synthetic samples. Its rotatable perspective plot shows predicted probabilities. Accuracy reports training accuracy.
 
-## References
+The text tool extracts explicit links, email addresses, ISO dates and open TODOs locally. It offers an optional read-only WebMCP tool where the browser supports registration.
 
-The [Atarim 2027 trends guide](https://atarim.io/web-design-trends-2027/) informed the texture, restrained motion and machine-readable structure. [Bartosz Ciechanowski](https://ciechanow.ski/) provided a reference for pairing technical explanations with interactive illustrations. [Bruno Simon](https://bruno-simon.com/) and [MLRadu](https://mlradu.com/) demonstrate how interaction can carry the subject itself. This site keeps its own visual identity and uses lightweight SVG for the model example.
+Articles include section navigation, reading progress, copy-link feedback and related writing. The mobile section menu uses a native disclosure.
+
+## Reference review
+
+These references informed the direction. The site uses original artwork and its own content.
+
+| Reference | Takeaway |
+| --- | --- |
+| [2Advanced](https://2advanced.com/) | A strong art direction can make a technical experience feel like a place. |
+| [Logartis](https://logartis.info/) | Illustration and development can share one personal visual language. Its optional sound entry is more elaborate than this site needs. |
+| [Wodniack](https://wodniack.dev/) | A recognizable visual identity can coexist with a concrete work index. |
+| [Joe Coleman](https://getcoleman.com/) | Give the work itself room to establish the author's voice. |
+| [Anime.js](https://animejs.com/) | Coordinate motion around interaction and scrolling. Native animation covers the effects used here. |
+| [Dennis Ritchie](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/) | A direct personal archive can communicate lasting technical credibility. |
+| [HeydonWorks](https://heydonworks.com/) | Accessibility and user trust belong in the visible design decisions. |
+| [Josh Comeau](https://www.joshwcomeau.com/) | Explain technical ideas through approachable, interactive examples. |
+| [Bartosz Ciechanowski](https://ciechanow.ski/) | Let readers manipulate the model behind an explanation. |
+| [Neal.fun](https://neal.fun/) | A single playful interaction can make an experiment memorable. |
+| [Bruno Simon](https://bruno-simon.com/) | Give visitors agency in a spatial environment while retaining usable controls. |
+| [Kim Jong-un Looking at Things](https://kimjongunlookingatthings.tumblr.com/) | A simple recurring visual premise can create a recognizable identity. |
+| [Motherfucking Website](https://motherfuckingwebsite.com/) | Keep content legible and responsive, and control page weight. |
+| [Lynn Fisher’s archive](https://lynnandtonic.com/archive/) | Preserve a personal history of design work. |
+| [Robyn Choi](https://old.robynchoi.me/) | Pair concrete project descriptions with direct links to the work. |
+| [Functional Websites](https://www.functionalwebsites.com/) | Use simple visual explanations to make a practical point. |
+| [Kodar Labs](https://labs.kodar.ninja/) | Organize experiments so visitors can discover a specific tool. |
+| [Kitchen Soap](https://www.kitchensoap.com/) | Technical essays benefit from clear topic navigation and dates. |
+| [No Idea Blog](https://www.noidea.dog/) | Connect projects to the writing and source that explain them. |
+| [Charity Majors](https://charity.wtf/) | Keep the author's technical voice prominent. |
+| [Julia Evans](https://jvns.ca/) | Offer both recent posts and a browsable topic archive. |
+| [Zach Holman](https://zachholman.com/) | A concise personal introduction makes a long writing archive easier to enter. |
+| [Dan Luu](https://danluu.com/) | Dates and titles support efficient scanning. |
+| [Kalzumeus](https://www.kalzumeus.com/) | Describe a personal point of view and surface selected writing. |
+| [Staff Engineer](https://staffeng.com/) | Separate practical guides from experience-based stories. |
+
+## Additional references
+
+| Reference | Takeaway |
+| --- | --- |
+| [Bret Victor](https://worrydream.com/) | Give the site a clear personal thesis and make ideas manipulable. |
+| [Lué Studio](https://lue.studio/) | A consistent visual system can carry a studio identity. |
+| [Elle’s homepage](https://ellesho.me/) | Keep a personal homepage recognizable as a place of its own. |
+| [Stefan Fisk](https://stefanfisk.com/) | Keep contact information direct. |
+| [Steve Hoang](https://stevehoang.com/) | The reference could not be reviewed through the text browser. |
+| [Adrian Valera](https://www.adrianvalera.com/) | Introduce the engineering role in clear language. |
+| [PersonalSit.es](https://personalsit.es/) | Explore many distinct personal voices. |
+| [Acko](https://acko.net/) | Make room for mathematical and design experiments. |
+| [Vladimir Slepnev](https://vladimirslepnev.me/) | Let demos and writing coexist in a personal collection. |
+| [Viszen](https://viszen.tech/) | Use memorable phrasing for concrete services. |
+| [Aahana Bobade](https://aahanabobade-portfolio.vercel.app/) | The portfolio required a visual browser to inspect. |
+| [Peter Oravec](https://peteroravec.com/) | Spatial exploration can make the portfolio itself a technical demonstration. |
+| [Sajid](https://iamsajid.com/) | Showcase small useful tools alongside the portfolio. |
+| [Halid](https://halid.dev/) | The reference required a visual browser to inspect. |
+| [Toni Video](https://tonivideo.com/) | Keep work and contact paths clear around visual media. |
+| [Infinite Imaginations](https://oninross.github.io/infinite-imaginations/#/hello/) | The interactive experience was unavailable to the text browser. |
+| [Daniel](https://ddaniel.dev/) | An optional terminal introduction can have a skip control. |
+| [Mads Hougesen](https://mhouge.dk/) | Introduce the person and their current work plainly. |
+| [Long Nguyen](https://long-nguyen.dev/) | Lead selected work with concrete project names. |
+| [Madhav Panchhiwala](https://www.madhavpanchhi.dev/) | Express the connection between design and engineering. |
+| [Bazzooka résumé](https://resume-git-master-bazzooka.vercel.app/) | The deployment was unavailable to the text browser. |
+| [Ignacio Figueroa](https://ignaciofigueroa.dev/en) | Keep navigation and professional links easy to find. |
+| [My Dev Notes](https://mydevnotes-chi.vercel.app/) | The deployment was unavailable to the text browser. |
+| [Sheldon Codling](https://www.sheldonc.ca/) | Separate projects, skills and contact information. |
+| [LFO Industries](https://www.lfo-industries.com/) | The reference was unavailable to the text browser. |
+| [Ariane Bouchard](https://arianebouchard.ca/) | Present visual work and professional experience together. |
+| [Javier Morales](https://www.javiermorales.dev/) | Give open source and writing their own navigation paths. |
+| [Adrien Lamy](https://adrienlamy.fr/) | The reference required a visual browser to inspect. |
+| [JMS](https://jms.dev/) | The reference was unavailable to the text browser. |
+| [A Single Div](https://a.singlediv.com/) | Small, constrained visual experiments can be delightful. |
+| [Ashish Gogula](https://www.ashishgogula.in/) | Give AI engineering a visible place in the portfolio. |
+| [Unity Is Power](https://unityispower.io/) | The reference required a visual browser to inspect. |
+| [Cryoarchive](https://cryoarchive.systems/) | An immersive visual premise can carry a separate experiment. |
+| [Berkshire Hathaway](https://berkshirehathaway.com/) | Direct, durable navigation has value. |
+| [Hackerman](https://hackerman.nu/) | The legacy frames were not available in the text browser. |
+| [Khanux](https://khanux.com/) | The reference was unavailable to the text browser. |
+| [Lando Norris](https://landonorris.com/) | A strong personal identity can span editorial and media sections. |

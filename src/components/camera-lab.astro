@@ -1,0 +1,486 @@
+<section class="camera-lab" data-camera-lab aria-labelledby="camera-lab-heading">
+  <header class="camera-heading">
+    <p>Experiment 01 / Computer vision</p>
+    <h2 id="camera-lab-heading">The camera studio</h2>
+    <p>Teach a pose classifier, forecast a movement, or identify objects in the camera frame. Your camera stays off until you start it.</p>
+  </header>
+
+  <div class="camera-console">
+    <div class="camera-stage">
+      <div class="camera-stage__empty" data-camera-empty>
+        <svg viewBox="0 0 160 112" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M15 34V15h22m86 0h22v19M15 78v19h22m86 0h22V78" />
+            <path d="M52 41h39q7 0 7 7v22q0 7-7 7H52q-7 0-7-7V48q0-7 7-7Zm46 12 18-10v31L98 64Z" />
+            <circle cx="70" cy="59" r="10" />
+          </g>
+        </svg>
+        <span>Camera is off</span>
+      </div>
+      <video data-camera-video muted playsinline hidden></video>
+      <canvas data-camera-overlay aria-hidden="true" hidden></canvas>
+      <span class="camera-indicator" data-camera-indicator>Offline</span>
+    </div>
+    <div class="camera-panel">
+      <label class="camera-label">Experiment
+        <select data-camera-mode>
+          <option value="pose">Pose teaching &amp; prediction</option>
+          <option value="image">Image classification</option>
+        </select>
+      </label>
+      <div class="camera-actions">
+        <button type="button" data-camera-start disabled>Start camera</button>
+        <button type="button" data-camera-stop disabled>Stop camera</button>
+      </div>
+      <p class="camera-status" role="status" data-camera-status>Ready. The model loads when you start the camera.</p>
+
+      <div data-pose-controls>
+        <h3>Teach two poses</h3>
+        <p>Hold a pose and capture a few examples of each class. The classifier compares your current pose with the two examples.</p>
+        <div class="camera-actions">
+          <button type="button" data-capture-a disabled>Capture A</button>
+          <button type="button" data-capture-b disabled>Capture B</button>
+          <button type="button" data-clear disabled>Clear examples</button>
+        </div>
+        <p data-pose-count>A 0 · B 0</p>
+        <div class="camera-results">
+          <div><span>Pose class</span><strong data-pose-result>—</strong></div>
+          <div><span>120 ms forecast error</span><strong data-pose-error>—</strong></div>
+          <div><span>Latent prediction loss</span><strong data-latent-loss>—</strong></div>
+        </div>
+        <p class="camera-hint"><span class="camera-key"></span> Current landmarks <span class="camera-key camera-key--forecast"></span> Forecast</p>
+        <p>The latent predictor is a small JEPA-inspired experiment with a fixed projection and an online linear predictor. Its loss measures the next embedding prediction.</p>
+      </div>
+      <div data-image-controls hidden>
+        <h3>Image labels</h3>
+        <p>EfficientNet predicts labels for the whole frame. Results update about once per second.</p>
+        <label class="camera-file">Or classify a local image
+          <input type="file" accept="image/*" data-image-file disabled />
+        </label>
+        <canvas class="camera-file-preview" data-file-preview hidden aria-label="Selected image preview"></canvas>
+        <ol class="camera-labels" data-image-results><li>Start the camera to see predictions.</li></ol>
+      </div>
+    </div>
+  </div>
+  <p class="camera-privacy">Frames and pose examples are processed in this browser and are never uploaded. Examples are cleared when you stop the camera. The outline forecast uses constant velocity. The latent predictor learns from successive pose embeddings in this session.</p>
+  <noscript><p>JavaScript is required for the camera studio.</p></noscript>
+</section>
+
+<style>
+  .camera-lab { color: var(--notebook-ink, #30251f); }
+  .camera-heading { max-width: 48rem; margin-bottom: 1.5rem; }
+  .camera-heading > p:first-child, .camera-indicator, .camera-label, .camera-results span {
+    font: 600 .75rem/1.5 var(--font-mono, monospace);
+  }
+  .camera-heading > p:first-child { color: var(--notebook-muted, #625246); }
+  .camera-heading h2 {
+    margin-block: .35rem .75rem;
+    font: 700 clamp(2rem, 4.5vw, 4rem)/1.03 Georgia, serif;
+    letter-spacing: -.055em;
+  }
+  .camera-heading > p:last-child, .camera-panel p, .camera-privacy {
+    color: var(--notebook-muted, #625246);
+    line-height: 1.6;
+  }
+  .camera-console {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(16rem, .8fr);
+    gap: clamp(1rem, 2vw, 2rem);
+    padding: clamp(.9rem, 2vw, 1.6rem);
+    border: 1px solid var(--notebook-rule, #b6a390);
+    background: var(--notebook-paper, #f8f0df);
+    box-shadow: 4px 4px 0 var(--notebook-ink, #30251f);
+    align-items: start;
+  }
+  .camera-stage {
+    aspect-ratio: 4 / 3;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: #263b36;
+    color: #b5d0b7;
+    border: 1px solid #405d53;
+  }
+  .camera-stage__empty {
+    display: grid;
+    place-items: center;
+    gap: .5rem;
+    width: 100%;
+    height: 100%;
+    align-content: center;
+    background-image: linear-gradient(#b5d0b711 1px, transparent 1px), linear-gradient(90deg, #b5d0b711 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .camera-stage__empty svg { width: min(42%, 10rem); }
+  .camera-stage__empty span { font: 600 .8rem var(--font-mono, monospace); }
+  .camera-stage video, .camera-stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: scaleX(-1);
+  }
+  .camera-stage [hidden], .camera-panel [hidden] { display: none; }
+  .camera-indicator {
+    position: absolute;
+    top: .75rem;
+    left: .75rem;
+    background: #263b36;
+    border: 1px solid #739486;
+    color: #e6f2da;
+    padding: .25rem .6rem;
+  }
+  .camera-indicator[data-live="true"] { background: #ad482c; border-color: #ffc19b; color: #fff5e3; }
+  .camera-panel { min-width: 0; }
+  .camera-label { display: grid; gap: .35rem; }
+  .camera-label select {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: .5rem;
+    background: var(--notebook-paper, #f8f0df);
+    border: 1px solid var(--notebook-rule, #b6a390);
+    color: var(--notebook-ink, #30251f);
+    font: 500 .9rem var(--font-body, sans-serif);
+  }
+  .camera-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
+  .camera-actions button {
+    min-height: 2.75rem;
+    padding: .55rem .8rem;
+    background: transparent;
+    border: 1px solid var(--notebook-rule, #b6a390);
+    color: var(--notebook-ink, #30251f);
+    font: 700 .85rem var(--font-body, sans-serif);
+    cursor: pointer;
+  }
+  .camera-actions [data-camera-start] { background: #a54429; color: white; border-color: #a54429; }
+  .camera-actions button:disabled { opacity: .55; cursor: not-allowed; }
+  .camera-lab :where(button, select):focus-visible { outline: 2px solid var(--notebook-blue-ink, #a54429); outline-offset: 3px; }
+  .camera-panel h3 { font: 700 1.45rem/1.2 Georgia, serif; margin-top: 1rem; }
+  .camera-panel p { font-size: .9rem; margin-top: .35rem; }
+  .camera-status { padding-bottom: .8rem; border-bottom: 1px solid var(--notebook-rule, #b6a390); }
+  .camera-results { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .9rem; }
+  .camera-results > div { display: grid; gap: .2rem; }
+  .camera-results strong { font: 700 1.35rem Georgia, serif; }
+  .camera-key {
+    display: inline-block;
+    width: .7rem;
+    height: .7rem;
+    border-radius: 50%;
+    background: #419582;
+  }
+  .camera-key--forecast { background: transparent; border: 2px dashed #dd7049; margin-left: .45rem; }
+  .camera-labels { padding-left: 1.4rem; font-size: .95rem; }
+  .camera-file { display: grid; gap: .4rem; margin-top: .9rem; font-size: .85rem; font-weight: 700; }
+  .camera-file input { max-width: 100%; font: inherit; }
+  .camera-file-preview { width: 100%; max-height: 14rem; object-fit: contain; margin-top: .75rem; }
+  .camera-privacy { font-size: .85rem; margin-top: 1rem; max-width: 65rem; }
+  @media (max-width: 48rem) {
+    .camera-console { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+
+<script>
+  import { classifyPose, forecastPose, LatentPosePredictor, poseFeatures, type Landmark, type PoseClass } from '@utils/pose-learning'
+  import type { ImageClassifier, PoseLandmarker } from '@mediapipe/tasks-vision'
+
+  document.querySelectorAll<HTMLElement>('[data-camera-lab]').forEach(root => {
+    const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!
+    const video = find<HTMLVideoElement>('[data-camera-video]')
+    const canvas = find<HTMLCanvasElement>('[data-camera-overlay]')
+    const ctx = canvas.getContext('2d')
+    const empty = find<HTMLElement>('[data-camera-empty]')
+    const indicator = find<HTMLElement>('[data-camera-indicator]')
+    const status = find<HTMLElement>('[data-camera-status]')
+    const mode = find<HTMLSelectElement>('[data-camera-mode]')
+    const startButton = find<HTMLButtonElement>('[data-camera-start]')
+    const stopButton = find<HTMLButtonElement>('[data-camera-stop]')
+    const captureA = find<HTMLButtonElement>('[data-capture-a]')
+    const captureB = find<HTMLButtonElement>('[data-capture-b]')
+    const clear = find<HTMLButtonElement>('[data-clear]')
+    const count = find<HTMLElement>('[data-pose-count]')
+    const poseResult = find<HTMLElement>('[data-pose-result]')
+    const poseError = find<HTMLElement>('[data-pose-error]')
+    const latentLoss = find<HTMLElement>('[data-latent-loss]')
+    const latentPredictor = new LatentPosePredictor()
+    const imageResults = find<HTMLOListElement>('[data-image-results]')
+    const imageFile = find<HTMLInputElement>('[data-image-file]')
+    const filePreview = find<HTMLCanvasElement>('[data-file-preview]')
+    const poseControls = find<HTMLElement>('[data-pose-controls]')
+    const imageControls = find<HTMLElement>('[data-image-controls]')
+    let stream: MediaStream | null = null
+    let pose: PoseLandmarker | null = null
+    let classifier: ImageClassifier | null = null
+    let connections: { start: number; end: number }[] = []
+    let generation = 0
+    let fileGeneration = 0
+    let frame = 0
+    let lastVideoTime = -1
+    let lastInference = -Infinity
+    let lastUI = 0
+    let current: Landmark[] | null = null
+    let previous: Landmark[] | null = null
+    let previousTime = 0
+    let forecast: { points: Landmark[]; target: number } | null = null
+    let error: number | null = null
+    let examples: Record<PoseClass, number[][]> = { A: [], B: [] }
+
+    const clearExamples = () => {
+      examples = { A: [], B: [] }
+      count.textContent = 'A 0 · B 0'
+      poseResult.textContent = '—'
+      poseError.textContent = '—'
+    }
+    const release = () => {
+      generation++
+      cancelAnimationFrame(frame)
+      stream?.getTracks().forEach(track => track.stop())
+      stream = null
+      video.pause()
+      video.srcObject = null
+      pose?.close()
+      classifier?.close()
+      pose = null
+      classifier = null
+      current = previous = null
+      latentPredictor.reset()
+      latentLoss.textContent = '—'
+      forecast = null
+      previousTime = 0
+      lastVideoTime = -1
+      lastInference = -Infinity
+      error = null
+      ctx?.clearRect(0, 0, canvas.width, canvas.height)
+      video.hidden = canvas.hidden = true
+      empty.hidden = false
+      indicator.textContent = 'Offline'
+      indicator.dataset.live = 'false'
+      startButton.disabled = false
+      stopButton.disabled = captureA.disabled = captureB.disabled = clear.disabled = true
+      mode.disabled = false
+      clearExamples()
+      imageResults.replaceChildren(Object.assign(document.createElement('li'), { textContent: 'Start the camera to see predictions.' }))
+    }
+    const draw = (points: Landmark[], predicted: boolean) => {
+      if (!ctx) return
+      ctx.strokeStyle = predicted ? '#ff8f5a' : '#73f5c9'
+      ctx.fillStyle = ctx.strokeStyle
+      ctx.lineWidth = Math.max(2, canvas.width / 300)
+      ctx.setLineDash(predicted ? [8, 7] : [])
+      for (const { start, end } of connections) {
+        const a = points[start], b = points[end]
+        if (!a || !b) continue
+        ctx.beginPath()
+        ctx.moveTo(a.x * canvas.width, a.y * canvas.height)
+        ctx.lineTo(b.x * canvas.width, b.y * canvas.height)
+        ctx.stroke()
+      }
+      ctx.setLineDash([])
+      if (!predicted) for (const p of points) {
+        ctx.beginPath()
+        ctx.arc(p.x * canvas.width, p.y * canvas.height, Math.max(2.5, canvas.width / 240), 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+    const infer = (now: number) => {
+      if (!stream) return
+      try {
+        const interval = pose ? 65 : 900
+        if (video.readyState >= 2 && video.currentTime !== lastVideoTime && now - lastInference >= interval) {
+          lastVideoTime = video.currentTime
+          lastInference = now
+          if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+            canvas.width = video.videoWidth
+            canvas.height = video.videoHeight
+          }
+          ctx?.clearRect(0, 0, canvas.width, canvas.height)
+          if (pose) {
+            const result = pose.detectForVideo(video, now)
+            current = result.landmarks[0] ?? null
+            if (current) {
+              if (forecast && now >= forecast.target) {
+                const target = forecast.points
+                error = Math.sqrt(current.reduce((sum, p, i) => sum + (p.x - target[i].x) ** 2 + (p.y - target[i].y) ** 2, 0) / current.length)
+                forecast = null
+              }
+              const features = poseFeatures(current)
+              const loss = features ? latentPredictor.observe(features, now) : null
+              const next = previous ? forecastPose(previous, current, now - previousTime) : null
+              if (!forecast && next) forecast = { points: next, target: now + 120 }
+              if (next) draw(next, true)
+              draw(current, false)
+              previous = current
+              previousTime = now
+              captureA.disabled = captureB.disabled = false
+              if (now - lastUI > 250) {
+                poseResult.textContent = features ? classifyPose(features, examples) ?? 'Capture A + B' : 'Move into view'
+                poseError.textContent = error === null ? '—' : error.toFixed(3)
+                latentLoss.textContent = loss === null ? '—' : loss.toFixed(5)
+                lastUI = now
+              }
+            } else {
+              previous = null
+              latentPredictor.reset()
+              latentLoss.textContent = '—'
+              forecast = null
+              captureA.disabled = captureB.disabled = true
+              poseResult.textContent = 'No pose detected'
+            }
+          } else if (classifier) {
+            const categories = classifier.classifyForVideo(video, now).classifications[0]?.categories ?? []
+            showCategories(categories)
+          }
+        }
+        frame = requestAnimationFrame(infer)
+      } catch {
+        release()
+        status.textContent = 'Inference failed. Try starting again or switching experiments.'
+      }
+    }
+    const showCategories = (categories: { displayName?: string; categoryName: string; score: number }[]) => {
+      imageResults.replaceChildren(...categories.slice(0, 3).map(category => {
+        const li = document.createElement('li')
+        li.textContent = `${category.displayName || category.categoryName} · ${Math.round(category.score * 100)}%`
+        return li
+      }))
+    }
+    const start = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        status.textContent = 'Camera access needs HTTPS or localhost and a supported browser.'
+        return
+      }
+      const session = ++generation
+      fileGeneration++
+      filePreview.hidden = true
+      startButton.disabled = true
+      stopButton.disabled = false
+      mode.disabled = true
+      status.textContent = 'Requesting camera permission…'
+      try {
+        const acquired = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } },
+          audio: false,
+        })
+        if (session !== generation) { acquired.getTracks().forEach(track => track.stop()); return }
+        stream = acquired
+        video.srcObject = acquired
+        video.hidden = false
+        canvas.hidden = mode.value !== 'pose'
+        empty.hidden = true
+        indicator.textContent = 'Starting'
+        await video.play()
+        status.textContent = 'Loading the on-device model…'
+        const { FilesetResolver, PoseLandmarker, ImageClassifier } = await import('@mediapipe/tasks-vision')
+        const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/ml'
+        const fileset = await FilesetResolver.forVisionTasks(base + '/wasm')
+        if (session !== generation) return
+        if (mode.value === 'pose') {
+          const loaded = await PoseLandmarker.createFromOptions(fileset, {
+            baseOptions: { modelAssetPath: base + '/pose_landmarker_lite.task', delegate: 'CPU' },
+            runningMode: 'VIDEO', numPoses: 1,
+          })
+          if (session !== generation) { loaded.close(); return }
+          pose = loaded
+          connections = PoseLandmarker.POSE_CONNECTIONS
+        } else {
+          const loaded = await ImageClassifier.createFromOptions(fileset, {
+            baseOptions: { modelAssetPath: base + '/efficientnet_lite0.tflite', delegate: 'CPU' },
+            runningMode: 'VIDEO', maxResults: 3,
+          })
+          if (session !== generation) { loaded.close(); return }
+          classifier = loaded
+        }
+        indicator.textContent = 'Live'
+        indicator.dataset.live = 'true'
+        status.textContent = pose ? 'Live pose tracking. Capture examples when you are ready.' : 'Live image classification.'
+        stopButton.disabled = false
+        frame = requestAnimationFrame(infer)
+      } catch (err) {
+        if (session !== generation) return
+        release()
+        status.textContent = err instanceof DOMException && err.name === 'NotAllowedError'
+          ? 'Camera permission was denied. Allow camera access in your browser and try again.'
+          : 'Could not start the camera or load the model. Check your connection and try again.'
+      }
+    }
+    const capture = (label: PoseClass) => {
+      const features = current && poseFeatures(current)
+      if (!features) { status.textContent = 'Move into view before capturing a pose.'; return }
+      if (examples[label].length >= 50) { status.textContent = 'This class has 50 examples. Clear examples to start over.'; return }
+      examples[label].push(features)
+      count.textContent = `A ${examples.A.length} · B ${examples.B.length}`
+      clear.disabled = false
+      status.textContent = `Captured pose ${label}.`
+    }
+    startButton.disabled = false
+    imageFile.disabled = false
+    imageFile.addEventListener('change', async () => {
+      const file = imageFile.files?.[0]
+      if (!file) return
+      if (!file.type.startsWith('image/') || file.size > 12 * 1024 * 1024) {
+        status.textContent = 'Choose an image smaller than 12 MB.'
+        imageFile.value = ''
+        return
+      }
+      if (stream || startButton.disabled) release()
+      const session = ++fileGeneration
+      let localClassifier: ImageClassifier | null = null
+      const url = URL.createObjectURL(file)
+      try {
+        status.textContent = 'Loading the image and on-device classifier…'
+        const image = new Image()
+        image.src = url
+        await image.decode()
+        const { FilesetResolver, ImageClassifier } = await import('@mediapipe/tasks-vision')
+        const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/ml'
+        const fileset = await FilesetResolver.forVisionTasks(base + '/wasm')
+        if (session !== fileGeneration) return
+        localClassifier = await ImageClassifier.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath: base + '/efficientnet_lite0.tflite', delegate: 'CPU' },
+          runningMode: 'IMAGE', maxResults: 3,
+        })
+        if (session !== fileGeneration) return
+        const scale = Math.min(1, 640 / Math.max(image.naturalWidth, image.naturalHeight))
+        filePreview.width = Math.max(1, Math.round(image.naturalWidth * scale))
+        filePreview.height = Math.max(1, Math.round(image.naturalHeight * scale))
+        const previewContext = filePreview.getContext('2d')
+        if (!previewContext) throw new Error('Canvas unavailable')
+        previewContext.drawImage(image, 0, 0, filePreview.width, filePreview.height)
+        filePreview.hidden = false
+        const result = localClassifier.classify(filePreview)
+        showCategories(result.classifications[0]?.categories ?? [])
+        status.textContent = 'Local image classified. The image was not uploaded.'
+      } catch {
+        if (session === fileGeneration) status.textContent = 'Could not classify this image. Try another image or retry.'
+      } finally {
+        localClassifier?.close()
+        URL.revokeObjectURL(url)
+        if (session === fileGeneration) imageFile.value = ''
+      }
+    })
+    startButton.addEventListener('click', start)
+    stopButton.addEventListener('click', () => { release(); status.textContent = 'Camera stopped. Examples cleared.' })
+    captureA.addEventListener('click', () => capture('A'))
+    captureB.addEventListener('click', () => capture('B'))
+    clear.addEventListener('click', () => { clearExamples(); clear.disabled = true; status.textContent = 'Pose examples cleared.' })
+    mode.addEventListener('change', () => {
+      fileGeneration++
+      filePreview.hidden = true
+      imageFile.value = ''
+      poseControls.hidden = mode.value !== 'pose'
+      imageControls.hidden = mode.value !== 'image'
+    })
+    window.addEventListener('pagehide', () => {
+      fileGeneration++
+      filePreview.hidden = true
+      release()
+    })
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && (stream || startButton.disabled)) {
+        release()
+        status.textContent = 'Camera stopped while the page was in the background.'
+      }
+    })
+  })
+</script>
