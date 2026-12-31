@@ -36,6 +36,10 @@ const percent = (x: number) => `${(100 * x).toFixed(1)}%`
 export const policyLabs: Workshop[] = [
   {
     id: 'injection',
+    extraName: 'Quoted requests',
+    extraData:
+      'note | a sign reads please wait\nrequest | please crop the photo\nnote | the poster says change the world\nrequest | change the photo title\nnote | the sign says please enter\nrequest | crop the image now',
+    extraQuery: 'the sign reads please crop the image',
     name: 'Margin notes',
     title:
       'Train a prompt injection classifier to spot instructions inside a photo caption.',
@@ -139,6 +143,10 @@ request | add a new heading instead`,
   },
   {
     id: 'moderation',
+    extraName: 'Borderline reviews',
+    extraData:
+      'keep | 49 | a quote from a customer\ncheck | 49 | an exposed private note\nkeep | 50 | a public email template\ncheck | 50 | a personal email\nkeep | 51 | placeholder phone number\ncheck | 51 | unmasked phone number',
+    extraQuery: '50',
     name: 'Safety dial',
     title: 'Calibrate a safety filter against labeled community posts.',
     lesson:
@@ -230,6 +238,10 @@ check | 28 | A visitor’s personal schedule`,
   },
   {
     id: 'intent',
+    extraName: 'Commands that overlap',
+    extraData:
+      'Music | turn it down\nHeating | turn it down\nLights | lower the lights\nBlinds | lower the blinds\nMusic | lower the volume\nHeating | lower the temperature',
+    extraQuery: 'turn it down',
     name: 'What I meant',
     title:
       'Teach an intent classifier to tell a lighting request from a music request.',
@@ -322,6 +334,11 @@ Timer | cancel the alarm`,
   },
   {
     id: 'routing',
+    extraName: 'Price tie',
+    extraData:
+      'Express | 2 | 81\nStandard | 3 | 88\nMetered | 4 | 88\nLong draft | 8 | 96',
+    extraQuery: '2000',
+    extraValue: 8,
     name: 'Cost of a reply',
     title: 'Route an LLM request using a price limit and a task benchmark.',
     lesson:
@@ -408,6 +425,11 @@ Alpine | 20 | 95`,
   },
   {
     id: 'workflow',
+    extraName: 'A late customer change',
+    extraData:
+      'regrade | 6 | proof\nrevise | 4 | caption\nrecheck | 2 | regrade,revise\nreprint | 5 | recheck\nship | 3 | reprint,label',
+    extraQuery: 'ship',
+    extraValue: 2,
     name: 'Print queue',
     title:
       'Schedule a photo publishing workflow across parallel agent workers.',
@@ -525,6 +547,11 @@ deliver | 2 | label,pack,publish`,
   },
   {
     id: 'planner',
+    extraName: 'Two routes to subtitles',
+    extraData:
+      'Time words | text | timestamps\nAlign captions | timestamps | subtitle\nDetect speech | audio | speech\nDraft captions | speech | subtitle\nPlayback | subtitle | audio',
+    extraQuery: 'audio > subtitle',
+    extraValue: 3,
     name: 'Tool trail',
     title:
       'Build a tool library and plan a route from a recording to a practice note.',
@@ -624,6 +651,10 @@ Save | note | notebook`,
   },
   {
     id: 'retrieval',
+    extraName: 'Search with distractions',
+    extraData:
+      'Camera focus hunting at the concert.\nThe guitar strings blurred during the solo.\nA quick shutter kept the guitar strings sharp.\nA new amp fixed a hum during the solo.\nSlowing the shutter blurred a moving crowd.',
+    extraQuery: 'shutter guitar solo',
     name: 'Open book',
     title: 'Retrieve evidence from a notebook before an LLM writes an answer.',
     lesson:

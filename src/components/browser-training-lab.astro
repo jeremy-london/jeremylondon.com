@@ -25,13 +25,14 @@
       <button type="button" class="ink-link" data-reset disabled>Reset</button>
     </div>
   </div>
+  <p><button type="button" class="ink-link" data-shake>Load sample examples</button> Replace the current set with 512 simulated Ricoh shots. Camera shake blurs some frames even at a fast shutter speed. Train and compare with the steady-camera test set.</p>
   <p class="engine-info" role="status" data-engine-status>Auto tries ONNX WebGPU (27 MB), then ONNX CPU (14 MB) if needed. Choose JavaScript to skip the download. Switching engines keeps your weights.</p>
   <button type="button" class="ink-link" data-skip-download hidden>Continue in JavaScript now</button>
   <p data-lab-status role="status">Ready to train. Everything runs in this browser.</p>
   <div class="epoch-track"><i aria-hidden="true"></i><progress data-training-progress max="600" value="0" aria-label="Epochs trained"></progress></div>
   <fieldset hidden data-camera-test>
     <legend>Freeze a snowboarder</legend>
-    <p class="engine-info">Imagine a rider crossing my Ricoh’s frame. Train on simulated shots, then try a faster rider or a slower shutter. Teal circles mark shots with at most one pixel of movement. Orange squares mark blur. This toy model assumes steady motion and a fixed camera.</p>
+    <p class="engine-info">Imagine a rider crossing my Ricoh’s frame. Train on simulated shots, then try a faster rider or a slower shutter. Teal circles mark shots with at most one pixel of movement. Orange squares mark blur. The test set assumes a fixed camera. The shake sample adds hidden camera movement during training.</p>
     <div class="camera-inputs">
       <label>Rider speed (x)
         <input type="range" data-speed min="-3" max="3" step=".25" value="1"/>
@@ -86,7 +87,7 @@
   <p class="engine-info">The network adds all 16 contributions and an output bias, then squeezes the total into a probability. At 50% or above it picks class 1, a teal circle. Compare that with the sample’s label.</p>
   <details>
     <summary>What does the engine do?</summary>
-    <p>The network gets x, y, twice their product and their squared distance from the origin. For the split, shutter and quadrant lessons, the generator reflects each point across both axes to cover all four quadrants. Validation points are drawn independently. The product helps separate quadrants, and the distance helps separate rings. Sixteen hidden neurons combine them. Each epoch runs a forward pass, computes the gradient of binary cross-entropy and updates every weight.</p>
+    <p>The network gets x, y, twice their product and their squared distance from the origin. For the default split, shutter and quadrant sets, the generator reflects each point across both axes to cover all four quadrants. Validation points are drawn independently. The product helps separate quadrants, and the distance helps separate rings. Sixteen hidden neurons combine them. Each epoch runs a forward pass, computes the gradient of binary cross-entropy and updates every weight.</p>
     <p>ONNX executes that entire update in a local graph. WebGPU can take longer on small batches because transferring the weights has a cost. If WebGPU fails, the same update runs on ONNX CPU. If that fails too, JavaScript takes over with your last trained weights.</p>
   </details>
   <h2>04 / Break the pattern</h2>
@@ -182,6 +183,7 @@
   .camera-inputs span {font:500 .92rem var(--font-mono)}
 </style>
 <script>
+  import {shakyFrames} from '@utils/model-challenges'
   import {drawTrace} from './neuron-trace'
   import {createTrainer, type Engine} from '@utils/onnx-training'
   import { createNetwork, evaluateNetwork, makeSamples, pixelTravel, predict, reviseSamples, trainingSamples, type Dataset, type Sample } from '@utils/browser-model'
@@ -657,6 +659,12 @@
       unit.value=String(1+Math.floor(16*(event.clientY-rect.top)/rect.height))
       drawNetwork()
     })
+    find<HTMLButtonElement>('[data-shake]').onclick=()=>{
+      dataset.value='shutter'
+      batch.value='512'
+      resetAll()
+      changeBatch(shakyFrames(),0,'Camera shake loaded. Reset for steady shots.')
+    }
     reset.addEventListener('click', resetAll)
     dataset.addEventListener('change', resetAll)
     batch.addEventListener('change',resetAll)

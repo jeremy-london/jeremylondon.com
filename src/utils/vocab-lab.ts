@@ -91,6 +91,10 @@ function pairs(data: string, query: string, budget: number) {
 export const vocabLabs: Workshop[] = [
   {
     id: 'split',
+    extraName: 'Overlapping words',
+    extraData: 'snowfall\nfall\nsnowfalls\nsnowbank\nbank\n❄️',
+    extraQuery: 'Denver snowfall snowfalls ❄️',
+    extraValue: 32,
     name: 'Token lens',
     title: 'Build a tokenizer and see how it cuts a sentence into pieces.',
     lesson:
@@ -169,6 +173,11 @@ export const vocabLabs: Workshop[] = [
   },
   {
     id: 'merges',
+    extraName: 'Winter vocabulary',
+    extraData:
+      'snowmaking snowmaker\nsnowmaking machine\nsnowmaker making snow\nsnowmaking on the mountain\nsnowmelt and snowfall\nsnowmelt by morning',
+    extraQuery: 'snowmakers in snowfall',
+    extraValue: 24,
     name: 'Pair press',
     title: 'Train a tokenizer by joining pairs that keep showing up together.',
     lesson:
@@ -242,6 +251,11 @@ export const vocabLabs: Workshop[] = [
   },
   {
     id: 'markup',
+    extraName: 'Tags with attributes',
+    extraData:
+      '<p class="sky">Sun</p>\n<p class="sky">Fog</p>\n<p class="sky">Clouds</p>\n<p class="lake">Water</p>\n<p class="lake">Reflection</p>',
+    extraQuery: '<p class="sky">Moon</p><p class="new">Moon</p>',
+    extraValue: 8,
     name: 'Tag shop',
     title: 'Teach a tokenizer to keep HTML tags together.',
     lesson:
@@ -321,6 +335,11 @@ export const vocabLabs: Workshop[] = [
   },
   {
     id: 'languages',
+    extraName: 'Accents and scripts',
+    extraData:
+      'café au lait\ncafé noir\ncafé con leche\ncafe latte\ncoffee shop\ncoffee beans\nコーヒー豆\nコーヒー店',
+    extraQuery: 'café\ncafe\ncafé\ncoffee\nコーヒー',
+    extraValue: 22,
     name: 'Across scripts',
     title: 'Compare how many tokens different languages use for the same idea.',
     lesson:
@@ -415,6 +434,11 @@ export const vocabLabs: Workshop[] = [
   },
   {
     id: 'dictionary',
+    extraName: 'Two meanings of bass',
+    extraData:
+      'the bass swims in water\nthe trout swims in water\na bass has fins\na trout has fins\nmy bass sounds low\nmy guitar sounds low',
+    extraQuery: 'bass',
+    extraValue: 2,
     name: 'Word neighbors',
     title: 'Invent a term and teach a model what it means through context.',
     lesson:
@@ -534,6 +558,11 @@ export const vocabLabs: Workshop[] = [
   },
   {
     id: 'sampling',
+    extraName: 'A new season',
+    extraData:
+      'the rain falls\nthe rain fades\nthe river rises\nthe river shines\nthe rain stops\nthe stars shine',
+    extraQuery: 'the rain',
+    extraValue: 0.8,
     name: 'Word roulette',
     title:
       'Train a tiny language model and sample a fresh line at different temperatures.',

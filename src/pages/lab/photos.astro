@@ -9,12 +9,12 @@ import Layout from '@layouts/Layout.astro'
   <section class="loader">
     <div>
       <h2>01 / Load a roll</h2>
-      <p>Choose 8-50 JPEG, PNG or WebP images. Try 30-50 distinct shots. Or use 32 crops of the illustrated mountain to explore without personal photos.</p>
-      <p>Processing stays in this tab. The model and runtime load on demand (about 32 MB). No photos are sent, saved or deleted.</p>
+      <p>Choose 8-50 JPEG, PNG or WebP images. Try 30-50 distinct shots. Or try 48 mountain crops. I marked 40 in each task, leaving eight to predict. My sample picks favor summer and fall. Change any label to teach your own taste.</p>
+      <p>Processing stays in this tab. The sample roll uses color and composition. Only personal photos load the image model and runtime (about 32 MB). No photos are sent, saved or deleted.</p>
     </div>
     <div>
       <div class="actions">
-        <button id="demo">Try sample roll</button>
+        <button id="demo">Load sample examples</button>
         <label class="file">Choose photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
         <button id="clear" hidden>Clear roll</button>
       </div>
@@ -47,7 +47,7 @@ import Layout from '@layouts/Layout.astro'
   </section>
   <details>
     <summary>How do I read the predictions?</summary>
-    <p>One model looks for familiar objects in each photo. A second model uses those clues, the colors and your picks to learn your preferences. It might pick up on scenery when you were thinking about composition.</p>
+    <p>For your own roll, one model looks for familiar objects in each photo. A second model uses those clues, the colors and your picks to learn your preferences. It might pick up on scenery when you were thinking about composition.</p>
     <p>The highest numbered marked shot in each class is held out for a two-frame sanity check. The model scores all remaining unmarked frames and shows up to three top matches. A higher percentage favors Keep or Tight. These scores are uncalibrated. Lens style measures framing according to your labels, without reading focal length or EXIF.</p>
     <p>Sample frames are related crops. Similar neighbors in training and validation can inflate the score. Try new scenes before trusting your result. Nothing changes the original files.</p>
   </details>
@@ -94,7 +94,7 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
 @media(max-width:820px){.loader,.workspace{grid-template-columns:minmax(0,1fr);gap:.75rem}.frames{max-height:48svh}.frames.map{max-height:none}.preview{height:24svh}.viewer button{padding:.55rem .72rem}}
 </style>
 <script>
- import {features,trainPhotos,tsne} from '@utils/photo-lab'
+ import {features,trainPhotos,tsne,cropSettings,thumbnailVector} from '@utils/photo-lab'
  import type {ImageClassifier} from '@mediapipe/tasks-vision'
  const app=document.querySelector<HTMLElement>('#roll')!
  const get=<T extends HTMLElement=HTMLElement>(selector:string)=>app.querySelector<T>(selector)!
@@ -198,10 +198,9 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
    status.textContent='Roll cleared.'
  }
  clear.onclick=reset
- function add(canvas:HTMLCanvasElement,model:ImageClassifier){
-   const scores=model.classify(canvas).classifications[0].categories
+ function add(canvas:HTMLCanvasElement,model?:ImageClassifier){
    const pixels=canvas.getContext('2d')!.getImageData(0,0,canvas.width,canvas.height).data
-   const vector=features(scores,pixels)
+   const vector=model?features(model.classify(canvas).classifications[0].categories,pixels):thumbnailVector(pixels,canvas.width)
    const url=canvas.toDataURL('image/jpeg',.85)
    const i=urls.length
    urls.push(url)
@@ -223,19 +222,21 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
    reset()
    progress('start')
    let classifier:ImageClassifier|undefined
-   const count=files?.length??32
+   const count=files?.length??48
    demo.disabled=file.disabled=true
    meter.hidden=false
    meter.max=count
    meter.value=0
-   status.textContent='Loading the image model…'
+   status.textContent=files?'Loading the image model…':'Loading seasonal mountain images…'
    try{
+     if(files){
      const {FilesetResolver,ImageClassifier}=await import('@mediapipe/tasks-vision')
      const runtime=await FilesetResolver.forVisionTasks('/ml/wasm')
      classifier=await ImageClassifier.createFromOptions(runtime,{
        baseOptions:{modelAssetPath:'/ml/efficientnet_lite0.tflite',delegate:'CPU'},
        runningMode:'IMAGE',maxResults:1001
      })
+     }
      const canvas=document.createElement('canvas')
      const ctx=canvas.getContext('2d',{willReadFrequently:true})
      if(!ctx)throw Error('Canvas unavailable.')
@@ -250,7 +251,7 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
      }
      for(let i=0;i<count;i++){
        status.textContent='Reading frame '+(i+1)+' of '+count+'…'
-       await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
+       if(files||i%4===0)await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
        if(files){
          const source=files[i]
          if(!['image/jpeg','image/png','image/webp'].includes(source.type)||source.size>25000000)continue
@@ -266,21 +267,24 @@ details{border-top:1px dashed var(--notebook-rule);padding:1rem 0}
          finally{URL.revokeObjectURL(image.src);image.removeAttribute('src')}
        }else{
          const image=samples[i%4]
-         const width=i%8<4?980:440
-         const offset=(i*251)%(image.width-width)
-         canvas.width=480
-         canvas.height=320
-         ctx.fillStyle=['#ff753c','#228898','#ffb657','#ee807c'][i%4]
-         ctx.fillRect(0,0,480,320)
-         const scale=480/width
-         ctx.drawImage(image,-offset*scale,320-image.height*scale+(i%8<4?0:150),image.width*scale,image.height*scale)
+         const crop=cropSettings(i,image.naturalWidth,image.naturalHeight)
+         canvas.width=336
+         canvas.height=224
+         ctx.fillStyle='#f7e1c9'
+         ctx.fillRect(0,0,336,224)
+         ctx.drawImage(image,crop.left,crop.top,crop.width,crop.width*2/3,0,0,336,224)
        }
        add(canvas,classifier)
+       if(!files&&i<40){
+         const crop=cropSettings(i,samples[i%4].naturalWidth,samples[i%4].naturalHeight)
+         marks[0][i]=crop.keep
+         marks[1][i]=crop.tight
+       }
        meter.value=i+1
      }
      if(urls.length<8)throw Error('Too few readable images.')
      editor.hidden=clear.hidden=false
-     status.textContent=urls.length+' frames ready.'+(count===urls.length?'':(' Skipped '+(count-urls.length)+' unsupported, unreadable or oversized files (25 MB limit).'))
+     status.textContent=!files?'Sample roll ready. Select Train on picks to score the unmarked shots.':urls.length+' frames ready.'+(count===urls.length?'':(' Skipped '+(count-urls.length)+' unsupported, unreadable or oversized files (25 MB limit).'))
      paint()
    }catch{
      reset()

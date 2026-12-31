@@ -35,7 +35,7 @@ I take my camera to the studio.`
       <textarea id="notes" rows="6" maxlength="2000" spellcheck="false">{starter}</textarea>
       <p id="count"></p>
       <p>Each word or punctuation mark is a token. Case is ignored. Use 8-240 tokens with 2-64 distinct tokens. Everything stays in this tab.</p>
-      <div class="actions"><button id="fit">Train model</button><button id="reset">Reset example</button></div>
+      <div class="actions"><button type="button" id="practice" disabled>Load sample examples</button><button id="fit">Train model</button><button id="reset">Reset example</button></div>
       <p role="status" id="result">Press Train model to start.</p>
       <noscript>Enable JavaScript for local training.</noscript>
     </section>
@@ -128,6 +128,8 @@ I take my camera to the studio.`
 </style>
 <script>
   import {progress as labProgress} from '@utils/analytics'
+  import {extendLines} from '@utils/workshop'
+  import {packingPractice} from '@utils/language-practice'
   import {fitTokens,tokenize} from '@utils/tiny-attention'
   const root=document.querySelector<HTMLElement>('.tokens')!
   const notes=root.querySelector<HTMLTextAreaElement>('#notes')!
@@ -239,6 +241,18 @@ I take my camera to the studio.`
     }
   }
   notes.oninput=invalidate
+  const practice=root.querySelector<HTMLButtonElement>('#practice')!
+  practice.disabled=false
+  practice.onclick=()=>{
+    try{
+      const next=extendLines(notes.value || notes.defaultValue,packingPractice,notes.maxLength)
+      const pieces=tokenize(next)
+      if(pieces.length>240||new Set(pieces).size>64)throw Error('Remove a few lines to fit the new examples into the token budget.')
+      notes.value=next
+      notes.dispatchEvent(new Event('input',{bubbles:true}))
+      result.textContent='Practice lines loaded. Train, then try “I take my strings” and compare it with “I pack my strings”.'
+    }catch(error){result.textContent=(error as Error).message}
+  }
   root.querySelector<HTMLButtonElement>('#fit')!.onclick=()=>{
     try{
       labProgress('start')

@@ -1,8 +1,12 @@
+---
+import Practice from '@components/simulated-samples.astro'
+---
 <section class="camera-lab" data-camera-lab aria-labelledby="camera-lab-heading">
   <header class="camera-heading">
     <h1 id="camera-lab-heading">Camera studio</h1>
     <p>Teach a pose classifier, forecast a movement, or identify objects in the camera frame. Your camera stays off until you start it.</p>
   </header>
+  <Practice kind="pose" />
 
   <div class="camera-console">
     <div class="camera-stage">
@@ -103,7 +107,7 @@
     padding: clamp(.9rem, 2vw, 1.6rem);
     border: 1px solid var(--notebook-rule, #b6a390);
     background: var(--notebook-paper, #f8f0df);
-    box-shadow: 4px 4px 0 var(--notebook-ink, #061230);
+    box-shadow:var(--surface-shadow);
     align-items: start;
   }
   .camera-stage {

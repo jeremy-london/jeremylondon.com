@@ -18,6 +18,8 @@ import { width, height } from '@utils/orbit-game'
     <div class="board" aria-label="Comet trail game board" role="img">
       {Array.from({length:width*height},()=> <i></i>)}
     </div>
+    <label class="simulator" hidden><input type="checkbox" data-simulate/> Test the pad through my model</label>
+    <p data-sim-report role="status"></p>
     <div class="pad">
       {['left','up','down','right'].map((d,i)=><button aria-label={'Turn '+d} data-turn={d}>{['←','↑','↓','→'][i]}</button>)}
     </div>
@@ -37,6 +39,9 @@ import { width, height } from '@utils/orbit-game'
   .board .head {background:radial-gradient(circle at 32% 42%,#151115 10%,transparent 13%),radial-gradient(circle at 68% 42%,#151115 10%,transparent 13%),#fff}
   .board .star {background:#ff813d;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}
   button,select {background:#2a2220;color:inherit;border:1px solid #72594a;border-radius:1.5rem;padding:.5rem 1rem;min-height:44px;cursor:pointer;font-weight:600}
+  .simulator:not([hidden]){display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer}
+  .simulator input{width:20px;height:20px;accent-color:#ff813d}
+  [data-sim-report]:not(:empty){font-size:.9rem;margin-bottom:.65rem}
   .pad button {flex:1;padding:.3rem;font-size:1.35rem}
   button:hover,button[data-play],button:active {background:#ff813d;color:#100e10}
   @media(max-width:760px){orbit-trail{grid-template-columns:1fr}}
@@ -87,7 +92,21 @@ import { width, height } from '@utils/orbit-game'
         play.focus({preventScroll:true})
         this.timer=window.setTimeout(step,Number(speed.value))
       }
-      this.querySelectorAll<HTMLButtonElement>('[data-turn]').forEach(b=>{b.onclick=()=>turn(b.dataset.turn!,'Pad')})
+      const simulation=this.querySelector<HTMLInputElement>('[data-simulate]')!
+      const report=this.querySelector<HTMLElement>('[data-sim-report]')!
+      simulation.onchange=()=>{report.textContent=simulation.checked?'Each tap tests an unseen drawing. Only the prediction steers.':''}
+      this.querySelectorAll<HTMLButtonElement>('[data-turn]').forEach(b=>{
+        b.onclick=()=>{
+          const value=b.dataset.turn!
+          if(!simulation.checked){turn(value,'Pad');return}
+          this.dispatchEvent(new CustomEvent('test-drawing',{bubbles:true,detail:value}))
+        }
+      })
+      this.addEventListener('drawing-result',e=>{
+        const {label,prediction}=(e as CustomEvent).detail
+        report.textContent=label+' drawing. Prediction: '+prediction+'.'
+        turn(prediction.toLowerCase(),'Model')
+      },{signal})
       window.addEventListener('orbit-direction',e=>turn((e as CustomEvent).detail,'Camera'),{signal})
       this.addEventListener('keydown',e=>{
         if(!this.timer||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||e.target instanceof HTMLSelectElement)return

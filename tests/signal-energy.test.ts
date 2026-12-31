@@ -1,6 +1,12 @@
 import { expect, it } from 'vitest'
 import { learn, plan } from '../src/utils/energy'
-import { forest, urlScore, urls } from '../src/utils/signals'
+import {
+  addressCases,
+  batch,
+  forest,
+  urlScore,
+  urls,
+} from '../src/utils/signals'
 
 it('isolates unusual telemetry in fewer splits', () => {
   const score = forest(64)
@@ -36,4 +42,15 @@ it('offers a balanced evaluation set with ambiguous addresses', () => {
       urls.some(([other, z]) => y !== z && urlScore(url) === urlScore(other)),
     ),
   ).toBe(true)
+})
+
+it('changes both models on new training rows without using test addresses', () => {
+  const baseline = batch.map(forest(64))
+  expect(batch.map(forest(64, true))).not.toEqual(baseline)
+  expect(batch.map(forest(64))).toEqual(baseline)
+  for (const [s] of addressCases) {
+    expect(new URL(s).hostname.endsWith('.invalid')).toBe(true)
+    expect(urls.map(([a]) => a)).not.toContain(s)
+  }
+  expect(urls.some(([a]) => urlScore(a, true) !== urlScore(a))).toBe(true)
 })

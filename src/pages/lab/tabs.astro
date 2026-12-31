@@ -18,9 +18,11 @@ const drills=Array.from({length:20},(_,i)=>{
   <div class="row">
     <label>Tempo - BPM<input type="number" value="96" min="30" max="240" step="1"/></label>
     <label>Attacks per beat<select data-division><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+    <button data-challenge>Load sample examples</button>
+    <button data-back hidden>Restore my exercise</button>
     <button class="hot" data-fit>Train &amp; score</button>
   </div>
-  <p role="status">Start with this short technique drill or paste your own. Your tab stays in this page.</p>
+  <p role="status">Load a string-skipping drill and example ratings from a player who finds large fret shifts hard. Your own ratings stay in place. Your tab stays in this page.</p>
   <section hidden>
     <small>02 / Peak difficulty - out of 100</small>
     <output></output>
@@ -52,6 +54,7 @@ const drills=Array.from({length:20},(_,i)=>{
  [data-flags]{color:#ffbd86}
 </style>
 <script>
+ import {shiftRatings} from '@utils/tab-effort'
  import {parseTab,estimate,fitEffort} from '@utils/tab-effort'
  const root=document.querySelector('.console')!
  const get=(key:string)=>root.querySelector<HTMLButtonElement>('[data-'+key+']')!
@@ -65,6 +68,7 @@ const drills=Array.from({length:20},(_,i)=>{
  const slider=root.querySelector<HTMLInputElement>('input[type=range]')!
  const canvas=root.querySelector('canvas')!
  const ratings:number[][]=[]
+ let examples:number[][]=[]
  let result:ReturnType<typeof estimate>
  const report=(action:string)=>window.dispatchEvent(new CustomEvent('lab-progress',{detail:{action,engine:'js'}}))
  function select(index:number){
@@ -74,7 +78,7 @@ const drills=Array.from({length:20},(_,i)=>{
    get('prev').disabled=index===0
    get('next').disabled=index===steps.length-1
    get('flag').disabled=!steps.some(s=>s.flags.length)
-   get('reset').disabled=!ratings.length
+   get('reset').disabled=!ratings.length&&!examples.length
    get('move').textContent='Attack '+(index+1)+' / '+steps.length+' - block '+step.block+', column '+step.column+' - effort '+step.score+'/100. '+step.notes.map(n=>'String '+n.string+' fret '+n.fret).join(' + ')+'.'
    get('flags').textContent=(step.flags.join(' - ')||'No flags')+' - span '+step.span+' frets - shift '+step.shift+' frets'
    root.querySelector('output')!.textContent=result.score+' / '+(result.score<33?'Easy':result.score<67?'Moderate':'Hard')
@@ -94,11 +98,11 @@ const drills=Array.from({length:20},(_,i)=>{
     if(!bpm.value||!bpm.validity.valid)throw Error('Choose a whole tempo from 30 to 240 BPM.')
     const tab=parseTab(text.value)
     report('start')
-    result=estimate(tab,bpm.valueAsNumber,Number(division.value),fitEffort(ratings))
+    result=estimate(tab,bpm.valueAsNumber,Number(division.value),fitEffort([...examples,...ratings]))
     panel.hidden=false
     slider.max=String(tab.length)
     select(keep?Math.min(slider.valueAsNumber-1,tab.length-1):result.peak)
-    status.textContent='Trained on 21 example moves and '+ratings.length+' of your ratings. '+result.steps.filter(s=>s.flags.length).length+' attacks flagged.'
+    status.textContent='Trained on '+(21+examples.length)+' example moves and '+ratings.length+' of your ratings. '+result.steps.filter(s=>s.flags.length).length+' attacks flagged.'
     report('complete')
    }catch(error){
     panel.hidden=true
@@ -118,7 +122,30 @@ const drills=Array.from({length:20},(_,i)=>{
     if(result.steps[index].flags.length){select(index);return}
    }
  }
- get('reset').onclick=()=>{ratings.length=0;run(true)}
+ const back=get('back')
+ let saved:{text:string,tempo:string,division:string,index:number}|undefined
+ back.onclick=()=>{
+   if(!saved)return
+   text.value=saved.text
+   bpm.value=saved.tempo
+   division.value=saved.division
+   drill.selectedIndex=saved.index
+   saved=undefined
+   back.hidden=true
+   examples=[]
+   run()
+ }
+ get('challenge').onclick=()=>{
+   saved??={text:text.value,tempo:bpm.value,division:division.value,index:drill.selectedIndex}
+   back.hidden=false
+   examples=shiftRatings
+   drill.selectedIndex=drill.options.length-1
+   text.value=drill.value
+   bpm.value='96'
+   division.value='2'
+   run()
+ }
+ get('reset').onclick=()=>{ratings.length=0;examples=[];run(true)}
  for(const btn of root.querySelectorAll<HTMLButtonElement>('[data-rating]')){
    btn.onclick=()=>{
     if(ratings.length>=100){status.textContent='100 ratings saved. Clear ratings to start again.';return}

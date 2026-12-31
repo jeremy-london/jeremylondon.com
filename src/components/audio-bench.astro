@@ -6,6 +6,7 @@ const {title,desc}=Astro.props
   <article class="audio-bench">
     <a href="/lab">Model lab</a>
     <header><h1>{title}<span>.</span></h1><p>{desc}</p></header>
+    <slot name="practice"/>
     <section class="console" aria-label={title}><slot/><noscript>Enable JavaScript for local audio analysis.</noscript></section>
     <aside><slot name="lesson"/></aside>
   </article>
@@ -27,7 +28,7 @@ const {title,desc}=Astro.props
   .console :global(.hot){background:#ff914f;color:#161212;font-weight:700}
   .console :global(:focus-visible){outline:3px solid #fff;outline-offset:3px}
   .console :global(:is(small,[role=status])){font:500 .85rem/1.5 var(--font-mono,monospace);color:#eed5bf}
-  .audio-bench :global(p){margin:.9rem 0;line-height:1.55}
+  header p, .console :global(p), aside :global(p){margin:.9rem 0;line-height:1.55}
   aside{align-items:start;grid-template-columns:1fr 1fr}
   aside :global(h2){font-size:clamp(1.5rem,3vw,2.3rem);line-height:1.1;letter-spacing:-.04em}
   aside :global(a){text-decoration:underline}

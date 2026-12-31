@@ -13,6 +13,8 @@ import Layout from '@layouts/Layout.astro'
       <div>
         <h2>01 / Predict a busy day</h2>
         <p>Start with 160 simulated mornings labeled busy or quiet. Train with advance bookings, then add overnight snowfall. Does it help?</p>
+        <button data-dry>Load sample examples</button>
+        <p>Replace the training days with mornings that had at most 6 cm of snow. Does the model still recognize a powder day? Restore all days in the editor.</p>
         <details>
           <summary>Edit training days</summary>
           <fieldset data-days>
@@ -131,6 +133,7 @@ import Layout from '@layouts/Layout.astro'
 </style>
 <script>
   import {progress as labProgress} from '@utils/analytics'
+  import {drySpell} from '@utils/model-challenges'
   import {rentalDays,fitRush,scoreRush,evaluateRush} from '@utils/classification'
   const {training,validation,test}=rentalDays()
   const find = <T extends HTMLElement=HTMLElement>(selector:string)=>document.querySelector<T>('.rush '+selector)!
@@ -221,6 +224,12 @@ import Layout from '@layouts/Layout.astro'
     training.splice(row.selectedIndex,1)
     refresh(row.selectedIndex,'Removed.')
   }
+  const dry=find<HTMLButtonElement>('[data-dry]')
+  dry.onclick=()=>{
+    training.splice(0,training.length,...drySpell())
+    refresh(0,'Dry spell loaded.')
+    if(!models.size)train(false)
+  }
   find('[data-reset]').onclick=()=>{
     training.splice(0,training.length,...rentalDays().training)
     refresh(0,'Restored the original sample.')
@@ -231,7 +240,7 @@ import Layout from '@layouts/Layout.astro'
   cutoff.oninput=update
   final.onclick=()=>{
     const result=evaluateRush(scores(test,weather),Number(cutoff.value)/100)
-    editor.disabled=true
+    dry.disabled=editor.disabled=true
     fit.disabled=snow.disabled=cutoff.disabled=final.disabled=true
     find('[data-result]').textContent='With '+(weather?'both inputs':'bookings alone')+' at '+cutoff.value+'%, you caught '+result.tp+' of '+(result.tp+result.fn)+' busy mornings and called in help unnecessarily '+result.fp+' times. Total mistake cost was '+money(result.cost)+'. Reload to start over.'
   }

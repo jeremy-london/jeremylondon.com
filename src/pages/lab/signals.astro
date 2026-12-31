@@ -1,15 +1,26 @@
 ---
 import Layout from '@layouts/Layout.astro'
-import {batch,urls,urlScore,flags} from '@utils/signals'
+import {batch,urls,urlScore,flags,archiveCases,addressCases} from '@utils/signals'
 ---
 <Layout title="Odd signals - Jeremy London" desc="Explore an isolation forest and a small phishing classifier using fictional data.">
 <article class="signals">
   <a href="/lab">Model lab</a>
   <h1>Odd signals<span>.</span></h1>
   <p>What deserves a second look? Try two ways to prioritize a review queue. All activity and addresses are fictional. Nothing here opens a link or reads your network.</p>
+  <div>
+    <button class="ink-button" type="button" data-load aria-controls="challenge" aria-expanded="false">Load sample examples</button>
+    <div id="challenge" hidden>
+    <p>Add routine thumbnail exports and large scans to the archive. Then mix ordinary event addresses with fictional phishing messages that have no obvious warning words.</p>
+    <details><summary>Archive minutes (files, MB)</summary><p>{archiveCases.map(row=>row.join(', ')).join(' / ')}</p></details>
+    <details><summary>Address labels</summary>{addressCases.map(([url,label])=><p>{label?'Phishing':'Ordinary'} <code>{url}</code></p>)}</details>
+    <button type="button" class="ink-button" data-train>Train on challenges</button>
+    <button type="button" class="ink-link" data-original>Restore original</button>
+    </div>
+    <p aria-live="polite" data-mode>Original models - 128 archive minutes and 40 addresses</p>
+  </div>
   <section>
     <h2>01 / Find the unusual minutes</h2>
-    <p>Each bar represents a minute at an imaginary photo archive. An isolation forest learned from 128 earlier minutes of file counts and transfer volume. Pick a bar to inspect a new observation.</p>
+    <p>Each bar represents a minute at an imaginary photo archive. The original isolation forest learned from 128 earlier minutes of file counts and transfer volume. Pick a bar to inspect a new observation.</p>
     <div class="monitor">
       <div class="bars" role="group" aria-label="Select a minute with the arrow keys">
         {batch.map((_,i)=><button aria-pressed="false"><i></i><small>{i+1}</small></button>)}
@@ -27,7 +38,7 @@ import {batch,urls,urlScore,flags} from '@utils/signals'
   </section>
   <section>
     <h2>02 / Sort a phishing queue</h2>
-    <p>Here we have labels. A naïve Bayes classifier learned from 20 fictional phishing examples and 20 ordinary ones. It checks for digits, hyphens and a few words like “urgent”. It never visits an address.</p>
+    <p>Here we have labels. The original naïve Bayes classifier learned from 20 fictional phishing examples and 20 ordinary ones. It checks for digits, hyphens and a few words like “urgent”. It never visits an address.</p>
     <label>Flag at or above <output>50%</output><input type="range" min="0" max="100" value="50"/></label>
     <p role="status"></p>
     <ul>
@@ -51,7 +62,7 @@ import {batch,urls,urlScore,flags} from '@utils/signals'
   .monitor{background:#17141b;color:#fff7e5;padding:1rem;border-radius:.75rem}
   .monitor p{font:500 .94rem/1.5 var(--font-mono);margin:1rem 0 0}
   .bars{display:grid;grid-template-columns:repeat(32,1fr);gap:.2rem}
-  button{height:12rem;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:.25rem;min-width:0;font:600 .74rem var(--font-mono)}
+  .bars button{height:12rem;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:.25rem;min-width:0;font:600 .74rem var(--font-mono)}
   button i{width:90%;height:var(--score);background:#93c5c9}
   button[data-flag] i{background:#ff7633}
   button[data-flag]:before{content:'+'}
@@ -65,17 +76,17 @@ import {batch,urls,urlScore,flags} from '@utils/signals'
   input{display:block;width:100%;height:44px;accent-color:var(--notebook-blue)}
   li{display:grid;grid-template-columns:minmax(0,1fr) 5rem 9rem;gap:.5rem;align-items:center;border-bottom:1px solid var(--notebook-rule);padding:.75rem 0}
   code,small{display:block;overflow-wrap:anywhere}
-  @media(max-width:900px){.bars{grid-template-columns:repeat(16,1fr)}button{height:7rem}}
-  @media(max-width:540px){.bars{grid-template-columns:repeat(8,1fr)}button{height:4.7rem}li{grid-template-columns:auto 1fr}li div{grid-column:1/-1}}
+  @media(max-width:900px){.bars{grid-template-columns:repeat(16,1fr)}.bars button{height:7rem}}
+  @media(max-width:540px){.bars{grid-template-columns:repeat(8,1fr)}.bars button{height:4.7rem}li{grid-template-columns:auto 1fr}li div{grid-column:1/-1}}
 </style>
 <script>
- import {batch,forest} from '@utils/signals'
+ import {batch,forest,urlScore,urls} from '@utils/signals'
  const root=document.querySelector('.signals')!
  const [threshold,cutoff]=root.querySelectorAll('input')
  const [value,percent]=root.querySelectorAll('output')
  const [queue,review]=root.querySelectorAll<HTMLElement>('[role=status]')
  const trees=root.querySelector('select')!
- const bars=Array.from(root.querySelectorAll('button'))
+ const bars=Array.from(root.querySelectorAll<HTMLButtonElement>('.bars button'))
  let selected=17
  let scores:number[]=[]
  function render(){
@@ -93,7 +104,8 @@ import {batch,urls,urlScore,flags} from '@utils/signals'
    const [files,mb]=batch[selected]
    queue.textContent='Minute '+(selected+1)+' - '+files+' files - '+mb+' MB - Score '+scores[selected].toFixed(3)+' / '+n+' of 32 sent to review'
  }
- function fit(){scores=batch.map(forest(Number(trees.value)));render()}
+ let extended=false
+ function fit(){scores=batch.map(forest(Number(trees.value),extended));render()}
  trees.onchange=fit
  threshold.oninput=render
  bars.forEach((b,i)=>{
@@ -111,7 +123,7 @@ import {batch,urls,urlScore,flags} from '@utils/signals'
  function classify(){
    percent.value=cutoff.value+'%'
    let misses=0,extra=0
-   root.querySelectorAll('li').forEach(row=>{
+   root.querySelectorAll<HTMLLIElement>('section > ul > li').forEach(row=>{
      const flag=Number(row.dataset.score)*100>=cutoff.valueAsNumber
      const truth=row.dataset.truth==='1'
      if(truth&&!flag)misses++
@@ -123,4 +135,28 @@ import {batch,urls,urlScore,flags} from '@utils/signals'
  cutoff.oninput=classify
  fit()
  classify()
+
+ const load=root.querySelector<HTMLButtonElement>('[data-load]')!
+ const mode=root.querySelector('[data-mode]')!
+ const original=mode.textContent
+ load.onclick=()=>{
+   const panel=root.querySelector<HTMLElement>('#challenge')!
+   panel.hidden=!panel.hidden
+   load.setAttribute('aria-expanded',String(!panel.hidden))
+   load.textContent=panel.hidden?'Load sample examples':'Hide sample examples'
+ }
+ root.querySelector<HTMLButtonElement>('[data-train]')!.onclick=()=>retrain(true)
+ root.querySelector<HTMLButtonElement>('[data-original]')!.onclick=()=>retrain(false)
+
+ function retrain(challenge:boolean){
+   extended=challenge
+   fit()
+   root.querySelectorAll<HTMLLIElement>('section > ul > li').forEach((row,i)=>{
+     const score=urlScore(urls[i][0],challenge)
+     row.dataset.score=String(score)
+     row.querySelector('b')!.textContent=(100*score).toFixed(1)+'%'
+   })
+   classify()
+   mode.textContent=challenge?'Trained on 152 minutes and 60 addresses. Compare the same 32 minutes and 20 test addresses below.':original
+ }
 </script>

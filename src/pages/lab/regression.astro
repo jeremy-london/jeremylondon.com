@@ -60,7 +60,8 @@ import {runs,validation} from '@utils/regression'
         <h2>03 / Break the model</h2>
         <h3>One bad run.</h3>
         <p>Imagine the distance sensor cut out after eight metres on the fastest run. Inject that reading. Watch the fit near the right edge, then check the average miss again.</p>
-        <div class="actions"><button data-bad>Inject bad reading</button><button data-reset>Reset</button></div>
+        <p>Try a full set of runs on softening snow. The faster runs happened later in the day. Compare the miss on the original firm snow.</p>
+        <div class="actions"><button data-slush>Load sample examples</button><button data-bad>Inject bad reading</button><button data-reset>Reset</button></div>
       </div>
       <div>
         <label for="run">Edit a training run</label>
@@ -126,6 +127,7 @@ import {runs,validation} from '@utils/regression'
   }
 </style>
 <script>
+  import {slushRuns} from '@utils/model-challenges'
   import {fitGlide,validationError,runs,validation,type Run} from '@utils/regression'
   const root=document.querySelector<HTMLElement>('.glide')!
   const get=(key:string)=>root.querySelector<HTMLElement>('[data-'+key+']')!
@@ -216,6 +218,13 @@ import {runs,validation} from '@utils/regression'
   }
   get('restore').onclick=()=>edit(run.selectedIndex,runs[run.selectedIndex][1])
   get('bad').onclick=()=>edit(runs.length-1,8)
+  get('slush').onclick=()=>{
+    const soft=slushRuns()
+    samples.splice(0,samples.length,...soft)
+    samples.forEach((_,i)=>include(i,true))
+    selected=1
+    edit(soft.length-1,soft[soft.length-1][1])
+  }
   get('reset').onclick=()=>{
     samples.forEach((sample,i)=>{sample[1]=runs[i][1];include(i,true)})
     speed.value='32';run.value=String(runs.length-1);distance.value=String(runs[runs.length-1][1]);selected=0;render()

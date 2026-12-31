@@ -148,3 +148,18 @@ export function estimate(
   )
   return { score: steps[peak].score, peak, steps }
 }
+
+// Simulated player feedback. Vary position changes at three picking speeds.
+export const shiftRatings = [2, 3.2, 5].flatMap((rate) =>
+  [0, 1, 2, 3, 4, 5, 6].map((shift, i) => {
+    const crossings = (i + Math.round(rate)) % 5
+    return [
+      0,
+      shift,
+      1,
+      rate,
+      crossings,
+      shift >= 4 ? 2 : shift >= 2 || rate > 4 ? 1 : 0,
+    ]
+  }),
+)

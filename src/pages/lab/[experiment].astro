@@ -12,6 +12,10 @@ const demo=lab.run(lab.data,lab.query,lab.value)
     <header><h1>{lab.name}<span>.</span></h1><p>{lab.lesson}</p></header>
     <div class="bench">
       <form>
+        {lab.extraData && <div class="actions">
+          <button type="button" class="ink-link" data-practice disabled>Load sample examples</button>
+          <small>{lab.extraName ?? 'Challenge set'} - add rows and run a new test</small>
+        </div>}
         <label>{lab.dataLabel}<textarea data-examples rows="6" maxlength="4000" spellcheck="false" required>{lab.data}</textarea></label>
         <label>Try an example
           <select><option value="">Choose a scenario</option>{lab.samples?.map((sample,i)=><option value={sample}>{i+1}. {sample}</option>)}</select>
@@ -39,6 +43,7 @@ const demo=lab.run(lab.data,lab.query,lab.value)
   </article>
 </Layout>
 <script>
+  import {extendLines} from '@utils/workshop'
   import {workshops} from '@utils/workshops'
   import {progress} from '@utils/analytics'
   const studio=document.querySelector<HTMLElement>('[data-experiment]')!
@@ -50,10 +55,10 @@ const demo=lab.run(lab.data,lab.query,lab.value)
   const message=form.querySelector('[role=alert]')!
   const result=studio.querySelector<HTMLElement>('.screen')!
   let runs=0
-  function display(reset=false){
+  function display(reset=false, preview?:ReturnType<typeof lab.run>){
     message.textContent=''
     try {
-      const out=reset?lab.run(lab.data,lab.query,lab.value):lab.run(examples.value,probe.value,knob.valueAsNumber)
+      const out=preview ?? (reset?lab.run(lab.data,lab.query,lab.value):lab.run(examples.value,probe.value,knob.valueAsNumber))
       result.querySelector('h2')!.textContent=out.headline
       result.querySelector('p')!.textContent=out.detail
       result.querySelector('ul')!.replaceChildren(...out.items.map(item=>{
@@ -79,6 +84,28 @@ const demo=lab.run(lab.data,lab.query,lab.value)
     }
   }
   const presets=form.querySelector('select')!
+  const practice=form.querySelector<HTMLButtonElement>('[data-practice]')
+  if(practice && lab.extraData){
+    practice.disabled=false
+    practice.onclick=()=>{
+      try{
+        const next=extendLines(examples.value || lab.data,lab.extraData ?? '')
+        // Each lesson has its own limits. Keep edits intact if a combined set fails.
+        const preview=lab.run(next,lab.extraQuery ?? lab.query,lab.extraValue ?? lab.value)
+        examples.value=next
+        examples.dispatchEvent(new Event('examples-updated'))
+        presets.value=''
+        probe.value=lab.extraQuery ?? lab.query
+        knob.value=String(lab.extraValue ?? lab.value)
+        knob.dispatchEvent(new Event('input',{bubbles:true}))
+        progress('start')
+        display(false,preview)
+        revealResult()
+      }catch(error){
+        message.textContent=error instanceof Error ? error.message : 'Check your examples.'
+      }
+    }
+  }
   presets.onchange=()=>{
     if(presets.value)probe.value=presets.value
   }
@@ -92,6 +119,9 @@ const demo=lab.run(lab.data,lab.query,lab.value)
     event.preventDefault()
     progress('start')
     display()
+    revealResult()
+  }
+  function revealResult(){
     if(!message.textContent && matchMedia('(max-width:780px)').matches)result.scrollIntoView({behavior:'smooth',block:'start'})
   }
   form.querySelector<HTMLButtonElement>('[type=submit]')!.disabled=false
@@ -110,7 +140,7 @@ input{display:block;width:100%;min-height:44px;accent-color:var(--orange)}
 .actions,.readout{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
 button.ink-button{background:var(--orange);color:#19171c;padding:.85rem 1.4rem}
 [role=alert]:not(:empty){margin-top:1rem;border-left:4px solid var(--orange);padding-left:1rem}
-.screen{scroll-margin-top:1rem;padding:clamp(1.15rem,3vw,2rem);border-radius:1.5rem;color:#fff5df;background:radial-gradient(#fff1 .8px,transparent 1px) 0 0/8px 8px,#19171c;box-shadow:0 5px 0 var(--orange)}
+.screen{scroll-margin-top:1rem;padding:clamp(1.15rem,3vw,2rem);border-radius:1.5rem;color:#fff5df;background:radial-gradient(#fff1 .8px,transparent 1px) 0 0/8px 8px,#19171c;box-shadow:var(--surface-shadow)}
 .readout,footer{font:550 .82rem/1.5 var(--font-mono)}
 .readout{color:#ff975a;flex-wrap:nowrap}
 .readout svg{flex:none}

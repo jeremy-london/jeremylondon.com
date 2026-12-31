@@ -1,4 +1,5 @@
 ---
+import {labelCases} from '@utils/wine-map'
 import Layout from '@layouts/Layout.astro'
 const flight = [
   ['Pinot Noir', 'Wild strawberry, tart red cherry, damp earth and a light silky finish.'],
@@ -65,6 +66,8 @@ const samples = [
   'Pear and crunchy celery',
   'Lychee and ginger',
   'Basil and bitter almond',
+  'Pepper, no fruit',
+  'Fruit, no pepper',
 ]
 ---
 <Layout title="Après - Wine notes | Jeremy London" desc="Describe a glass and find the closest match among 20 fictional tasting notes.">
@@ -98,6 +101,8 @@ const samples = [
           <label for="tasting">Your tasting note</label>
           <textarea id="tasting" maxlength="240" rows="3">{samples[0]}</textarea>
           <div class="chips">{samples.slice(0,3).map((sample,i)=><button type="button" data-example={sample}>{['Earthy','Toasty','Floral'][i]}</button>)}</div>
+          <p>Try the same words in a different order. The sample button switches between “Pepper, no fruit” and “Fruit, no pepper.” Match each and compare the top result.</p>
+          <div class="chips"><button data-negation type="button">Load sample examples</button><button type="button" data-example={samples[0]}>Restore note</button></div>
           <label for="budget">Maximum bottle price - <output id="price">$46</output></label>
           <input id="budget" type="range" min="18" max="46" value="46" />
           <button type="submit" disabled>Match my note</button>
@@ -140,6 +145,7 @@ const samples = [
         <div>
           <label for="label-text">Label text</label>
           <textarea id="label-text" maxlength="1600" rows="5" spellcheck="false">{'Pine Light Cellars\nVintage 2021\nRegion: Grand Valley\nEstablished 1982'}</textarea>
+          <div class="chips">{labelCases.map(({name,text})=><button type="button" data-label-case={text}>{name}</button>)}</div>
           <label hidden id="scan">Read a label photo
             <input type="file" accept="image/png,image/jpeg,image/webp" />
           </label>
@@ -161,7 +167,7 @@ const samples = [
   .cellar a,.cellar small,.cellar summary,.cellar output,.cellar [role=status]{color:var(--accent);font-weight:600}
   .cellar a{text-decoration:underline;text-underline-offset:.22rem}
   .flight{display:grid;grid-template-columns:.85fr 1fr;gap:clamp(2rem,6vw,7rem);align-items:center;margin:3.5rem 0 5rem}
-  aside{background:#fff0cf;color:#211915;transform:rotate(-3deg);padding:12px;box-shadow:5px 7px 0 #ff591d}
+  aside{background:#fff0cf;color:#211915;transform:rotate(-3deg);padding:12px;box-shadow:var(--surface-shadow)}
   .print{border:3px double currentColor;text-align:center;padding:6%;background:repeating-linear-gradient(0deg,#6c441907 0 1px,transparent 1px 4px)}
   .stamp,.cellar small,.cellar label,.cellar output{font:600 .76rem/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
   .stamp{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
@@ -196,7 +202,7 @@ const samples = [
   canvas:active{cursor:grabbing}
   @media(max-width:750px){.projection{grid-template-columns:1fr;gap:.25rem}}
   .reader{border-top:1px dashed #947c69;margin-top:2rem;padding-top:2rem}
-  .reader dl{background:#fff0cf;color:#211915;padding:1.5rem;box-shadow:4px 5px var(--accent)}
+  .reader dl{background:#fff0cf;color:#211915;padding:1.5rem;box-shadow:var(--surface-shadow)}
   .reader dt{font:600 .85rem var(--font-mono);text-transform:uppercase}
   .reader dd{font:italic 600 1.5rem/1.2 Georgia,serif;overflow-wrap:anywhere;margin:.35rem 0}
   .reader dd+dt{border-top:1px dashed;margin-top:1rem;padding-top:1rem}
@@ -302,6 +308,13 @@ const samples = [
     clear()
     field.focus()
   })
+  const compare=scope.querySelector<HTMLButtonElement>('[data-negation]')!
+  compare.onclick=()=>{
+    flavor.value=field.value==='Pepper, no fruit'?'Fruit, no pepper':'Pepper, no fruit'
+    field.value=flavor.value
+    clear()
+    field.focus()
+  }
   button.disabled=false
   scope.querySelector('form')!.onsubmit=async event=>{
     event.preventDefault()
@@ -309,6 +322,7 @@ const samples = [
     const text=field.value.trim()
     if(!/[a-z]/i.test(text)){status.textContent='Try a few English words, like dark berries.';return}
     flavor.disabled=button.disabled=field.disabled=true
+    compare.disabled=true
     samples.forEach(sample=>sample.disabled=true)
     try{
       labProgress('start')
@@ -343,6 +357,7 @@ const samples = [
       status.textContent=embed?'Try shorter English words.':'The text model didn’t load. Check your connection and try again.'
     }finally{
       flavor.disabled=field.disabled=button.disabled=false
+      compare.disabled=false
       samples.forEach(sample=>sample.disabled=false)
     }
   }
@@ -357,6 +372,10 @@ const samples = [
   }
   read()
   labelText.oninput=read
+  scope.querySelectorAll<HTMLButtonElement>('[data-label-case]').forEach(btn=>btn.onclick=()=>{
+    labelText.value=btn.dataset.labelCase!
+    read()
+  })
   const Detector=(window as Window & {TextDetector?:new()=>{detect:(image:ImageBitmap)=>Promise<Array<{rawValue:string}>>}}).TextDetector
   if(Detector){
     scan.hidden=false

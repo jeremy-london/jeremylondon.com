@@ -17,10 +17,11 @@ const lessons = [
   </header>
   <p class="setup" data-setup>{lessons[0].setup}</p>
   <aside data-pack>
-    <h3>No bananas handy?</h3>
-    <p>Start with 72 drawings (24 per label), train the model, then test it on a new drawing. Each peel appears at several angles, sizes and positions against the same background. Clear them before teaching the model with photos of real fruit.</p>
+    <h3>Try it without a camera</h3>
+    <p>Load 24 drawings per label. The subjects shift, rotate and change brightness. These are simplified practice images. Clear them before collecting real examples.</p>
     <div class="buttons">
-      <button data-samples disabled>Load example drawings</button>
+      <button class="primary" data-samples disabled>Load sample examples</button>
+      <button data-fit-demo disabled>Train on drawings</button>
       <button data-challenge disabled>Try a fresh drawing</button>
     </div>
     <p data-answer role="status"></p>
@@ -85,7 +86,7 @@ const lessons = [
   </div>
   <details>
     <summary>What does the model learn?</summary>
-    <p>Each example becomes a 32 × 32 grid. Color lessons keep red, green and blue. Motion lessons compare light and dark patterns. Training groups similar views within each label using k-means. Each label gets up to four centers, so front and side views can have separate patterns. Testing finds the closest center. The bar shows how much closer it is than the runner-up, not the probability of a correct answer.</p>
+    <p>Each example becomes a 32 × 32 grid. Color lessons keep red, green and blue. Banameter also counts hues so moving a yellow banana a little doesn’t change its color score. Motion lessons compare light and dark patterns. Training groups similar views within each label using k-means. Each label gets up to four centers, so front and side views can have separate patterns. Testing finds the closest center. The bar shows how much closer it is than the runner-up, not the probability of a correct answer.</p>
     <p>A burst can contain similar frames, so the held-out check may be optimistic. For a fair test, set aside a few examples before training. Count correct guesses on those and try changing one thing, like the background. If the score drops, add more varied examples to every label and retrain.</p>
   </details>
   <noscript>Enable JavaScript to train a local classifier.</noscript>
@@ -148,9 +149,10 @@ const lessons = [
 </style>
 
 <script>
+  import {sampleFrame,sampleVector} from '@utils/example-images'
   import {progress as labProgress} from '@utils/analytics'
   import { duplicateClass, validationSummary } from '@utils/sample-clusters'
-  import { trainImages, predictImage, visionFeatures, DirectionFilter } from '@utils/vision-studio'
+  import { trainImages, predictImage, DirectionFilter } from '@utils/vision-studio'
   const element=document.querySelector<HTMLElement>('[data-lessons]')
   if(element){
     const root=element
@@ -180,7 +182,9 @@ const lessons = [
     const challenge=find<HTMLButtonElement>('[data-challenge]')
     const answer=find('[data-answer]')
     let demo=false
-    let previous=-1
+    let previous=-1,trial=0
+    const fitDemo=find<HTMLButtonElement>('[data-fit-demo]')
+    fitDemo.onclick=()=>train.click()
     const grid=document.createElement('canvas')
     grid.width=grid.height=32
     const ctx=grid.getContext('2d',{willReadFrequently:true})!
@@ -263,7 +267,23 @@ const lessons = [
     }
     move.onclick=()=>editSample(Number(target.value))
     remove.onclick=()=>editSample()
+    const simulation=game?.querySelector<HTMLInputElement>('[data-simulate]')
+    game?.addEventListener('test-drawing',e=>{
+      if(!demo||!model||!playable()||stream||busy||starting)return
+      const i=names.findIndex(name=>name.toLowerCase()===(e as CustomEvent).detail)
+      if(i<0)return
+      const {index,margin}=predictImage(model,sampleVector(lesson.id,sampleFrame(lesson.id,i,24+trial++)))
+      game.querySelector('orbit-trail')?.dispatchEvent(new CustomEvent('drawing-result',{detail:{label:names[i],prediction:margin<.08?'Too close to call':names[index]}}))
+    })
     function update(){
+      if(simulation){
+        const enabled=demo&&!!model&&playable()&&!stream&&!busy&&!starting
+        simulation.closest('label')!.hidden=!enabled
+        if(!enabled){
+          simulation.checked=false
+          game!.querySelector('[data-sim-report]')!.textContent=''
+        }
+      }
       cancel.hidden=!busy
       cam.disabled=busy&&!stream
       burstSize.disabled=busy
@@ -276,6 +296,7 @@ const lessons = [
       reset.disabled=busy||!samples.some(group=>group.length)
       browse.disabled=busy||starting
       pack.disabled=busy||starting||samples.some(group=>group.length>0)
+      fitDemo.disabled=!demo||train.disabled||starting
       challenge.disabled=!demo||!model||busy||starting
       if(!model)answer.textContent=''
       cam.textContent=starting?'Cancel':stream?'Stop camera':'Start camera'
@@ -329,7 +350,7 @@ const lessons = [
       const w=source===video?video.videoWidth:480,h=source===video?video.videoHeight:480
       const size=Math.min(w,h),height=lesson.id==='gaze'?size*.32:size
       ctx.drawImage(source,(w-size)/2,(h-height)/2,size,height,0,0,32,32)
-      return visionFeatures(ctx.getImageData(0,0,32,32).data,['banana','custom'].includes(lesson.id))
+      return sampleVector(lesson.id,ctx.getImageData(0,0,32,32).data)
     }
     function test(){
       if(!model||(!live()&&photo.hidden))return
@@ -383,7 +404,7 @@ const lessons = [
       review.open=false
       lesson=lessons.find(l=>l.id===id)??lessons[0]
       select.value=lesson.id
-      find('[data-pack]').hidden=lesson.id!=='banana'
+      previous=-1
       root.classList.toggle('gaze',lesson.id==='gaze')
       find('[data-setup]').textContent=lesson.setup
       find('[data-test]').textContent=lesson.tryIt
@@ -430,64 +451,50 @@ const lessons = [
       samples=names.map(()=>[])
       invalidate()
     }
-    function banana(kind:number,view?:number){
+    function drawDemo(kind:number,view:number){
+      const pixels=sampleFrame(lesson.id,kind,view)
+      const image=ctx.createImageData(32,32)
+      image.data.set(pixels)
+      ctx.putImageData(image,0,0)
       const brush=photo.getContext('2d')!
-      brush.fillStyle='#251d27'
-      brush.fillRect(0,0,480,480)
-      brush.save()
-      // Balance all three labels over the same poses. Fresh tests interpolate.
-      const angle=view===undefined?Math.random():(view%4)/3
-      const size=view===undefined?Math.random():(Math.floor(view/4)%3)/2
-      const offset=view===undefined?Math.random():Math.floor(view/12)
-      brush.translate(240+12*(offset-.5),240-14*(offset-.5))
-      brush.rotate((angle-.5)*.20)
-      brush.scale(.92+.08*size,.92+.08*size)
-      brush.fillStyle=kind===0?'#94ce32':kind===1?'#ffdf32':'#db9d36'
-      const peel=new Path2D('M-178 -129 Q-79 98 145 -33 L174 -84 L193 -72 L166 -18 C140 166 -141 208 -193 -124 Z')
-      brush.fill(peel)
-      brush.strokeStyle='#ffefa688'
-      brush.lineWidth=9
-      brush.stroke(new Path2D('M-154 -34 Q-36 165 135 12'))
-      brush.fillStyle='#593c25'
-      brush.fillRect(-193,-132,18,14)
-      brush.fillRect(173,-87,20,12)
-      if(kind===2){
-        brush.clip(peel)
-        for(let i=0;i<110;i++){
-          brush.beginPath()
-          brush.arc(Math.random()*380-190,Math.random()*240-116,2+Math.random()*10,0,Math.PI*2)
-          brush.fill()
-        }
-      }
-      brush.restore()
+      brush.imageSmoothingEnabled=false
+      const height=lesson.id==='gaze'?154:480
+      brush.drawImage(grid,0,(480-height)/2,480,height)
+      brush.imageSmoothingEnabled=true
       photo.hidden=false
       find('[data-empty]').hidden=true
+      return sampleVector(lesson.id,pixels)
     }
     pack.onclick=()=>{
       stop()
       demo=true
-      samples=names.map((_,kind)=>Array.from({length:24},(_,i)=>{
-        banana(kind,i)
-        return features()
-      }))
+      previous=-1
+      trial=0
+      names=[...lesson.labels]
+      rows.querySelectorAll('input').forEach((input,i)=>{input.value=names[i]})
+      samples=names.map((_,kind)=>Array.from({length:24},(_,i)=>sampleVector(lesson.id,sampleFrame(lesson.id,kind,i))))
+      drawDemo(0,0)
       invalidate()
-      status.textContent='72 drawings loaded. Select Train model to learn from each set of drawings.'
+      answer.textContent=status.textContent=names.length*24+' drawings loaded. Train on drawings, then test a fresh view.'
     }
     challenge.onclick=()=>{
       if(!model)return
       stop()
-      const options=[0,1,2].filter(i=>i!==previous)
+      const options=names.map((_,i)=>i).filter(i=>i!==previous)
       previous=options[Math.floor(Math.random()*options.length)]
-      banana(previous)
-      test()
+      const view=24+trial++
+      const {index,margin}=predictImage(model,drawDemo(previous,view))
+      prediction.textContent=margin<.08?'Too close to call':names[index]
+      meter.value=margin
       update()
       status.textContent='New test drawing. The training set is unchanged.'
-      answer.textContent='Model guess: '+prediction.textContent+'. Actual drawing: '+names[previous]+'.'
+      answer.textContent=(view%4===0?'Harder view. ':'')+'Model guess: '+prediction.textContent+'. Drawing: '+lesson.labels[previous]+'.'+(playable()?' Turn on the model pad below to steer with drawings.':'')
     }
     train.onclick=()=>{
       labProgress('start')
       if(new Set(names.map(s=>s.toLowerCase())).size!==names.length){
-        status.textContent='Give each class a different name.'
+        answer.textContent=status.textContent='Give each class a different name.'
+        labProgress('error')
         return
       }
       check.textContent=validationSummary(samples,names)
@@ -498,7 +505,7 @@ const lessons = [
       update()
       if(demo){
         prediction.textContent='Ready for a fresh drawing'
-        answer.textContent='Trained. Select Try a fresh drawing to test it.'
+        challenge.click()
       }else test()
     }
     cam.disabled=false

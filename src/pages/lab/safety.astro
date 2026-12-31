@@ -1,12 +1,22 @@
 ---
 import Layout from '@layouts/Layout.astro'
-import {records} from '@utils/decision-labs'
+import {records,contactCases} from '@utils/decision-labs'
 ---
 <Layout title="Black ink - Redaction lab | Jeremy London" desc="Move the threshold on a small logistic classifier and measure the cost of missed contact details and unnecessary redactions.">
 <article id="ink">
   <a href="/lab">Model lab</a>
   <h1>Black <span>ink.</span></h1>
   <p>A support team wants to hide personal contact details before sharing messages. How many harmless lines would you black out to catch one more private one?</p>
+  <div>
+    <button class="ink-button" type="button" data-load aria-controls="challenge" aria-expanded="false">Load sample examples</button>
+    <div id="challenge" hidden>
+    <p>Try ten contact details without a [demo] marker and ten harmless codes with one. Keep the cutoff fixed to see how the new training changes the audit.</p>
+    {contactCases.map((group,i)=><details><summary>{i===0?'Contact details':'Harmless codes'}</summary>{group.map(text=><p>{text}</p>)}</details>)}
+    <button type="button" class="ink-button" data-train>Train on challenges</button>
+    <button type="button" class="ink-link" data-original>Restore original</button>
+    </div>
+    <p aria-live="polite" data-mode>Original model - 40 messages</p>
+  </div>
   <div class="desk">
     <section>
       <h2>01 / Set a policy</h2>
@@ -40,7 +50,7 @@ import {records} from '@utils/decision-labs'
   </div>
   <details>
     <summary>Why does a rental number get flagged?</summary>
-    <p>A logistic regression model trains locally on 40 separate fictional messages. It looks for five cues, including the word “my”, contact terms, a question mark and the placeholder [demo]. Here [demo] and ---- stand in for omitted values. The audit labels tell us whether the value represents personal contact information.</p>
+    <p>A logistic regression model starts with 40 separate fictional messages. The challenge adds another 20. It looks for five cues, including the word “my”, contact terms, a question mark and the placeholder [demo]. Here [demo] and ---- stand in for omitted values. The audit labels tell us whether the value represents personal contact information.</p>
     <p>The rental number and a phone number have identical cues. No cutoff can separate them. Changing the examples or features could help. The fitted scores are uncalibrated, and this tiny batch cannot establish real-world safety.</p>
     <p>Precision measures how many hidden lines actually contained contact details. Recall measures how many contact lines were hidden. The lowest cost button compares all 101 integer cutoffs on this batch, choosing the highest in a tie. Test a chosen cutoff on fresh data before drawing conclusions.</p>
     <p>This is a visual simulation. The page retains every fictional message. Never use this demo to remove real private information.</p>
@@ -66,7 +76,7 @@ button:hover,summary:hover{text-decoration:underline}
 .readout{background:#151419;color:#fff8eb;padding:1.4rem;border-radius:.65rem}
 .readout strong{font:400 clamp(2.5rem,5vw,5rem)/1 Anton,sans-serif;color:#ff8b52;text-transform:uppercase}
 .readout p{margin:.65rem 0 0}
-.sheet{background:#fff2d4 url(/peak/grain.png);background-blend-mode:soft-light;color:#1c1816;padding:clamp(.9rem,3vw,2rem);box-shadow:4px 5px var(--orange);clip-path:polygon(0 0,100% 0,100% 98%,97% 100%,0 100%)}
+.sheet{background:#fff2d4 url(/peak/grain.png);background-blend-mode:soft-light;color:#1c1816;padding:clamp(.9rem,3vw,2rem);box-shadow:var(--surface-shadow);clip-path:polygon(0 0,100% 0,100% 98%,97% 100%,0 100%)}
 .sheet label{display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer;margin:0}
 li{border-top:1px dashed #a39983;padding:.6rem 0}
 li div{display:flex;align-items:center;gap:.65rem;margin-bottom:.25rem}
@@ -77,7 +87,7 @@ li[data-mask] span{background:repeating-linear-gradient(-45deg,#201a19 0 6px,#36
 @media(max-width:819px){.desk{grid-template-columns:1fr}}
 </style>
 <script>
- import {audit,records,progress} from '@utils/decision-labs'
+ import {audit,records,trainRedaction,progress} from '@utils/decision-labs'
  const root=document.querySelector<HTMLElement>('#ink')!
  const [threshold,weight,reveal]=root.querySelectorAll('input')
  const [cut,penalty]=root.querySelectorAll('output')
@@ -85,17 +95,18 @@ li[data-mask] span{background:repeating-linear-gradient(-45deg,#201a19 0 6px,#36
  const rows=root.querySelectorAll('li')
  const hint=root.querySelector<HTMLElement>('#hint')!
  let started=false,done=false
+ let active=records
  function update(){
    const limit=threshold.valueAsNumber
    const cost=weight.valueAsNumber
-   const result=audit(limit,cost)
+   const result=audit(limit,cost,active)
    cut.value=String(limit)
    penalty.value=cost+' pt'
    root.querySelector('strong')!.textContent=result.cost+' points'
    counts.textContent=result.missed+' missed - '+result.extra+' unnecessary - '+result.hits+' caught'
    metrics.textContent='Precision '+(result.precision===null?'undefined (none hidden)':Math.round(100*result.precision)+'%')+' - Recall '+Math.round(100*result.recall)+'%'
    rows.forEach((row,i)=>{
-     const {score,sensitive}=records[i]
+     const {score,sensitive}=active[i]
      const hide=score>=limit
      row.toggleAttribute('data-mask',hide&&!reveal.checked)
      row.toggleAttribute('data-error',hide!==sensitive)
@@ -106,14 +117,41 @@ li[data-mask] span{background:repeating-linear-gradient(-45deg,#201a19 0 6px,#36
  function start(){if(!started){progress('start');started=true}}
  threshold.oninput=weight.oninput=()=>{start();hint.textContent='';update()}
  reveal.onchange=update
- root.querySelector('button')!.onclick=()=>{
+ root.querySelector<HTMLButtonElement>('.desk button')!.onclick=()=>{
    start()
    let best=0
-   for(let n=1;n<=100;n++)if(audit(n,weight.valueAsNumber).cost<=audit(best,weight.valueAsNumber).cost)best=n
+   for(let n=1;n<=100;n++)if(audit(n,weight.valueAsNumber,active).cost<=audit(best,weight.valueAsNumber,active).cost)best=n
    threshold.value=String(best)
    update()
    hint.textContent='Cutoff '+best+' minimizes cost here. Change the miss cost and compare again.'
    if(!done){progress('complete');done=true}
  }
  update()
+
+ const load=root.querySelector<HTMLButtonElement>('[data-load]')!
+ const mode=root.querySelector('[data-mode]')!
+ const original=mode.textContent
+ load.onclick=()=>{
+   const panel=root.querySelector<HTMLElement>('#challenge')!
+   panel.hidden=!panel.hidden
+   load.setAttribute('aria-expanded',String(!panel.hidden))
+   load.textContent=panel.hidden?'Load sample examples':'Hide sample examples'
+ }
+ root.querySelector<HTMLButtonElement>('[data-train]')!.onclick=()=>retrain(true)
+ root.querySelector<HTMLButtonElement>('[data-original]')!.onclick=()=>retrain(false)
+
+ function retrain(challenge:boolean){
+   start()
+   active=challenge?trainRedaction(true):records
+   rows.forEach((row,i)=>{
+     const {text,score,sensitive}=active[i]
+     row.querySelector('span')!.textContent=text
+     row.querySelector('small')!.textContent=sensitive?'Contact':'Harmless'
+     row.querySelector('b')!.textContent=score.toFixed(1)
+   })
+   hint.textContent=''
+   update()
+   const changes=active.filter(row=>records.some(r=>r.text===row.text&&(r.score>=threshold.valueAsNumber)!==(row.score>=threshold.valueAsNumber))).length
+   mode.textContent=challenge?'Trained on 60 messages. '+changes+' decisions changed at cutoff '+threshold.value+'.':original
+ }
 </script>

@@ -140,21 +140,6 @@ function features(text: string) {
     ].map((p) => Number(p.test(text))),
   ]
 }
-const weights = features('').map(() => 0)
-function predict(x: number[]) {
-  return 1 / (1 + Math.exp(-x.reduce((sum, v, i) => sum + v * weights[i], 0)))
-}
-for (let epoch = 0; epoch < 120; epoch++) {
-  train.forEach((samples, label) => {
-    for (const message of samples) {
-      const x = features(message)
-      const error = (label === 0 ? 1 : 0) - predict(x)
-      x.forEach((v, i) => {
-        weights[i] += 0.08 * v * error
-      })
-    }
-  })
-}
 const auditSet: [string, boolean][] = [
   ['My private address is [demo].', true],
   ['Phone number for me [demo].', true],
@@ -177,16 +162,63 @@ const auditSet: [string, boolean][] = [
   ['Can you forward this to my email [demo]?', true],
   ['I need to update my phone number.', false],
 ]
-export const records = auditSet
-  .map(([text, sensitive]) => ({
-    text,
-    sensitive,
-    score: 100 * predict(features(text)),
-  }))
-  .sort((a, b) => b.score - a.score)
-export function audit(threshold: number, weight: number) {
-  const flagged = records.filter((row) => row.score >= threshold)
-  const missed = records.filter(
+export const contactCases = [
+  [
+    'My mobile is ----.',
+    'Leave a voicemail on ----.',
+    'Call ---- after the show.',
+    'Would you send the receipt to ----?',
+    'Our home line is ----.',
+    'Can you reach my private inbox at ----?',
+    'Text the pickup time to ----.',
+    'Use ---- to reach me.',
+    'The number to call is ----.',
+    'My mailing address is ----.',
+  ],
+  [
+    'My lift pass number is [demo].',
+    'The gallery code is [demo].',
+    'Please email my invoice for order [demo].',
+    'My table number is [demo].',
+    'Do you have ticket [demo]?',
+    'My order number is [demo].',
+    'My phone case comes in size [demo].',
+    'Our private room is [demo].',
+    'Contact the shop about gear [demo].',
+    'Rental confirmation [demo].',
+  ],
+]
+export function trainRedaction(challenge = false) {
+  const groups = train.map((group, i) =>
+    challenge ? [...group, ...contactCases[i]] : group,
+  )
+  const weights = features('').map(() => 0)
+  function predict(x: number[]) {
+    return 1 / (1 + Math.exp(-x.reduce((sum, v, i) => sum + v * weights[i], 0)))
+  }
+  for (let epoch = 0; epoch < 120; epoch++) {
+    groups.forEach((samples, label) => {
+      for (const message of samples) {
+        const x = features(message)
+        const error = (label === 0 ? 1 : 0) - predict(x)
+        x.forEach((v, i) => {
+          weights[i] += 0.08 * v * error
+        })
+      }
+    })
+  }
+  return auditSet
+    .map(([text, sensitive]) => ({
+      text,
+      sensitive,
+      score: 100 * predict(features(text)),
+    }))
+    .sort((a, b) => b.score - a.score)
+}
+export const records = trainRedaction()
+export function audit(threshold: number, weight: number, batch = records) {
+  const flagged = batch.filter((row) => row.score >= threshold)
+  const missed = batch.filter(
     (row) => row.sensitive && row.score < threshold,
   ).length
   const extra = flagged.filter((row) => !row.sensitive).length

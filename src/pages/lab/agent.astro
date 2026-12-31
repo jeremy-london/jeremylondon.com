@@ -33,7 +33,8 @@ const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter 
   <section class="teach">
     <h2>03 / Teach the router</h2>
     <p>Try the curveball. Passing is useful when none of the tools can answer. Next, add three ways you’d ask about a camera. Train again and watch the scores move.</p>
-    <p>Use 3-100 unique examples per tool, one per line. Reload to restore the original set.</p>
+    <p>Use 3-100 unique examples per tool, one per line. Load requests that mention multiple tools, then see if the router can tell a question about taking a photo from one about tuning a guitar.</p>
+    <div class="patches"><button type="button" data-practice disabled>Load sample examples</button><button type="button" data-restore disabled>Restore starter set</button></div>
     <div class="banks">{tools.map((tool,i)=><label>{tool}<textarea data-bank rows="7" maxlength="24099" spellcheck="false">{examples[i].join('\n')}</textarea></label>)}</div>
     <button class="fit" type="button">Retrain &amp; test</button>
     <p class="summary" role="status">Six unseen questions are reserved for validation.</p>
@@ -62,11 +63,11 @@ textarea{display:block;width:100%;min-width:0;margin:.75rem 0;padding:.85rem;bac
 #request{font-size:clamp(1.15rem,2vw,1.65rem)}
 button,summary{cursor:pointer;min-height:44px}
 button{padding:.5rem .85rem;border:1px solid currentColor;border-radius:4px;font-weight:600}
-button:hover{box-shadow:0 3px 0 var(--notebook-ink)}
+button:hover{box-shadow:var(--surface-shadow)}
 button:disabled{cursor:progress;opacity:.65}
 .patches{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
 .start,.fit{background:var(--orange);color:var(--print);border:0;min-height:52px;padding-inline:1.6rem}
-.console{background:#191619;color:#fff6e4;padding:clamp(1rem,3vw,2rem);border-radius:10px;box-shadow:0 6px 0 #77341a}
+.console{background:#191619;color:#fff6e4;padding:clamp(1rem,3vw,2rem);border-radius:10px;box-shadow:var(--surface-shadow)}
 .console h2{color:#ff8953}
 .channel{display:grid;grid-template-columns:1fr auto;gap:.4rem;font:600 .95rem var(--font-mono);margin-top:1.3rem}
 .rail{grid-column:1/-1;background:#44383a;height:12px;mask:repeating-linear-gradient(90deg,black 0 8px,transparent 8px 11px)}
@@ -82,7 +83,9 @@ details{margin-top:2rem}
 </style>
 <script>
   import {progress as labProgress} from '@utils/analytics'
- import {encoder} from '@utils/blink'
+ import {agentPractice} from '@utils/language-practice'
+ import {extendLines} from '@utils/workshop'
+ import {encoder,splitExamples} from '@utils/blink'
  import {fitRouter,tools} from '@utils/agent-router'
  const app=document.querySelector<HTMLElement>('.switchboard')!
  const get=<T extends HTMLElement=HTMLElement>(s:string)=>app.querySelector<T>(s)!
@@ -119,9 +122,25 @@ details{margin-top:2rem}
  for(const button of app.querySelectorAll<HTMLButtonElement>('[data-query]')){
    button.onclick=()=>{request.value=button.dataset.query!;preview()}
  }
+ const practice=get<HTMLButtonElement>('[data-practice]')
+ const restore=get<HTMLButtonElement>('[data-restore]')
+ practice.disabled=restore.disabled=false
+ function fillBanks(data:string[],query:string){
+   banks.forEach((b,i)=>{b.value=data[i];b.dispatchEvent(new Event('examples-updated'))})
+   request.value=query
+   reset()
+ }
+ practice.onclick=()=>{
+   try{
+     const next=banks.map((b,i)=>extendLines(b.value || b.defaultValue,agentPractice[i],b.maxLength))
+     splitExamples(next)
+     fillBanks(next,'Camera shutter for a guitar show at 750 px/s')
+   }catch(e){summary.textContent=e instanceof Error?e.message:'Check your examples.'}
+ }
+ restore.onclick=()=>fillBanks(banks.map(b=>b.defaultValue),request.defaultValue)
  request.oninput=preview
  async function run(){
-   const buttons=app.querySelectorAll<HTMLButtonElement>('.start,.fit')
+   const buttons=app.querySelectorAll<HTMLButtonElement>('.start,.fit,[data-practice],[data-restore]')
    for(const button of buttons)button.disabled=true
    try{
      labProgress('start')

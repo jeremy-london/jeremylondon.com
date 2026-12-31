@@ -47,3 +47,22 @@ export function parseLabel(raw: string) {
     (years.length === 1 ? years[0] : null)
   return { producer, region, vintage }
 }
+
+export const labelCases = [
+  {
+    name: 'Founding date',
+    text: 'Pine Light Cellars\nVintage 2021\nRegion: Grand Valley\nEstablished 1982',
+  },
+  {
+    name: 'Two harvests',
+    text: 'Produced by Canyon Bench\n2018 and 2019 blend\nAVA: West Elks',
+  },
+  {
+    name: 'No vintage',
+    text: 'River Walk Estate\nBottled 2024\nWillamette Valley',
+  },
+  {
+    name: 'Bottling date',
+    text: 'Founded 1924\nVintage: 2020\nWinery: Snow Bridge\nBottled 2022\nAppellation: Columbia Valley',
+  },
+]

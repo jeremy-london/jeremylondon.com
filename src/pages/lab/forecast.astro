@@ -25,6 +25,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
       </header>
       <noscript>Enable JavaScript to run this simulation in your browser.</noscript>
       <section data-station hidden aria-label="Forecast simulator">
+        <p>Load a simulated school holiday to replace your edits. Weekday visits surge the week before your forecast. How long does that surge affect the forecast?</p>
         <div class="controls">
           <label>Forecast week
             <select data-week>{[8,9,10,11,12].map(n=><option value={n}>Week {n} of 12</option>)}</select>
@@ -32,6 +33,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
           <label>Trend history
             <select data-length>{[3,5,7].map(n=><option value={n}>{n} weeks</option>)}</select>
           </label>
+          <button data-holiday>Load sample examples</button>
           <button data-reveal>Reveal the week</button>
         </div>
         <figure>
@@ -182,6 +184,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
   @media(max-width:429px){.controls{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>
+  import {holidayHistory} from '@utils/model-challenges'
   import { backtest, forecast, mean, mae, skiers } from '@utils/forecast'
   const station = document.querySelector<HTMLElement>('[data-station]')!
   const find = <T extends Element = HTMLElement>(s:string) => station.querySelector<T>(s)!
@@ -214,6 +217,14 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
   function restore(){
     series.splice(0,series.length,...skiers)
     find('[data-edit-note]').textContent='Original history loaded.'
+    loadDays()
+    render()
+  }
+  find('[data-holiday]').onclick=()=>{
+    const sample=holidayHistory(skiers,Number(week.value)-1)
+    series.splice(0,series.length,...sample)
+    score.hidden=true
+    find('[data-edit-note]').textContent='Holiday week loaded.'
     loadDays()
     render()
   }

@@ -1,5 +1,6 @@
 ---
 import Layout from '@layouts/Layout.astro'
+import {searchPractice} from '@utils/language-practice'
 import baseline from '@utils/search-baseline.json'
 const samples = [
  ['find similar images', 'photos.ts - group similar images by color\nphotos.ts - group similar images by colour\ncamera.ts - request webcam permission\nphotos.ts - rank photos by composition\nsound.ts - compare similar audio samples\nnetwork.ts - normalize the input\nindex.ts - find near duplicate pictures\ngallery.ts - group photos by dominant colors\nsearch.ts - retrieve visually similar frames\ncamera.ts - stop the webcam stream\naudio.ts - identify duplicate recordings\ntokens.ts - count repeated words\nphotos.ts - compare image embeddings\nphotos.ts - resize a preview image\ncache.ts - store recent photo results\nsearch.ts - sort matches by similarity\nindex.ts - remove duplicate images\ncamera.ts - capture a single frame\nlabels.ts - group notes by language\ngallery.ts - find related photographs\nphotos.ts - find images with similar lighting'],
@@ -14,6 +15,8 @@ const samples = [
     <section>
       <h2>01 / Pick a collection</h2>
       {samples.map(([q,s],i)=><button type="button" data-query={q} data-notes={s}>{i?'Guitar takes':'Code notes'}</button>)}
+      <button type="button" data-query="photo backup" data-notes={searchPractice}>Load sample examples</button>
+      <p>Each collection replaces the rows below. The backup examples include near matches with opposite meanings. Compare “finished” with “failed”.</p>
       <label>Query<input required maxlength="140" value={samples[0][0]} /></label>
       <label>One example per line<textarea rows="8" required maxlength="4000">{samples[0][1]}</textarea></label>
       <button type="submit">Compare both models</button>
@@ -22,7 +25,7 @@ const samples = [
     <section>
       <h2>02 / Thin the results</h2>
       <label>Duplicate cutoff <output>0.80</output>
-      <input type="range" min="0" max="1" value=".8" step=".01"/></label>
+      <input type="range" min="0" max="100" value="80" step="1" aria-valuetext="0.80"/></label>
       <p>A higher score means two examples seem more alike. The search checks each new result against those already kept. Lower the cutoff to see which distinct ideas disappear.</p>
       <div id="ranked"></div>
       <details>
@@ -112,7 +115,7 @@ function draw(){
  if(lines.length<2||lines.length>40||lines.some(s=>s.length>200))throw Error('Use 2-40 lines of up to 200 characters each.')
  ranked.replaceChildren()
  encoders.forEach((embed,i)=>{
-   const rows=neighborhood(lines,query.value,embed,Number(slider.value))
+   const rows=neighborhood(lines,query.value,embed,(slider.valueAsNumber/100))
    const heading=document.createElement('h3')
    heading.textContent=(i?'Compact model':'Standard model')+' - '+rows.filter(row=>!row.duplicate).length+' kept'
    const list=document.createElement('ol')
@@ -128,7 +131,9 @@ function draw(){
  status.textContent='Ranked '+lines.length+' examples. Move the cutoff to compare.'
 }
 slider.oninput=()=>{
- form.querySelector('output')!.value=Number(slider.value).toFixed(2)
+ const cutoff=(slider.valueAsNumber/100).toFixed(2)
+ slider.setAttribute('aria-valuetext',cutoff)
+ form.querySelector('output')!.value=cutoff
  if(ranked.childElementCount)draw()
 }
 form.onsubmit=async e=>{

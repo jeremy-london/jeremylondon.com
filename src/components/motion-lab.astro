@@ -16,7 +16,8 @@
       <svg viewBox="0 0 320 65" aria-label="Recent prediction errors. Lower is better." role="img"><polyline points="" stroke="#ff7628" fill="none" stroke-width="3"/></svg>
     </div>
   </div>
-  <div class="steps"><button>Train one lap</button><button>Next frame</button><button>Reverse + step</button><button>Reset</button></div>
+  <div class="steps"><button>Train one lap</button><button>Next frame</button><button>Reverse + step</button><button>Reset</button><button>Load sample examples</button></div>
+  <p>The sample starts a fresh lap, then pans faster, pauses and turns back. Look for the spike when the camera reverses. Step forward to watch it adapt.</p>
   <details class="lab-example">
     <summary>What’s being predicted?</summary>
     <p>Each lap has 40 frames. A fixed projection maps each position into 12 numbers. A linear predictor estimates the next vector. We score it before updating its weights, then compare its mean squared error with simply copying the previous vector.</p>
@@ -35,6 +36,7 @@
 @media(max-width:550px){.monitor{grid-template-columns:1fr;gap:0;padding:1rem}.monitor>svg{max-width:160px;margin:auto}.monitor strong{float:right}}
 </style>
 <script>
+  import {cameraSweep} from '@utils/model-challenges'
   import {LatentPosePredictor} from '@utils/pose-learning'
   const lesson=document.querySelector<HTMLElement>('.orbit-test')!
   const model=new LatentPosePredictor()
@@ -42,10 +44,10 @@
   const metrics=lesson.querySelectorAll('strong')
   const history:number[]=[]
   let direction=1, frame=0, angle=0
-  function advance(steps:number){
+  function advance(steps:number,sequence?:number[]){
     let error:number|null=null
     for(let i=0;i<steps;i++){
-      angle+=direction*2*Math.PI/40
+      angle+=(sequence?.[i]??direction)*2*Math.PI/40
       error=model.observe([Math.cos(angle),Math.sin(angle)],++frame*80)
       history.push(error??0)
       if(history.length>80)history.shift()
@@ -59,6 +61,11 @@
   buttons[0].onclick=()=>advance(40)
   buttons[1].onclick=()=>advance(1)
   buttons[2].onclick=()=>{direction*=-1;advance(1)}
+  buttons[4].onclick=()=>{
+    buttons[3].click()
+    direction=-1
+    advance(cameraSweep.length,cameraSweep)
+  }
   buttons[3].onclick=()=>{
     direction=1;angle=frame=history.length=0
     model.reset()

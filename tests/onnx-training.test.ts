@@ -8,6 +8,7 @@ import {
   trainingSamples,
   trainStep,
 } from '../src/utils/browser-model'
+import { shakyFrames } from '../src/utils/model-challenges'
 import { updateWeights } from '../src/utils/onnx-training'
 
 it('matches JS gradients with a real ONNX session across batch sizes', async () => {
@@ -18,8 +19,10 @@ it('matches JS gradients with a real ONNX session across batch sizes', async () 
   try {
     const js = createNetwork()
     let onnx = createNetwork()
-    for (const length of [64, 65, 256, 1024]) {
-      const samples = makeSamples('xor', length)
+    for (const samples of [
+      ...[64, 65, 256, 1024].map((length) => makeSamples('xor', length)),
+      shakyFrames(),
+    ]) {
       trainStep(js, samples)
       onnx = await updateWeights(ort, session, onnx, samples)
       const expected = [...js.hidden.flat(), ...js.output]

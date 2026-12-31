@@ -1,55 +1,6 @@
 ---
 import Layout from '@layouts/Layout.astro'
-const examples = [
-  [
-    'Rentals',
-    'Can I rent boots here?',
-    'I need a helmet',
-    'Do you carry snowboards for kids?',
-    'My bindings need adjusting',
-    'Where do I return this snowboard?',
-    'Can I swap to a shorter board?',
-    'I lost a strap on the rental bindings',
-    'How much to rent a snowboard for two days?',
-    'The heel lifts in my boots',
-    'Can I pick up my equipment tonight?',
-    'Is there a damage waiver for the board?',
-    'Do I have to reserve my gear?',
-    'Where is the rental shop?',
-    'Please extend my helmet rental',
-    'Can I change my binding stance?',
-    'I need a wide snowboard',
-    'The buckle on this boot broke',
-    'Is waxing included in the board rental?',
-    'My child needs a smaller helmet',
-    'What happens if I return my gear late?',
-    'Do you have my boot size?',
-  ],
-  [
-    'Tickets',
-    'How much is a lift pass?',
-    'Can I get a refund on my ticket?',
-    'What does a season pass cost?',
-    'Buy a day ticket online',
-    'My pass stopped scanning',
-    'Can I change the date on my lift ticket?',
-    'I lost my pass at the base',
-    'Where is the ticket window?',
-    'How do I activate a season pass?',
-    'Do kids ride free on the lifts?',
-    'Can I pay for afternoon access only?',
-    'Which days are blacked out on my pass?',
-    'How do I redeem a ticket voucher?',
-    'I need another day on my lift card',
-    'Can I transfer this ticket to a friend?',
-    'Is my pass valid at the other mountain?',
-    'Can I load a ticket on my phone?',
-    'The turnstile rejected my lift card',
-    'May I cancel a ticket purchased online?',
-    'Are there discounted passes for families?',
-    'Is there a student ticket discount?',
-  ],
-]
+import {guestExamples as examples} from '@utils/language-practice'
 ---
 <Layout title="Lift dispatch - Text classification | Jeremy London" desc="Teach a model to send guest messages to the right desk. Compare two model sizes in your browser.">
   <article class="dispatch">
@@ -75,7 +26,8 @@ const examples = [
           <label>Examples <span data-count></span><textarea rows="8" maxlength="24100">{messages.join('\n')}</textarea></label>
         </div>)}
       </div>
-      <div class="actions"><button data-fit disabled>Train locally</button><button data-restore disabled>Restore starter set</button></div>
+      <div class="actions"><button type="button" data-practice disabled>Load sample examples</button><button data-fit disabled>Train locally</button><button data-restore disabled>Restore starter set</button></div>
+      <p class="note">Load mixed requests about gear and lift tickets. Your last row in each desk stays out of training.</p>
       <p class="note">The compact model downloads less data. Your text stays in this tab. Leaving clears the model you train.</p>
       <p role="status" data-status>Start with the example messages above.</p>
       <noscript>Enable JavaScript to run the classifier.</noscript>
@@ -135,6 +87,7 @@ const examples = [
   @media(max-width:760px){.groups{grid-template-columns:1fr}.signal{position:static;width:95%;height:4rem;margin:1.5rem 0}small{margin-top:1.5rem}header p{width:100%}}
 </style>
 <script>
+  import {guestPractice,extendInbox} from '@utils/language-practice'
   import {progress as labProgress} from '@utils/analytics'
   import {encoder,trainHead,score,splitExamples} from '@utils/blink'
   const root=document.querySelector<HTMLElement>('.dispatch')!
@@ -149,6 +102,7 @@ const examples = [
   const adapt=get<HTMLSelectElement>('[data-adapt]')
   const starter=fields.map(f=>f.value)
   const fit=get<HTMLButtonElement>('[data-fit]')
+  const practice=get<HTMLButtonElement>('[data-practice]')
   const restore=get<HTMLButtonElement>('[data-restore]')
   const guess=get<HTMLButtonElement>('[data-guess]')
   const message=get<HTMLInputElement>('[data-message]')
@@ -161,7 +115,7 @@ const examples = [
   const error=(e:unknown)=>e instanceof Error?e.message:'Check your examples and try again.'
   function reset(){
     model=undefined
-    table.disabled=adapt.disabled=fit.disabled=restore.disabled=false
+    table.disabled=adapt.disabled=fit.disabled=practice.disabled=restore.disabled=false
     guess.disabled=true
     correct.hidden=true
     batches.forEach(batch=>batch.dispatchEvent(new Event('examples-updated')))
@@ -173,7 +127,18 @@ const examples = [
   fields.forEach(field=>field.oninput=reset)
   table.onchange=()=>{embed=undefined;reset()}
   adapt.onchange=reset
-  restore.onclick=()=>{fields.forEach((field,i)=>field.value=starter[i]);reset()}
+  practice.onclick=()=>{
+    try{
+      if(labels.some((label,i)=>label.value!==starter[batches.length+i]))throw Error('These examples use Rentals and Tickets. Restore the starter set to try them.')
+      const next=batches.map((batch,i)=>extendInbox(batch.value || starter[i],guestPractice[i]))
+      splitExamples(next)
+      batches.forEach((batch,i)=>batch.value=next[i])
+      message.value='My ticket is fine but the rental boots hurt.'
+      reset()
+      status.textContent='Mixed requests ready. Train locally, then route the message below.'
+    }catch(e){status.textContent=error(e)}
+  }
+  restore.onclick=()=>{message.value=message.defaultValue;fields.forEach((field,i)=>field.value=starter[i]);reset()}
   fit.onclick=async()=>{
     const session=++generation
     const desks=names()
@@ -185,7 +150,7 @@ const examples = [
       labProgress('start')
       const groups=splitExamples(batches.map(b=>b.value))
       fields.forEach(f=>f.disabled=true)
-      table.disabled=adapt.disabled=fit.disabled=restore.disabled=true
+      table.disabled=adapt.disabled=fit.disabled=practice.disabled=restore.disabled=true
       if(!embed){
         status.textContent='Loading the text model…'
         try{
@@ -214,7 +179,7 @@ const examples = [
       guess.disabled=false
       result.textContent='Try a message below.'
     }catch(e){if(session===generation){labProgress('error');status.textContent=error(e)}}
-    finally{if(session===generation){fields.forEach(f=>f.disabled=false);table.disabled=adapt.disabled=fit.disabled=restore.disabled=false}}
+    finally{if(session===generation){fields.forEach(f=>f.disabled=false);table.disabled=adapt.disabled=fit.disabled=practice.disabled=restore.disabled=false}}
   }
   message.oninput=()=>{correct.hidden=true;result.textContent=model?'Ready to route.':'Train the model first.'}
   guess.onclick=()=>{

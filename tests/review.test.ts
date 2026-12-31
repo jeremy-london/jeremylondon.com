@@ -27,3 +27,20 @@ it('accounts for every outcome when changing threshold', () => {
     expect(result.hits + result.falseAlarms).toBe(result.flagged)
   }
 })
+
+it('can fit the nearest opposing examples without seeing the audit period', async () => {
+  const { closeCalls } = await import('../src/utils/review')
+  expect(new Set(closeCalls).size).toBe(48)
+  expect(
+    closeCalls.every((row) => training.includes(row) && !holdout.includes(row)),
+  ).toBe(true)
+  expect(closeCalls.filter((row) => row[3])).toHaveLength(24)
+  const result = analysis(5, closeCalls)
+  expect(result.results).toHaveLength(32)
+  expect(result.results).not.toEqual(analysis(5).results)
+  expect(
+    estimate([4, 20, 5], closeCalls).nearest.every((row) =>
+      closeCalls.includes(row),
+    ),
+  ).toBe(true)
+})

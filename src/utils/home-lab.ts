@@ -60,6 +60,38 @@ const clock = (index: number) => `${String(8 + index).padStart(2, '0')}:00`
 export const homeLabs: Workshop[] = [
   {
     id: 'presence',
+    extraName: 'Phone left on a silent desk',
+    extraQuery: '0 1 1 0 0',
+    extraData: `1 1 1 1 1 1
+1 1 1 1 0 1
+1 0 1 1 1 1
+1 0 1 1 0 1
+1 1 0 1 1 1
+1 1 0 1 0 1
+0 1 0 0 0 1
+0 1 0 0 1 1
+0 1 1 0 0 1
+0 1 1 0 1 1
+0 0 1 0 0 1
+0 0 1 0 1 1
+0 0 1 1 1 1
+0 0 0 0 1 1
+1 0 0 0 1 1
+1 1 0 0 1 1
+0 0 0 0 0 0
+0 1 0 0 0 0
+0 0 1 0 0 0
+1 0 0 0 0 0
+0 0 0 0 1 0
+0 1 0 0 1 0
+0 0 1 0 1 0
+1 0 0 0 1 0
+0 1 1 0 0 0
+0 1 1 0 1 0
+1 1 0 0 0 0
+1 0 1 0 0 0
+1 1 0 0 1 0
+1 0 1 0 1 0`,
     name: 'Room radar',
     title: 'Train an occupancy classifier with five smart home sensors.',
     lesson:
@@ -152,6 +184,32 @@ export const homeLabs: Workshop[] = [
   },
   {
     id: 'lights',
+    extraName: 'Competing lamp preferences',
+    extraQuery: '245',
+    extraData: `12 92
+29 94
+41 90
+58 85
+75 91
+104 79
+123 74
+135 70
+158 71
+179 64
+193 52
+209 69
+234 40
+236 85
+260 48
+275 49
+308 36
+359 30
+380 26
+422 19
+453 9
+471 16
+500 8
+535 3`,
     name: 'Window seat',
     title:
       'Fit a smart dimmer to the way you edit photos in changing daylight.',
@@ -242,6 +300,32 @@ export const homeLabs: Workshop[] = [
   },
   {
     id: 'leak',
+    extraName: 'Intermittent trickle after a spike',
+    extraQuery: '0.01 0.03 1.5 0.01 0.04 0.05 0.01 0.05 0.07 0.06 0.04 0.02',
+    extraData: `0.0152
+0.0186
+0.0098
+0.0102
+0.0115
+0.0156
+0.0141
+0.19
+0.0089
+0.0091
+0.0207
+0.0106
+0.03
+0.0104
+0.0162
+0.0058
+0.0061
+0.0124
+0.0131
+0.0175
+0.0211
+0.0117
+0.0108
+0.0085`,
     name: 'Slow drip',
     title:
       'Learn normal water flow and flag sustained changes in a simulated meter.',
@@ -329,6 +413,34 @@ export const homeLabs: Workshop[] = [
   },
   {
     id: 'laundry',
+    extraName: 'Two pauses during the spin cycle',
+    extraQuery: '3 28 174 12 4 8 152 128 9 4 11 38 210 45 7 4 3 4',
+    extraData: `1 0
+2 0
+3 0
+4 0
+5 0
+6 0
+7 0
+8 0
+9 0
+10 1
+11 0
+12 0
+14 1
+15 1
+17 0
+18 1
+19 1
+21 1
+24 1
+26 1
+45 1
+69 1
+89 1
+135 1
+195 1
+260 1`,
     name: 'Spin cycle',
     title: 'Train a washer monitor to tell a pause from the end of a load.',
     lesson:
@@ -436,6 +548,20 @@ export const homeLabs: Workshop[] = [
   },
   {
     id: 'solar',
+    extraName: 'Afternoon storms',
+    extraQuery: '2.6 1.4',
+    // Afternoon storms shift the useful window toward the morning.
+    extraData: Array.from({ length: 24 }, (_, day) =>
+      [0.1, 0.6, 1.55, 2.4, 2.9, 3.3, 3.1, 2.9, 2.1, 1.2, 0.6, 0.15]
+        .map((power, hour) =>
+          (
+            power *
+            (0.85 + 0.14 * Math.cos(day + hour)) *
+            (hour >= 4 + (day % 4) ? 0.23 : 1)
+          ).toFixed(2),
+        )
+        .join(' '),
+    ).join('\n'),
     name: 'Chase the sun',
     title: 'Schedule an appliance around a rooftop solar forecast.',
     lesson:
@@ -529,6 +655,30 @@ export const homeLabs: Workshop[] = [
   },
   {
     id: 'scenes',
+    extraName: 'Recording after dinner',
+    extraQuery: 'dinner desk',
+    extraData: `dinner desk edit print
+dinner desk edit export
+dinner desk record dim
+dinner desk record mix
+walk dinner desk edit
+hike dinner desk record
+guitar desk record mix
+guitar desk record dim
+guitar desk record sleep
+guitar desk tune record
+wine desk record mix
+wine desk record dim
+wine desk edit dim
+dinner camera desk edit
+hike camera desk edit
+guitar dinner record dim
+dinner movie dim sleep
+walk desk record save
+dinner music dim sleep
+movie desk record mix
+dinner desk edit crop
+dinner desk record save`,
     name: 'One step ahead',
     title:
       'Predict which smart home scene comes next from your evening routines.',

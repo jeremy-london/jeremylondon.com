@@ -26,9 +26,36 @@ function remainder(size: number) {
   for (let i = 1; i < size; i++) h += 1 / i
   return 2 * (h - (size - 1) / size)
 }
-export function forest(count: number) {
+export const archiveCases: Sample[] = [
+  [156, 11],
+  [177, 13],
+  [161, 9],
+  [145, 10],
+  [173, 14],
+  [166, 13],
+  [183, 15],
+  [152, 10],
+  [39, 46],
+  [52, 57],
+  [35, 51],
+  [42, 44],
+  [44, 56],
+  [49, 48],
+  [36, 50],
+  [40, 53],
+  [89, 18],
+  [91, 14],
+  [88, 15],
+  [96, 20],
+  [92, 19],
+  [85, 16],
+  [90, 21],
+  [83, 17],
+]
+export function forest(count: number, challenge = false) {
   const rand = generator()
   const data = Array.from({ length: 128 }, () => normal(rand))
+  if (challenge) data.push(...archiveCases)
   function grow(rows: Sample[], depth: number): (x: Sample) => number {
     const axis = rand() < 0.5 ? 0 : 1
     const column = rows.map((x) => x[axis])
@@ -121,9 +148,32 @@ const examples = [
 export function flags(s: string) {
   return [s.includes('-'), /\d/.test(s), /urgent|prize|claim/.test(s)]
 }
-export function urlScore(text: string) {
+export const addressCases = [
+  ['https://film-festival.invalid/prize', 0],
+  ['https://county.invalid/claim-form', 0],
+  ['https://clinic.invalid/urgent-care', 0],
+  ['https://club.invalid/2027-awards', 0],
+  ['https://campus.invalid/lost-claim', 0],
+  ['https://press.invalid/urgent-closures', 0],
+  ['https://prints.invalid/size-8', 0],
+  ['https://stage-3.invalid/calendar', 0],
+  ['https://museum.invalid/prize2027', 0],
+  ['https://chair-12.invalid/status', 0],
+  ['https://update.invalid/notice', 1],
+  ['https://transfer.invalid/open', 1],
+  ['https://inbox.invalid/receipt', 1],
+  ['https://billing.invalid/alert', 1],
+  ['https://pickup.invalid/request', 1],
+  ['https://parcel.invalid/fee', 1],
+  ['https://reward.invalid/message', 1],
+  ['https://forms.invalid/review', 1],
+  ['https://drop.invalid/package', 1],
+  ['https://account.invalid/reminder', 1],
+] as const
+export function urlScore(text: string, challenge = false) {
+  const training = challenge ? [...examples, ...addressCases] : examples
   const chance = [0, 1].map((label) => {
-    const rows = examples.filter((row) => row[1] === label)
+    const rows = training.filter((row) => row[1] === label)
     return flags(text).reduce(
       (p, f, i) =>
         (p * (1 + rows.filter(([s]) => flags(s)[i] === f).length)) /

@@ -164,8 +164,28 @@ function distance(x: Candidate, y: Summary) {
   for (let i = 0; i < 3; i++) d += (Math.log1p(x[i]) - Math.log1p(y[i])) ** 2
   return d
 }
-export function estimate(candidate: Candidate) {
-  const nearest = training
+// Match edits of similar size with opposing outcomes. Never use holdout labels.
+function opposingPairs() {
+  const pairs = training.flatMap((a) =>
+    a[3]
+      ? []
+      : training.filter((b) => b[3]).map((b) => ({ a, b, d: distance(a, b) })),
+  )
+  const picked = new Set<Summary>()
+  const seen = new Set<string>()
+  for (const { a, b } of pairs.sort((x, y) => x.d - y.d)) {
+    if (seen.has(a.join()) || seen.has(b.join())) continue
+    picked.add(a)
+    picked.add(b)
+    seen.add(a.join())
+    seen.add(b.join())
+    if (picked.size === 48) break
+  }
+  return Array.from(picked)
+}
+export const closeCalls = opposingPairs()
+export function estimate(candidate: Candidate, pool = training) {
+  const nearest = pool
     .map((row) => ({ row, d: distance(candidate, row) }))
     .sort((a, b) => a.d - b.d)
     .slice(0, 11)
@@ -173,11 +193,20 @@ export function estimate(candidate: Candidate) {
   const votes = nearest.reduce((n, r) => n + r[3], 0)
   return { nearest, votes, score: votes / nearest.length }
 }
-const audit = holdout.map((row) => ({
-  truth: row[3],
-  votes: estimate(row).votes,
-}))
-export function analysis(cut: number) {
+const auditPool = (pool: Summary[]) =>
+  holdout.map((row) => ({
+    truth: row[3],
+    votes: estimate(row, pool).votes,
+  }))
+const originalAudit = auditPool(training)
+const closeAudit = auditPool(closeCalls)
+export function analysis(cut: number, pool = training) {
+  const audit =
+    pool === training
+      ? originalAudit
+      : pool === closeCalls
+        ? closeAudit
+        : auditPool(pool)
   const results = audit.map(({ votes, truth }) => ({
     votes,
     truth,

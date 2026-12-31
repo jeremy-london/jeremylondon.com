@@ -33,7 +33,9 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
   <p>The model guesses whether the next commit touches any of the same files. That could be a bug fix. It could also be me changing my mind about a headline.</p>
   <section>
     <h2>01 / Sketch a change</h2>
-    <p>Adjust the size of a proposed commit. Compare a small patch with a larger feature. The model looks for the eleven closest changes among {training.length} earlier examples.</p>
+    <p>Adjust the size of a proposed commit. Compare a small patch with a larger feature. The model looks for the eleven closest changes among <span data-count>{training.length}</span> earlier examples.</p>
+    <div class="buttons"><button data-challenge>Load sample examples</button><button data-restore disabled>Restore full history</button></div>
+    <p data-pool role="status">Try 24 pairs of real changes that look alike but had opposite outcomes. How often does the model guess wrong?</p>
     <div class="desk">
       <div>
         <label>Example change<select id="scenario">{scenarios.map(([name,...values])=><option value={values.join(',')}>{name}</option>)}<option value="">Custom change</option></select></label>
@@ -96,7 +98,8 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
   .buttons{display:flex;flex-wrap:wrap;gap:.5rem}
   button,summary{min-height:44px}
   button{padding:.5rem .9rem;border:1px solid currentColor;border-radius:2rem}
-  button:hover{background:var(--sky)}
+  button:disabled{opacity:.55}
+  button:enabled:hover{background:var(--sky)}
   table{width:100%;text-align:right;font-size:clamp(.78rem,2vw,1rem)}
   .review :global(td),th{border-bottom:1px solid var(--notebook-rule);padding-block:.5rem}
   .audit{margin:1rem 0;font-weight:600}
@@ -106,16 +109,29 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
   @media(max-width:670px){.desk{grid-template-columns:1fr}ol{grid-template-columns:repeat(8,1fr)}}
 </style>
 <script>
-  import {estimate,analysis} from '@utils/review'
+  import {estimate,analysis,training,closeCalls} from '@utils/review'
   const root=document.querySelector('.review')!
   const inputs=Array.from(root.querySelectorAll('input'))
   const votes=root.querySelector('b')!
   const verdict=root.querySelector('.readout p')!
   const audit=root.querySelector('.audit')!
+  let pool=training
+  const sample=root.querySelector<HTMLButtonElement>('[data-challenge]')!
+  const restore=root.querySelector<HTMLButtonElement>('[data-restore]')!
+  function changePool(next:typeof training){
+    pool=next
+    sample.disabled=pool===closeCalls
+    restore.disabled=!sample.disabled
+    root.querySelector('[data-count]')!.textContent=String(pool.length)
+    root.querySelector('[data-pool]')!.textContent=sample.disabled?'Using 24 pairs with opposite outcomes. The 32 test commits are unchanged. Compare the misses below.':'Full history restored. The same 32 commits stay out of training.'
+    draw()
+  }
+  sample.onclick=()=>changePool(closeCalls)
+  restore.onclick=()=>changePool(training)
   function draw(){
     const [files,added,removed,cut]=inputs.map(i=>i.valueAsNumber)
     root.querySelectorAll('output').forEach((o,i)=>o.value=inputs[i].value)
-    const prediction=estimate([files,added,removed])
+    const prediction=estimate([files,added,removed],pool)
     votes.textContent=prediction.votes+' / 11'
     verdict.textContent='neighbors had a repeat edit. '+(prediction.votes>=cut?'Queue for review.':'Below the review threshold.')
     root.querySelectorAll('i').forEach((mark,i)=>mark.toggleAttribute('data-yes',!!prediction.nearest[i][3]))
@@ -124,7 +140,7 @@ const controls=[['Text files',1,100,5],['Lines added',0,2000,120],['Lines remove
       for(const value of [n,a,d,y?'Yes':'No'])row.insertCell().textContent=String(value)
       return row
     }))
-    const {results,flagged,hits,misses,falseAlarms}=analysis(cut)
+    const {results,flagged,hits,misses,falseAlarms}=analysis(cut,pool)
     audit.textContent=flagged+' queued - '+hits+' of '+(hits+misses)+' repeat edits caught - '+misses+' missed - '+falseAlarms+' false alarms. '+(misses+falseAlarms)+' mistakes vs. '+(hits+misses)+' for always skipping.'
     root.querySelectorAll('li').forEach((square,i)=>{
       const {votes,truth,flag}=results[i]

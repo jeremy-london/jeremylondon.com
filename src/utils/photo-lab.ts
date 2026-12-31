@@ -105,3 +105,34 @@ export function tsne(xs: Float32Array[]) {
   }
   return points
 }
+
+// Sample roll: frame wide and tight versions of all four seasons. Vary the
+// crop width and location independently of the example editor's preferences.
+export function cropSettings(index: number, w: number, h: number) {
+  const tight = Number(index % 8 >= 4)
+  const keep = Number(index % 4 === 1 || index % 4 === 2)
+  const width = Math.round(
+    w * ((tight ? 0.24 : 0.62) + ((index * 71) % 121) / 1000),
+  )
+  const left = (index * 251) % (w - width)
+  const top = Math.round(
+    h - (width * 2) / 3 - (tight ? 42 + ((index * 17) % 81) : 0),
+  )
+  return { tight, keep, left, top, width }
+}
+
+// Use spatial color averages so the sample roll never needs a model download.
+export function thumbnailVector(rgba: Uint8ClampedArray, width: number) {
+  const n = rgba.length / 4,
+    height = n / width
+  const values = new Float32Array(8 * 8 * 3)
+  for (let i = 0; i < n; i++) {
+    const cell =
+      Math.floor(((i % width) * 8) / width) +
+      8 * Math.floor((Math.floor(i / width) * 8) / height)
+    for (let c = 0; c < 3; c++)
+      values[3 * cell + c] += ((rgba[4 * i + c] / 255 - 0.5) * 64) / n
+  }
+  const norm = Math.max(1e-6, Math.hypot(...values))
+  return values.map((v) => v / norm)
+}

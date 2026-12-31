@@ -5,9 +5,12 @@ const {kind}=Astro.props
 const set=practiceSets[kind]
 ---
 <details data-practice={kind}>
-  <summary>Try {set.rows.length} simulated examples without a {kind==='pose'?'camera':'microphone'}</summary>
+  <summary>Load sample examples - {set.rows.length} simulated readings</summary>
   <h2>{set.name}</h2>
   <p>{set.lesson} Your live examples stay separate.</p>
+  <button type="button" class="ink-button">Train &amp; test</button>
+  <button type="button" class="ink-link" data-restore-pairs>Restore samples</button>
+  <p role="status">Train on the sample readings, then change the test pair. No device access needed.</p>
   <div class="inputs">
     <label>Label and two readings per line
       <textarea rows="6" maxlength="2400" data-simulation spellcheck="false">{set.rows.join('\n')}</textarea>
@@ -19,9 +22,6 @@ const set=practiceSets[kind]
       <label>{set.units}<input maxlength="40" value={set.queries[0]}/></label>
     </div>
   </div>
-  <button type="button" class="ink-button">Train &amp; test</button>
-  <button type="button" class="ink-link" data-restore-pairs>Restore samples</button>
-  <p role="status">Pick a pair or type two numbers with a space between them.</p>
 </details>
 <style>
 details{background:var(--notebook-paper);color:var(--notebook-ink);padding:1rem;border-radius:1rem;border:1px solid var(--notebook-rule);margin-block:1.2rem}
@@ -37,15 +37,24 @@ details[data-practice] .ink-button{color:#171315;background:var(--orange)}
 details[data-practice] :focus-visible{outline:3px solid var(--notebook-blue-ink);outline-offset:3px}
 </style>
 <script>
- import {practice} from '@utils/sensor-practice'
+ import {fitPractice} from '@utils/sensor-practice'
  import {progress} from '@utils/analytics'
  for(const card of document.querySelectorAll<HTMLElement>('[data-practice]')){
    const query=card.querySelector('input')!
    const preset=card.querySelector('select')!
    const bank=card.querySelector('textarea')!
    const status=card.querySelector('[role=status]')!
-   card.oninput=()=>{status.textContent='Train again to test the new readings.'}
-   preset.onchange=()=>{query.value=preset.value}
+   let model:ReturnType<typeof fitPractice>|undefined
+   function test(){
+     if(!model)return
+     try{
+       const score=model.total?model.correct+' / '+model.total+' held-out readings correct before refitting.':'Use at least five per label for a separate test.'
+       status.textContent='Prediction - '+model.predict(query.value)+'. '+score+' Final model uses '+model.count+' examples.'
+     }catch(error){status.textContent=error instanceof Error?error.message:'Check the test pair.'}
+   }
+   bank.oninput=()=>{model=undefined;status.textContent='Train again to test the new readings.'}
+   query.oninput=test
+   preset.onchange=()=>{query.value=preset.value;test()}
    card.querySelector<HTMLButtonElement>('[data-restore-pairs]')!.onclick=()=>{
      bank.value=bank.defaultValue
      bank.dispatchEvent(new Event('input',{bubbles:true}))
@@ -56,8 +65,8 @@ details[data-practice] :focus-visible{outline:3px solid var(--notebook-blue-ink)
    card.querySelector<HTMLButtonElement>('.ink-button')!.onclick=()=>{
      progress('start')
      try{
-       const guess=practice(card.dataset.practice!,bank.value,query.value)
-       status.textContent='Prediction - '+guess+'. Trained on '+bank.value.split(/\r?\n/).filter(s=>s.trim()).length+' examples.'
+       model=fitPractice(card.dataset.practice!,bank.value)
+       test()
        progress('complete')
      }catch(error){
        status.textContent=error instanceof Error?error.message:'Check your readings.'
