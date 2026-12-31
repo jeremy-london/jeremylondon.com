@@ -32,6 +32,16 @@ async function capture(page, info, route, port, label) {
     )
   }
   await page.evaluate(() => document.fonts.ready)
+  if (!route && info.project.use.browserName === 'chromium') {
+    // Measure the initial render before screenshots alter animations or axe adds nodes.
+    const shifts = await page.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return window.homeShifts
+    })
+    const total = shifts.reduce((sum, entry) => sum + entry.value, 0)
+    console.log(`Homepage load shifts ${info.project.name} ${label}: ${total}`, shifts)
+    if (label === 'current') expect.soft(total).toBeLessThanOrEqual(0.1)
+  }
   const shot = await page.screenshot({
     path: info.outputPath(`${label}.png`),
     animations: 'disabled',
@@ -75,6 +85,19 @@ for (const route of routes) {
       localStorage.setItem('theme', theme)
       localStorage.setItem('jl:season', season)
     }, info.project.metadata)
+    if (!route && info.project.use.browserName === 'chromium') {
+      await page.addInitScript(() => {
+        window.homeShifts = []
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            if (!entry.hadRecentInput) window.homeShifts.push({
+              value: entry.value,
+              sources: entry.sources.map(({ node }) => node?.nodeName),
+            })
+          }
+        }).observe({ type: 'layout-shift', buffered: true })
+      })
+    }
     // Keep analytics, weather and third-party services out of CI.
     const models = new Set()
     await page.route('**/*', (request) => {

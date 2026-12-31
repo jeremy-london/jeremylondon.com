@@ -1,6 +1,14 @@
 import { expect, it } from 'vitest'
-import { type Entry, match } from '../src/utils/discover'
+import { type Entry, match, pagePath } from '../src/utils/discover'
 import { missions, run } from '../src/utils/missions'
+
+it('uses directory URLs without changing lesson or fragment parameters', () => {
+  expect(pagePath('/challenges')).toBe('/challenges/')
+  expect(pagePath('/lab/vision?lesson=tilt')).toBe('/lab/vision/?lesson=tilt')
+  expect(pagePath('/passport#powder')).toBe('/passport/#powder')
+  expect(pagePath('/#work')).toBe('/#work')
+  expect(pagePath('/blog/')).toBe('/blog/')
+})
 
 it('matches words across categories, accents and titles', () => {
   const docs: Entry[] = [
