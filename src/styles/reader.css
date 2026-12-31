@@ -1,9 +1,9 @@
 /* Long-form reading uses a narrower measure than the rest of the site. */
 .reader-shell {
-  --reader-ink: var(--notebook-ink, #30251f);
-  --reader-muted: var(--notebook-muted, #61554c);
-  --reader-line: var(--notebook-soft-rule, #dfd4c6);
-  --reader-accent: var(--notebook-blue-ink, #93422b);
+  --reader-ink: var(--notebook-ink, #f0f7ff);
+  --reader-muted: var(--notebook-muted, #aebed6);
+  --reader-line: var(--notebook-soft-rule, #364662);
+  --reader-accent: var(--notebook-blue-ink, #8fe4ff);
   max-width: 82rem;
   margin-inline: auto;
   padding: clamp(2.5rem, 6vw, 6rem) var(--notebook-gutter, clamp(1.25rem, 4vw, 4rem));
@@ -22,7 +22,7 @@
   height: 100%;
   transform: scaleX(0);
   transform-origin: left;
-  background: var(--notebook-blue, #a4492f);
+  background: var(--notebook-blue, #72ddff);
 }
 .reader-header {
   max-width: 76ch;
@@ -45,7 +45,7 @@
 .reader-category span { font-size: 1.2rem; }
 .reader-header h1 {
   margin: .55rem 0 1rem;
-  font: 700 clamp(2.6rem, 5.7vw, 5.2rem)/1.02 Georgia, 'Times New Roman', serif;
+  font: 700 clamp(2.6rem, 5.7vw, 5.2rem)/1.02 var(--font-sans);
   letter-spacing: -.055em;
   text-wrap: balance;
 }
@@ -125,7 +125,7 @@
 }
 .reader-content :where(h2, h3, h4) { scroll-margin-top: 2rem; }
 .reader-content :where(h2, h3) {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   font-weight: 700;
   letter-spacing: -.035em;
   line-height: 1.18;
@@ -138,7 +138,7 @@
 }
 .reader-content h3 { font-size: clamp(1.35rem, 2.1vw, 1.7rem); }
 .reader-content :where(pre, blockquote) {
-  border-radius: 0;
+  border-radius: .65rem;
   border-color: var(--reader-line);
 }
 .reader-content :where(img, video, svg) { max-width: 100%; }
@@ -149,7 +149,7 @@
   gap: .5rem;
   margin-top: 2rem;
 }
-.reader-tags a { border-radius: 0; }
+.reader-tags a { border-radius: .65rem; }
 @media (min-width: 68rem) {
   .reader-layout--with-sections {
     display: grid;
@@ -177,6 +177,8 @@
   padding-inline: .7rem;
   border: 1px solid var(--reader-line);
   color: var(--reader-accent);
+  border-radius: 2rem;
+  background: var(--panel);
   font: inherit;
   cursor: pointer;
 }
@@ -199,6 +201,6 @@
 }
 .reader-post-link:hover, .reader-post-link:hover span { color: var(--reader-accent); }
 .reader-related h2 {
-  font: 700 clamp(1.6rem, 3vw, 2.3rem)/1.15 Georgia, 'Times New Roman', serif;
+  font: 700 clamp(1.6rem, 3vw, 2.3rem)/1.15 var(--font-sans);
   letter-spacing: -.04em;
 }

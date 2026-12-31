@@ -67,7 +67,7 @@
 </section>
 
 <style>
-  .camera-lab { color: var(--notebook-ink, #30251f); }
+  .camera-lab { color: var(--notebook-ink, #061230); }
   .camera-heading { max-width: 48rem; margin-bottom: 1.5rem; }
   .camera-heading > p:first-child, .camera-indicator, .camera-label, .camera-results span {
     font: 600 .75rem/1.5 var(--font-mono, monospace);
@@ -75,7 +75,7 @@
   .camera-heading > p:first-child { color: var(--notebook-muted, #625246); }
   .camera-heading h2 {
     margin-block: .35rem .75rem;
-    font: 700 clamp(2rem, 4.5vw, 4rem)/1.03 Georgia, serif;
+    font: 700 clamp(2rem, 4.5vw, 4rem)/1.03 Inter, sans-serif;
     letter-spacing: -.055em;
   }
   .camera-heading > p:last-child, .camera-panel p, .camera-privacy {
@@ -89,7 +89,7 @@
     padding: clamp(.9rem, 2vw, 1.6rem);
     border: 1px solid var(--notebook-rule, #b6a390);
     background: var(--notebook-paper, #f8f0df);
-    box-shadow: 4px 4px 0 var(--notebook-ink, #30251f);
+    box-shadow: 4px 4px 0 var(--notebook-ink, #061230);
     align-items: start;
   }
   .camera-stage {
@@ -141,7 +141,7 @@
     padding: .5rem;
     background: var(--notebook-paper, #f8f0df);
     border: 1px solid var(--notebook-rule, #b6a390);
-    color: var(--notebook-ink, #30251f);
+    color: var(--notebook-ink, #061230);
     font: 500 .9rem var(--font-body, sans-serif);
   }
   .camera-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
@@ -150,19 +150,19 @@
     padding: .55rem .8rem;
     background: transparent;
     border: 1px solid var(--notebook-rule, #b6a390);
-    color: var(--notebook-ink, #30251f);
+    color: var(--notebook-ink, #061230);
     font: 700 .85rem var(--font-body, sans-serif);
     cursor: pointer;
   }
-  .camera-actions [data-camera-start] { background: #a54429; color: white; border-color: #a54429; }
+  .camera-actions [data-camera-start] { background: #224fcb; color: white; border-color: #224fcb; }
   .camera-actions button:disabled { opacity: .55; cursor: not-allowed; }
-  .camera-lab :where(button, select):focus-visible { outline: 2px solid var(--notebook-blue-ink, #a54429); outline-offset: 3px; }
-  .camera-panel h3 { font: 700 1.45rem/1.2 Georgia, serif; margin-top: 1rem; }
+  .camera-lab :where(button, select):focus-visible { outline: 2px solid var(--notebook-blue-ink, #224fcb); outline-offset: 3px; }
+  .camera-panel h3 { font: 700 1.45rem/1.2 Inter, sans-serif; margin-top: 1rem; }
   .camera-panel p { font-size: .9rem; margin-top: .35rem; }
   .camera-status { padding-bottom: .8rem; border-bottom: 1px solid var(--notebook-rule, #b6a390); }
   .camera-results { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .9rem; }
   .camera-results > div { display: grid; gap: .2rem; }
-  .camera-results strong { font: 700 1.35rem Georgia, serif; }
+  .camera-results strong { font: 700 1.35rem Inter, sans-serif; }
   .camera-key {
     display: inline-block;
     width: .7rem;

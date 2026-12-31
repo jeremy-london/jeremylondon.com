@@ -82,7 +82,7 @@
     let yaw = -.65
     let pitch = .57
     let drag: { x: number; y: number; id: number } | null = null
-    const colors = ['#c36343', '#398278']
+    const colors = ['#4546db', '#0396a7']
     const maxEpoch = 1800
 
     const size = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
@@ -103,7 +103,7 @@
       return { x: (w - side) / 2, y: (h - side) / 2, side }
     }
     const mix = (p: number) => {
-      const a = [211, 119, 79], b = [70, 142, 130]
+      const a = [105, 95, 231], b = [21, 179, 213]
       return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * p)).join(',')})`
     }
     const drawSamples = () => {
@@ -118,7 +118,7 @@
         sampleCtx.fillRect(box.x + i * cell, box.y + j * cell, cell + .5, cell + .5)
       }
       sampleCtx.globalAlpha = 1
-      sampleCtx.strokeStyle = '#745d49'
+      sampleCtx.strokeStyle = '#495581'
       sampleCtx.lineWidth = 1
       sampleCtx.strokeRect(box.x, box.y, box.side, box.side)
       for (const s of samples) {
@@ -128,11 +128,11 @@
         sampleCtx.arc(x, y, 4.5, 0, Math.PI * 2)
         sampleCtx.fillStyle = colors[s.label]
         sampleCtx.fill()
-        sampleCtx.strokeStyle = '#30251f'
+        sampleCtx.strokeStyle = '#061230'
         sampleCtx.stroke()
       }
-      sampleCtx.fillStyle = '#59483b'
-      sampleCtx.font = '12px Georgia, serif'
+      sampleCtx.fillStyle = '#1a3050'
+      sampleCtx.font = '12px Inter, sans-serif'
       sampleCtx.fillText('x', box.x + box.side + 7, box.y + box.side)
       sampleCtx.fillText('y', box.x - 12, box.y + 9)
     }
@@ -174,7 +174,7 @@
         modelCtx.closePath()
         modelCtx.fillStyle = mix(face.p)
         modelCtx.fill()
-        modelCtx.strokeStyle = 'rgba(48,37,31,.32)'
+        modelCtx.strokeStyle = 'rgba(19,31,83,.32)'
         modelCtx.lineWidth = .65
         modelCtx.stroke()
       }
@@ -184,11 +184,11 @@
         modelCtx.beginPath()
         modelCtx.moveTo(origin.x, origin.y)
         modelCtx.lineTo(end.x, end.y)
-        modelCtx.strokeStyle = '#745d49'
+        modelCtx.strokeStyle = '#495581'
         modelCtx.lineWidth = 1
         modelCtx.stroke()
-        modelCtx.fillStyle = '#59483b'
-        modelCtx.font = 'italic 14px Georgia, serif'
+        modelCtx.fillStyle = '#1a3050'
+        modelCtx.font = 'italic 14px Inter, sans-serif'
         modelCtx.fillText(text, end.x + 4, end.y - 4)
       }
     }

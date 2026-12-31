@@ -1,78 +1,54 @@
 ---
 import Layout from '@layouts/Layout.astro'
-import LearningMachine from '@components/learning-machine.astro'
-import WorkIllustration from '@components/work-illustration.astro'
+import Pip from '@components/pip.astro'
 import { latestPosts } from '@utils/content'
-import { categories } from '@data/category'
+import '@styles/orbit.css'
 
-const recent = latestPosts.slice(0, 4)
-const work = [
-  { kind: 'model' as const, title: 'Browser model lab', detail: 'Train a neural network, add samples and rotate its response in 3D.', href: '/lab', link: 'Open the lab', type: 'Interactive experiment' },
-  { kind: 'tools' as const, title: 'Blog tools for agents', detail: 'A read-only search tool and explicit navigation for the writing archive.', href: '/blog/a-blog-search-tool-can-stay-read-only', link: 'Read the notes', type: 'Developer tools' },
-  { kind: 'site' as const, title: 'This website', detail: 'An Astro publishing system with MDX, search, feeds and agent workflows.', href: 'https://github.com/jeremy-london/jeremylondon.com', link: 'View source', type: 'Open source' },
+const projects = [
+  ['01', 'Teach a pose', 'Camera + motion prediction', '/lab#camera'],
+  ['02', 'Train a neural network', 'Interactive 3D model', '/lab#train'],
+  ['03', 'Extract text fields', 'Browser tools for agents', '/lab/extract'],
+  ['04', 'Behind this site', 'Source on GitHub', 'https://github.com/jeremy-london/jeremylondon.com'],
 ]
-const formatDate = (date: Date) => new Intl.DateTimeFormat('en', {
-  month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
-}).format(date)
+const paths = [
+  ['About', '/about', 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0'],
+  ['Work', '#work', 'M3 6h7l2 2h9v12H3zM3 11h18'],
+  ['Writing','/blog','M5 3h14v18H5zM9 8h6M9 12h6M9 16h3'],
+  ['Model lab','/lab','M9 3h6M10 3v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 15h8'],
+  ['Contact','/contact','M2 5h20v14H2zM2 6l10 8L22 6'],
+]
 ---
-
-<Layout title="Jeremy London | AI systems and engineering" desc="Jeremy London's notebook on AI systems, machine learning, security and engineering practice.">
-  <div class="notebook-home">
-    <section class="home-hero" aria-labelledby="home-heading">
-      <div class="home-hero__copy">
-        <p class="notebook-kicker"><span class="ink-dot" aria-hidden="true"></span> Jeremy London <span class="kicker-divider">/</span> Denver, CO</p>
-        <h1 id="home-heading">Making AI<br />work in the<br /><span class="ink-underline">real world.
-          <svg viewBox="0 0 300 15" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8C74 2 169 1 297 6M22 12c89-6 182-7 261-4" /></svg>
-        </span></h1>
-        <p class="home-hero__intro">I’m Jeremy London, an engineering leader working across machine learning, AI platforms, security and distributed systems.</p>
-        <div class="home-hero__actions">
-          <a class="ink-button" href="/lab#train">Train a model <span aria-hidden="true">↗</span></a>
-          <a class="ink-link" href="/blog">Read the writing <span aria-hidden="true">→</span></a>
-        </div>
+<Layout title="Jeremy London | AI systems and engineering">
+  <div class="orbit">
+    <section class="sky still" aria-label="Introduction">
+      <canvas aria-hidden="true"></canvas>
+      <div class="sky-top">
+        <span class="monogram" aria-hidden="true"><svg viewBox="0 0 48 30" fill="currentColor"><path d="M17 1h8l-7 20q-3 8-12 8H0l2-7h4q4 0 5-4zM29 1h8l-7 21h15l-2 7H19z"/></svg></span>
+        <span class="local">Denver, CO <time></time></span>
+        <button class="pause" hidden aria-label="Pause motion"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
       </div>
-      <LearningMachine />
+      <div class="identity">
+        <button class="pip" aria-label="Change the landscape colors" title="Change the landscape colors"><Pip /></button>
+        <h1>Jeremy London</h1>
+        <p>Engineering leader <i>✳</i> AI &amp; machine learning</p>
+      </div>
+      <nav aria-label="Main navigation" class="dock">
+        {paths.map(([label,url,path])=><a href={url}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={path}/></svg>{label}</a>)}
+      </nav>
+      <a href="#work" class="descend">Scroll to explore ↓</a>
     </section>
-
-    <section class="notebook-section selected-work" id="work" aria-labelledby="work-heading">
-      <div class="notebook-section__heading">
-        <div><p class="section-note">From the workshop</p><h2 id="work-heading">Selected work</h2></div>
-        <a class="ink-link" href="/about">About Jeremy <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="work-grid">
-        {work.map((item, index) => (
-          <article class="work-piece">
-            <a class="work-piece__art" href={item.href} aria-label={item.title}>
-              <WorkIllustration kind={item.kind} />
-            </a>
-            <p class="work-piece__type">0{index + 1} / {item.type}</p>
-            <h3>{item.title}</h3>
-            <p>{item.detail}</p>
-            <a class="ink-link" href={item.href}>{item.link} <span aria-hidden="true">↗</span></a>
-          </article>
-        ))}
-      </div>
+    <section class="directory" id="work">
+      <h2>Experiments<span>↘</span></h2>
+      {projects.map(([number,title,detail,url])=><a href={url}><small>{number}</small><strong>{title}</strong><span>{detail}</span><b>↗</b></a>)}
     </section>
-
-    <section class="notebook-section" aria-labelledby="recent-heading">
-      <div class="notebook-section__heading">
-        <div><p class="section-note">From the notebook</p><h2 id="recent-heading">Recent writing</h2></div>
-        <a class="ink-link" href="/blog">All posts <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="writing-index">
-        {recent.map((post) => (
-          <article class="writing-index__row">
-            <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
-            <div>
-              <p class="writing-index__category">{categories.find((category) => category.slug === post.data.category)?.title ?? post.data.category}</p>
-              <h3><a href={`/blog/${post.id}`}>{post.data.title}</a></h3>
-              <p class="writing-index__excerpt">{post.data.excerpt}</p>
-            </div>
-            <span class="writing-index__arrow" aria-hidden="true">↗</span>
-          </article>
-        ))}
-      </div>
+    <section class="directory">
+      <h2>Writing<span>↘</span></h2>
+      {latestPosts.slice(0,4).map(({data,id})=><a href={'/blog/'+id}><small>{data.publishDate.toISOString().slice(5,10)}</small><strong>{data.title}</strong><b>↗</b></a>)}
+      <a href="/blog">All writing ↗</a>
     </section>
-
-
   </div>
 </Layout>
+<script>
+  import { startSky } from '../utils/sky'
+  startSky()
+</script>

@@ -1,15 +1,13 @@
 # Jeremy London · 2027
 
-The site combines a personal engineering portfolio, a technical publication and a small interactive model lab. The homepage introduces a hand-drawn mechanical sculpture and links directly to the lab and writing.
+The homepage opens on a WebGL landscape with a pixel robot, local Denver time and a floating navigation dock. Scroll for experiments and recent writing.
 
 ## Visual direction
 
-- Warm paper, dark brown ink, clay orange, teal and brass carry the illustration system.
-- Georgia provides the display face. Inter handles interface text and reading. Monospace is reserved for technical labels.
-- The machine is an original SVG illustration. Its trefoil is projected and shaded in three dimensions, and responds to dragging or the crank.
-- Dark mode uses warm charcoal and light ink. Focus indicators remain visible in both themes.
-- Motion follows scrolling or direct interaction. Reduced-motion preferences disable decorative transitions.
-- The site uses fluid gutters, narrow-screen navigation and a comfortable article measure.
+- White Inter lettering over midnight blue, with cyan accents and an optional light theme on interior pages.
+- A procedural point grid responds to the pointer and scrolling. The robot cycles the palette.
+- Visitors can pause the animation. Reduced motion starts the landscape paused.
+- Navigation, identity and links remain usable without WebGL.
 
 ## Lab and reading
 

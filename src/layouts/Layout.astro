@@ -57,7 +57,7 @@ const siteName = 'Jeremy London'
 <!doctype html>
 <html lang="en">
   <head>
-    <Themes defaultTheme="light" />
+    <Themes defaultTheme="dark" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -423,7 +423,7 @@ const siteName = 'Jeremy London'
     }
   </head>
   <body class="site-body">
-    <Navbar />
+    {Astro.url.pathname !== "/" && <Navbar />}
     <main id="main-content" class="site-main">
       <slot />
     </main>
