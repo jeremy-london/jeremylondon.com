@@ -1,0 +1,241 @@
+---
+import Layout from '@layouts/Layout.astro'
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+---
+<Layout title="First chair · Time series forecasting | Jeremy London" desc="Forecast the next seven days at a ski resort and test two models on a simulated winter.">
+  <div class="winter">
+    <div class="station">
+      <header>
+        <a href="/lab">← Model lab</a>
+        <div class="poster" aria-hidden="true">
+          <svg viewBox="0 0 500 230" fill="none">
+            <circle cx="316" cy="103" r="86" fill="#ff7728"/>
+            {Array.from({length:30},(_,i)=><path d="M4 165L80 140 101 143 195 94 212 107 227 100 327 168 401 128 457 157 491 171" transform={'translate(0 '+i*2.8+')'} stroke={i===0?'#fff3e0':'#bd7847'} stroke-opacity={1-i/30} fill={i===0?'#111011':'none'}/>)}
+            <path d="M28 95L495 9" stroke="#fcebdc" stroke-width="2"/>
+            <g stroke="#161416" stroke-width="4" fill="#161416" stroke-linejoin="round">
+              <path d="M293 45l32-6M312 41l-8 12v17" fill="none"/>
+              <path d="M285 70h38l6 12v22l-9 9h-32l-9-9V82z"/>
+              <path d="M286 78h15v19h-17zM307 78h15l2 19h-17z" fill="#ffad65" stroke="none"/>
+            </g>
+          </svg>
+        </div>
+        <p class="tag">Time series / Simulated winter</p>
+        <h1>First chair<span>.</span></h1>
+        <p>How many skiers will turn up next week? Use the past to plan staffing, then open the gates and see how close you got.</p>
+      </header>
+      <noscript>Enable JavaScript to run this simulation in your browser.</noscript>
+      <section data-station hidden aria-label="Forecast simulator">
+        <div class="controls">
+          <label>Forecast week
+            <select data-week>{[8,9,10,11,12].map(n=><option value={n}>Week {n} of 12</option>)}</select>
+          </label>
+          <label>Trend history
+            <select data-length>{[3,5,7].map(n=><option value={n}>{n} weeks</option>)}</select>
+          </label>
+          <button data-reveal>Reveal the week ↓</button>
+        </div>
+        <figure>
+          <figcaption>
+            <b>Daily skiers</b>
+            <span>━━ Observed</span>
+            <span class="repeat">┄┄ Repeat last week</span>
+            <span class="trend">━━ Fitted trend</span>
+          </figcaption>
+          <div class="chart">
+            <div class="future"></div>
+            <svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Daily skier counts with both forecasts. Exact predictions are in the daily breakdown below.">
+              <defs><linearGradient id="snow" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffeada" stop-opacity=".22"/><stop offset="1" stop-color="#ffeada" stop-opacity="0"/></linearGradient></defs>
+              <path data-area fill="url(#snow)"/>
+              <g stroke-width="3" fill="none" stroke-linejoin="round">
+                <path data-history stroke="#fff5eb" vector-effect="non-scaling-stroke"/>
+                <path data-repeat stroke="#b9dcff" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>
+                <path data-trend stroke="#ff8238" vector-effect="non-scaling-stroke"/>
+                <path data-actual stroke="#fff5eb" vector-effect="non-scaling-stroke" pathLength="1"/>
+              </g>
+            </svg>
+            {[1500,1000,500,0].map((value,i)=><span style={'top:'+i*100/3+'%'}>{value}</span>)}
+            <small data-past></small><small data-future></small>
+          </div>
+        </figure>
+        <div class="commentary" aria-live="polite" aria-atomic="true">
+          <p data-reading></p>
+          <div data-score hidden>
+            <p class="tag">Mean absolute error · visitors per day</p>
+            <div class="metrics">
+              <p>Repeat <b class="repeat" data-r></b></p>
+              <p>Trend <b class="trend" data-t></b></p>
+            </div>
+            <p data-lesson></p>
+          </div>
+        </div>
+        <details>
+          <summary>Daily breakdown</summary>
+          <table>
+            <thead><tr><th>Day</th><th>Repeat</th><th>Trend</th><th>Actual</th></tr></thead>
+            <tbody>{days.map(day=><tr><th scope="row">{day}</th><td></td><td></td><td></td></tr>)}</tbody>
+          </table>
+        </details>
+        <div class="steps">
+          <div><span class="tag">01 / Learn</span><h2>Find the rhythm.</h2></div>
+          <div>
+            <p>Notice the peaks every seven days. Saturday tends to draw a crowd. The simplest useful forecast copies last Saturday’s count to this Saturday and does the same for every other day. That’s the <strong>seasonal naïve</strong> baseline.</p>
+            <p>The orange model fits a separate starting level for each weekday and one shared weekly trend. It uses least squares to find the line that minimizes squared mistakes on the training days.</p>
+            <p><strong>Try it.</strong> Switch between three and seven weeks. A short window adapts quickly to recent changes. A long one smooths out noisy weekends. Which would you trust?</p>
+          </div>
+        </div>
+        <div class="steps">
+          <div><span class="tag">02 / Backtest</span><h2>Replay winter.</h2></div>
+          <div>
+            <p>One lucky week can hide a bad model. Move the forecast date forward a week at a time, retrain using only earlier observations, and check the next seven days. A random split could let tomorrow’s traffic influence yesterday’s forecast.</p>
+            <p>Each score averages the absolute size of the seven misses. Guessing 850 when 800 show up costs 50, just like guessing 750. Lower is better.</p>
+            <button data-replay aria-expanded="false" aria-controls="season-report">Run five backtests ↗</button>
+            <div id="season-report" hidden>
+              <table>
+                <caption>Average daily error in skiers</caption>
+                <thead><tr><th>Week</th><th>Repeat</th><th>Trend</th></tr></thead>
+                <tbody>{[8,9,10,11,12,'All'].map(week=><tr><th scope="row">{week}</th><td></td><td></td></tr>)}</tbody>
+              </table>
+              <p data-verdict aria-live="polite"></p>
+              <p><strong>One more test.</strong> Compare three and seven weeks. Reusing this winter to choose the best window makes its score optimistic. Before staffing a real resort, check your chosen model on a fresh season.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <a href="/lab">← Back to all experiments</a>
+    </div>
+  </div>
+</Layout>
+<style>
+  .winter {background:#111011;color:#fff6ee;--sun:#ff893c;--dim:#d1c4b9;border-block:1px solid #3c3130}
+  .station {margin:auto;max-width:84rem;padding:1.2rem clamp(1.15rem,5vw,5rem) 5rem}
+  header {position:relative;padding-bottom:2rem;isolation:isolate}
+  .poster {position:absolute;right:0;bottom:5%;width:44%;z-index:-1}
+  h1,h2 {font:650 clamp(4rem,9.5vw,9rem)/.98 Inter,sans-serif;letter-spacing:-.08em;margin:.65rem 0 1rem;color:inherit}
+  h2 {font-size:clamp(2.6rem,4.8vw,4rem)}
+  h1 span,.tag,a,.trend {color:var(--sun)}
+  a,button,summary,select {min-height:44px;cursor:pointer;font:600 .95rem Inter,sans-serif}
+  a {display:inline-flex;align-items:center}
+  p {font:400 clamp(1rem,1.45vw,1.2rem)/1.55 Inter,sans-serif;color:var(--dim);max-width:60ch}
+  header>p {max-width:min(43ch,54%)}
+  header .tag {margin-top:2.2rem}
+  .tag,label,figcaption,small,.chart span,table {font:500 .8rem/1.4 var(--font-mono);font-variant-numeric:tabular-nums}
+  .tag,label,small {text-transform:uppercase;letter-spacing:.055em}
+  .tag {color:var(--sun)}
+  .controls,figcaption,.metrics {display:flex;gap:1rem 1.75rem;align-items:center;flex-wrap:wrap}
+  .controls {padding:1.2rem 0;border-top:1px solid #55443b}
+  label {color:var(--dim);display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+  select {background:#231e1e;color:white;border:1px solid #72615b;padding:.55rem;border-radius:.45rem}
+  button {background:var(--sun);padding:.8rem 1.3rem;border-radius:4rem;color:#171215}
+  button:hover {background:#ffa971}
+  .controls button {margin-left:auto}
+  .station :is(a,button,select,summary):focus-visible {outline:3px solid white;outline-offset:4px}
+  figure {padding:1.4rem 0}
+  figcaption {gap:.5rem 1.4rem;margin-bottom:2.5rem}
+  figcaption b {margin-right:auto}
+  .repeat {color:#b9dcff}
+  .chart {height:clamp(175px,29vh,350px);position:relative;margin:0 .5rem 2rem 3rem;background:linear-gradient(#fff2 1px,transparent 1px) 0 0/100% 33.333%;border-bottom:1px solid #fff3}
+  .chart svg {position:absolute;inset:0;width:100%;height:100%}
+  .chart span {position:absolute;right:calc(100% + .6rem);transform:translateY(-50%);color:var(--dim)}
+  .chart small {position:absolute;top:calc(100% + .8rem);white-space:nowrap}
+  [data-future] {right:0;color:var(--sun)}
+  .future {position:absolute;inset:0 0 0 var(--split);border-left:1px dashed var(--sun);background:linear-gradient(#ff893c24,transparent)}
+  @media(prefers-reduced-motion:no-preference){[data-actual]:not([d=""]){stroke-dasharray:1;animation:trace .7s ease-out both}@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}}
+  .commentary {padding:1.45rem 0;border-top:1px solid #514036}
+  .metrics {margin:.7rem 0}
+  .metrics b {font:600 clamp(2rem,4vw,3.5rem) Inter,sans-serif;letter-spacing:-.07em;display:block}
+  summary {padding:1rem 0;color:var(--sun)}
+  table {width:100%;max-width:44rem;margin:1rem 0 2rem;font-size:clamp(.8rem,1.3vw,1rem)}
+  caption {text-align:left;color:var(--dim);padding:1rem 0}
+  th,td {text-align:right;padding:.65rem .25rem;border-bottom:1px solid #433}
+  th:first-child{text-align:left}
+  td:first-of-type {color:#b9dcff}
+  td:nth-of-type(2){color:var(--sun)}
+  .steps {display:grid;grid-template-columns:1fr 1.25fr;gap:2rem;margin:2rem 0;padding:3rem 0;border-top:1px solid #55443b}
+  .steps p+p,.steps button {margin-top:1rem}
+  strong {color:white}
+  @media(max-width:800px){
+    .steps {grid-template-columns:1fr;gap:0;padding:2rem 0}
+    .controls {display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+    label {display:grid;font-size:.7rem}
+    select {min-width:0;width:100%;font-size:.86rem}
+    .controls button {grid-column:1/-1;width:100%}
+    header>p {max-width:100%}
+    header .tag {margin-top:1.5rem;font-size:.65rem;max-width:18ch}
+    .poster {width:40%;top:1rem;bottom:auto}
+    h1 {font-size:clamp(3rem,14vw,6.5rem);margin-top:1.5rem}
+    figcaption b {width:100%}
+    figcaption,.chart small,.chart span {font-size:.7rem}
+  }
+</style>
+<script>
+  import { backtest, forecast, mean, mae, skiers } from '@utils/forecast'
+  const station = document.querySelector<HTMLElement>('[data-station]')!
+  const find = <T extends Element = HTMLElement>(s:string) => station.querySelector<T>(s)!
+  const week = find<HTMLSelectElement>('[data-week]')
+  const history = find<HTMLSelectElement>('[data-length]')
+  const reveal = find<HTMLButtonElement>('[data-reveal]')
+  const replay = find<HTMLButtonElement>('[data-replay]')
+  const report = find('#season-report')
+  const score = find('[data-score]')
+  const takeaways = [
+    'The crowd keeps growing. A copy of last week misses much of that rise.',
+    'Demand levels off. Extending the previous rise now overshoots.',
+    'High winds closed most lifts on Saturday. Neither model could see the shutdown coming. A wind forecast available before the week began might help.',
+    'Saturday reopens. The repeat forecast carries the shutdown forward by exactly one week.',
+    'Traffic is easing. Fit a longer history and see how early-season growth pulls the trend upward.',
+  ]
+  function render(){
+    const target = Number(week.value)
+    const n = Number(history.value)
+    const end = (target-1)*7
+    const past = skiers.slice(end-n*7,end)
+    const actual = skiers.slice(end,end+7)
+    const {trend,repeat,slope} = forecast(skiers,target-1,n)
+    const x = (i:number) => 1000*i/(past.length+6)
+    const path = (values:number[],start:number) => values.map((y,i)=>(i?'L':'M')+x(start+i)+' '+(300-y/5)).join(' ')
+    const future = (values:number[]) => path([past[past.length-1],...values],past.length-1)
+    find('.chart').style.setProperty('--split',x(past.length-1)/10+'%')
+    find('[data-past]').textContent='Weeks '+(target-n)+'–'+(target-1)
+    find('[data-future]').textContent='Week '+target
+    find('[data-history]').setAttribute('d',path(past,0))
+    find('[data-area]').setAttribute('d',path(past,0)+'L'+x(past.length-1)+' 300H0Z')
+    find('[data-repeat]').setAttribute('d',future(repeat))
+    find('[data-trend]').setAttribute('d',future(trend))
+    find('[data-actual]').setAttribute('d',score.hidden?'':future(actual))
+    reveal.textContent=score.hidden?'Reveal the week ↓':'Hide the results ↑'
+    find('[data-reading]').textContent=score.hidden?
+      'Over the last '+n+' weeks, the fitted line '+(slope>0?'climbs':'falls')+' by '+Math.abs(Math.round(slope))+' daily skiers per week. For Saturday that gives '+trend[5]+' skiers, versus '+repeat[5]+' if we repeat last week. Which would you staff for?':''
+    if(!score.hidden){
+      find('[data-r]').textContent=mae(actual,repeat).toFixed(1)
+      find('[data-t]').textContent=mae(actual,trend).toFixed(1)
+      find('[data-lesson]').textContent=takeaways[target-8]
+    }
+    station.querySelectorAll('details tbody tr').forEach((row,i)=>{
+      const cells=row.querySelectorAll('td')
+      cells[0].textContent=String(repeat[i])
+      cells[1].textContent=String(trend[i])
+      cells[2].textContent=score.hidden?'—':String(actual[i])
+    })
+    if(report.hidden)return
+    const scores=backtest(skiers,n)
+    const avg={repeat:mean(scores.map(s=>s.repeat)),trend:mean(scores.map(s=>s.trend))}
+    report.querySelectorAll('tbody tr').forEach((row,i)=>{
+      const result=scores[i]??avg
+      const cells=row.querySelectorAll('td')
+      cells[0].textContent=result.repeat.toFixed(1)
+      cells[1].textContent=result.trend.toFixed(1)
+    })
+    find('[data-verdict]').textContent='Across 35 unseen days, '+(avg.trend<avg.repeat?'the '+n+'-week trend':'repeating the last week')+' cuts the average miss by '+Math.abs(avg.trend-avg.repeat).toFixed(1)+' skiers a day. Try a different history window above.'
+  }
+  week.onchange=()=>{score.hidden=true;render()}
+  history.onchange=render
+  reveal.onclick=()=>{score.hidden=!score.hidden;render()}
+  replay.onclick=()=>{
+    report.hidden=!report.hidden
+    replay.setAttribute('aria-expanded',String(!report.hidden))
+    replay.textContent=report.hidden?'Run five backtests ↗':'Hide backtests ↑'
+    render()
+  }
+  render()
+  station.hidden=false
+</script>

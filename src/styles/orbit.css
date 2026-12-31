@@ -2,16 +2,10 @@
 .sky {height:100svh;min-height:34rem;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse 85% 48% at 50% 80%,#a53704 0%,#461506 41%,transparent 90%),linear-gradient(#09080b,#180f10 65%,#100e10)}
 .sky canvas {width:100%;height:100%;position:absolute;inset:0;z-index:-1}
 .sky-top {position:absolute;top:clamp(20px,4vh,52px);inset-inline:4%;display:flex;align-items:center;gap:18px}
-.monogram {width:46px;margin-right:auto}
-.local,.descend {font:500 11px var(--font-mono);text-transform:uppercase;letter-spacing:.1em}
-.local time {color:#e1bba2;margin-left:6px}
 .pause {width:42px;height:42px;border:1px solid #ffffff35;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .pause svg {width:16px}
-.pause:hover,.dock a:hover {background:#ffffff21}
+.pause:hover {background:#ffffff21}
 .identity {position:absolute;top:37%;left:0;width:100%;transform:translateY(-50%);text-align:center}
-.orbit .identity h1 {font:600 min(10.7vw,20vh)/1.08 Inter,sans-serif;letter-spacing:-.067em;margin:0;padding-right:.08em;color:white}
-.identity p {font:400 clamp(16px,1.55vw,30px)/1.45 Inter,sans-serif;letter-spacing:-.035em;margin-top:1.25rem;color:#ffe8da}
-.identity i {font-style:normal;color:var(--glow);margin:0 .5em}
 .pip {position:relative;width:clamp(54px,4.7vw,84px);color:white;filter:drop-shadow(0 0 15px #ff702499);cursor:pointer;margin-bottom:1.3rem;animation:float-pip 4s ease-in-out infinite}
 .pip .eyes {transform-origin:center;animation:blink-pip 5s infinite}
 .pip > svg:first-child {transition:transform .35s}
@@ -19,11 +13,6 @@
 @keyframes float-pip {50%{transform:translateY(-10px)}}
 @keyframes blink-pip {48%,52%{transform:scaleY(1)}50%{transform:scaleY(.1)}}
 .sky.still * {animation-play-state:paused}
-.dock {position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:flex;gap:3px;align-items:center;padding:7px;border-radius:50px;background:#1d100cb8;border:1px solid #ffbc8955;box-shadow:inset 0 1px 1px #fff2,0 8px 30px #0004;backdrop-filter:blur(22px)}
-.dock a {display:flex;align-items:center;gap:9px;color:white;text-decoration:none;padding:15px 19px;white-space:nowrap;font:500 15px Inter,sans-serif;border-radius:34px;transition:transform .22s,background .22s}
-.dock a:hover {transform:translateY(-4px)}
-.dock svg {width:19px;color:#ffad74}
-.descend {position:absolute;bottom:3%;left:50%;transform:translateX(-50%);color:#ffe4d7;text-decoration:none;font-size:10px}
 .orbit :is(a,button):focus-visible {outline:3px solid #ff9844;outline-offset:3px}
 .directory {padding:9vh 6vw 7vh;max-width:1600px;margin:auto}
 .directory h2 {font:500 clamp(42px,7vw,112px)/1.1 Inter,sans-serif;letter-spacing:-.075em;margin-bottom:5vh}
@@ -34,18 +23,9 @@
 .directory small,.directory a span {font:13px var(--font-mono);color:#e8ccbe}
 .directory b {font-size:1.6rem;font-weight:400}
 @media(max-width:730px){
-.dock {width:min(94%,420px);justify-content:space-around;border-radius:28px;padding:4px;gap:0}
-.dock a {flex-direction:column;font-size:11px;gap:6px;padding:11px 4px;flex:1;border-radius:24px}
-.dock svg {width:21px}
 .directory a span {display:none}
-.identity p {font-size:clamp(13px,3.6vw,18px)}
-.orbit .identity h1 {font-size:13vw}
-.local {font-size:10px}
-.monogram {width:36px}
 }
 @media(max-width:540px){
-.orbit .identity h1 {font-size:24vw;line-height:.9;letter-spacing:-.065em}
-.identity p {margin-top:24px}
 .identity {top:37%}
 }
 @media(prefers-reduced-motion:reduce){.sky *,.directory a{animation:none;transition:none}}
@@ -53,4 +33,87 @@
 
 .pip .scribble {position:absolute;width:clamp(75px,7vw,108px);left:110%;top:-22%;transform:rotate(-6deg);color:#ffa46b;transition:opacity .3s}
 .pip:disabled .scribble,.pip:hover .scribble,.pip:focus .scribble {opacity:0}
-.identity p {text-shadow:0 1px 7px #100e10,0 0 18px #100e10}
+@font-face{font-family:Anton;src:url('/peak/anton.woff2') format('woff2');font-display:swap}
+.summit{position:relative;height:100svh;min-height:580px;background:#100e10}
+.poster{height:100%;width:100%;position:relative;overflow:hidden;isolation:isolate;color:#fff8e8;background:linear-gradient(160deg,#ff591b,#ff4810 46%,#ff8f3f)}
+.ski-bar,.ski-bottom{position:absolute;inset-inline:4vw;display:flex;align-items:center;z-index:4}
+.ski-bar{top:3.3%;gap:1rem;color:#140f0c}
+.ski-mark{width:clamp(48px,4.4vw,88px)}
+.ski-bar span,.drop span{font:600 11px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.ski-bar nav{margin-left:auto;display:flex;align-items:center;gap:clamp(16px,2.6vw,58px)}
+.ski-bar nav a,.ski-bottom a{text-decoration:none;color:inherit;display:flex;align-items:center;min-height:44px;font-size:clamp(14px,1.1vw,20px);font-weight:600;letter-spacing:-.035em}
+.ski-bar nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.poster h1,.identity h2{font:400 15.9vw/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.044em;text-align:center;margin:0}
+.poster h1{position:absolute;top:14%;width:100%;white-space:nowrap;word-spacing:-.03em;transform:skew(-6deg)}
+.ridge{position:absolute;inset:31% 0 0;pointer-events:none}
+.ridge img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;content-visibility:visible}
+.ridge:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,#08070944 50%,#090709d9 88%,#100e10)}
+.lift{position:absolute;top:61%;left:-10%;width:120%;height:1px;transform:rotate(-12deg);background:#131013;box-shadow:0 -4px 0 #161415}
+.lift svg{position:absolute;top:-3px;left:0;width:clamp(42px,4.6vw,94px);transform-origin:top center;transform:rotate(12deg);animation:ride 36s linear var(--delay) infinite}
+@keyframes ride{from{translate:0 0}to{translate:120vw 0}}
+.paused .lift svg{animation-play-state:paused}
+.ski-bottom{bottom:6%;align-items:end;justify-content:space-between}
+.ski-bottom p{text-shadow:0 2px 12px #080706;font:500 clamp(25px,3.4vw,66px)/1.02 Inter,sans-serif;letter-spacing:-.06em}
+.ski-bottom div a,.lesson-jump{width:fit-content;border-radius:3rem;padding:.85rem 1.4rem;background:#ff601c;color:#180e08;margin-top:1.3rem;transition:transform .25s}
+.ski-bottom div a:hover,.lesson-jump:hover{transform:translateY(-4px);background:#ff854c}
+.drop{gap:1rem}
+.drop svg{width:50px}
+.lift-toggle{position:absolute;right:4vw;bottom:17%;width:44px;height:44px;border-radius:50%;background:#12101099;border:1px solid #fff6;cursor:pointer}
+.poster :focus-visible{outline-color:#fff!important}
+.sky-top{justify-content:end}
+.identity h2{font-size:clamp(52px,10vw,190px)}
+.lesson-jump{display:inline-flex;font-weight:600;text-decoration:none}
+@media(max-aspect-ratio: 3/2) {
+ .ridge img{width:145%;max-width:none;left:-22.5%}
+ .ridge{top:25%}
+}
+@media(max-aspect-ratio: 1/1) {
+ .ski-bar span{display:none}
+ .ski-bar nav{gap:2vw}
+ .ski-bar nav a{font-size:clamp(12px,2.8vw,18px)}
+ .ski-mark{width:9vw}
+ .poster h1{font-size:min(28vw,17svh);line-height:.97;top:12%}
+ .poster h1 span{display:block}
+ .ridge{top:37%}
+ .ridge img{width:200%;left:-50%}
+ .lift{top:62%;transform:rotate(-17deg)}
+ .lift svg{transform:rotate(17deg)}
+ .drop span{display:none}
+ .ski-bottom p{font-size:clamp(26px,6vw,42px)}
+}
+@media(max-width:540px){
+ .ski-bar nav a:first-child{display:none}
+ .ski-bar nav{gap:3.6vw}
+ .ridge{top:34%}
+ .ridge img{width:260%;left:-80%}
+ .poster h1{font-size:min(30vw,16svh);top:14%}
+ .drop svg{width:36px}
+ .lift-toggle{bottom:15%}
+}
+@media(prefers-reduced-motion:no-preference) and (min-height:600px){
+ @supports (animation-timeline:view()){
+ .summit{height:148svh;view-timeline-name:--summit}
+ .poster{position:sticky;top:0;height:100svh}
+ .ridge,.poster h1,.lift,.ski-bottom,.ski-bar{animation:climb linear both;animation-timeline:--summit;animation-range:contain 0% contain 100%}
+ .poster h1{animation-name:crest}
+ .lift{animation-name:pass}
+ .ski-bottom,.ski-bar{animation-name:depart}
+ .ski-bottom:focus-within,.ski-bar:focus-within{animation:none}
+ @keyframes climb{to{scale:1.84;translate:0 -20%}}
+ @keyframes crest{to{translate:0 -130%;scale:1.3}}
+ @keyframes pass{to{translate:0 40vh;scale:1.5}}
+ @keyframes depart{to{translate:0 -3vh;opacity:.92}}
+ .poster:after{content:"";position:absolute;inset:0;background:#100e10;pointer-events:none;animation:night linear both;animation-timeline:--summit;animation-range:contain 30% contain 100%}
+ @keyframes night{from{opacity:0}to{opacity:.44}}
+ }
+}
+@media(prefers-reduced-motion:reduce){.lift svg{animation:none;left:65%}.lift svg+svg{display:none}}
+
+@media(min-aspect-ratio:1/1) and (prefers-reduced-motion:no-preference){
+ .lift svg{animation-name:crossing}
+ @keyframes crossing{from{translate:0 0;opacity:0}37%{opacity:0}44%,100%{opacity:1}to{translate:120vw 0}}
+}
+@media(min-aspect-ratio:21/10){.poster h1{font-size:33vh}.ridge{top:34%}.lift{transform:rotate(-8deg)}.lift svg{transform:rotate(8deg)}}
+@media(max-height:599px) and (orientation:landscape){.poster h1{font-size:min(15vw,160px)}.ski-bottom p{font-size:26px}}
+.ski-bottom div{position:relative;isolation:isolate}
+.ski-bottom div:before{content:"";position:absolute;inset:-4rem -6rem;z-index:-1;background:radial-gradient(ellipse,#100d0bd9,transparent 70%);pointer-events:none}

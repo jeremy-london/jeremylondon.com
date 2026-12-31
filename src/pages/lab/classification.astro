@@ -1,0 +1,161 @@
+---
+import Layout from '@layouts/Layout.astro'
+---
+<Layout title="Morning rush · Classification | Jeremy London" desc="Train a ski rental classifier, change its decision threshold and see how many busy days it catches.">
+  <article class="rush">
+    <header>
+      <a href="/lab">← Model lab</a>
+      <span>Classification / 01</span>
+    </header>
+    <h1>Morning rush<span>.</span></h1>
+    <p class="lead">It’s 6 am at the ski rental shop. Do you call in an extra technician? A wasted shift costs $60. A long queue costs $240 in lost rentals.</p>
+    <section class="workbench">
+      <div>
+        <h2>01 / Predict a busy day</h2>
+        <p>Train on 160 simulated mornings labeled busy or quiet. Start with advance bookings, then add overnight snowfall. Does it help?</p>
+        <button data-fit>Train with bookings</button>
+        <button data-snow disabled>Retrain with snowfall</button>
+        <p role="status" data-training>Training runs in your browser.</p>
+        <h2>02 / Make the call</h2>
+        <p>Call in help when the predicted chance of a rush reaches your threshold. Try 80%, then 20%. Watch the cost of mistakes.</p>
+        <label for="cutoff">Threshold <output id="percent" for="cutoff">50%</output></label>
+        <input id="cutoff" type="range" min="0" max="100" value="50" disabled/>
+      </div>
+      <figure>
+        <figcaption>Validation / 40 new mornings</figcaption>
+        <div class="plot" aria-hidden="true">
+          <div class="bars">{Array.from({length:40},(_,i)=><i style={'--height:'+((i+1)*2.4)+'%'}></i>)}</div>
+          <div class="line"><span>50%</span></div>
+          <div class="veil">Train to reveal scores ↗</div>
+        </div>
+        <div class="legend"><span>Low chance</span><span>High chance →</span></div>
+        <p>Each bar is a predicted chance. Solid bars were busy. Outlined bars were quiet. Every bar reaching the line gets extra help.</p>
+        <dl aria-live="polite">
+          <div><dt>Precision</dt><dd data-precision>—</dd></div>
+          <div><dt>Recall</dt><dd data-recall>—</dd></div>
+          <div><dt>Mistake cost</dt><dd data-cost>—</dd></div>
+        </dl>
+      </figure>
+    </section>
+    <noscript>Enable JavaScript to run the classifier.</noscript>
+    <section class="review">
+      <div>
+        <h2>03 / Read the misses</h2>
+        <p><strong>Precision</strong> asks how often you actually needed the extra help when you called. <strong>Recall</strong> asks how many busy days you caught.</p>
+        <p>Set the threshold to 100%. You never waste a shift, but you miss every rush. Precision is undefined because you made no calls.</p>
+        <p data-comparison>Compare both models at the same threshold to isolate the value of snowfall.</p>
+      </div>
+      <table>
+        <caption>Confusion matrix / Validation</caption>
+        <thead><tr><th scope="col">Decision</th><th scope="col">Busy</th><th scope="col">Quiet</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Call in help</th><td data-tp>—</td><td data-fp>—</td></tr>
+          <tr><th scope="row">Stay as is</th><td data-fn>—</td><td data-tn>—</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="finish">
+      <h2>04 / Open the last envelope</h2>
+      <p>You’ve used the validation days to choose a model and threshold. Commit to a decision and score it once on 40 untouched test days. Repeatedly tuning on those days would turn them into another validation set.</p>
+      <button data-final disabled>Reveal test results ↗</button>
+      <p data-result role="status"></p>
+      <details>
+        <summary>How does the model learn?</summary>
+        <p>Logistic regression is a classifier. It rescales bookings and snow, multiplies each by a learned weight, adds a bias and passes the sum through a sigmoid curve. The result falls between zero and one.</p>
+        <p>The weights start at zero. Each of 120 training passes nudges them to reduce log loss, which penalizes confident mistakes heavily. Moving the threshold changes only your staffing decision.</p>
+        <p>With perfectly calibrated chances, calling costs $60 × (1 − p) in expected mistakes. Waiting costs $240 × p. They break even at 20%. In a small sample the cheapest observed cutoff can differ. The simulated days and costs are illustrative.</p>
+      </details>
+      <a href="/lab/regression">Next / Predict a number ↗</a>
+    </section>
+  </article>
+</Layout>
+<style>
+  .rush{--hot:#ff823f;--paper:#fff8ef;background:radial-gradient(ellipse at 95% 0%,#391909,transparent 32%),#100e10;color:var(--paper);padding:clamp(1.25rem,6vw,7rem) max(5vw,calc((100% - 1320px)/2));font-family:Inter,sans-serif}
+  header,.legend,label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .rush a,.rush h2,figcaption,header,.legend,caption,dt,label{font:600 clamp(.72rem,1vw,.9rem)/1.5 var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+  .rush a,.rush h2,h1 span,output,[data-cost],td[data-fn],td[data-fp]{color:var(--hot)}
+  .rush a:hover{text-decoration:underline}
+  .rush h1{color:var(--paper);font:700 clamp(2.6rem,11vw,10rem)/1 Inter,sans-serif;font-style:italic;letter-spacing:-.085em;margin:1.5rem 0}
+  .rush p{font-size:1rem;line-height:1.55;color:#dacfc8;max-width:64ch;margin:.8rem 0 1.25rem}
+  .rush .lead{font-size:clamp(1.15rem,2vw,1.7rem);line-height:1.35;max-width:52ch;letter-spacing:-.025em}
+  section{margin-top:clamp(2rem,4vw,4rem);padding-top:2rem;border-top:1px solid #564336}
+  .workbench,.review{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6vw}
+  .rush button{cursor:pointer;border:1px solid var(--hot);color:var(--paper);padding:.85rem 1rem;border-radius:2rem;font:600 .92rem Inter,sans-serif;margin:.3rem .2rem .2rem 0}
+  .rush button:not(:disabled):hover,.rush button[aria-pressed=true],.rush button[data-final]:enabled{background:var(--hot);color:#181314}
+  .rush :disabled{opacity:.56;cursor:default}
+  .rush :focus-visible{outline:3px solid white;outline-offset:4px}
+  .rush [data-training]{font-size:.88rem;margin-bottom:2rem}
+  output{font-size:1.5rem}
+  input{width:100%;height:44px;accent-color:var(--hot);cursor:ew-resize}
+  .plot{position:relative;height:clamp(175px,21vw,300px);margin:1.25rem 0 .5rem;background:repeating-linear-gradient(to top,#594637 0 1px,transparent 1px 25%)}
+  .bars{position:absolute;inset:0;display:flex;align-items:end;gap:clamp(1px,.28vw,5px)}
+  i{flex:1;height:var(--height);min-height:2px;background:#100e10;border:1px solid var(--hot);transition:height .42s ease}
+  i.busy{background:var(--hot)}
+  .line{position:absolute;bottom:50%;left:0;right:0;border-top:2px dashed white}
+  .line span{position:absolute;left:0;transform:translateY(-50%);background:white;color:#100e10;padding:.15rem .4rem;font:bold .8rem var(--font-mono)}
+  .veil{position:absolute;inset:-1rem 0;display:grid;place-items:center;background:#100e10cf;font-weight:600}
+  .veil[hidden]{display:none}
+  .legend,.rush figure p,dt{font-size:.82rem;color:#d4c4b7}
+  dl{display:flex;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+  dd{font-size:clamp(1.55rem,3.6vw,3.8rem);font-weight:600;line-height:1.1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+  table{width:100%;align-self:start;text-align:left}
+  caption{text-align:left;padding-bottom:1rem}
+  th,td{padding:.85rem .25rem;border-bottom:1px solid #58443c}
+  td{font-size:2rem;font-weight:600}
+  .finish{max-width:48rem}
+  details{margin:1.5rem 0 2rem}
+  summary{cursor:pointer;padding:.8rem 0;font-weight:600}
+  @media(max-width:780px){.workbench,.review{grid-template-columns:1fr;gap:1rem}.rush h1{font-size:11vw}.rush dt{font-size:.68rem}}
+</style>
+<script>
+  import {rentalDays,fitRush,scoreRush,evaluateRush} from '@utils/classification'
+  const {training,validation,test}=rentalDays()
+  const find = <T extends HTMLElement=HTMLElement>(selector:string)=>document.querySelector<T>('.rush '+selector)!
+  const fit=find<HTMLButtonElement>('[data-fit]')
+  const snow=find<HTMLButtonElement>('[data-snow]')
+  const cutoff=find<HTMLInputElement>('#cutoff')
+  const final=find<HTMLButtonElement>('[data-final]')
+  const bars=Array.from(document.querySelectorAll<HTMLElement>('.rush .bars i'))
+  const models=new Map<boolean,ReturnType<typeof fitRush>>()
+  let weather=false
+  const scores=(input:typeof test,withSnow:boolean)=>input.map(day=>({...day,score:scoreRush(models.get(withSnow)!,day)}))
+  const percent=(v:number|null)=>v===null?'—':Math.round(v*100)+'%'
+  const money=(v:number)=>'$'+v.toLocaleString('en-US')
+  function update(){
+    const threshold=Number(cutoff.value)/100
+    const result=evaluateRush(scores(validation,weather),threshold)
+    find('#percent').textContent=cutoff.value+'%'
+    find('.line').style.bottom=cutoff.value+'%'
+    find('.line span').textContent=cutoff.value+'%'
+    find('[data-precision]').textContent=percent(result.precision)
+    find('[data-recall]').textContent=percent(result.recall)
+    find('[data-cost]').textContent=money(result.cost)
+    for(const key of ['tp','fp','tn','fn'] as const)find('[data-'+key+']').textContent=String(result[key])
+    if(models.size===2){
+      const other=evaluateRush(scores(validation,!weather),threshold)
+      find('[data-comparison]').textContent='At '+cutoff.value+'%, mistakes cost '+money(result.cost)+' with '+(weather?'both inputs':'bookings alone')+' and '+money(other.cost)+' with '+(weather?'bookings alone':'both inputs')+'.'
+    }
+  }
+  function train(useSnow:boolean){
+    weather=useSnow
+    models.set(weather,fitRush(training,weather))
+    fit.setAttribute('aria-pressed',String(!weather))
+    snow.setAttribute('aria-pressed',String(weather))
+    snow.disabled=cutoff.disabled=final.disabled=false
+    find('.veil').hidden=true
+    find('[data-training]').textContent='Trained on 160 days with '+(weather?'bookings and snowfall.':'bookings alone.')
+    scores(validation,weather).sort((a,b)=>a.score-b.score).forEach((day,index)=>{
+      bars[index].style.setProperty('--height',day.score*100+'%')
+      bars[index].classList.toggle('busy',day.rush)
+    })
+    update()
+  }
+  fit.onclick=()=>train(false)
+  snow.onclick=()=>train(true)
+  cutoff.oninput=update
+  final.onclick=()=>{
+    const result=evaluateRush(scores(test,weather),Number(cutoff.value)/100)
+    fit.disabled=snow.disabled=cutoff.disabled=final.disabled=true
+    find('[data-result]').textContent='With '+(weather?'both inputs':'bookings alone')+' at '+cutoff.value+'%, you caught '+result.tp+' of '+(result.tp+result.fn)+' busy mornings and called in help unnecessarily '+result.fp+' times. Total mistake cost was '+money(result.cost)+'. Reload to start over.'
+  }
+</script>

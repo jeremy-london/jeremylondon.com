@@ -1,0 +1,39 @@
+---
+const lessons = [
+  ['Classification','Will the rental shop be busy?', 'classification','Find the cutoff between a false alarm and a missed rush.'],
+  ['Regression','How far will a ski glide?', 'regression','Fit a curve, add a bad reading and see how far the estimate moves.'],
+  ['Time series','How many skiers will arrive?', 'forecast','Forecast next week, then reveal what actually happened.'],
+]
+---
+<section class="school" id="lessons">
+  <h2>Three ways to predict</h2>
+  <p>Train on simulated ski data. No camera or account needed.</p>
+  <div class="slopes">
+    {lessons.map(([title,question,path,hint],i)=>
+      <a href={'/lab/'+path}>
+        <small>0{i+1} / {title}</small>
+        <svg viewBox="0 0 250 92" fill="none" aria-hidden="true">
+          {i===0 && <><path d="M99 90L151 2" stroke="currentColor" stroke-dasharray="5 4"/>
+            {Array.from({length:44},(_,j)=><circle cx={18+(j*93)%216} cy={12+(j*37)%71} r="4" fill={18+(j*93)%216+(12+(j*37)%71)*.6>154?'#ff631d':'currentColor'}/>)}</>}
+          {i===1 && <><path d="M7 80Q158 80 243 6" stroke="#ff631d" stroke-width="4"/>
+            {Array.from({length:21},(_,j)=><circle cx={12+j*11} cy={79-j*j*.16+Math.sin(j*11)*10} r="3" fill="currentColor"/>)}</>}
+          {i===2 && <><path d="M2 74L12 66 25 68 37 49 47 21 57 33 67 71 77 68 87 61 97 64 107 46 117 13 127 23 137 64 147 61 157 53 167 58" stroke="currentColor" stroke-width="3"/><path d="M167 58L177 40 187 7 197 19 207 61 217 58 227 50 237 56 247 34" stroke="#ff631d" stroke-width="3" stroke-dasharray="5 3"/></>}
+        </svg>
+        <strong>{question}</strong><span>{hint}</span>
+        <b>Start lesson ↗</b>
+      </a>)}
+  </div>
+</section>
+<style>
+.school{position:relative;max-width:94rem;margin:auto;padding:clamp(48px,7vw,110px) 5vw}
+.school h2{font:600 clamp(36px,5vw,80px)/1 Inter,sans-serif;letter-spacing:-.065em;text-wrap:balance}
+.school p{margin:1rem 0 2.4rem;opacity:.82}
+.slopes{display:grid;grid-template-columns:repeat(3,1fr);gap:2.7vw}
+.slopes a{display:flex;flex-direction:column;gap:1rem;border-top:1px solid currentColor;padding:1rem 0;text-decoration:none;color:inherit}
+.slopes small,.slopes b{font:600 .85rem var(--font-mono);text-transform:uppercase;color:var(--glow,var(--notebook-blue-ink))}
+.slopes svg{width:100%;height:clamp(82px,14vh,170px);margin-block:1rem;transition:transform .4s}
+.slopes a:hover svg{transform:translateY(-7px) rotate(-3deg)}
+.slopes strong{font:600 clamp(24px,2.5vw,42px)/1.05 Inter,sans-serif;letter-spacing:-.05em;text-wrap:balance}
+.slopes span{max-width:33ch;opacity:.8;margin-bottom:auto}
+@media(max-width:700px){.slopes{grid-template-columns:1fr}.slopes a{display:grid;grid-template-columns:1fr 30%;gap:.65rem}.slopes svg{grid-column:2;grid-row:1/5;align-self:center}.slopes small{font-size:12px}.slopes span{font-size:14px}}
+</style>

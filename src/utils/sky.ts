@@ -47,7 +47,7 @@ export function startSky() {
   const surface = sky.querySelector('canvas')
   if (!surface) return
   const canvas = surface
-  const clock = sky.querySelector('time')
+  const clock = document.querySelector<HTMLTimeElement>('.ski-bar time')
   if (!clock) return
   const format = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Denver',
@@ -59,6 +59,18 @@ export function startSky() {
   }
   tick()
   setInterval(tick, 10000)
+  const prepare = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return
+      prepare.disconnect()
+      mountTerrain(sky, canvas)
+    },
+    { rootMargin: '300px' },
+  )
+  prepare.observe(sky)
+}
+
+function mountTerrain(sky: HTMLElement, canvas: HTMLCanvasElement) {
   let shape = 0,
     targetShape = 0,
     impact = -10
@@ -160,7 +172,12 @@ export function startSky() {
     gl.uniform1f(remix, shape)
     gl.uniform1f(age, (elapsed - impact) * 3)
     gl.uniform2f(mouse, x, y)
-    gl.uniform1f(scroll, stopped ? 0 : window.scrollY / sky.clientHeight)
+    gl.uniform1f(
+      scroll,
+      stopped
+        ? 0
+        : Math.max(-1, -sky.getBoundingClientRect().top / sky.clientHeight),
+    )
     gl.drawArrays(gl.POINTS, 0, count)
   }
   function resize() {
@@ -169,15 +186,18 @@ export function startSky() {
     canvas.width = sky.clientWidth * ratio
     canvas.height = sky.clientHeight * ratio
     gl.viewport(0, 0, canvas.width, canvas.height)
-    const points = []
     const columns = Math.min(900, Math.round(sky.clientWidth * 0.55))
+    const points = new Float32Array(columns * 215 * 2)
+    let offset = 0
     for (let j = 0; j < 215; j++) {
       const z = j / 215
-      for (let i = 0; i < columns; i++)
-        points.push(((2.16 * i) / columns - 1.08) / (1 + 1.78 * z), z)
+      for (let i = 0; i < columns; i++) {
+        points[offset++] = ((2.16 * i) / columns - 1.08) / (1 + 1.78 * z)
+        points[offset++] = z
+      }
     }
     count = points.length / 2
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW)
+    gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW)
     gl.uniform1f(uniform('scale'), ratio * 1.27)
     draw()
   }
@@ -196,7 +216,12 @@ export function startSky() {
     gl.uniform2f(
       impulse,
       (2 * event.clientX) / innerWidth - 1,
-      Math.max(0, (event.clientY / sky.clientHeight - 0.54) * 2),
+      Math.max(
+        0,
+        ((event.clientY - sky.getBoundingClientRect().top) / sky.clientHeight -
+          0.54) *
+          2,
+      ),
     )
   })
   function loop(now: number) {
@@ -210,6 +235,7 @@ export function startSky() {
     }
     frame = requestAnimationFrame(loop)
   }
+  let visible = false
   function refresh() {
     cancelAnimationFrame(frame)
     sky.classList.toggle('still', stopped)
@@ -220,8 +246,7 @@ export function startSky() {
         'd',
         stopped ? 'M6 4l14 8-14 8z' : 'M6 4h4v16H6zm8 0h4v16h-4z',
       )
-    if (!stopped && sky.getBoundingClientRect().bottom > 0)
-      frame = requestAnimationFrame(loop)
+    if (!stopped && visible) frame = requestAnimationFrame(loop)
   }
   pause.onclick = () => {
     stopped = !stopped
@@ -231,6 +256,9 @@ export function startSky() {
     stopped = reduced.matches
     refresh()
   }
-  new IntersectionObserver(refresh).observe(sky)
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    refresh()
+  }).observe(sky)
   refresh()
 }

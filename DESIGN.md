@@ -1,15 +1,17 @@
 # Jeremy London · 2027
 
-The homepage opens on a WebGL landscape with a pixel robot, local Denver time and a floating navigation dock. Scroll for experiments and recent writing.
+The homepage opens on an original alpine poster. A procedural height field rendered offline supplies two WebP sizes. A CSS scroll timeline moves the ridge, lift and type at different speeds. The second scene uses WebGL only while visible.
 
 ## Visual direction
 
-- White Inter lettering over charcoal, with orange accents and an optional light theme on interior pages.
+- Locally hosted Anton display type and white Inter lettering over charcoal, with orange accents and an optional light theme on interior pages.
 - A procedural point grid responds to the pointer and scrolling. Taps create ripples. The robot folds the surface into a spinning ring.
 - Visitors can pause the animation. Reduced motion starts the landscape paused.
 - Navigation, identity and links remain usable without WebGL.
 
 ## Lab and reading
+
+Three linked lessons use simulated ski data. Morning Rush trains logistic regression and scores a staffing decision on unseen days. Glide Lab compares linear and quadratic fits with a bad sensor reading. First Chair evaluates a weekly baseline and a trend model using rolling forecast origins.
 
 A shelf of illustrated cartridges opens guided browser exercises. The vision projects compare 32 × 32 image grids. The sound studio compares frequency bands, tone and duration. Both train class averages locally and forget samples on page exit. Paper and finger directions steer Comet Trail after two consistent predictions. Eye gaze is a close-up image comparison and needs careful alignment.
 

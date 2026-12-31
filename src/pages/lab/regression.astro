@@ -1,0 +1,189 @@
+---
+import Layout from '@layouts/Layout.astro'
+import {runs,validation} from '@utils/regression'
+---
+<Layout title="Glide Lab · Regression | Jeremy London" desc="Fit a line or a curve to ski runs, test on unseen examples and explore extrapolation.">
+  <article class="glide">
+    <header>
+      <a href="/lab">← Model lab</a>
+      <div class="slope">
+        <svg viewBox="0 0 900 300" preserveAspectRatio="none" aria-hidden="true">
+          <circle cx="630" cy="143" r="111" fill="#ff742b"/>
+          <path fill="#433630" d="M0 289L123 196 175 229 243 186 277 211 339 163 395 187 507 87 568 150 652 95 724 168 839 61 900 145V300H0Z"/>
+          <path fill="#ffead7" d="M152 300L473 156 484 135 526 124 602 52 618 63 656 28 686 85 736 113 776 179 827 177 900 249V300Z"/>
+          <path fill="#272326" d="M415 300L571 144 558 148 656 28 686 85 736 113 776 179 827 177 900 249V300ZM252 300L475 177 463 198 537 142 477 212 511 202 411 300Z"/>
+          <path fill="#ffead7" d="M656 28L651 89 629 107 578 185 596 178 516 265 575 217 638 167 613 180 666 103ZM676 82L693 151 722 176 712 148 756 182 711 129 697 131Z"/>
+          <path fill="#100e10" d="M0 300Q269 221 514 270T900 196V300Z"/>
+          <g stroke="#ff8646" fill="none" stroke-width="2"><path d="M510 300Q705 226 682 205T762 179Q838 173 900 156"/><path d="M530 300Q715 226 688 205T762 182Q838 176 900 160"/></g>
+        </svg>
+      </div>
+      <p>Regression / Ski telemetry</p>
+      <h1>Glide Lab</h1>
+      <div>How far will a skier glide on flat snow? Use nine simulated runs to predict a distance from an entry speed. That’s regression. The answer is a number.</div>
+    </header>
+    <section aria-label="Fit the model" class="bench">
+      <div class="plot">
+        <div class="legend"><span>● Training</span><span>◇ Held out</span><span>┄ Outside range</span></div>
+        <svg viewBox="0 0 510 332" role="img" aria-labelledby="plot-title" data-chart>
+          <title id="plot-title">Glide distance in metres by entry speed in kilometres per hour</title>
+          <path d="M374 12H484V288H374Z" fill="#ff813d11"/>
+          <path d="M374 12V288" stroke="#ff813d" stroke-dasharray="3 5"/>
+          <g data-grid></g>
+          {[5,15,25,35,45,55,60].map(x=><text x={44+x*440/60} y="309" text-anchor="middle">{x}</text>)}
+          <text x="265" y="330" text-anchor="middle">Entry speed (km/h)</text>
+          <path data-curve stroke="#ff813d" stroke-width="3" fill="none"/>
+          <path data-future stroke="#ff813d" stroke-width="3" stroke-dasharray="5 5" fill="none"/>
+          {runs.map(()=> <circle data-dot r="5" fill="#fff6ef" stroke="#100e10" stroke-width="1.5"/>)}
+          {validation.map(()=> <path data-diamond d="M0 -6L6 0 0 6 -6 0Z" stroke="#8de5ff" fill="#100e10" stroke-width="2"/>)}
+          <g data-pin><path stroke="#ffa16b" stroke-dasharray="2 3" d="M0 -300V300"/><circle r="8" stroke="white" fill="#ff742b" stroke-width="2"/></g>
+        </svg>
+        <p data-state role="status"></p>
+      </div>
+      <div class="tuning">
+        <h2>01 / Set your speed</h2>
+        <label for="speed">Entry speed <strong data-speed></strong></label>
+        <input id="speed" type="range" min="5" max="60" value="32"/>
+        <p>Predicted glide</p>
+        <output for="speed" data-distance></output>
+        <h2>02 / Compare models</h2>
+        <p>Pick the shape with the smaller average miss on the four diamonds. Training only sees the white dots.</p>
+        <div class="choices">
+          <button aria-pressed="true" data-model>Line <strong></strong></button>
+          <button aria-pressed="false" data-model>Curve <strong></strong></button>
+        </div>
+        <p data-verdict></p>
+      </div>
+    </section>
+    <noscript>Enable JavaScript to fit the models and explore predictions.</noscript>
+    <section class="edit">
+      <div>
+        <h2>03 / Break the model</h2>
+        <h3>One bad run.</h3>
+        <p>Imagine the distance sensor cut out after eight metres on the fastest run. Inject that reading. Watch the fit near the right edge, then check the average miss again.</p>
+        <div class="actions"><button data-bad>Inject bad reading</button><button data-reset>Reset</button></div>
+      </div>
+      <div>
+        <label for="run">Edit a training run</label>
+        <select id="run">{runs.map(([speed],i)=><option value={i} selected={i===runs.length-1}>{speed} km/h</option>)}</select>
+        <label for="distance">Measured distance <strong data-reading></strong></label>
+        <input id="distance" type="range" min="0" max="100" value="81"/>
+        <p data-feedback role="status"></p>
+        <p>Each change retrains both models. Try the same error at 25 km/h. Which reading moves the prediction at 60 km/h more?</p>
+      </div>
+    </section>
+    <details>
+      <summary>What does training do?</summary>
+      <p>The line fits a + bx. The curve adds cx². Both choose coefficients that minimize the sum of squared errors on the training runs. Squaring makes a large miss particularly expensive. A point at an extreme speed also has more leverage over the fit.</p>
+      <p>For comparison, mean absolute error (MAE) averages the size of each miss in metres. These four validation runs help choose a model. Once you use them to tune it, you’d need fresh runs for a final test.</p>
+      <p>Held-out runs {validation.map(([x,y])=>x+' km/h → '+y+' m').join(' · ')}.</p>
+      <p>Real snow, slope and technique vary. These invented runs illustrate model behavior and cannot predict safe stopping distances.</p>
+    </details>
+    <a href="/lab/forecast">Next / Forecast a week ↗</a>
+  </article>
+</Layout>
+<style>
+  .glide{--fire:#ff813d;overflow:hidden;color:#fff6ef;background:#100e10;padding:2rem max(5vw,calc((100vw - 1350px)/2)) 5rem;line-height:1.5}
+  header{position:relative;isolation:isolate;padding-bottom:3rem}
+  .slope{position:absolute;right:-6vw;bottom:0;width:76%;z-index:-1;mask-image:linear-gradient(90deg,transparent 8%,black 38%)}
+  header>div:last-child{max-width:42ch;text-wrap:pretty;font-size:clamp(1rem,1.35vw,1.3rem);text-shadow:0 1px 5px black}
+  a,h2,header p,.legend{font:600 .8rem/1.5 var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--fire)}
+  a{display:inline-block;padding-block:.8rem}
+  header p{margin-top:3rem}
+  .glide h1,.glide h3,output{font:700 italic clamp(4.5rem,10vw,10rem)/1.03 Inter,sans-serif;letter-spacing:-.085em;margin:.5rem 0 1.2rem}
+  .glide h3,output{font-size:clamp(2.5rem,5vw,5rem)}
+  .bench,.edit{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:6%;border-top:1px solid #56463f;padding:3rem 0;align-items:start}
+  .legend{display:flex;justify-content:space-between;font-size:clamp(.61rem,1.1vw,.8rem);color:#eee}
+  .legend span:nth-child(2){color:#8de5ff}
+  .legend span:last-child,strong,output{color:var(--fire)}
+  svg{width:100%;overflow:visible;fill:#d3c5bf;font:15px var(--font-mono)}
+  .plot{position:sticky;top:1rem}
+  .plot svg{margin:1.5rem 0}
+  p{color:#d4c9c4;max-width:56ch}
+  label{display:flex;justify-content:space-between;margin:1rem 0 .4rem}
+  input{width:100%;accent-color:var(--fire);height:40px;cursor:pointer}
+  output{display:block;font-variant-numeric:tabular-nums}
+  [data-feedback]{margin:1rem 0;color:var(--fire)}
+  .choices,.actions{display:flex;gap:.6rem;margin:1rem 0;flex-wrap:wrap}
+  .choices button{flex:1;text-align:left}
+  .choices strong{display:block;font-size:1.4rem;white-space:nowrap}
+  select,button{padding:.7rem 1rem;border:1px solid #766056;border-radius:.8rem;min-height:46px;background:#1d1918;color:inherit;cursor:pointer}
+  button:hover,button[aria-pressed=true]{border-color:var(--fire);background:#39261e}
+  select{width:100%}
+  details{border-block:1px solid #56463f;padding:1.3rem 0;margin-bottom:2rem}
+  summary{cursor:pointer;font-weight:600}
+  details p,h2+p{margin-top:1rem}
+  @media(max-width:850px){
+    .bench,.edit{grid-template-columns:1fr;gap:2rem;padding:2rem 0}
+    .plot{position:static}
+    header{padding-bottom:30vw}
+    .slope{width:100%;right:-5vw;mask-image:none}
+    header p{margin-top:1.5rem}
+  }
+</style>
+<script>
+  import {fitGlide,validationError,runs,validation,type Run} from '@utils/regression'
+  const root=document.querySelector<HTMLElement>('.glide')!
+  const get=(key:string)=>root.querySelector<HTMLElement>('[data-'+key+']')!
+  const speed=root.querySelector<HTMLInputElement>('#speed')!
+  const distance=root.querySelector<HTMLInputElement>('#distance')!
+  const run=root.querySelector('select')!
+  const models=root.querySelectorAll<HTMLButtonElement>('[data-model]')
+  const samples:Run[]=runs.map(([x,y])=>[x,y])
+  let selected=0
+  function render(){
+    const fits=[fitGlide(samples,1),fitGlide(samples,2)]
+    const errors=fits.map(f=>validationError(f,validation))
+    const predict=fits[selected]
+    const v=Number(speed.value)
+    const estimate=predict(v)
+    const metres=(n:number)=>n.toFixed(1)+' m'
+    get('speed').textContent=v+' km/h'
+    get('reading').textContent=distance.value+' m'
+    get('distance').textContent=metres(estimate)
+    get('feedback').textContent='At 60 km/h the line predicts '+metres(fits[0](60))+' and the curve predicts '+metres(fits[1](60))+'. Average misses on held-out runs are '+metres(errors[0])+' and '+metres(errors[1])+', respectively.'
+    models.forEach((b,i)=>{
+      b.setAttribute('aria-pressed',String(i===selected))
+      b.querySelector('strong')!.textContent=metres(errors[i])
+    })
+    get('verdict').textContent=(selected?'Curve':'Line')+' selected. '+(errors[0].toFixed(1)===errors[1].toFixed(1)?'Both are equally close at this precision.':(errors[0]<errors[1]?'Line':'Curve')+' has the smaller validation error.')
+    get('state').textContent=(v>45?'Extrapolation. No training runs above 45 km/h. Compare both predictions here before trusting either.':'Within the training range. Try 60 km/h to see the model extend beyond the data.')+(estimate<0?' Negative glide is impossible. This fit has no physical constraints.':'')
+    const values=Array.from({length:56},(_,i)=>predict(i+5))
+    const low=Math.min(0,Math.floor(Math.min(...values)/20)*20)
+    const high=Math.max(100,Math.ceil(Math.max(...values)/20)*20)
+    const X=(x:number)=>44+x*440/60
+    const Y=(y:number)=>288-(y-low)*276/(high-low)
+    const points=values.map((y,i)=>X(i+5)+','+Y(y))
+    get('curve').setAttribute('d','M'+points.slice(0,41).join(' L'))
+    get('future').setAttribute('d','M'+points.slice(40).join(' L'))
+    const grid=get('grid')
+    grid.replaceChildren()
+    for(let y=low;y<=high;y+=(high-low)/5){
+      const mark=document.createElementNS('http://www.w3.org/2000/svg','path')
+      mark.setAttribute('d','M44 '+Y(y)+'H484')
+      mark.setAttribute('stroke','#514441')
+      const text=document.createElementNS('http://www.w3.org/2000/svg','text')
+      text.setAttribute('x','39')
+      text.setAttribute('y',String(Y(y)+5))
+      text.setAttribute('text-anchor','end')
+      text.textContent=Math.round(y)+'m'
+      grid.append(mark,text)
+    }
+    root.querySelectorAll('[data-dot]').forEach((dot,i)=>{
+      dot.setAttribute('cx',String(X(samples[i][0])))
+      dot.setAttribute('cy',String(Y(samples[i][1])))
+    })
+    root.querySelectorAll('[data-diamond]').forEach((dot,i)=>dot.setAttribute('transform','translate('+X(validation[i][0])+' '+Y(validation[i][1])+')'))
+    get('pin').setAttribute('transform','translate('+X(v)+' '+Y(estimate)+')')
+    get('pin').querySelector('path')!.setAttribute('d','M0 '+(12-Y(estimate))+'V'+(288-Y(estimate)))
+  }
+  models.forEach((button,i)=>button.onclick=()=>{selected=i;render()})
+  speed.oninput=render
+  run.onchange=()=>{distance.value=String(samples[Number(run.value)][1]);render()}
+  distance.oninput=()=>{samples[Number(run.value)][1]=Number(distance.value);render()}
+  get('bad').onclick=()=>{run.value='8';distance.value='8';distance.dispatchEvent(new Event('input'))}
+  get('reset').onclick=()=>{
+    samples.forEach((sample,i)=>sample[1]=runs[i][1])
+    speed.value='32';run.value='8';distance.value='81';selected=0;render()
+  }
+  render()
+</script>
