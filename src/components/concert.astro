@@ -69,6 +69,32 @@ const colors = ['#ff722d','#ffbd4c','#ff94a7','#bd99ff','#62e0e0','#b8ee88']
     <label>Volume <input data-mix type="range" min="0" max="90" value="48"/></label>
     <a href="/lab/guitar">Full fretboard</a>
   </footer>
+  <details class="radio">
+    <summary>
+      <svg width="42" height="38" viewBox="0 0 42 38" aria-hidden="true" fill="#ff853c" shape-rendering="crispEdges">
+        <path d="M6 12V8h7V6h7V4h7V2h7v3h-6v2h-7v2h-7v3h24v3h3v19h-3v2H4v-2H1V15h3v-3Z"/>
+        <path fill="#24192e" d="M5 16h32v6H5zM6 25h17v2H6zm0 4h17v2H6z"/>
+        <path fill="#9bf2d5" d="M8 18h24v2H8zM28 25h7v7h-7z"/>
+        <path class="needle" fill="#fff7cf" d="M10 15h3v8h-3z"/>
+      </svg>
+      Village Radio
+    </summary>
+    <p>Three channels, just on this device. Save your guitar riff here. With the loop desk open, Save keeps that pattern instead.</p>
+    <div class="dial" role="group" aria-label="Village Radio channels">
+      {['91.3','98.5','104.7'].map((station,i)=>
+        <button type="button" data-channel={station} aria-pressed={i===0?'true':'false'}>
+          <strong>{station}</strong>
+          <small>Empty</small>
+        </button>
+      )}
+    </div>
+    <div class="dial">
+      <button type="button" data-store disabled>Save</button>
+      <button type="button" data-recall disabled>Recall</button>
+      <button type="button" data-remove disabled>Erase</button>
+    </div>
+    <output aria-live="polite">Tuning in…</output>
+  </details>
   <details class="custom">
     <summary>Build your own backing track</summary>
     <p>Opening the desk stops the band. Use the notes above to pick a pitch for the pads.</p>
@@ -127,6 +153,21 @@ input{accent-color:#ff7836;width:clamp(70px,20vw,140px)}
 summary{justify-content:space-between;list-style:none;font-weight:650}
 summary::after{content:'+';color:#ff985f;font-size:1.5rem}
 details[open] summary::after{content:'-'}
+.radio{margin:.45rem 0;background:#32283e;padding:.35rem .8rem;border-radius:1rem}
+.radio summary{justify-content:flex-start;gap:.7rem}
+.radio summary::after{margin-left:auto}
+.radio summary svg{flex:none}
+.radio[open] .needle,.radio summary:hover .needle{animation:tune 1.4s steps(5) alternate 2}
+@keyframes tune{to{transform:translateX(19px)}}
+.radio p,.radio output{display:block;color:#f4e4fb;font-size:.9em;margin:.6rem 0}
+.dial{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.7rem 0}
+.dial button{padding:.4rem .12rem;overflow-wrap:anywhere}
+.dial [data-channel]{background:#19151e;border-radius:.65rem}
+.dial [aria-pressed=true]{color:#151017;background:#98f3dc}
+.dial [aria-pressed=true] small::before{content:'✓ '}
+.dial strong{display:block;font:400 1.35rem Anton,sans-serif}
+.dial small{font-size:clamp(.63rem,2.6vw,.75rem)}
+.dial [data-store]{background:#ff893f;color:#18101a}
 @media(max-width:390px){.transport{font-size:.78rem}}
 </style>
 <script>

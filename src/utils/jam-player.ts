@@ -296,10 +296,52 @@ export function setupJam(gig: HTMLDialogElement) {
       { duration: 130 },
     ),
   )
+  const tuner = find<HTMLDetailsElement>('.radio')
+  let refreshRadio: (() => void) | undefined
+  tuner.ontoggle = async () => {
+    if (!tuner.open) return
+    if (refreshRadio) return refreshRadio()
+    try {
+      const { radio } = await import('./jam-radio')
+      if (!refreshRadio)
+        refreshRadio = radio(
+          gig,
+          () => ({ band: groove.name, riff: [...riff] }),
+          (song) => {
+            leaveDesk()
+            groove = grooves.find((g) => g.name === song.band) ?? grooves[0]
+            styles.forEach(
+              (el, i) =>
+                void el.setAttribute(
+                  'aria-pressed',
+                  String(grooves[i] === groove),
+                ),
+            )
+            riff.splice(0, riff.length, ...song.riff)
+            steps.forEach((step, i) => {
+              const note = riff[i]
+              if (note === null) step.style.removeProperty('--note')
+              else
+                step.style.setProperty(
+                  '--note',
+                  pads[note].style.getPropertyValue('--light'),
+                )
+            })
+            clear.disabled = riff.every((note) => note === null)
+            status.textContent = 'Riff ready. Press Start band to play.'
+          },
+          stop,
+        )
+    } catch {
+      find('.radio output').textContent =
+        'Couldn’t load Village Radio. Reopen it to retry.'
+    }
+  }
   const night = () => document.documentElement.dataset.theme === 'dark'
   window.addEventListener('play-stage', () => {
     if (!night() || gig.open) return
     gig.showModal()
+    refreshRadio?.()
     find('.set').scrollTop = 0
   })
   gig.onclose = () => {
