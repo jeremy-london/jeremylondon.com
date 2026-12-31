@@ -13,12 +13,12 @@ export const cases = [
     hint: 'Replace the guitar problem with a question about your camera. Does the winner change?',
   },
   {
-    mode: 'null',
-    title: 'Ask if unsure',
-    state: 'What time do you open?',
-    question: 'Which shop should handle this request?',
-    options: ['Camera repair', 'Snowboard rentals', 'Guitar lessons'],
-    hint: 'Raise the cutoff until the model passes. Then add “I need a snowboard” to the request. Is the evidence stronger?',
+    mode: 'noul',
+    title: 'Noul',
+    state: 'I love this little camera!',
+    question: 'Is the review positive?',
+    options: ['Yes', 'No'],
+    hint: 'Change the review to “I hated this camera.” Does the answer flip? Try a mixed review next.',
   },
   {
     mode: 'score',
@@ -35,10 +35,13 @@ export const cases = [
     hint: 'Replace the praise with a complaint. Compare the weighted score and the most likely rating.',
   },
 ]
-export function decision(mode: string, p: number[], threshold: number) {
+export function decision(mode: string, p: number[]) {
+  if (mode === 'noul') {
+    if (p.length !== 2) throw Error('Noul needs exactly two answers')
+    return p[0] > p[1]
+  }
   if (mode === 'score') return p.reduce((sum, n, i) => sum + n * (i + 1), 0)
-  const top = Math.max(...p)
-  return mode === 'null' && top < threshold ? null : p.indexOf(top)
+  return p.indexOf(Math.max(...p))
 }
 // English uncased WordPiece. Unrecognized words become a single [UNK].
 export function tokenizer(vocab: string) {
@@ -113,7 +116,14 @@ export async function infer(
     ),
   })
   // Per-option-count adjustment from the pinned TAMEV configuration.
-  const exponent = rows.length === 3 ? 1.094 : rows.length === 5 ? 1.2479 : 1
+  const exponent =
+    rows.length === 2
+      ? 0.8208
+      : rows.length === 3
+        ? 1.094
+        : rows.length === 5
+          ? 1.2479
+          : 1
   const p = Array.from(
     probs.data as Float32Array,
     (n) => Math.max(1e-12, n) ** exponent,
@@ -172,26 +182,20 @@ export const scenarios = [
     },
   ],
   [
-    { ...cases[1], name: 'Shop hours' },
+    { ...cases[1], name: 'Camera review' },
     {
       ...cases[1],
-      name: 'Agent action gate',
-      state: 'Can you take care of that for me?',
-      question: 'Which action did the user request?',
-      options: [
-        'Search the photo library',
-        'Check the calendar',
-        'Look up the weather',
-      ],
-      hint: 'Try “Find a photo of my guitar”. Raise the threshold to require stronger evidence. This simulates a decision only. It never calls a tool.',
+      name: 'Sound check',
+      state: 'Every string is badly out of tune.',
+      question: 'Is the guitar in tune?',
+      hint: 'Change the note to “My guitar is perfectly in tune.” The model reads the note. It never hears your strings.',
     },
     {
       ...cases[1],
-      name: 'Lost and found',
-      state: 'I left something behind yesterday.',
-      question: 'Which found item matches the report?',
-      options: ['A black camera', 'A pair of gloves', 'A guitar case'],
-      hint: 'Add “I lost my black camera.” How high can you set the cutoff before the app asks for clarification?',
+      name: 'Snow in the frame',
+      state: 'A warm summer beach covered with sand.',
+      question: 'Does this photo show snow?',
+      hint: 'Try “Snow covers the entire mountain.” Compare the two percentages. A close call still produces a yes or no. The model sees only your caption.',
     },
   ],
   [

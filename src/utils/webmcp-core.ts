@@ -58,7 +58,7 @@ export const webmcpPageTargets = {
 export const webmcpExperiments = [
   [
     'decision',
-    'Choose an answer, ask for more detail or give a rating',
+    'Choose an option, answer yes or no, or give a rating',
     '/lab/decision',
     'text',
   ],

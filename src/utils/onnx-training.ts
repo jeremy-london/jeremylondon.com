@@ -8,38 +8,69 @@ import {
   trainStep,
 } from './browser-model'
 
+// Reuse the CPU input tensors across epochs. Check the raw values as well as
+// batch length so relabeling a point cannot accidentally train stale data.
+function prepareBatch(ort: typeof Ort, samples: Sample[]) {
+  const n = samples.length
+  const input = new Float32Array(n * 5)
+  const labels = new Float32Array(n)
+  samples.forEach(({ x, y, label }, i) => {
+    input.set(features(x, y), i * 5)
+    labels[i] = label
+  })
+  return {
+    matches: (rows: Sample[]) =>
+      rows.length === n &&
+      rows.every(
+        ({ x, y, label }, i) =>
+          Math.fround(x) === input[i * 5] &&
+          Math.fround(y) === input[i * 5 + 1] &&
+          label === labels[i],
+      ),
+    tensors: {
+      x: new ort.Tensor('float32', input, [n, 5]),
+      y: new ort.Tensor('float32', labels, [n, 1]),
+      ratePerSample: new ort.Tensor(
+        'float32',
+        Float32Array.of(learningRate / n),
+        [1],
+      ),
+    },
+  }
+}
+const batches = new WeakMap<
+  Ort.InferenceSession,
+  ReturnType<typeof prepareBatch>
+>()
+
 export async function updateWeights(
   ort: typeof Ort,
   session: Ort.InferenceSession,
   model: Network,
   samples: Sample[],
 ) {
-  const tensor = (values: number[], rows: number, cols: number) =>
-    new ort.Tensor('float32', Float32Array.from(values), [rows, cols])
-  const n = samples.length
+  if (!samples.length) return model
+  let batch = batches.get(session)
+  if (!batch?.matches(samples)) {
+    batch = prepareBatch(ort, samples)
+    batches.set(session, batch)
+  }
   const h = model.hidden
+  const packed = new Float32Array(hiddenSize * 5)
+  for (let i = 0; i < hiddenSize; i++)
+    for (let j = 0; j < 5; j++) packed[j * hiddenSize + i] = h[i][j]
   const feeds = {
-    x: tensor(
-      samples.flatMap(({ x, y }) => features(x, y)),
-      n,
-      5,
-    ),
-    y: tensor(
-      samples.map((s) => s.label),
-      n,
-      1,
-    ),
-    hidden: tensor(
-      h[0].flatMap((_, i) => h.map((row) => row[i])),
-      5,
-      hiddenSize,
-    ),
-    output: tensor(model.output.slice(0, hiddenSize), hiddenSize, 1),
-    bias: tensor([model.output[hiddenSize]], 1, 1),
-    ratePerSample: new ort.Tensor(
+    ...batch.tensors,
+    hidden: new ort.Tensor('float32', packed, [5, hiddenSize]),
+    output: new ort.Tensor(
       'float32',
-      Float32Array.of(learningRate / n),
-      [1],
+      Float32Array.from(model.output.slice(0, hiddenSize)),
+      [hiddenSize, 1],
+    ),
+    bias: new ort.Tensor(
+      'float32',
+      Float32Array.of(model.output[hiddenSize]),
+      [1, 1],
     ),
   }
   const result = await session.run(feeds)
@@ -56,12 +87,42 @@ export async function updateWeights(
   return next
 }
 
+// A suspended driver or stalled fetch may never reject. A late session still
+// owns device buffers, even after training has moved to the next provider.
+function deadline<T>(
+  operation: Promise<T>,
+  ms: number,
+  onLate?: (value: T) => void,
+) {
+  return new Promise<T>((resolve, reject) => {
+    let expired = false
+    const id = setTimeout(() => {
+      expired = true
+      reject(new Error('Training engine timed out'))
+    }, ms)
+    operation.then(
+      (value) => {
+        clearTimeout(id)
+        if (expired) onLate?.(value)
+        else resolve(value)
+      },
+      (error) => {
+        clearTimeout(id)
+        reject(error)
+      },
+    )
+  })
+}
+
 export async function loadTrainer(provider: 'wasm' | 'webgpu') {
+  if (typeof WebAssembly === 'undefined')
+    throw new Error('WebAssembly unavailable')
   if (provider === 'webgpu') {
     const { gpu } = navigator as Navigator & {
       gpu?: { requestAdapter(): Promise<unknown> }
     }
-    if (!(await gpu?.requestAdapter())) throw new Error('WebGPU unavailable')
+    if (!gpu || !(await deadline(gpu.requestAdapter(), 2000)))
+      throw new Error('WebGPU unavailable')
   }
   const ort =
     provider === 'webgpu'
@@ -87,7 +148,10 @@ export async function loadTrainer(provider: 'wasm' | 'webgpu') {
   return {
     step: (model: Network, samples: Sample[]) =>
       updateWeights(ort, session, model, samples),
-    release: () => session.release(),
+    release: () => {
+      batches.delete(session)
+      return session.release()
+    },
   }
 }
 
@@ -99,12 +163,19 @@ export function createTrainer(choice: Engine, load = loadTrainer) {
   let provider: Exclude<Engine, 'auto'> = choice === 'auto' ? 'webgpu' : choice
   let session: Awaited<ReturnType<typeof loadTrainer>> | undefined
   let closed = false
+  async function releaseSession(
+    current: Awaited<ReturnType<typeof loadTrainer>>,
+  ) {
+    try {
+      await deadline(current.release(), 500)
+    } catch {
+      console.warn('ONNX session release failed')
+    }
+  }
   const dispose = async () => {
     const current = session
     session = undefined
-    await current
-      ?.release()
-      .catch(() => console.warn('ONNX session release failed'))
+    if (current) await releaseSession(current)
   }
   return {
     get provider() {
@@ -125,14 +196,19 @@ export function createTrainer(choice: Engine, load = loadTrainer) {
           return next
         }
         try {
-          session ??= await load(provider)
+          session ??= await deadline(load(provider), 15000, (late) => {
+            void releaseSession(late)
+          })
           if (closed) {
             await dispose()
             break
           }
-          return await session.step(model, samples)
+          const next = await deadline(session.step(model, samples), 5000)
+          if (closed) break
+          return next
         } catch {
           await dispose()
+          if (closed) break
           provider = provider === 'webgpu' ? 'wasm' : 'js'
         }
       }

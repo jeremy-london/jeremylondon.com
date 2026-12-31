@@ -26,6 +26,7 @@
     </div>
   </div>
   <p class="engine-info" role="status" data-engine-status>Auto tries ONNX WebGPU (27 MB), then ONNX CPU (14 MB) if needed. Choose JavaScript to skip the download. Switching engines keeps your weights.</p>
+  <button type="button" class="ink-link" data-skip-download hidden>Continue in JavaScript now</button>
   <p data-lab-status role="status">Ready to train. Everything runs in this browser.</p>
   <div class="epoch-track"><i aria-hidden="true"></i><progress data-training-progress max="600" value="0" aria-label="Epochs trained"></progress></div>
   <fieldset hidden data-camera-test>
@@ -65,11 +66,11 @@
   <p class="engine-info">Accuracy counts correct guesses. Loss measures how far the probabilities are off, with a bigger penalty for confident mistakes. Look for loss to fall as accuracy climbs.</p>
   <div class="training-lab__metrics">
     <div><span>Epoch</span><strong data-epoch>0</strong></div>
-    <div><span>Training accuracy</span><strong data-accuracy>—</strong></div>
-    <div><span>Loss</span><strong data-loss>—</strong></div>
+    <div><span>Training accuracy</span><strong data-accuracy>Pending</strong></div>
+    <div><span>Loss</span><strong data-loss>Pending</strong></div>
     <div><span>Samples</span><strong data-count>256</strong></div>
   </div>
-  <p class="engine-info">Validation accuracy <strong data-validation>—</strong> on 256 separate points from the original pattern. <span data-errors></span> If this trails training accuracy, the model may have learned quirks of the original dots.</p>
+  <p class="engine-info">Validation accuracy <strong data-validation>Pending</strong> on 256 separate points from the original pattern. <span data-errors></span> If this trails training accuracy, the model may have learned quirks of the original dots.</p>
   <h2>03 / Follow one prediction</h2>
   <div class="trace">
     <canvas data-trace role="img" aria-label="Five inputs including bias connect to sixteen hidden neurons and a single probability"></canvas>
@@ -127,6 +128,7 @@
   summary {cursor:pointer;color:var(--notebook-blue-ink)}
   .training-lab__toolbar label {max-width:100%}
   select {max-width:100%;min-width:0}
+  [data-skip-download][hidden]{display:none}
   [data-camera-test] {min-width:0;border-top:2px solid var(--lab-ink);padding-bottom:1.25rem}
   [data-camera-test] legend {font-weight:700;padding-right:.8rem}
   .camera-inputs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.8rem;margin-block:.8rem}
@@ -171,6 +173,7 @@
     const batch=find<HTMLSelectElement>('[data-size]')
     const engine=find<HTMLSelectElement>('[data-engine]')
     const engineStatus=find<HTMLElement>('[data-engine-status]')
+    const skipDownload=find<HTMLButtonElement>('[data-skip-download]')
     const initialMessage=engineStatus.textContent
     let samples: Sample[] = trainingSamples(dataset.value as Dataset,Number(batch.value))
     let holdout = makeSamples(dataset.value as Dataset,256,991)
@@ -182,7 +185,7 @@
       trainer=undefined
       confirmed=''
     }
-    let generation=0
+    let generation=0, pending=false, lastPaint=0
     let model = createNetwork()
     let epoch = 0
     let running = false
@@ -256,11 +259,11 @@
       sampleCtx.strokeStyle = '#495581'
       sampleCtx.lineWidth = 1
       sampleCtx.strokeRect(box.x, box.y, box.side, box.side)
+      const radius = Math.max(2, Math.min(4.5, box.side / Math.sqrt(samples.length) * .24))
       for (const s of samples) {
         const x = box.x + (s.x + 1) * box.side / 2
         const y = box.y + (1 - s.y) * box.side / 2
         sampleCtx.beginPath()
-        const radius = Math.max(2, Math.min(4.5, box.side / Math.sqrt(samples.length) * .24))
         if (s.label) sampleCtx.arc(x, y, radius, 0, Math.PI * 2)
         else sampleCtx.rect(x-radius, y-radius, radius*2, radius*2)
         sampleCtx.fillStyle = colors[s.label]
@@ -353,17 +356,25 @@
       find<HTMLElement>('[data-trace-epoch]').textContent = 'Epoch '+epoch
       find<HTMLElement>('[data-readout]').textContent = 'Activation '+state.hidden[i].toFixed(2)+' × weight '+model.output[i].toFixed(2)+' ≈ '+state.contributions[i].toFixed(2)+'. Class 1 probability '+(100*state.probability).toFixed(1)+'%. Actual label '+sample.label+'.'
     }
-    const render = () => { drawSamples(); drawModel(); drawNetwork() }
+    // Keep the training loop independent of the expensive surface mesh.
+    // Only redraw nearby charts during training. Pauses and final results
+    // always refresh all charts, including those below the fold.
+    const nearby = new Set<Element>([samplesCanvas,modelCanvas,traceCanvas])
+    const render = (visibleOnly=false) => {
+      if(!visibleOnly || nearby.has(samplesCanvas))drawSamples()
+      if(!visibleOnly || nearby.has(modelCanvas))drawModel()
+      if(!visibleOnly || nearby.has(traceCanvas))drawNetwork()
+    }
     const metrics = () => {
       progress.value=epoch
       progress.parentElement!.style.setProperty('--read',100*progress.position+'%')
       const result = evaluateNetwork(model, samples)
       find<HTMLElement>('[data-epoch]').textContent = String(epoch)
-      find<HTMLElement>('[data-accuracy]').textContent = epoch ? `${Math.round(result.accuracy * 100)}%` : '—'
-      find<HTMLElement>('[data-loss]').textContent = epoch ? result.loss.toFixed(3) : '—'
+      find<HTMLElement>('[data-accuracy]').textContent = epoch ? `${Math.round(result.accuracy * 100)}%` : 'Pending'
+      find<HTMLElement>('[data-loss]').textContent = epoch ? result.loss.toFixed(3) : 'Pending'
       const validation = evaluateNetwork(model,holdout)
       const misses = Math.round((1-validation.accuracy)*holdout.length)
-      find<HTMLElement>('[data-validation]').textContent=epoch?(validation.accuracy*100).toFixed(1)+'%':'—'
+      find<HTMLElement>('[data-validation]').textContent=epoch?(validation.accuracy*100).toFixed(1)+'%':'Pending'
       find<HTMLElement>('[data-errors]').textContent=epoch?'Wrong predictions: '+misses+'.':''
       updateShot()
       find<HTMLElement>('[data-count]').textContent = String(samples.length)
@@ -373,9 +384,14 @@
       if (running && epoch < maxEpoch && samples.length > Number(batch.value)) added.textContent='Training paused.'
       retrain.disabled = samples.length <= Number(batch.value)
       retrain.textContent = 'Train with added samples'
+      if(running) {metrics();render()}
       running = false
       cancelAnimationFrame(frame)
-      if (!confirmed) release()
+      skipDownload.hidden=true
+      // An interrupted step can still be pending on a mobile GPU. A fresh
+      // session on resume avoids concurrent calls to that same backend.
+      if (!confirmed || pending) release()
+      pending=false
       engineStatus.textContent = confirmed || initialMessage
       replay.textContent = train.textContent = epoch >= maxEpoch ? 'Train again' : epoch ? 'Resume training' : 'Train model'
     }
@@ -386,8 +402,11 @@
       for (let i = 0; i < 5 && epoch < maxEpoch; i++) {
         if (!trainer) return
         try {
+          pending=true
           const next = await trainer.step(model,samples)
           if (token !== generation) return
+          pending=false
+          skipDownload.hidden=true
           model = next
           if(epoch===0) milestone('start')
           const active = trainer.provider
@@ -406,8 +425,11 @@
         epoch++
         if(performance.now()-started>7)break
       }
-      metrics()
-      render()
+      if (epoch < maxEpoch && performance.now()-lastPaint >= 65) {
+        metrics()
+        render(true)
+        lastPaint=performance.now()
+      }
       if (epoch >= maxEpoch) {
         if(samples.length > Number(batch.value)) added.textContent = 'Validation accuracy '+(evaluateNetwork(model,holdout).accuracy*100).toFixed(1)+'%.'
         milestone('complete')
@@ -463,10 +485,20 @@
       replay.textContent = train.textContent = 'Pause training'
       generation++
       trainer ??= createTrainer(engine.value as Engine)
-      if (!confirmed && engine.value !== 'js') engineStatus.textContent='Checking device support and loading ONNX…'
+      if (!confirmed && engine.value !== 'js') {
+        engineStatus.textContent='Checking device support and loading ONNX. A slow connection can take up to 15 seconds per engine.'
+        skipDownload.hidden=false
+      }
       status.textContent = 'Training in this browser.'
       frame = requestAnimationFrame(tick)
     })
+    skipDownload.onclick=()=>{
+      if(!running)return
+      pause()
+      release()
+      engine.value='js'
+      train.click()
+    }
     retrain.addEventListener('click',()=>train.click())
     replay.addEventListener('click',()=>train.click())
     probe.addEventListener('input',drawNetwork)
@@ -520,10 +552,18 @@
         drawSamples()
       })
     }
-    const observer = new ResizeObserver(render)
-    observer.observe(traceCanvas)
-    observer.observe(samplesCanvas)
-    observer.observe(modelCanvas)
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(()=>render())
+    if(!observer)window.addEventListener('resize',()=>render())
+    const visibility = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries=>{
+      for(const entry of entries) {
+        if(entry.isIntersecting)nearby.add(entry.target)
+        else nearby.delete(entry.target)
+      }
+    },{rootMargin:'100px'})
+    for(const canvas of [traceCanvas,samplesCanvas,modelCanvas]){
+      observer?.observe(canvas)
+      visibility?.observe(canvas)
+    }
     render()
     metrics()
   })

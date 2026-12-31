@@ -135,3 +135,88 @@ it('skips unrequested engines and handles session initialization failure', async
     await trainer.release()
   }
 })
+
+it('falls back when a load hangs and releases its late session', async () => {
+  const { createTrainer } = await import('../src/utils/onnx-training')
+  const { vi } = await import('vitest')
+  vi.useFakeTimers()
+  try {
+    const release = vi.fn(async () => {})
+    const trainer = createTrainer('auto', async (provider) => {
+      if (provider === 'wasm') throw Error('WASM unavailable')
+      await new Promise((resolve) => setTimeout(resolve, 60000))
+      return { step: async () => createNetwork(), release }
+    })
+    const result = trainer.step(createNetwork(), trainingSamples('line', 64))
+    await vi.advanceTimersByTimeAsync(45000)
+    expect(trainer.provider).toBe('js')
+    await result
+    await vi.advanceTimersByTimeAsync(15000)
+    expect(release).toHaveBeenCalledOnce()
+    await trainer.release()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('does not let a stuck device update or release block the JavaScript retry', async () => {
+  const { createTrainer } = await import('../src/utils/onnx-training')
+  const { vi } = await import('vitest')
+  vi.useFakeTimers()
+  try {
+    const trainer = createTrainer('wasm', async () => ({
+      step: () => new Promise(() => {}),
+      release: () => new Promise(() => {}),
+    }))
+    const samples = trainingSamples('line', 64)
+    const expected = createNetwork()
+    trainStep(expected, samples)
+    const result = trainer.step(createNetwork(), samples)
+    await vi.advanceTimersByTimeAsync(15000)
+    expect(trainer.provider).toBe('js')
+    expect(await result).toEqual(expected)
+    await trainer.release()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('handles updated labels and changed coordinates when reusing a batch', async () => {
+  const session = await ort.InferenceSession.create(
+    readFileSync('public/ml/train.onnx'),
+  )
+  try {
+    const samples = trainingSamples('line', 64)
+    const first = await updateWeights(ort, session, createNetwork(), samples)
+    samples[0].label = samples[0].label ? 0 : 1
+    samples[1].x += 0.5
+    const next = await updateWeights(ort, session, first, samples)
+    trainStep(first, samples)
+    next.output.forEach((weight, i) => {
+      expect(weight).toBeCloseTo(first.output[i], 5)
+    })
+  } finally {
+    await session.release()
+  }
+})
+
+it('discards an in-flight update when the user switches engines', async () => {
+  const { createTrainer } = await import('../src/utils/onnx-training')
+  const { vi } = await import('vitest')
+  const release = vi.fn(async () => {})
+  const ready = Promise.withResolvers<void>()
+  const next = Promise.withResolvers<ReturnType<typeof createNetwork>>()
+  const trainer = createTrainer('webgpu', async () => ({
+    step: () => {
+      ready.resolve()
+      return next.promise
+    },
+    release,
+  }))
+  const pending = trainer.step(createNetwork(), trainingSamples('rings', 64))
+  await ready.promise
+  await trainer.release()
+  next.resolve(createNetwork())
+  await expect(pending).rejects.toThrow('Training stopped')
+  expect(release).toHaveBeenCalledOnce()
+})
