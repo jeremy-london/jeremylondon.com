@@ -7,7 +7,7 @@ export const experimentGuides: Record<
 > = {
   train: {
     steps:
-      'Load sample examples, choose Train model and wait for 600 epochs. Compare the 512 shaky shots with 256 steady validation shots.',
+      'Load sample examples, choose Train model and wait for 600 epochs. Open Compare steady and shaky shots to score the same 256 held-out scenes twice.',
     check:
       'Increase shutter speed at fixed subject speed. Pixel travel falls. The network only sees speed and exposure, so hidden shake can still cause mistakes.',
   },

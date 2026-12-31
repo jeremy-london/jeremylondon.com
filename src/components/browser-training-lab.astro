@@ -72,6 +72,15 @@
     <div><span>Samples</span><strong data-count>256</strong></div>
   </div>
   <p class="engine-info">Validation accuracy <strong data-validation>Pending</strong> on 256 separate points from the original pattern. <span data-errors></span> If this trails training accuracy, the model may have learned quirks of the original dots.</p>
+  <details data-compare hidden>
+    <summary>Compare steady and shaky shots</summary>
+    <p>Same 256 scenes, same model. This time the camera moves a little during each exposure. Can the network tell?</p>
+    <div class="paired-shots">
+      <div>Steady camera<strong data-steady>Pending</strong></div>
+      <div>Handheld<strong data-handheld>Pending</strong></div>
+    </div>
+    <p data-shift class="engine-info"></p>
+  </details>
   <h2>03 / Follow one prediction</h2>
   <div class="trace">
     <canvas data-trace role="img" aria-label="Five inputs including bias connect to sixteen hidden neurons and a single probability"></canvas>
@@ -142,6 +151,12 @@
 </figure>
 
 <style>
+  [data-compare]{margin-bottom:2rem}
+  [data-compare] summary{font-weight:650;padding:.8rem 0}
+  .paired-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:1rem;margin:1rem 0}
+  .paired-shots div{border-inline-start:3px solid var(--notebook-blue-ink);padding-inline-start:.8rem}
+  .paired-shots div+div{border-color:var(--orange)}
+  .paired-shots strong{display:block;font:400 2rem/1.4 Anton,sans-serif}
   [data-editor]{margin-top:1rem}
   [data-editor] summary{font-weight:650;padding-block:.8rem}
   [data-jump]{display:block;width:100%;padding:0;accent-color:var(--orange);min-height:44px}
@@ -189,7 +204,7 @@
   .camera-inputs span {font:500 .92rem var(--font-mono)}
 </style>
 <script>
-  import {shakyFrames} from '@utils/model-challenges'
+  import {shakyFrames,withCameraShake} from '@utils/model-challenges'
   import {drawTrace} from './neuron-trace'
   import {createTrainer, type Engine} from '@utils/onnx-training'
   import { createNetwork, evaluateNetwork, makeSamples, pixelTravel, predict, reviseSamples, trainingSamples, type Dataset, type Sample } from '@utils/browser-model'
@@ -470,6 +485,20 @@
       if(!visibleOnly || nearby.has(modelCanvas))drawModel()
       if(!visibleOnly || nearby.has(traceCanvas))drawNetwork()
     }
+    const comparison=find<HTMLDetailsElement>('[data-compare]')
+    const steady=makeSamples('shutter',256,991)
+    const handheld=withCameraShake(steady,512)
+    const changed=steady.filter((shot,i)=>shot.label!==handheld[i].label).length
+    function compareShots(){
+      if(!comparison.open||comparison.hidden)return
+      const count=(set:Sample[])=>epoch?Math.round(evaluateNetwork(model,set).accuracy*set.length)+' / '+set.length+' correct':'Pending'
+      find('[data-steady]').textContent=count(steady)
+      find('[data-handheld]').textContent=count(handheld)
+      find('[data-shift]').textContent=epoch
+        ? changed+' frozen shots now blur. The model sees the same speed and shutter settings, so its guesses stay the same. Which other measurement would help?'
+        : 'Train the model to score both sets. These scenes are separate from the training examples.'
+    }
+    comparison.ontoggle=compareShots
     const metrics = () => {
       progress.value=epoch
       progress.parentElement!.style.setProperty('--read',100*progress.position+'%')
@@ -477,6 +506,8 @@
       find<HTMLElement>('[data-epoch]').textContent = String(epoch)
       find<HTMLElement>('[data-accuracy]').textContent = epoch ? `${Math.round(result.accuracy * 100)}%` : 'Pending'
       find<HTMLElement>('[data-loss]').textContent = epoch ? result.loss.toFixed(3) : 'Pending'
+      comparison.hidden=camera.hidden
+      compareShots()
       const validation = evaluateNetwork(model,holdout)
       const misses = Math.round((1-validation.accuracy)*holdout.length)
       find<HTMLElement>('[data-validation]').textContent=epoch?(validation.accuracy*100).toFixed(1)+'%':'Pending'

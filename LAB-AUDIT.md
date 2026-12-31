@@ -67,6 +67,11 @@ In directory order. Each entry records a check, its outcome and any correction. 
 
 Only the existing Chrome session is authorized. Responsive widths exercise layout. Physical iOS, Android, their native pickers, GPU drivers and media permissions remain separate coverage gaps.
 
-## Ideas for after the review
+## Follow-up after project 50
 
-- A one-click comparison between a steady test set and a second, independently shaken set of simulated shots.
+- Added a one-click comparison of steady and handheld versions of 256 unseen simulated scenes to Neural playground. Two WebGPU runs returned 244 correct for steady shots and 239 for handheld. Camera shake changed 15 labels. The model received identical inputs in both conditions. Reset cleared both scores and changing to a different task hid the comparison.
+
+## Release checks
+
+- 256 Vitest checks passed across 52 suites. Production build completed. Astro diagnostics reported zero errors or warnings. Local link audit found no missing targets among 1,866 links and fragments. Biome and rumdl passed.
+- Optional live camera, microphone, private file imports, clipboard writes, exported files and physical devices were outside the sample run. Chrome did not offer native photo text recognition. Pasted labels were tested instead.

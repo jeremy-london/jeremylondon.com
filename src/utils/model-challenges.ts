@@ -1,10 +1,18 @@
-import { makeSamples, pixelTravel } from './browser-model'
+import { makeSamples, pixelTravel, type Sample } from './browser-model'
 import { rentalDays } from './classification'
 import { type Run, runs } from './regression'
 
 // A burst shot can pick up camera shake as well as subject movement.
 export function shakyFrames() {
-  return makeSamples('shutter', 512, 1707).map((p, i) => {
+  return withCameraShake(makeSamples('shutter', 512, 1707))
+}
+
+export function withCameraShake(
+  frames: readonly Sample[],
+  offset = 0,
+): Sample[] {
+  return frames.map((p, index) => {
+    const i = index + offset
     const shake = i % 9 === 0 ? 0.85 : 0.12 * Math.abs(Math.sin(i))
     return {
       ...p,

@@ -18,6 +18,7 @@ import {
   holidayHistory,
   shakyFrames,
   slushRuns,
+  withCameraShake,
 } from '../src/utils/model-challenges'
 import { LatentPosePredictor } from '../src/utils/pose-learning'
 import {
@@ -118,4 +119,18 @@ it('checks four bottle labels and demonstrates the real encoder’s negation lim
   const a = embed('Pepper, no fruit'),
     b = embed('Fruit, no pepper')
   expect(a.reduce((total, x, i) => total + x * b[i], 0)).toBeCloseTo(1, 5)
+})
+
+it('pairs each unseen shutter example with the same scene under camera shake', () => {
+  const steady = makeSamples('shutter', 256, 991)
+  const changed = withCameraShake(steady, 512)
+  const train = new Set(shakyFrames().map((p) => p.x))
+  expect(changed).toHaveLength(256)
+  expect(changed.some((p, i) => p.label !== steady[i].label)).toBe(true)
+  changed.forEach(({ x, y, label }, i) => {
+    expect(train.has(x)).toBe(false)
+    expect([x, y]).toEqual([steady[i].x, steady[i].y])
+    expect(label).toBeLessThanOrEqual(steady[i].label)
+  })
+  expect(steady).toEqual(makeSamples('shutter', 256, 991))
 })
