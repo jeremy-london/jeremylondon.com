@@ -1,0 +1,166 @@
+---
+import Layout from '@layouts/Layout.astro'
+import { latestPosts, cleanMDXContent } from '@utils/content'
+import { getReadingTimeDetails } from '@utils/reading-time'
+import { trails } from '@components/blog/trails'
+
+const guides = trails.map(trail => ({
+  ...trail,
+  stops: trail.posts.map(id => {
+    const post = latestPosts.find(item => item.id === id)
+    if (!post) throw new Error('Missing trail article ' + id)
+    return { id, title: post.data.title, time: getReadingTimeDetails(cleanMDXContent(post.body)).minutesRead }
+  }),
+}))
+---
+<Layout title="Reading trails | Jeremy London" desc="Four paths through my writing on agents, search, training data and the site itself. Pick up where you left off.">
+  <div class="trail-map">
+    <header>
+      <h1>Reading trails</h1>
+      <svg viewBox="0 0 220 100" aria-hidden="true">
+        <circle cx="164" cy="31" r="26" fill="#ff7132"/>
+        <path fill="currentColor" d="M0 94 59 29 77 50 118 0 168 65 190 45 220 94Z"/>
+        <path fill="var(--notebook-paper)" d="m85 48 33-40 31 41-24-16-7 13-9-15-6 12-3-6ZM38 59l21-24 15 19-16-8-6 12-4-6Z"/>
+        <path d="M14 92 Q108 89 72 77 T124 55" stroke="var(--notebook-paper)" stroke-width="3" fill="none" stroke-dasharray="5 4" class="route"/>
+        <g fill="#ff7132"><circle cx="14" cy="92" r="5"/><circle cx="72" cy="77" r="5"/><circle cx="124" cy="55" r="5"/></g>
+      </svg>
+    </header>
+    <p>I picked three posts for each trail. Read them in order or cut across.</p>
+    <nav aria-label="Reading shortcuts">
+      <a href="/blog">All writing</a>
+      <a href="#bookmarks">Bookmarks</a>
+      <a href="#history">History</a>
+    </nav>
+    <div class="paths">
+      {guides.map(({id,title,note,color,stops}) =>
+        <section data-trail id={id} style={{'--route':color}}>
+          <h2>{title}</h2>
+          <p>{note}</p>
+          <ol>
+            {stops.map(post =>
+              <li><a href={'/blog/'+post.id} data-stop={post.id} data-umami-event="article-open" data-umami-event-source="trail">
+                <strong>{post.title}</strong><small>{post.time} <span></span></small>
+              </a></li>
+            )}
+          </ol>
+          <a data-start href={'/blog/'+stops[0].id}>Start trail</a>
+        </section>
+      )}
+    </div>
+    <p>Bookmarks and reading progress stay in this browser. Clearing history resets trail progress and keeps your bookmarks.</p>
+    <noscript>Turn on JavaScript to keep bookmarks and reading progress.</noscript>
+    <div role="status" data-shelf-status></div>
+    {['bookmarks','history'].map(id =>
+      <section id={id} class="shelf">
+        <div>
+          <h2 tabindex="-1">{id==='bookmarks'?'Bookmarks':'History'}</h2>
+          <button type="button" hidden>Clear {id}</button>
+        </div>
+        <p>{id==='bookmarks'?'Use Bookmark at the top of a post to save it here.':'Open a post to start your reading history.'}</p>
+        <ul></ul>
+      </section>
+    )}
+    <template id="catalog">
+      {latestPosts.map(post => <span data-key={post.id}>{post.data.title}</span>)}
+    </template>
+  </div>
+</Layout>
+<script>
+  import { readShelf, readingKey, trailIndex, writeShelf } from '@components/blog/reading-shelf'
+  const catalog = document.querySelector<HTMLTemplateElement>('#catalog')!.content
+  const titles = new Map(Array.from(catalog.querySelectorAll<HTMLElement>('span'), el => [el.dataset.key!, el.textContent!] as const))
+  const message = document.querySelector<HTMLElement>('[data-shelf-status]')!
+  const unavailable = () => { message.textContent = 'This browser blocked storage. You can still read the trails.' }
+
+  function refresh() {
+    try {
+      const shelf = readShelf()
+      const progress = new Map(shelf.history.map(row => [row.id, row.position]))
+      const target = (id: string) => '/blog/' + id + (progress.get(id) && progress.get(id)! < 100 ? '#continue' : '')
+      const status = (id: string) => progress.get(id) === 100 ? 'Finished' : progress.get(id) ? progress.get(id)+'%' : ''
+      for (const trail of document.querySelectorAll('[data-trail]')) {
+        const links = Array.from(trail.querySelectorAll<HTMLAnchorElement>('[data-stop]'))
+        const ids = links.map(link => link.dataset.stop!)
+        links.forEach((link,i) => {
+          link.href = target(ids[i])
+          link.querySelector('span')!.textContent = status(ids[i])
+          link.toggleAttribute('data-done', progress.get(ids[i]) === 100)
+        })
+        const next = trailIndex(ids,shelf)
+        const start = trail.querySelector<HTMLAnchorElement>('[data-start]')!
+        start.href = target(ids[Math.max(0,next)])
+        start.textContent = next < 0 ? 'Trail complete! Read again' : ids.some(id => progress.get(id)) ? 'Continue trail' : 'Start trail'
+      }
+      for (const key of ['bookmarks','history'] as const) {
+        const section = document.getElementById(key)!
+        const list = section.querySelector('ul')!
+        const focused = list.contains(document.activeElement) ? document.activeElement?.getAttribute('data-remove') : null
+        const ids = (key === 'bookmarks' ? shelf.bookmarks : [...progress.keys()]).filter(id => titles.has(id))
+        const clear = section.querySelector('button')!
+        const change = (id?: string) => {
+          try {
+            const fresh = readShelf()
+            if (key === 'bookmarks') fresh.bookmarks = id ? fresh.bookmarks.filter(item => item !== id) : []
+            else fresh.history = id ? fresh.history.filter(item => item.id !== id) : []
+            writeShelf(fresh)
+            refresh()
+            section.querySelector('h2')!.focus({preventScroll:true})
+            message.textContent = id ? 'Removed from '+key+'.' : 'Cleared '+key+'.'
+          } catch { unavailable() }
+        }
+        clear.hidden = !ids.length
+        clear.onclick = () => { if (confirm('Clear '+key+' in this browser?')) change() }
+        section.querySelector('p')!.hidden = !!ids.length
+        list.replaceChildren(...ids.map(id => {
+          const row = document.createElement('li')
+          const link = document.createElement('a')
+          link.href = target(id)
+          link.textContent = titles.get(id)!
+          const detail = document.createElement('small')
+          detail.textContent = status(id)
+          link.append(detail)
+          const remove = document.createElement('button')
+          remove.textContent = 'Remove'
+          remove.dataset.remove = id
+          remove.setAttribute('aria-label','Remove '+titles.get(id)+' from '+key)
+          remove.onclick = () => change(id)
+          row.append(link,remove)
+          return row
+        }))
+        if (focused) (list.querySelector<HTMLElement>('[data-remove="'+focused+'"]') ?? section.querySelector('h2')!).focus({preventScroll:true})
+      }
+    } catch { unavailable() }
+  }
+  refresh()
+  window.addEventListener('pageshow', e => { if (e.persisted) refresh() })
+  window.addEventListener('storage', e => { if (e.key === readingKey || e.key === null) refresh() })
+</script>
+<style>
+  .trail-map{max-width:80rem;padding:clamp(2rem,6vw,6rem) var(--notebook-gutter);margin:auto;color:var(--notebook-ink);overflow-wrap:anywhere}
+  header,nav,.shelf div,.shelf :global(li){display:flex;align-items:center;gap:1rem;justify-content:space-between}
+  nav{justify-content:start;flex-wrap:wrap;gap:0 1.2rem;margin-top:1rem}
+  header svg{width:29%}
+  .route{animation:walk 8s linear infinite}
+  @keyframes walk{to{stroke-dashoffset:-90}}
+  .trail-map h1,.trail-map h2{font:400 clamp(2rem,3.5vw,3rem)/1.15 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.02em}
+  .trail-map h1{font-size:min(8.4vw,7rem);transform:skew(-5deg)}
+  .trail-map p{max-width:58ch;margin-top:.8rem;color:var(--notebook-muted)}
+  .paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;margin:2rem 0 3rem}
+  section{scroll-margin-top:6rem}
+  .paths section{display:flex;flex-direction:column;align-items:start;background:color-mix(in srgb,var(--route) 10%,transparent);border-radius:1.5rem;padding:clamp(1rem,3vw,2.5rem)}
+  ol{margin:1.5rem 0;width:100%;list-style:none}
+  ol li{position:relative;padding-left:1.75rem}
+  ol li:not(:last-child)::before{content:'';position:absolute;border-left:2px dashed var(--route);height:100%;top:1.2rem;left:.45rem}
+  [data-stop]::before{position:absolute;left:0;top:.8rem;content:'';width:1rem;height:1rem;border:3px solid var(--route);background:var(--notebook-paper);border-radius:50%}
+  [data-done]::before,[data-stop]:hover::before{background:currentColor}
+  .trail-map :global(a),.trail-map :global(button:not([hidden])){display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:.5rem 0;line-height:1.4;font-weight:600}
+  .trail-map :global(button){cursor:pointer}
+  .trail-map :global(small){display:block;color:var(--notebook-muted);font:.8rem/1.6 var(--font-mono)}
+  .trail-map :global(a:hover),.trail-map :global(button),nav a{color:var(--notebook-blue-ink);text-decoration:underline;text-underline-offset:.23em}
+  .trail-map [data-start]{margin-top:auto;padding:.7rem 1rem;background:var(--notebook-ink);color:var(--notebook-paper);border-radius:2rem}
+  .shelf{margin-top:3rem}
+  .shelf div{flex-wrap:wrap}
+  .shelf :global(li){padding:.5rem 0;border-top:1px solid var(--notebook-soft-rule)}
+  .shelf ul{margin-top:1rem}
+  @media(max-width:760px){.paths{grid-template-columns:minmax(0,1fr);gap:1rem}.trail-map h1{font-size:11vw;max-width:7ch}header svg{width:40%}}
+</style>

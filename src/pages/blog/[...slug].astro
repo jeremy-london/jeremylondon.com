@@ -1,6 +1,7 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content'
 import Evaluation from '@components/evaluation-figure.astro'
+import {trails} from '@components/blog/trails'
 import Retrieval from '@components/retrieval-figure.astro'
 import Authorcard from '@components/author-card.astro'
 import type { Author } from '@data/authors'
@@ -29,6 +30,8 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props
+const trail=trails.find(t=>t.posts.includes(post.id))
+const nextStop=trail && latestPosts.find(p=>p.id===trail.posts[trail.posts.indexOf(post.id)+1])
 
 const { Content, headings } = await render(post)
 const sections = headings.filter(({ depth }) => depth === 2 || depth === 3)
@@ -87,7 +90,7 @@ const relatedPosts = latestPosts
   load_pyodide={post.data.load_pyodide}
   load_mathjax={post.data.load_mathjax}>
   <div class="reader-progress" data-reader-progress role="progressbar" aria-label="Reading progress" aria-valuenow="0"><span></span><i aria-hidden="true"></i><b aria-hidden="true">0%</b></div>
-  <div class="reader-shell" data-reader>
+  <div class="reader-shell" data-reader={post.id}>
     <header class="reader-header">
       <a class="reader-category" href={`/blog?category=${category.slug}`}>
         {category.title}
@@ -116,6 +119,13 @@ const relatedPosts = latestPosts
         <button type="button" data-size="1" aria-label="Larger text">A+</button>
         <button type="button" data-focus aria-pressed="false">Focus mode</button>
         <span role="status" data-size-label></span>
+        <button type="button" hidden data-bookmark aria-pressed="false">
+          <svg width="14" height="18" viewBox="0 0 14 18" stroke="currentColor" fill="none" aria-hidden="true"><path d="M1 1h12v15l-6-4-6 4Z"/></svg>
+          Bookmark
+        </button>
+        <button type="button" hidden data-resume></button>
+        <a class="to-trails" href="/trails">Reading trails</a>
+        <span role="status" data-bookmark-status></span>
       </div>
     </header>
 
@@ -145,12 +155,16 @@ const relatedPosts = latestPosts
         </>
       )}
       <article class="reader-article" data-reading-article>
-        <div data-reading-content class="reader-content prose prose-base w-full max-w-none dark:prose-invert">
+        <div data-reading-content tabindex="-1" class="reader-content prose prose-base w-full max-w-none dark:prose-invert">
           <Content />
           {post.id==='evals-are-the-feedback-loop' && <Evaluation />}
           {['embeddings-as-a-map-of-meaning','vector-search-needed-product-questions-in-2023','vector-databases-and-memory'].includes(post.id) && <Retrieval />}
 
         </div>
+        {trail && <nav aria-label="Reading trail" class="next-stop">
+          <a href={'/trails#'+trail.id}>{trail.title} / {trail.posts.indexOf(post.id)+1} of {trail.posts.length}</a>
+          {nextStop?<a href={'/blog/'+nextStop.id} data-umami-event="article-open" data-umami-event-source="trail">Next on this trail - {nextStop.data.title}</a>:<a href="/trails">Explore another trail</a>}
+        </nav>}
         <nav class="reader-tags" aria-label="Article topics">
             {
               post.data.tags.map((tag: string) => (
@@ -243,7 +257,18 @@ const relatedPosts = latestPosts
   </div>
 </Layout>
 
+<style>
+[data-bookmark]:not([hidden]),.to-trails{display:inline-flex;gap:.4rem;align-items:center}
+[data-bookmark][aria-pressed=true] svg{fill:currentColor;animation:pin .3s ease-out}
+@keyframes pin{from{transform:translateY(-.4rem) rotate(-16deg)}}
+.to-trails,.next-stop a:first-child{color:var(--notebook-blue-ink);font-size:.9rem;font-weight:600}
+.to-trails{min-height:44px;padding-inline:.5rem;text-decoration:underline;text-underline-offset:.25em}
+.next-stop{margin-top:2rem;background:var(--sky);padding:.5rem 1.2rem;border-radius:1rem}
+.next-stop a{display:flex;align-items:center;min-height:44px;font-weight:650}
+.next-stop a:hover{text-decoration:underline}
+</style>
 <script>
+  import {followReader} from '@components/blog/reading-shelf'
   const reader = document.querySelector<HTMLElement>('[data-reader]')
   const content = document.querySelector<HTMLElement>('[data-reading-content]')
   const progress = document.querySelector<HTMLElement>('[data-reader-progress] span')
@@ -292,6 +317,7 @@ const relatedPosts = latestPosts
   }
 
   if (reader && content && progress) {
+    const record = followReader(reader.dataset.reader!,reader,content)
     const tracker = progress.parentElement!
     const percent = tracker.querySelector('b')!
     for(const block of content.querySelectorAll<HTMLElement>('pre.astro-code')){
@@ -326,6 +352,7 @@ const relatedPosts = latestPosts
       const distance = Math.max(1, bounds.bottom - start - .85 * window.innerHeight)
       const ratio = Math.max(0, Math.min(1, -start / distance))
       const value = Math.floor(100 * ratio)
+      record(value)
       if (String(value)!==tracker.getAttribute('aria-valuenow')){
         tracker.setAttribute('aria-valuenow',String(value))
         percent.textContent=value+'%'

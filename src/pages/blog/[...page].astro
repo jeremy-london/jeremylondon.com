@@ -23,7 +23,19 @@ const { posts } = Astro.props as { posts: typeof latestPosts }
   <ArticleRange />
   <Container class="py-3 lg:py-4">
     <div class="max-w-full w-full">
+      <nav class="trail-sign" aria-label="Reading shortcuts">
+        <a href="/trails" data-umami-event="trails-open"><svg width="36" height="25" viewBox="0 0 36 25" fill="currentColor" aria-hidden="true"><path d="M0 22 11 7l4 6L23 1l13 21Z"/><path d="m16 15 8-10 5 8-5-3-3 4-2-1Z" fill="#fff8eb"/></svg> Reading trails</a>
+        <a href="/trails#bookmarks">Bookmarks</a>
+        <a href="/trails#history">History</a>
+      </nav>
       <BlogExplorer posts={posts} />
     </div>
   </Container>
 </Layout>
+
+<style>
+.trail-sign{display:flex;gap:.3rem 1.2rem;align-items:center;flex-wrap:wrap}
+.trail-sign a{display:inline-flex;align-items:center;gap:.6rem;color:var(--notebook-blue-ink);font-weight:600;min-height:44px}
+.trail-sign a:first-child{background:#ff7a32;color:#1b1513;padding:0 1rem;border-radius:99px}
+.trail-sign a:hover{text-decoration:underline;text-underline-offset:.25em}
+</style>
