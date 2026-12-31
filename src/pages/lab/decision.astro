@@ -1,0 +1,174 @@
+---
+import Layout from '@layouts/Layout.astro'
+import {cases,scenarios} from '@utils/tamev'
+---
+<Layout title="Decision desk · Jeremy London" desc="Try choice, null and scoring with TAMEV Nano TinyBERT in your browser.">
+<article class="decision">
+  <h1>Decision desk<span>.</span></h1>
+  <p>Give a small language model a situation, a question and a few options. Instead of writing a reply, it distributes probability across those options. You decide how to use the result.</p>
+  <form>
+    <div class="picks" role="group" aria-label="Decision project">
+      {cases.map((c,i)=><button type="button" data-case aria-pressed={i===0}>{c.title}</button>)}
+    </div>
+    <div class="desk">
+      <fieldset>
+        <legend>Set the scene</legend>
+        <label>Scenario<select>{scenarios[0].map((scene,i)=><option value={i}>{scene.name}</option>)}</select></label>
+        <label>Situation<textarea rows="3" maxlength="240" required>{cases[0].state}</textarea></label>
+        <label>Question<input type="text" maxlength="100" required value={cases[0].question}/></label>
+        <label>Options, one per line<textarea rows="5" maxlength="360" required>{cases[0].options.join('\n')}</textarea></label>
+        <p data-rule></p>
+        <button type="button" id="reset">Restore example</button>
+      </fieldset>
+      <section>
+        <h2>Read the decision</h2>
+        <p data-mode></p>
+        <label hidden>Minimum confidence <output>50%</output><input type="range" min="0" max="100" value="50"/></label>
+        <div class="panel">
+          <p role="status">Run the model to see its prediction.</p>
+          <ol></ol>
+        </div>
+        <p class="hint"></p>
+      </section>
+    </div>
+    <div class="load">
+      <p>First run downloads about 15 MB of model data and 14 MB of ONNX runtime from this site. The model runs on your CPU. Your text stays in this tab.</p>
+      <button type="submit">Load and run TAMEV</button>
+    </div>
+    <noscript>Enable JavaScript to run the local model.</noscript>
+  </form>
+  <details>
+    <summary>What does zero-shot mean here?</summary>
+    <p><a href="https://huggingface.co/Tamkimd/tamev-nano-tinybert">TAMEV Nano TinyBERT</a> is a pretrained 14.4 million parameter decision model. We give it no labeled examples for these projects. It compares each option with the situation and question in the same pass. The chart uses the quantized web graph and its published adjustment for the number of options.</p>
+    <p>The model has to spread all its probability across your list, even if every answer is wrong. Try replacing “Guitars and music” with “Music”. A small wording change can flip the result. These numbers describe the model’s preferences, not a guarantee of correctness.</p>
+    <p>Use English. The compact WordPiece tokenizer keeps the first 126 pieces of the situation and question combined and 46 per option. Other languages may produce different tokens from the reference implementation.</p>
+  </details>
+  <p>For a smaller alternative, compare <a href="/lab/zero-shot">Blink similarity</a>. It matches vectors without a decision head.</p>
+</article>
+</Layout>
+<style>
+.decision{width:min(91%,70rem);margin:auto;padding:clamp(2rem,6vw,5rem) 0;line-height:1.55}
+.decision h1{font:400 min(14vw,9rem)/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:-.04em;transform:skew(-5deg)}
+span,a,summary,output{color:var(--notebook-blue-ink);font-weight:650}
+p{max-width:65ch;margin:1rem 0;overflow-wrap:anywhere}
+h1+p{font-size:clamp(1.1rem,2vw,1.55rem);max-width:52ch}
+.desk{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,5vw,5rem)}
+fieldset,section{min-width:0;padding:0;border:0}
+.picks,.load{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:1.7rem 0;padding:1rem 0;border-block:1px dashed var(--notebook-rule)}
+.load{justify-content:space-between}
+.load p{flex:1 1 24rem;margin:.4rem 0}
+button,summary{min-height:44px;cursor:pointer}
+button{border:1px solid currentColor;padding:.55rem clamp(.8rem,2vw,1.3rem);border-radius:3rem;font-weight:650}
+button[aria-pressed=true],button[type=submit]{background:#ff7635;color:#1b1210;border-color:#ff7635}
+button:disabled{opacity:.65;cursor:wait}
+label:not([hidden]){display:block;margin-top:1rem;font-weight:600}
+select,input,textarea{display:block;width:100%;margin:.35rem 0 .6rem;font:400 1rem/1.45 Inter,sans-serif;accent-color:var(--notebook-blue)}
+textarea{resize:vertical}
+select,textarea,input[type=text]{background:var(--panel);border:1px solid var(--notebook-muted);padding:.75rem;border-radius:.85rem}
+input[type=range]{height:44px;cursor:pointer}
+legend,h2{font:600 clamp(1.4rem,2.6vw,2rem)/1.2 Inter,sans-serif;letter-spacing:-.045em}
+.panel{background:#17141a;color:#fff8ec;border-radius:.8rem;padding:clamp(1rem,2vw,1.6rem)}
+.panel p{font:600 1.25rem/1.35 Inter,sans-serif;color:#ff995e;margin:0}
+ol{list-style:none;padding:0}
+.panel :global(li){background:linear-gradient(90deg,#733323 var(--p),#302630 var(--p));padding:.7rem;margin-top:.8rem;display:flex;align-items:center;justify-content:space-between;overflow-wrap:anywhere;gap:.5rem;font:500 .93rem/1.4 var(--font-mono)}
+.decision :focus-visible{outline:3px solid var(--notebook-blue-ink);outline-offset:3px}
+@media(max-width:740px){.desk{grid-template-columns:1fr}.picks{gap:.35rem}.load button{width:100%}}
+</style>
+<script>
+ import {progress} from '@utils/analytics'
+ import {cases,scenarios,decision,loadTamev} from '@utils/tamev'
+ const form=document.querySelector<HTMLFormElement>('.decision form')!
+ const preset=form.querySelector('select')!
+ const [state,options]=form.querySelectorAll('textarea')
+ const [question,cut]=form.querySelectorAll('input')
+ const buttons=form.querySelectorAll<HTMLButtonElement>('[data-case]')
+ const submit=form.querySelector<HTMLButtonElement>('[type=submit]')!
+ const status=form.querySelector<HTMLElement>('[role=status]')!
+ const chart=form.querySelector('ol')!
+ const rules=[
+   'Pick the option with the largest probability. This policy always picks a winner.',
+   'Return null if even the strongest option falls below your threshold. This rule belongs to the app. Move the slider after running.',
+   'Order five labels from 1 to 5. Multiply each rating by its probability and add the products for a weighted score.'
+ ]
+ let active=0
+ let model:Awaited<ReturnType<typeof loadTamev>>|undefined
+ let probabilities:number[]=[]
+ let labels:string[]=[]
+ let version=0
+ function clear(){
+   version++
+   probabilities=[]
+   chart.replaceChildren()
+   status.textContent='Run the model to see its prediction.'
+ }
+ function choose(i:number){
+   active=i
+   preset.replaceChildren(...scenarios[i].map((c,n)=>new Option(c.name,String(n))))
+   restore()
+ }
+ function restore(){
+   const i=active
+   const c=scenarios[i][Number(preset.value)]
+   buttons.forEach((button,n)=>button.setAttribute('aria-pressed',String(n===i)))
+   state.value=c.state
+   question.value=c.question
+   options.value=c.options.join('\n')
+   cut.parentElement!.hidden=c.mode!=='null'
+   cut.value='50'
+   form.querySelector('output')!.value='50%'
+   form.querySelector('[data-mode]')!.textContent=rules[i]
+   form.querySelector('[data-rule]')!.textContent='Enter '+c.options.length+' distinct options, up to 64 characters each.'
+   form.querySelector('.hint')!.textContent=c.hint
+   clear()
+ }
+ function draw(){
+   form.querySelector('output')!.value=cut.value+'%'
+   if(!probabilities.length)return
+   const mode=cases[active].mode
+   const answer=decision(mode,probabilities,cut.valueAsNumber/100)
+   status.textContent=answer===null?'null · Ask for more detail':mode==='score'?answer.toFixed(2)+' / 5':labels[answer]
+   chart.replaceChildren(...labels.map((label,i)=>{
+     const row=document.createElement('li')
+     const number=document.createElement('b')
+     number.textContent=(100*probabilities[i]).toFixed(1)+'%'
+     row.style.setProperty('--p',number.textContent)
+     row.append(mode==='score'?(i+1)+' · '+label:label,number)
+     return row
+   }))
+ }
+ buttons.forEach((button,i)=>button.onclick=()=>choose(i))
+ form.querySelector<HTMLButtonElement>('#reset')!.onclick=restore
+ preset.onchange=restore
+ for(const field of [state,question,options])field.oninput=clear
+ cut.oninput=draw
+ form.onsubmit=async e=>{
+   e.preventDefault()
+   clear()
+   const id=version
+   labels=options.value.split('\n').map(s=>s.trim()).filter(Boolean)
+   if(!state.value.trim()||!question.value.trim()||labels.length!==cases[active].options.length||new Set(labels.map(s=>s.toLowerCase())).size!==labels.length||labels.some(s=>s.length>64)){
+     status.textContent='Fill in both fields and check the number, length and uniqueness of your options.'
+     return
+   }
+   progress('start')
+   submit.disabled=true
+   submit.textContent=model?'Running…':'Loading TAMEV…'
+   status.textContent='Preparing the local prediction…'
+   try{
+     model??=await loadTamev()
+     if(version!==id)return
+     const p=await model(state.value,question.value,labels)
+     if(version!==id)return
+     probabilities=p
+     draw()
+     progress('complete')
+   }catch{
+     if(version===id)progress('error')
+     if(version===id)status.textContent='Could not run TAMEV. Retry with a stable connection or try Blink below.'
+   }finally{
+     submit.disabled=false
+     submit.textContent=model?'Run TAMEV':'Load and run TAMEV'
+   }
+ }
+ choose(0)
+</script>
