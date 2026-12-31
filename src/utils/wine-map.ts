@@ -21,12 +21,12 @@ export function parseLabel(raw: string) {
     .join('\n')
   const producer =
     text.match(
-      /^(?:produced (?:and bottled )?by|producer|winery)\b[ :–-]+(.+)$/im,
+      /^(?:produced (?:and bottled )?by|producer|winery)\b[ :\u2013\u2014-]+(.+)$/im,
     )?.[1] ??
     text.match(/^.{2,75} (?:winery|vineyards?|cellars|estate)$/im)?.[0] ??
     null
   const region =
-    text.match(/^(?:appellation|region|ava)\b[ :–-]+(.+)$/im)?.[1] ??
+    text.match(/^(?:appellation|region|ava)\b[ :\u2013\u2014-]+(.+)$/im)?.[1] ??
     text.match(
       /\b(Grand Valley|West Elks|Napa Valley|Sonoma Coast|Willamette Valley|Columbia Valley|Bordeaux|Burgundy|Champagne|Tuscany|Rioja|Mosel|Marlborough)\b/i,
     )?.[0] ??
@@ -43,7 +43,7 @@ export function parseLabel(raw: string) {
       .join('\n')
       .match(/\b(?:19|20)\d{2}\b/g) ?? []
   const vintage =
-    text.match(/\bvintage[ :–-]+((?:19|20)\d{2})\b/i)?.[1] ??
+    text.match(/\bvintage[ :\u2013\u2014-]+((?:19|20)\d{2})\b/i)?.[1] ??
     (years.length === 1 ? years[0] : null)
   return { producer, region, vintage }
 }

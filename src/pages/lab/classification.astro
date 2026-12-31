@@ -31,9 +31,9 @@ import Layout from '@layouts/Layout.astro'
         <div class="legend"><span>Low chance</span><span>High chance →</span></div>
         <p>Each bar is a predicted chance. Solid bars were busy. Outlined bars were quiet. Every bar reaching the line gets extra help.</p>
         <dl aria-live="polite">
-          <div><dt>Precision</dt><dd data-precision>—</dd></div>
-          <div><dt>Recall</dt><dd data-recall>—</dd></div>
-          <div><dt>Mistake cost</dt><dd data-cost>—</dd></div>
+          <div><dt>Precision</dt><dd data-precision>-</dd></div>
+          <div><dt>Recall</dt><dd data-recall>-</dd></div>
+          <div><dt>Mistake cost</dt><dd data-cost>-</dd></div>
         </dl>
       </figure>
     </section>
@@ -49,8 +49,8 @@ import Layout from '@layouts/Layout.astro'
         <caption>Confusion matrix / Validation</caption>
         <thead><tr><th scope="col">Decision</th><th scope="col">Busy</th><th scope="col">Quiet</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Call in help</th><td data-tp>—</td><td data-fp>—</td></tr>
-          <tr><th scope="row">Stay as is</th><td data-fn>—</td><td data-tn>—</td></tr>
+          <tr><th scope="row">Call in help</th><td data-tp>-</td><td data-fp>-</td></tr>
+          <tr><th scope="row">Stay as is</th><td data-fn>-</td><td data-tn>-</td></tr>
         </tbody>
       </table>
     </section>
@@ -120,7 +120,7 @@ import Layout from '@layouts/Layout.astro'
   const models=new Map<boolean,ReturnType<typeof fitRush>>()
   let weather=false
   const scores=(input:typeof test,withSnow:boolean)=>input.map(day=>({...day,score:scoreRush(models.get(withSnow)!,day)}))
-  const percent=(v:number|null)=>v===null?'—':Math.round(v*100)+'%'
+  const percent=(v:number|null)=>v===null?'-':Math.round(v*100)+'%'
   const money=(v:number)=>'$'+v.toLocaleString('en-US')
   function update(){
     const threshold=Number(cutoff.value)/100

@@ -73,7 +73,7 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
       <h2>The flight</h2>
       <p>Cosine similarity ranges from −1 to 1. A higher score means the two descriptions point in a more similar direction. It can be low even for the closest match.</p>
       <ol>
-        {flight.map(([grape,note],i)=><li data-price={menu[i][0]} data-meal={menu[i][1]}><div><small>#{i+1} · ${menu[i][0]}</small><strong>{grape}</strong><p>{note}</p><p>Pair with {menu[i][1].toLowerCase()}.</p></div><output>—</output></li>)}
+        {flight.map(([grape,note],i)=><li data-price={menu[i][0]} data-meal={menu[i][1]}><div><small>#{i+1} · ${menu[i][0]}</small><strong>{grape}</strong><p>{note}</p><p>Pair with {menu[i][1].toLowerCase()}.</p></div><output>-</output></li>)}
       </ol>
     </section>
     <details>
@@ -217,7 +217,7 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
     if(!winner||!embed)return
     const name=winner.row.querySelector('strong')!.textContent!
     bottle.textContent=name
-    status.textContent='Closest note — '+name+' · '+winner.score.toFixed(3)+' · $'+winner.row.dataset.price+'. Try it with '+winner.row.dataset.meal!.toLowerCase()+'.'
+    status.textContent='Closest note - '+name+' · '+winner.score.toFixed(3)+' · $'+winner.row.dataset.price+'. Try it with '+winner.row.dataset.meal!.toLowerCase()+'.'
     const words=field.value.trim().split(/\s+/)
     let drop=0,key=''
     const encode=embed
@@ -237,7 +237,7 @@ const samples = ['Red berries and forest floor', 'Butter, toast and baked apples
     points=[]
     bottle.textContent='Blind tasting'
     status.textContent=effect.textContent=''
-    rows.forEach(row=>{row.querySelector('output')!.textContent='—';list.append(row)})
+    rows.forEach(row=>{row.querySelector('output')!.textContent='-';list.append(row)})
   }
   field.oninput=clear
   const samples=scope.querySelectorAll<HTMLButtonElement>('[data-example]')

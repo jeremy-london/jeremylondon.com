@@ -19,7 +19,7 @@ export function fitTokens(text: string) {
     words.length < 2 ||
     words.length > 64
   )
-    throw new Error('Use 8–240 tokens with 2–64 different tokens.')
+    throw new Error('Use 8-240 tokens with 2-64 different tokens.')
   const ids = tokens.map((x) => words.indexOf(x))
   const matrix = () => words.map(() => words.map(() => 0))
   const scores = matrix(),

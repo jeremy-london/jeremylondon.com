@@ -4,7 +4,7 @@ const exercise = ['e|---------8---|','B|---------3---|','G|-----5-------|','D|--
 ---
 <Bench title="Tab effort" desc="Paste a six-string guitar exercise. Find awkward stretches and string crossings, then teach the classifier which moves feel difficult to you.">
   <label>01 / ASCII tab <textarea rows="7" spellcheck="false" wrap="off" maxlength="8000">{exercise}</textarea></label>
-  <small>High e first. Align the first digits of simultaneous notes. Use dashes between attacks. Each attack gets equal time, regardless of spacing.</small>
+  <small>High e first. Scroll sideways inside the tab to see longer lines. Align the first digits of simultaneous notes. Use dashes between attacks. Each attack gets equal time, regardless of spacing.</small>
   <div class="row">
     <label>Tempo · BPM<input type="number" value="96" min="30" max="240" step="1"/></label>
     <label>Attacks per beat<select><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
@@ -31,7 +31,7 @@ const exercise = ['e|---------8---|','B|---------3---|','G|-----5-------|','D|--
     </div>
   </section>
   <Fragment slot="lesson">
-    <section><h2>One move at a time</h2><p>Compare 96 and 144 BPM. A four-fret reach stays wide at either tempo. Three successive attacks on adjacent strings moving in one direction suggest a possible sweep. The tab alone can’t tell how you picked them.</p><p>Use standard six-line ASCII blocks, with optional string names and frets 0–24. Remove lyrics, bends, slides, muted notes and other symbols. Start each line with a bar after the string name.</p></section>
+    <section><h2>One move at a time</h2><p>Compare 96 and 144 BPM. A four-fret reach stays wide at either tempo. Three successive attacks on adjacent strings moving in one direction suggest a possible sweep. The tab alone can’t tell how you picked them.</p><p>Use standard six-line ASCII blocks, with optional string names and frets 0-24. Remove lyrics, bends, slides, muted notes and other symbols. Start each line with a bar after the string name.</p></section>
     <section><h2>How the score works</h2><p>A three-class logistic model starts with 21 hand-rated movement examples. It learns from fret span, change in lowest fretted position, fretted note count, attacks per second and consecutive string crossings. Your ratings add training examples until you clear them or leave.</p><p>The model weights easy, moderate and hard by 0, 50 and 100. The highest estimated effort sets the passage score. Flags use separate rules. Treat this as a practice aid, not a validated playing grade.</p><a href="/lab/pitch">Track a single pitch</a></section>
   </Fragment>
 </Bench>

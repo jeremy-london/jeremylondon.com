@@ -28,7 +28,7 @@ export function parseTab(text: string) {
     rows.forEach((row, j) => {
       for (const m of row.matchAll(/\d+/g)) {
         if (m[0].length > 2 || Number(m[0]) > 24)
-          throw Error('Use frets 0–24. Separate consecutive notes with a dash.')
+          throw Error('Use frets 0-24. Separate consecutive notes with a dash.')
         const col = m.index ?? 0
         const notes = events.get(col) ?? []
         notes.push({ string: j + 1, fret: Number(m[0]) })

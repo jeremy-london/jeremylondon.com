@@ -22,7 +22,7 @@ const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter 
     </form>
     <section class="console" aria-label="Decision trace">
       <h2>02 / Signal path</h2>
-      {tools.map(tool=><div class="channel"><span>{tool}</span><output>—</output><div class="rail"><i></i></div></div>)}
+      {tools.map(tool=><div class="channel"><span>{tool}</span><output>-</output><div class="rail"><i></i></div></div>)}
       <p class="threshold">A tool needs similarity ≥ 0.30 and a lead ≥ 0.08.</p>
       <div class="receipt" aria-live="polite">
         <strong>Ready to route</strong>
@@ -33,7 +33,7 @@ const prompts=['Cherry and strawberry wine','Tune my guitar in drop D','Shutter 
   <section class="teach">
     <h2>03 / Teach the router</h2>
     <p>Try the curveball. Passing is useful when none of the tools can answer. Next, add three ways you’d ask about a camera. Train again and watch the scores move.</p>
-    <p>Use 3–100 unique examples per tool, one per line. Reload to restore the original set.</p>
+    <p>Use 3-100 unique examples per tool, one per line. Reload to restore the original set.</p>
     <div class="banks">{tools.map((tool,i)=><label>{tool}<textarea data-bank rows="7" maxlength="24099" spellcheck="false">{examples[i].join('\n')}</textarea></label>)}</div>
     <button class="fit" type="button">Retrain &amp; test</button>
     <p class="summary" role="status">Six unseen questions are reserved for validation.</p>
@@ -98,7 +98,7 @@ details{margin-top:2rem}
    const decision=clear?undefined:model?.decide(request.value)
    channels.forEach((row,index)=>{
      const score=decision?.ranked.find(r=>r.index===index)?.similarity
-     row.querySelector('output')!.textContent=score?.toFixed(3)??'—'
+     row.querySelector('output')!.textContent=score?.toFixed(3)??'-'
      row.querySelector('i')!.style.width=Math.max(0,score??0)*100+'%'
    })
    get('.threshold').textContent=(decision?'Lead '+decision.gap.toFixed(3)+'. ':'')+'Minimum score 0.30 · minimum lead 0.08.'

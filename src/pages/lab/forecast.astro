@@ -196,7 +196,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
     const path = (values:number[],start:number) => values.map((y,i)=>(i?'L':'M')+x(start+i)+' '+(300-y/5)).join(' ')
     const future = (values:number[]) => path([past[past.length-1],...values],past.length-1)
     find('.chart').style.setProperty('--split',x(past.length-1)/10+'%')
-    find('[data-past]').textContent='Weeks '+(target-n)+'–'+(target-1)
+    find('[data-past]').textContent='Weeks '+(target-n)+'-'+(target-1)
     find('[data-future]').textContent='Week '+target
     find('[data-history]').setAttribute('d',path(past,0))
     find('[data-area]').setAttribute('d',path(past,0)+'L'+x(past.length-1)+' 300H0Z')
@@ -215,7 +215,7 @@ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
       const cells=row.querySelectorAll('td')
       cells[0].textContent=String(repeat[i])
       cells[1].textContent=String(trend[i])
-      cells[2].textContent=score.hidden?'—':String(actual[i])
+      cells[2].textContent=score.hidden?'-':String(actual[i])
     })
     if(report.hidden)return
     const scores=backtest(skiers,n)

@@ -22,7 +22,7 @@ import {packs} from '@utils/decision-labs'
       {packs[0].labels.map((label,i)=>
         <div class="channel">
           <label for={'topic'+i}>Topic 0{i+1}</label>
-          <output>—</output>
+          <output>-</output>
           <textarea id={'topic'+i} maxlength="160" rows="2" required>{label}</textarea>
           <div aria-hidden="true" class="meter"><i></i></div>
         </div>
@@ -82,7 +82,7 @@ i{transition:left .25s}
  let embed:ReturnType<typeof encoder>|undefined
  let started=false,done=false
  function clear(){
-   for(const score of scores)score.value='—'
+   for(const score of scores)score.value='-'
    for(const mark of marks)mark.style.display='none'
    verdict.textContent='Compare to see the closest topic.'
  }

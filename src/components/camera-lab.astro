@@ -58,9 +58,9 @@
         </div>
         <p data-pose-count>A 0 · B 0</p>
         <div class="camera-results">
-          <div><span>Pose class</span><strong data-pose-result>—</strong></div>
-          <div><span>120 ms forecast error</span><strong data-pose-error>—</strong></div>
-          <div><span>Latent prediction loss</span><strong data-latent-loss>—</strong></div>
+          <div><span>Pose class</span><strong data-pose-result>-</strong></div>
+          <div><span>120 ms forecast error</span><strong data-pose-error>-</strong></div>
+          <div><span>Latent prediction loss</span><strong data-latent-loss>-</strong></div>
         </div>
         <p class="camera-hint"><span class="camera-key"></span> Current landmarks <span class="camera-key camera-key--forecast"></span> Forecast</p>
         <p>The latent predictor is a small JEPA-inspired experiment with a fixed projection and an online linear predictor. Its loss measures the next embedding prediction.</p>
@@ -267,8 +267,8 @@
     const clearExamples = () => {
       examples = { A: [], B: [] }
       count.textContent = 'A 0 · B 0'
-      poseResult.textContent = '—'
-      poseError.textContent = '—'
+      poseResult.textContent = '-'
+      poseError.textContent = '-'
     }
     const release = () => {
       generation++
@@ -285,7 +285,7 @@
       classifier = null
       current = previous = null
       latentPredictor.reset()
-      latentLoss.textContent = '—'
+      latentLoss.textContent = '-'
       forecast = null
       previousTime = 0
       lastVideoTime = -1
@@ -356,14 +356,14 @@
               captureA.disabled = captureB.disabled = false
               if (now - lastUI > 250) {
                 poseResult.textContent = features ? classifyPose(features, examples) ?? 'Capture A + B' : 'Move into view'
-                poseError.textContent = error === null ? '—' : error.toFixed(3)
-                latentLoss.textContent = loss === null ? '—' : loss.toFixed(5)
+                poseError.textContent = error === null ? '-' : error.toFixed(3)
+                latentLoss.textContent = loss === null ? '-' : loss.toFixed(5)
                 lastUI = now
               }
             } else {
               previous = null
               latentPredictor.reset()
-              latentLoss.textContent = '—'
+              latentLoss.textContent = '-'
               forecast = null
               captureA.disabled = captureB.disabled = true
               poseResult.textContent = 'No pose detected'

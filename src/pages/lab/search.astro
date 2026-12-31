@@ -108,7 +108,7 @@ for(const button of form.querySelectorAll<HTMLButtonElement>('[data-query]')) bu
 query.oninput=notes.oninput=clearResults
 function draw(){
  const lines=notes.value.split('\n').map(s=>s.trim()).filter(Boolean)
- if(lines.length<2||lines.length>40||lines.some(s=>s.length>200))throw Error('Use 2–40 lines of up to 200 characters each.')
+ if(lines.length<2||lines.length>40||lines.some(s=>s.length>200))throw Error('Use 2-40 lines of up to 200 characters each.')
  ranked.replaceChildren()
  encoders.forEach((embed,i)=>{
    const rows=neighborhood(lines,query.value,embed,Number(slider.value))

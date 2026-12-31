@@ -20,7 +20,7 @@ I take my snowboard to the mountain.`
       <label for="notes">Training text</label>
       <textarea id="notes" rows="6" maxlength="2000" spellcheck="false">{starter}</textarea>
       <p id="count"></p>
-      <p>Each word or punctuation mark is a token. Case is ignored. Use 8–240 tokens with 2–64 distinct tokens. Everything stays in this tab.</p>
+      <p>Each word or punctuation mark is a token. Case is ignored. Use 8-240 tokens with 2-64 distinct tokens. Everything stays in this tab.</p>
       <div class="actions"><button id="fit">Train model</button><button id="reset">Reset example</button></div>
       <p role="status" id="result">Press Train model to start.</p>
       <noscript>Enable JavaScript for local training.</noscript>
@@ -191,7 +191,7 @@ I take my snowboard to the mountain.`
       for(let j=0;j<recent.length;j++){
         const cell=document.createElement('td')
         if(j>i){
-          cell.textContent='—'
+          cell.textContent='-'
           cell.setAttribute('aria-label','Future token, masked')
         }else{
           const p=attention[j]

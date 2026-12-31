@@ -717,3 +717,37 @@ body.site-body {
 .lab-page .primer {max-width:65ch;font-size:1.1rem;line-height:1.6;margin:0 0 2rem;color:var(--notebook-muted)}
 .lab-page .primer strong {color:var(--notebook-ink)}
 #game {scroll-margin-top:1rem;margin-top:2.5rem}
+
+/* Long entries stay inside the layout. Keep the caret visible while editing. */
+body.site-body .site-main :is(input:not([type]),input[type=text],input[type=url],input[type=email],input[type=tel],input[type=search],input[type=password]) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.site-body .site-main input:focus { text-overflow: clip; }
+body.site-body .site-main textarea {
+  resize: vertical;
+  min-height: 5rem;
+  max-height: clamp(9rem, 55svh, 34rem);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+.site-main :where(form, fieldset, label, output, [role=status]) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media(max-width:760px){
+  body.site-body .site-main :is(input:not([type]),input[type=text],input[type=url],input[type=email],input[type=tel],input[type=search],textarea) { font-size: max(1rem,16px); }
+}
+/* ASCII guitar tab uses fixed columns for simultaneous notes. */
+body.site-body .site-main textarea[wrap="off"] {
+  white-space: pre;
+  overflow-wrap: normal;
+  font-family: var(--font-mono);
+}

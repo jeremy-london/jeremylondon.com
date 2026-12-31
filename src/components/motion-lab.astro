@@ -11,8 +11,8 @@
     </svg>
     <div>
       <p role="status">Frame 0 · Clockwise</p>
-      <p>Prediction error <strong>—</strong></p>
-      <p>Copy last frame <strong>—</strong></p>
+      <p>Prediction error <strong>-</strong></p>
+      <p>Copy last frame <strong>-</strong></p>
       <svg viewBox="0 0 320 65" aria-label="Recent prediction errors. Lower is better." role="img"><polyline points="" stroke="#ff7628" fill="none" stroke-width="3"/></svg>
     </div>
   </div>
@@ -53,8 +53,8 @@
     lesson.querySelector('[role=status]')!.textContent='Frame '+frame+' · '+(direction===1?'Clockwise':'Counterclockwise')
     lesson.querySelector('[data-point]')!.setAttribute('transform','rotate('+(angle*180/Math.PI)+' 90 90)')
     lesson.querySelector('polyline')!.setAttribute('points',history.map((v,i)=>[4*i,62-Math.min(59,v*900)].join(',')).join(' '))
-    metrics[0].textContent=error?.toPrecision(3)??'—'
-    metrics[1].textContent=model.copyLoss?.toPrecision(3)??'—'
+    metrics[0].textContent=error?.toPrecision(3)??'-'
+    metrics[1].textContent=model.copyLoss?.toPrecision(3)??'-'
   }
   buttons[0].onclick=()=>advance(40)
   buttons[1].onclick=()=>advance(1)
