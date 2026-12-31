@@ -98,15 +98,6 @@ const readingTimes = new Map<
           >
             <span data-combobox-value id="blog-category-value" class="min-w-0 flex-1 truncate text-left">All categories</span>
           </button>
-          <button
-            type="button"
-            aria-label="Toggle category options"
-            data-combobox-toggle
-            class="motion-lift absolute right-1.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded text-gray-500 transition hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-300 dark:hover:text-orange-400 dark:focus-visible:ring-orange-500">
-            <svg class="h-4 w-4 transition-transform" data-combobox-arrow viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
           <div
             id="blog-category-list"
             role="dialog"
@@ -130,6 +121,7 @@ const readingTimes = new Map<
                   Clear
                 </button>
               </div>
+              <p data-no-options role="status" hidden>No matches. Try a shorter search.</p>
             </div>
             <div class="overflow-y-auto pr-1" role="listbox" aria-multiselectable="true" data-combobox-options>
               <button type="button" role="option" data-combobox-option data-value="" data-option-label="All categories" class="motion-lift mt-1 flex min-h-11 w-full items-center rounded px-3 text-left text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none dark:text-gray-200 dark:hover:bg-gray-900 dark:focus:bg-gray-900">
@@ -179,15 +171,6 @@ const readingTimes = new Map<
           >
             <span data-combobox-value id="blog-tag-value" class="min-w-0 flex-1 truncate text-left">All tags</span>
           </button>
-          <button
-            type="button"
-            aria-label="Toggle tag options"
-            data-combobox-toggle
-            class="absolute right-1.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded text-gray-500 transition hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-300 dark:hover:text-orange-400 dark:focus-visible:ring-orange-500">
-            <svg class="h-4 w-4 transition-transform" data-combobox-arrow viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
           <div
             id="blog-tag-list"
             role="dialog"
@@ -211,6 +194,7 @@ const readingTimes = new Map<
                   Clear
                 </button>
               </div>
+              <p data-no-options role="status" hidden>No matches. Try a shorter search.</p>
             </div>
             <div class="overflow-y-auto pr-1" role="listbox" aria-multiselectable="true" data-combobox-options>
               <button type="button" role="option" data-combobox-option data-value="" data-option-label="All tags" class="motion-lift mt-1 flex min-h-11 w-full items-center rounded px-3 text-left text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none dark:text-gray-200 dark:hover:bg-gray-900 dark:focus:bg-gray-900">
@@ -259,15 +243,6 @@ const readingTimes = new Map<
             class="flex h-13 w-full items-center rounded-md border-2 border-gray-300 bg-white px-3 pr-11 text-left text-gray-900 outline-none ring-gray-100 focus:border-gray-600 focus:ring-4 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:focus:border-gray-600 dark:focus:ring-gray-800"
           >
             <span data-combobox-value id="blog-year-value" class="min-w-0 flex-1 truncate text-left">All years</span>
-          </button>
-          <button
-            type="button"
-            aria-label="Toggle year options"
-            data-combobox-toggle
-            class="absolute right-1.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded text-gray-500 transition hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-300 dark:hover:text-orange-400 dark:focus-visible:ring-orange-500">
-            <svg class="h-4 w-4 transition-transform" data-combobox-arrow viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
           </button>
           <div
             id="blog-year-list"
@@ -326,15 +301,6 @@ const readingTimes = new Map<
             class="motion-lift flex h-13 w-full items-center rounded-md border-2 border-gray-300 bg-white px-3 pr-11 text-left text-gray-900 outline-none ring-gray-100 focus:border-gray-600 focus:ring-4 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:focus:border-gray-600 dark:focus:ring-gray-800"
           >
             <span data-combobox-value id="blog-sort-value" class="min-w-0 flex-1 truncate text-left">Newest first</span>
-          </button>
-          <button
-            type="button"
-            aria-label="Toggle sort options"
-            data-combobox-toggle
-            class="motion-lift absolute right-1.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded text-gray-500 transition hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-300 dark:hover:text-orange-400 dark:focus-visible:ring-orange-500">
-            <svg class="h-4 w-4 transition-transform" data-combobox-arrow viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
           </button>
           <div
             id="blog-sort-list"

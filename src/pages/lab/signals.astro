@@ -63,6 +63,7 @@ import {batch,urls,urlScore,flags,archiveCases,addressCases} from '@utils/signal
   .monitor p{font:500 .94rem/1.5 var(--font-mono);margin:1rem 0 0}
   .bars{display:grid;grid-template-columns:repeat(32,1fr);gap:.2rem}
   .bars button{height:12rem;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:.25rem;min-width:0;font:600 .74rem var(--font-mono)}
+  .bars small{font-size:.8rem;line-height:1.2}
   button i{width:90%;height:var(--score);background:#93c5c9}
   button[data-flag] i{background:#ff7633}
   button[data-flag]:before{content:'+'}
@@ -77,7 +78,8 @@ import {batch,urls,urlScore,flags,archiveCases,addressCases} from '@utils/signal
   li{display:grid;grid-template-columns:minmax(0,1fr) 5rem 9rem;gap:.5rem;align-items:center;border-bottom:1px solid var(--notebook-rule);padding:.75rem 0}
   code,small{display:block;overflow-wrap:anywhere}
   @media(max-width:900px){.bars{grid-template-columns:repeat(16,1fr)}.bars button{height:7rem}}
-  @media(max-width:540px){.bars{grid-template-columns:repeat(8,1fr)}.bars button{height:4.7rem}li{grid-template-columns:auto 1fr}li div{grid-column:1/-1}}
+  @media(max-width:810px){.bars{grid-template-columns:repeat(8,1fr)}.bars button{height:4.7rem}li{grid-template-columns:auto 1fr}li div{grid-column:1/-1}}
+  @media(max-width:435px){.bars{grid-template-columns:repeat(4,1fr)}.bars button{height:4rem}}
 </style>
 <script>
  import {batch,forest,urlScore,urls} from '@utils/signals'

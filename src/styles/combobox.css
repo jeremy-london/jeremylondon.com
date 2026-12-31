@@ -29,7 +29,11 @@ body.site-body .site-main select:not([multiple]):not([size]) {
   text-overflow: ellipsis;
 }
 
-.site-body [data-combobox-toggle] [data-combobox-arrow] {
+.site-body [data-combobox-input]::after {
+  content: "";
+  flex: none;
+  margin-left: .5rem;
+  transition: transform .18s ease;
   width: 1.4rem;
   height: 1.4rem;
   background: var(--choice-chevron) center / contain no-repeat;
@@ -177,7 +181,7 @@ body.site-body .site-main select:not([multiple]):not([size]):disabled { opacity:
     appearance: auto;
     background-image: none;
   }
-  .site-body [data-combobox-toggle] [data-combobox-arrow] { color: ButtonText; }
+  .site-body [data-combobox-input]::after { content: "▾"; background:none; color:ButtonText; }
   .site-body [data-combobox-option][aria-selected="true"]::before { content: "✓"; }
 }
 
@@ -196,19 +200,17 @@ body.site-body [data-blog-search] {
 body.site-body [data-combobox-input] {
   display: flex;
   align-items: center;
+  padding-right: .65rem;
 }
 body.site-body [data-combobox-value] {
   margin: 0;
   padding: 0;
   line-height: 1.25;
 }
-body.site-body [data-combobox-toggle] {
-  inset-block: 0;
-  right: .2rem;
-  height: 100%;
-  translate: none;
-  transform: none;
-}
+body.site-body [data-combobox-input][aria-expanded="true"]::after { transform: rotate(180deg); }
+body.site-body [data-combobox-search] { font-size: max(16px, 1rem); min-height: 44px; }
+body.site-body [data-combobox-options] { overscroll-behavior: contain; }
+body.site-body :is([data-combobox-all],[data-combobox-clear]) { min-height:44px; }
 @supports (appearance: base-select) and selector(select::picker(select)) {
   body.site-body .site-main select:not([multiple]):not([size]) {
     /* A local display:block puts the picker icon on a second line. */

@@ -192,6 +192,13 @@ const samples = [
   .cellar output{font-size:1rem}
   .cellar summary{cursor:pointer;min-height:44px}
   @media(max-width:750px){.flight{grid-template-columns:1fr;margin:2rem 0 3rem}.flight aside{width:min(82%,290px);justify-self:center}.stamp{font-size:.62rem}.print svg{width:72%;margin:auto}.cellar h1{font-size:clamp(3.6rem,16vw,5rem)}.chips button{padding:.5rem .75rem;font-size:.9rem}}
+  .cellar li > div{min-width:0;overflow-wrap:anywhere}
+  .cellar li output{flex:none;white-space:nowrap}
+  @media(max-width:32rem){
+    .cellar li{position:relative;display:block}
+    .cellar li small{padding-right:5rem;min-height:1.4rem}
+    .cellar li output{position:absolute;right:0;top:1.2rem}
+  }
   .cellar li[hidden]{display:none}
   .cellar li small{display:block;margin-bottom:.25rem}
   .projection{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:2rem;align-items:center}

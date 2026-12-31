@@ -18,7 +18,7 @@
 .site-main.project :is(h2,h3){text-wrap:balance}
 .site-main.project :is(button,summary):not(:disabled){cursor:pointer}
 .site-main.project :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid #ff792c;outline-offset:3px;box-shadow:0 0 0 4px #19171c}
-.site-main.project button:not([hidden]){min-height:44px}
+.site-main.project :is(button,summary):not([hidden]){min-height:44px}
 .site-main.project .lab-page>.lab-experiment:first-child{margin-top:0;padding-top:0;border:0}
 .site-main.project .lab-page>header p:not(.section-note){font-size:clamp(1.04rem,1.45vw,1.35rem);line-height:1.5;max-width:62ch}
 .site-main.project .lab-page,.site-main.project>:is(article,.winter){padding-block-start:clamp(2rem,4vw,4.5rem)}

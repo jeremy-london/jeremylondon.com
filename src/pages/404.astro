@@ -36,4 +36,8 @@ nav{display:flex;gap:.6rem;flex-wrap:wrap}
 a{display:grid;place-items:center;min-height:46px;text-decoration:none;border:1px solid currentColor;border-radius:99px;font-weight:600;padding:.6rem 1.1rem}
 a:hover,a:focus-visible,button{background:var(--orange);color:var(--print);border-color:transparent}
 @media(max-width:700px){.lost{grid-template-columns:1fr;gap:2rem;padding:2rem 6vw 4rem}}
+@media(max-width:26rem){
+  nav{gap:.4rem}
+  nav a{flex:1 0 auto;padding-inline:.45rem;font-size:.9rem}
+}
 </style>

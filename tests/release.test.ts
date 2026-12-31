@@ -106,3 +106,17 @@ it('shares the mobile menu and appearance controls across both headers', () => {
   expect(navigation).toContain('<ThemeController')
   expect(navigation).toContain("label: 'Work'")
 })
+
+it('uses a single touch and keyboard target per writing filter', () => {
+  const explorer = read('components/blog-explorer.astro')
+  expect(explorer).not.toContain('data-combobox-toggle')
+  expect(explorer.match(/data-combobox-input/g)).toHaveLength(4)
+})
+
+it('avoids dispatching invalid events for untouched fields while typing', () => {
+  const form = read('components/contact-form.astro')
+  const typing = form
+    .split('control.addEventListener("input"')[1]
+    .split('control.addEventListener("blur"')[0]
+  expect(typing).not.toContain('form.checkValidity()')
+})

@@ -159,7 +159,7 @@ const webmcpFormAttrs: Record<string, string> = {
 
     control.addEventListener("input", () => {
       validateControl(control);
-      if (form.checkValidity()) {
+      if (controls.every((field) => field.validity.valid)) {
         setResult("");
       }
     });

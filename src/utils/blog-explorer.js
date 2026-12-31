@@ -54,8 +54,7 @@ if (explorer) {
       input,
       display: combo.querySelector('[data-combobox-value]'),
       list,
-      toggle: combo.querySelector('[data-combobox-toggle]'),
-      arrow: combo.querySelector('[data-combobox-arrow]'),
+      empty: list.querySelector('[data-no-options]'),
       search: list.querySelector('[data-combobox-search]'),
       header: list.querySelector('[data-combobox-header]'),
       options: list.querySelector('[data-combobox-options]'),
@@ -354,7 +353,7 @@ if (explorer) {
   const closeCombo = (combo) => {
     const refs = comboRefsByRoot.get(combo)
     if (!refs) return
-    const { input, list, arrow } = refs
+    const { input, list } = refs
 
     list.inert = true
     input.setAttribute('aria-expanded', 'false')
@@ -362,7 +361,6 @@ if (explorer) {
     list.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none')
     list.dataset.open = 'false'
     if (refs.options) refs.options.style.maxHeight = ''
-    arrow.classList.remove('rotate-180')
     openCombos.delete(combo)
     window.clearTimeout(comboCloseTimers.get(combo))
     comboCloseTimers.set(
@@ -375,6 +373,14 @@ if (explorer) {
     )
     if (openCombos.size === 0) {
       window.removeEventListener('resize', scheduleRepositionOpenCombos)
+      window.visualViewport?.removeEventListener(
+        'resize',
+        scheduleRepositionOpenCombos,
+      )
+      window.visualViewport?.removeEventListener(
+        'scroll',
+        scheduleRepositionOpenCombos,
+      )
       window.removeEventListener('scroll', scheduleRepositionOpenCombos, true)
       viewportListenersBound = false
     }
@@ -387,26 +393,6 @@ if (explorer) {
     const rect = input.getBoundingClientRect()
     const margin = 8
     const viewportPadding = 12
-    const availableBelow = window.innerHeight - rect.bottom - viewportPadding
-    const availableAbove = rect.top - viewportPadding
-    const naturalHeight = list.scrollHeight || 320
-    const desiredHeight = Math.min(
-      naturalHeight,
-      window.innerHeight - viewportPadding * 2,
-    )
-    const placeAbove =
-      availableBelow < desiredHeight && rect.top > availableBelow
-    const availableHeight = placeAbove
-      ? availableAbove - margin
-      : availableBelow - margin
-    const panelHeight = Math.max(96, Math.min(naturalHeight, availableHeight))
-    const top = placeAbove
-      ? Math.max(viewportPadding, rect.top - panelHeight - margin)
-      : Math.min(
-          rect.bottom + margin,
-          window.innerHeight - viewportPadding - panelHeight,
-        )
-
     const width = Math.min(rect.width, window.innerWidth - viewportPadding * 2)
     const left = Math.min(
       Math.max(viewportPadding, rect.left),
@@ -414,20 +400,41 @@ if (explorer) {
     )
 
     list.style.left = `${left}px`
-    list.style.top = `${top}px`
     list.style.width = `${width}px`
-    list.style.maxHeight = `${panelHeight}px`
-    list.style.overflow = 'hidden'
+    // A phone keyboard can shrink and shift the visible viewport.
+    const viewport = window.visualViewport
+    const start = (viewport?.offsetTop ?? 0) + viewportPadding
+    const end =
+      start + (viewport?.height ?? window.innerHeight) - 2 * viewportPadding
+    const below = end - rect.bottom - margin
+    const above = rect.top - start - margin
+    const chromeHeight = (header?.offsetHeight ?? 0) + 18
+    const naturalHeight =
+      chromeHeight + (options?.scrollHeight ?? list.scrollHeight)
+    const placeAbove = below < naturalHeight && above > below
+    const space = placeAbove ? above : below
+    const panelHeight = Math.min(
+      naturalHeight,
+      end - start,
+      Math.max(chromeHeight + 88, space),
+    )
+    const anchor = placeAbove
+      ? rect.top - panelHeight - margin
+      : rect.bottom + margin
+    const top = Math.max(start, Math.min(anchor, end - panelHeight))
 
-    const headerHeight = header?.offsetHeight ?? 0
-    const optionsHeight = Math.max(64, panelHeight - headerHeight - 8)
+    list.style.top = `${top}px`
+    list.style.maxHeight = `${panelHeight}px`
+    list.style.overflowY = 'auto'
+
+    const optionsHeight = Math.max(88, panelHeight - chromeHeight)
     if (options) options.style.maxHeight = `${optionsHeight}px`
   }
 
   const openCombo = (combo) => {
     const refs = comboRefsByRoot.get(combo)
     if (!refs) return
-    const { input, list, arrow, search } = refs
+    const { input, list, search } = refs
 
     window.clearTimeout(comboCloseTimers.get(combo))
     comboRefs.forEach(({ root: otherCombo }) => {
@@ -442,13 +449,24 @@ if (explorer) {
     input.setAttribute('aria-expanded', 'true')
     list.classList.remove('hidden')
     list.dataset.open = 'false'
-    arrow.classList.add('rotate-180')
     openCombos.add(combo)
     if (!viewportListenersBound) {
       window.addEventListener('resize', scheduleRepositionOpenCombos)
+      window.visualViewport?.addEventListener(
+        'resize',
+        scheduleRepositionOpenCombos,
+      )
+      window.visualViewport?.addEventListener(
+        'scroll',
+        scheduleRepositionOpenCombos,
+      )
       window.addEventListener('scroll', scheduleRepositionOpenCombos, true)
       viewportListenersBound = true
     }
+    if (search) search.value = ''
+    filterComboOptions(combo)
+    updateClearState(combo)
+    updateAllState(combo)
     positionComboList(combo)
     requestAnimationFrame(() => {
       if (list.inert) return
@@ -460,10 +478,6 @@ if (explorer) {
       )
       list.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto')
     })
-    if (search) search.value = ''
-    filterComboOptions(combo)
-    updateClearState(combo)
-    updateAllState(combo)
   }
 
   const filterComboOptions = (combo) => {
@@ -488,6 +502,7 @@ if (explorer) {
       if (matches) shown += 1
     })
 
+    if (refs.empty) refs.empty.hidden = shown > 0
     return shown
   }
 
@@ -597,7 +612,7 @@ if (explorer) {
   }
 
   comboRefs.forEach((refs) => {
-    const { root: combo, input, toggle, all, clear, optionList: options } = refs
+    const { root: combo, input, all, clear, optionList: options } = refs
 
     input.addEventListener('click', () => {
       const expanded = input.getAttribute('aria-expanded') === 'true'
@@ -685,14 +700,6 @@ if (explorer) {
         !combo.contains(event.relatedTarget)
       )
         closeCombo(combo)
-    })
-
-    toggle.addEventListener('click', () => {
-      const expanded = input.getAttribute('aria-expanded') === 'true'
-      expanded ? closeCombo(combo) : openCombo(combo)
-      if (!expanded) {
-        ;(refs.search ?? refs.optionList[0])?.focus()
-      }
     })
 
     refs.search?.addEventListener('input', () => {
